@@ -1,10 +1,12 @@
 // `nmts create` with no key: what goes on the wire, what the person is shown, and what is left on
 // this machine.
 //
-// ⛔ THE FAKE SERVER CHECKS THE PROOF OF WORK. A server that accepted any nonce would let a tool
+// ⛔ THE FAKE SERVER CHECKS THE PROOF OF WORK. A server that accepted any answer would let a tool
 //    that never hashed anything pass every test in this file — and the whole point of the door is
-//    that the work was done. It sets one bit rather than twenty so the suite stays instant; the
-//    DIFFICULTY comes from the server's own answer, which is the property that matters.
+//    that the work was done. It sets one bit rather than seventeen so the suite stays instant; the
+//    DIFFICULTY and the number of sub-puzzles come from the server's own answer, which is the
+//    property that matters. The rule is the NMT kit's, written out here a second time on purpose: a
+//    test that called the tool's own solver would pass however that solver changed.
 //
 // ⛔ AND IT ROUTES BY PATH AND METHOD, like `create.test.ts`'s. A fake that answers anything lets
 //    the wrong address pass — the defect `check:cli-routes` was written after.
@@ -29,20 +31,28 @@ const LINK_ID = "L".repeat(43);
 let bits = 1;
 let statusAnswer = "done";
 let refuseLinkWith: string | null = null;
-/** What the tool asked an address for, and the nonce it did the work with. */
+let k = 2;
+/** What the tool asked an address for, and the answer it did the work with. */
 let asked: Record<string, unknown> | null = null;
+/** The account id the tool asked a challenge for. */
+let challengedFor: string | null = null;
 let calls: string[] = [];
 let base = "";
 
-/** The same rule the server keeps: SHA-256 over challenge, account id and nonce, in order, nothing between. */
-function leadingZeroBits(challenge: string, accountId: string, nonce: string): number {
-  const digest = createHash("sha256").update(challenge).update(accountId).update(nonce).digest();
-  let seen = 0;
-  for (const byte of digest) {
-    seen += Math.clz32(byte) - 24;
-    if (byte !== 0) break;
-  }
-  return seen;
+/** The rule the server keeps (the NMT kit's): each of the k numbers n makes SHA-256("{challenge}:{i}:{n}") start with
+ *  `bits` zero bits. */
+function workIsDone(challenge: string, answer: string, want: number): boolean {
+  const numbers = answer.split(" ");
+  if (numbers.length !== k || numbers.some((n) => !/^[0-9]+$/u.test(n))) return false;
+  return numbers.every((n, i) => {
+    const digest = createHash("sha256").update(`${challenge}:${i}:${n}`).digest();
+    let seen = 0;
+    for (const byte of digest) {
+      seen += Math.clz32(byte) - 24;
+      if (byte !== 0) break;
+    }
+    return seen >= want;
+  });
 }
 
 const server: Server = createServer((req, res) => {
@@ -53,10 +63,13 @@ const server: Server = createServer((req, res) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
   };
-  if (method === "GET" && path === "/v1/accounts/registration-challenge") {
+  const challengePath = "/v1/accounts/registration-challenge?account_id=";
+  if (method === "GET" && path.startsWith(challengePath)) {
+    challengedFor = decodeURIComponent(path.slice(challengePath.length));
     return send(200, {
       challenge: "a-challenge-only-this-server-issued",
       difficulty_bits: bits,
+      k,
       expires_at: "2026-09-05T00:02:00Z",
     });
   }
@@ -70,8 +83,8 @@ const server: Server = createServer((req, res) => {
         return send(409, { error: { code: refuseLinkWith, message: "refused by the test" } });
       }
       const challenge = String(asked?.["challenge"] ?? "");
-      const nonce = String(asked?.["nonce"] ?? "");
-      if (leadingZeroBits(challenge, String(asked?.["account_id"] ?? ""), nonce) < bits) {
+      const answer = String(asked?.["answer"] ?? "");
+      if (asked?.["account_id"] !== challengedFor || !workIsDone(challenge, answer, bits)) {
         return send(400, { error: { code: "VALIDATION", message: "the work was not done" } });
       }
       send(201, {
@@ -105,6 +118,8 @@ async function withNoKey(name: string, body: (dir: string) => Promise<void>): Pr
   process.env["NMTS_CONFIG_DIR"] = dir;
   delete process.env[API_KEY_ENV_VAR];
   bits = 1;
+  k = 2;
+  challengedFor = null;
   statusAnswer = "done";
   refuseLinkWith = null;
   asked = null;
@@ -154,7 +169,7 @@ test("⛔ with no key: the work is done, the address is printed, and it is for T
 
     // The three doors, in the one order that can work.
     assert.deepEqual(calls.slice(0, 2), [
-      "GET /v1/accounts/registration-challenge",
+      `GET /v1/accounts/registration-challenge?account_id=${encodeURIComponent(challengedFor ?? "")}`,
       "POST /v1/accounts/registration-links",
     ]);
     assert.ok(
@@ -164,6 +179,8 @@ test("⛔ with no key: the work is done, the address is printed, and it is for T
 
     const code = await printedCode(out.lines);
     assert.equal(asked?.["account_id"], (await identityOf(code)).accountId);
+    // ⛔ The challenge was asked for the same id: the server signs it for that id and no other.
+    assert.equal(challengedFor, (await identityOf(code)).accountId);
     // ⛔ THE CODE ITSELF NEVER LEFT. Not as a field, not inside another one.
     assert.ok(!JSON.stringify(asked).includes(code), "the NMTS key was sent to the server");
 
@@ -175,17 +192,18 @@ test("⛔ with no key: the work is done, the address is printed, and it is for T
   });
 });
 
-/// ⛔ Catches the nonce being sent without the hashing — a server that checks would refuse it, and
-/// this asserts the CLIENT computed something that satisfies the difficulty the SERVER named.
-test("⛔ the nonce satisfies the difficulty the server asked for, not one this tool chose", async () => {
+/// ⛔ Catches the answer being sent without the hashing — a server that checks would refuse it, and
+/// this asserts the CLIENT computed something that satisfies the difficulty and the k the SERVER named.
+test("⛔ the answer satisfies the difficulty the server asked for, not one this tool chose", async () => {
   await withNoKey("create-link-work", async () => {
     bits = 8;
+    k = 3;
     const out = collect();
     await create({ server: base, network: "testnet", noWait: true, write: out.write });
     const challenge = String(asked?.["challenge"] ?? "");
-    const nonce = String(asked?.["nonce"] ?? "");
-    assert.ok(nonce.length > 0, "no nonce was sent");
-    assert.ok(leadingZeroBits(challenge, String(asked?.["account_id"] ?? ""), nonce) >= 8, "the work does not meet the server's bar");
+    const answer = String(asked?.["answer"] ?? "");
+    assert.equal(answer.split(" ").length, 3, "not one number per sub-puzzle");
+    assert.ok(workIsDone(challenge, answer, 8), "the work does not meet the server's bar");
   });
 });
 

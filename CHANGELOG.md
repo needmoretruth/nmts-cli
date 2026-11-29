@@ -3,6 +3,13 @@
 Each version's entry is what changed for the person or the program using `nmts`. The product's own
 update history, which covers the site and the server too, is at https://nmts.me/updates.
 
+## 0.61.0 (2026-11-30)
+
+- `create` does the same check before a new account that the NMT Account asks: eight small
+  puzzles instead of one, for the account id it is about to open. It takes a second or two and
+  says "Preparing…" meanwhile. Earlier versions can no longer open a sign-up link. The server
+  tells them to update.
+
 ## 0.60.1 (2026-11-12)
 
 - `--part-size` (and the SDK's `partSize`) above 512 MiB stops before any price is asked or anything

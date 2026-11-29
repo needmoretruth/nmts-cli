@@ -105,10 +105,11 @@ const server: Server = createServer((req, res) => {
   }
   // The link path's first two doors, so a run that falls onto it gets as far as printing an
   // address. What that path DOES with them is `create-link.test.ts`'s subject, not this file's.
-  if (method === "GET" && path === "/v1/accounts/registration-challenge") {
+  if (method === "GET" && path.startsWith("/v1/accounts/registration-challenge?account_id=")) {
     return send(200, {
       challenge: "test-challenge",
       difficulty_bits: 1,
+      k: 1,
       expires_at: "2026-09-05T00:02:00Z",
     });
   }

@@ -24,6 +24,7 @@
 import { createHash } from "node:crypto";
 
 import { request } from "../api.ts";
+import { solve as solveWork } from "../shared/lib/vendor/nmt-pow.ts";
 import { NmtsError } from "../errors.ts";
 import { isRecord } from "../guards.ts";
 import { BINARY_NAME, HOME_URL } from "../product.ts";
@@ -58,8 +59,6 @@ const WAIT_FOR_MS = 30 * 60 * 1000;
 /** Say "this is working" only if the work actually takes a moment. */
 const QUIET_FOR_MS = 1_000;
 
-/** Hashes between clock reads while solving. Small enough to notice a second; large enough to cost nothing. */
-const CHECK_EVERY = 4_096;
 
 export async function createThroughLink(options: CreateLinkOptions): Promise<number> {
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
@@ -77,15 +76,17 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
     await refuseIfWalletIsTaken(server, options.wallet);
   }
 
-  const puzzle = await askForWork(server);
   const code = await newAccountCode();
   const proof = await registrationProofOf(code);
   if (codeFile !== null) writeCodeFile(codeFile, code);
 
-  const nonce = solve(puzzle.challenge, proof.accountId, puzzle.bits, say);
+  // ⚠ THE CHALLENGE IS ASKED FOR THIS ACCOUNT ID, so it comes after the code: the server signs it for
+  //   the id, and one piece of work buys an address for that id and nothing else.
+  const puzzle = await askForWork(server, proof.accountId);
+  const work = await solve(puzzle, say);
   const answer: unknown = await request(server, "/v1/accounts/registration-links", {
     method: "POST",
-    body: { account_id: proof.accountId, challenge: puzzle.challenge, nonce },
+    body: { account_id: proof.accountId, challenge: puzzle.challenge, answer: work },
   });
   const url = stringField(answer, "url");
   const expiresAt = stringField(answer, "expires_at");
@@ -151,58 +152,56 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
   return 0;
 }
 
-/** The puzzle this server is setting right now. */
+/** The puzzle this server is setting right now: the NMT kit's (`nmt-pow`), k sub-puzzles of `bits` zero bits. */
 interface Puzzle {
   challenge: string;
   bits: number;
+  k: number;
 }
 
-async function askForWork(server: string): Promise<Puzzle> {
-  const answer: unknown = await request(server, "/v1/accounts/registration-challenge");
+async function askForWork(server: string, accountId: string): Promise<Puzzle> {
+  const answer: unknown = await request(
+    server,
+    `/v1/accounts/registration-challenge?account_id=${encodeURIComponent(accountId)}`,
+  );
   const challenge = stringField(answer, "challenge");
   const bits = isRecord(answer) ? answer["difficulty_bits"] : null;
-  if (challenge === null || typeof bits !== "number" || !Number.isFinite(bits) || bits < 0) {
+  const k = isRecord(answer) ? answer["k"] : null;
+  if (challenge === null || !isCount(bits) || !isCount(k) || k < 1) {
     throw unexpected("a challenge");
   }
-  return { challenge, bits };
+  return { challenge, bits, k };
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 /**
- * Find a nonce whose digest under this challenge starts with `bits` zero bits.
+ * The k numbers that do this challenge's work, space-separated.
  *
- * ⛔ THE RULE IS `SHA-256(challenge ‖ account_id ‖ nonce)` OVER THE THREE STRINGS' UTF-8 BYTES, IN
- *    THAT ORDER, WITH NOTHING BETWEEN THEM. The server computes the same digest and refuses
- *    anything else, so this sentence is the contract between the two — a separator nobody wrote
- *    down is how two implementations of one rule stop agreeing. The account id is in it so that
- *    one piece of work buys an address for one id and nothing else.
+ * ⛔ THE RULE IS THE NMT KIT'S (`../shared/lib/vendor/nmt-pow.ts`, a byte-identical copy of `~/nmt/kit/ts/nmt-pow.ts`),
+ *    the same one the server checks with the kit's crate and the NMT Account asks at sign-up. It is not written out
+ *    here again: a second copy of a rule is how two programs stop agreeing.
  *
- * ⚠ IT BLOCKS. At the difficulty this service sets it is about a million digests and well under a
- *   couple of seconds; there is nothing else for this command to be doing meanwhile, and a
- *   progress bar over a number nobody can act on is noise. One line, and only if it is slow.
+ * ⚠ At the difficulty this service sets it is about a million digests and a second or two; there is nothing else for
+ *   this command to be doing meanwhile, and a progress bar over a number nobody can act on is noise. One line, and
+ *   only if it is slow.
  */
-function solve(challenge: string, accountId: string, bits: number, say: (line: string) => void): string {
+async function solve(puzzle: Puzzle, say: (line: string) => void): Promise<string> {
   const started = Date.now();
   let said = false;
-  for (let n = 0; ; n += 1) {
-    const nonce = String(n);
-    const digest = createHash("sha256").update(challenge).update(accountId).update(nonce).digest();
-    if (leadingZeroBits(digest) >= bits) {
-      return nonce;
-    }
-    if (n % CHECK_EVERY === 0 && !said && Date.now() - started > QUIET_FOR_MS) {
-      say(`Preparing…`);
-      said = true;
-    }
-  }
-}
-
-function leadingZeroBits(digest: Buffer): number {
-  let seen = 0;
-  for (const byte of digest) {
-    seen += Math.clz32(byte) - 24;
-    if (byte !== 0) break;
-  }
-  return seen;
+  const answer = await solveWork(puzzle, (data) => createHash("sha256").update(data).digest(), {
+    progress: () => {
+      if (!said && Date.now() - started > QUIET_FOR_MS) {
+        say(`Preparing…`);
+        said = true;
+      }
+    },
+  });
+  // Without a deadline the kit's solver always finishes; null would mean it was given one.
+  if (answer === null) throw unexpected("a challenge that can be answered");
+  return answer;
 }
 
 /**
