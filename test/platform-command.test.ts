@@ -37,7 +37,7 @@ test("⛔ keygen writes both halves to a file only its owner can read, and print
     assert.ok(printed.includes(out), "the file it wrote was not named");
     assertModeWhereEnforced(out, 0o600, "the key file is readable by someone other than its owner");
     // Windows: the file is cut off from its folder, and the command says which way it went.
-    assert.equal(printed.includes("only your Windows account can open this file"), !modesAreEnforced());
+    assert.equal(printed.includes("Only your Windows account can open this file"), !modesAreEnforced());
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
