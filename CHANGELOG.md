@@ -3,6 +3,11 @@
 Each version's entry is what changed for the person or the program using `nmts`. The product's own
 update history, which covers the site and the server too, is at https://nmts.me/updates.
 
+## 0.61.1 (2026-11-30)
+
+- Works the same as 0.61.0. That version was tagged, but its Windows check failed, so it was never
+  released. Install this one.
+
 ## 0.61.0 (2026-11-30)
 
 - `create` does the same check before a new account that the NMT Account asks: eight small
