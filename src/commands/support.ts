@@ -1,23 +1,23 @@
 // `nmts support` — writing to the person who builds NMTS, from the command line.
 //
-// ⛔ WHY IT IS IN THE TOOL AND NOT ONLY AN ADDRESS IN THE README. The moment somebody wants to
+// Why it is in the tool and not only an address in the README. The moment somebody wants to
 //    report something is the moment something went wrong, and that is exactly when nobody goes
 //    looking for a web page. It is also the one thing an agent can do about a defect: it cannot
 //    fix the tool, and it can describe what it ran and what came back better than the person it is
 //    working for can.
 //
-// ⛔ NOTHING LEAVES WITHOUT BEING SHOWN FIRST. The preview is not a flag and cannot be turned off:
+// Nothing leaves without being shown first. The preview is not a flag and cannot be turned off:
 //    the exact text, the exact attachment and the byte count are printed before anything is sent,
 //    in every mode. What a mode changes is only whether somebody is ASKED after seeing it —
 //    filing a report is an act the owner wants agents to perform, and the preview is in the
 //    transcript either way.
 //
-// ⛔ EVERYTHING IS REDACTED HERE, ON THIS MACHINE, BEFORE IT IS SHOWN. The message, the attached
+// Everything is redacted here, on this machine, before it is shown. The message, the attached
 //    log and anything named with `--omit` all go through `redact.ts` first, so the preview shows
 //    what will actually travel rather than what was typed. A preview that showed the original and
 //    sent something else would be the wrong way round.
 //
-// ⛔ THE NMTS KEY IS NOT NEEDED AND IS NOT OPENED. This command talks to the server with the
+// The NMTS key is not needed and is not opened. This command talks to the server with the
 //    API key alone, like `verify` and `trial`. A report is not worth asking somebody for a
 //    passphrase, and a command that never holds the code cannot leak it.
 
@@ -111,7 +111,7 @@ async function sendReport(options: SupportOptions): Promise<number> {
   const attachment = await packLog(options.attachLog, clean);
   const total = Buffer.byteLength(message, "utf8") + (attachment?.bytes ?? 0);
 
-  // ⛔ THE MACHINE-READABLE PREVIEW IS THE ONLY THING PRINTED ON THAT PATH, and it is printed
+  // The machine-readable preview is the only thing printed on that path, and it is printed
   //    INSTEAD of sending rather than before it. Two JSON objects on one stream would let a caller
   //    read `sent: false` off a run that then went on to send.
   if (options.json === true) {
@@ -171,7 +171,7 @@ async function sendReport(options: SupportOptions): Promise<number> {
 /**
  * Has the answer already been given, before anybody is asked anything?
  *
- * ⛔ THE TIER GATE HANDS THE ANSWER: a low act runs unasked in the agent modes, and the gate
+ * The tier gate hands the answer: a low act runs unasked in the agent modes, and the gate
  *    passes that as `--yes`. Filing a report is an act the owner wants an agent to perform, and
  *    the preview above it is in the transcript either way.
  */
@@ -182,7 +182,7 @@ function answeredAlready(options: SupportOptions): boolean {
 /**
  * Put the question, having printed the preview.
  *
- * ⚠ No terminal and no `--yes` is a no, not a hang: `promptLine` answers "" where there is nobody.
+ * No terminal and no `--yes` is a no, not a hang: `promptLine` answers "" where there is nobody.
  */
 async function agreed(options: SupportOptions, say: (line: string) => void): Promise<boolean> {
   if (answeredAlready(options)) return true;
@@ -200,7 +200,7 @@ async function readMessage(options: SupportOptions): Promise<string> {
     try {
       return readFileSync(options.messageFile, "utf8");
     } catch {
-      // ⛔ The reason is not repeated: a filesystem error's own text quotes the path back, and
+      // The reason is not repeated: a filesystem error's own text quotes the path back, and
       //    that is the one thing a caller already knows.
       throw new NmtsError(`Could not read ${options.messageFile}.`, { exitCode: 2 });
     }
@@ -256,7 +256,7 @@ async function listReports(options: SupportOptions): Promise<number> {
         about.padEnd(18),
         t.status.padEnd(10),
         day(t.createdAt),
-        // ⚠ THE MARK IS DERIVED, because the list carries no per-thread unread flag: the server
+        // The mark is derived, because the list carries no per-thread unread flag: the server
         //   sends one number for the whole mailbox. What a row does carry is whether it has been
         //   answered and whether this account has ever stamped it read, and that pair is the
         //   honest half of the question.
@@ -315,7 +315,7 @@ async function replyToReport(which: string | undefined, options: SupportOptions)
       return 5;
     }
   }
-  // ⚠ THE FIELD IS `body`, NOT `message`. A follow-up is the same shape the browser's rail takes,
+  // The field is `body`, not `message`. A follow-up is the same shape the browser's rail takes,
   //   and only the FIRST message of a thread is called a message.
   const answer = await call(wire, `/v1/support/cli/${encodeURIComponent(id)}/reply`, {
     method: "POST",
@@ -348,7 +348,7 @@ function bodyOf(m: Message): string {
 /**
  * A code or an id, turned into the id the route takes.
  *
- * ⛔ A CODE IS WHAT A PERSON HAS. It is the reference the ticket prints and the one they would
+ * A code is what a person has. It is the reference the ticket prints and the one they would
  *    quote in an email, and it is not the id in the address — so this looks it up rather than
  *    refusing a value that is obviously theirs.
  */

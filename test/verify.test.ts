@@ -1,7 +1,7 @@
 // `nmts verify` against a real local server. No fetch mocking: what is being tested is what goes
 // on the wire, what comes back off it, and what a person is told to do about it.
 //
-// ⛔ THE WAITING IS INJECTED, THE CLOCK IS NOT. A test that stubbed the clock could not tell a
+// The waiting is injected, the clock is not. A test that stubbed the clock could not tell a
 //    loop that stops from one that never started; every expiry here is a real deadline a few
 //    hundred milliseconds out, and the run has to end by itself before the test does.
 
@@ -13,8 +13,9 @@ import { after, test } from "node:test";
 import { verify } from "../src/commands/verify.ts";
 import { API_KEY_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
+import { listenLocal } from "./local-server.ts";
 
-/** ⛔ Assembled rather than written out, so nothing here reads as a credential to a scanner. */
+/** Assembled rather than written out, so nothing here reads as a credential to a scanner. */
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 const CODE = ["NMTS", "AB3CD", "EF4GH", "JK5MN"].join("-");
 
@@ -42,7 +43,7 @@ const server: Server = createServer((req, res) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
   };
-  // ⛔ ROUTED BY PATH AND METHOD. A server that answered anything would let a tool asking for the
+  // Routed by path and method. A server that answered anything would let a tool asking for the
   //    wrong address pass every test here and fail against the real one.
   if (path !== "/v1/agent/verify") {
     send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
@@ -63,7 +64,7 @@ const server: Server = createServer((req, res) => {
   }
   send(405, { error: { code: "METHOD_NOT_ALLOWED", message: "not here" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 base = `http://127.0.0.1:${address.port}`;
@@ -125,7 +126,7 @@ function objectFrom(line: string): Record<string, unknown> {
 
 const methods = (): string[] => calls.map((c) => c.method);
 
-test("⛔ it prints the code, the address, and says out loud that a PERSON has to type it", async () => {
+test("it prints the code, the address, and says out loud that a PERSON has to type it", async () => {
   await withSandbox("verify-code", async () => {
     statuses = [unverified(), verified(Date.now() + 28 * 86_400_000)];
     const out = collect();
@@ -137,13 +138,13 @@ test("⛔ it prints the code, the address, and says out loud that a PERSON has t
     assert.match(text, new RegExp(`${base}/verify`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), "the address was not printed");
     assert.match(text, /Ask the person to open/, "nothing told the operator to ask a person");
     assert.match(text, /Nothing here can do it for them/, "the text left room for the tool doing it itself");
-    // ⛔ The interval is the SERVER's to choose. A tool that polled on its own schedule would be
+    // The interval is the SERVER's to choose. A tool that polled on its own schedule would be
     //    told 5 seconds and ask twice a second.
     assert.deepEqual(waits.slice(0, 1), [mintPollSecs * 1000]);
   });
 });
 
-test("⛔ it prints the moment the check ends, not a number of days on its own", async () => {
+test("it prints the moment the check ends, not a number of days on its own", async () => {
   await withSandbox("verify-moment", async () => {
     const ends = Date.UTC(2026, 8, 21, 0, 0, 0);
     statuses = [unverified(), verified(ends)];
@@ -171,7 +172,8 @@ test("--status on a verified account says until when, and asks for no code", asy
     const out = collect();
     assert.equal(await verify({ server: base, status: true, write: out.write }), 0);
     const text = out.lines.join("\n");
-    assert.match(text, /Verified until 2026-/);
+    // The year the moment falls in, not a typed one: this ran into 2027 on 2026-12-05.
+    assert.match(text, new RegExp(`Verified until ${new Date(ends).getUTCFullYear()}-`));
     assert.match(text, /in 27 days/);
     assert.match(text, /2026-W34/);
     assert.ok(!methods().includes("POST"), "--status minted a code");
@@ -188,9 +190,9 @@ test("an account that is already verified is not made to interrupt anybody", asy
   });
 });
 
-test("⛔ the waiting stops the moment the server says verified", { timeout: 15_000 }, async () => {
+test("the waiting stops the moment the server says verified", { timeout: 15_000 }, async () => {
   await withSandbox("verify-poll-stops", async () => {
-    // ⚠ A short deadline on purpose: a loop that ignored the answer would end here at the expiry
+    // A short deadline on purpose: a loop that ignored the answer would end here at the expiry
     //   instead of hanging, so the failure is an assertion rather than a stuck suite.
     mintTtlMs = 3_000;
     statuses = [unverified(), unverified(), unverified(), verified(Date.now() + 28 * 86_400_000)];
@@ -201,7 +203,7 @@ test("⛔ the waiting stops the moment the server says verified", { timeout: 15_
   });
 });
 
-test("⛔ the waiting gives up when the code stops working, rather than forever", { timeout: 15_000 }, async () => {
+test("the waiting gives up when the code stops working, rather than forever", { timeout: 15_000 }, async () => {
   await withSandbox("verify-expires", async () => {
     mintTtlMs = 250;
     statuses = [unverified()];
@@ -218,7 +220,7 @@ test("⛔ the waiting gives up when the code stops working, rather than forever"
   });
 });
 
-test("⛔ the interrupt key ends the wait with the cancelled code, and takes its handler away", async () => {
+test("the interrupt key ends the wait with the cancelled code, and takes its handler away", async () => {
   await withSandbox("verify-cancel", async () => {
     const baseline = process.listenerCount("SIGINT");
     mintTtlMs = 600_000;
@@ -268,9 +270,9 @@ test("a caller's own signal stops the wait the same way", async () => {
   });
 });
 
-test("⛔ without an API key it exits 3 and names the variable, before asking the server anything", async () => {
+test("without an API key it exits 3 and names the variable, before asking the server anything", async () => {
   await withSandbox("verify-nokey", async () => {
-    // ⚠ The server is set to say "verified" although nothing here should ever reach it: a build
+    // The server is set to say "verified" although nothing here should ever reach it: a build
     //   that lost the refusal then ends immediately and red, rather than waiting out a code.
     statuses = [verified(Date.now() + 86_400_000)];
     delete process.env[API_KEY_ENV_VAR];

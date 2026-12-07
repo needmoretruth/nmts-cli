@@ -2,13 +2,13 @@
 // and `CopyObject`, which seal a whole file and send it to the storage network before they can say
 // how that went.
 //
-// ⛔ A STORE THAT OUTLASTS ONE KEEP-ALIVE INTERVAL IS ANSWERED 200 AT ONCE, AND WHAT IT COMES TO GOES
-//    IN THE BODY. That is what S3 does for these two operations, and S3 clients read it: botocore
+// A store that outlasts one keep-alive interval is answered 200 at once, and what it comes to goes
+//    in the body. That is what S3 does for these two operations, and S3 clients read it: botocore
 //    gives up on a connection that sends nothing for 60 seconds and sends the request again, and a
 //    large file takes longer than that to store. A space every `KEEP_ALIVE_MS` keeps the connection
 //    from going quiet; XML allows white space between the declaration and the root element.
 //
-// ⛔ ONE THAT ENDS INSIDE THE INTERVAL KEEPS ITS OWN STATUS. The caller does all of its checking
+// One that ends inside the interval keeps its own status. The caller does all of its checking
 //    first and calls `accepted()` when what is left is the store itself -- but a store can still be
 //    refused in its first moments: the key holds another file, the account cannot pay, the account
 //    refuses the credential. An `Error` inside a 200 is what the AWS SDK for JavaScript v3 turns
@@ -16,7 +16,7 @@
 //    retry changes. So `accepted()` only arms a timer: the 200 begins when the timer fires, and a
 //    store that has settled by then is answered as any other operation is, with its own status.
 //
-// ⚠ NOTHING FOLLOWS `</Error>`. The AWS SDK for JavaScript v3 decides that a 200 failed by whether
+// Nothing follows `</Error>`. The AWS SDK for JavaScript v3 decides that a 200 failed by whether
 //   the last bytes of the body end in `</Error>`; one newline after it and that SDK reports the
 //   failure as a success.
 
@@ -37,7 +37,7 @@ function rootOf(xml: string): string {
 /**
  * The request id this answer names, in its header and in an `Error` document's `RequestId`.
  *
- * ⚠ ONE ALREADY ON THE RESPONSE IS KEPT. A server in front of the gateway that names every request
+ * One already on the response is kept. A server in front of the gateway that names every request
  *   in its own log sets it before the gateway runs; a second id here would be one that log has
  *   never heard of.
  */

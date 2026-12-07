@@ -2,15 +2,15 @@
 // NMTS key derives. A HIGH act (2026-09-06): the `donate` unlock opens it, and every run
 // still needs `--yes` — the tier gate in main.ts holds the door; this file holds the sending.
 //
-// ⛔ THE WALLET AGREEMENT DOES NOT REACH A GIFT. A gift is neither covered by that agreement nor
+// The wallet agreement does not reach a gift. A gift is neither covered by that agreement nor
 //    counted against its ceiling: the agreement is what lets a PROGRAM sign for storage; a gift is
 //    approved on the run that sends it, under the `donate` unlock the person gave.
 //
-// ⛔ WHERE THE ADDRESS COMES FROM. The server publishes it at `GET /api/donation`, the same value the
+// Where the address comes from. The server publishes it at `GET /api/donation`, the same value the
 //    wallet screen's card is built from. It is read on every run and never written down here — an
 //    address baked into this tool would go on receiving gifts after the owner changed it.
 //
-// ⛔ WHAT IS SAID BEFORE SIGNING, every time: the four facts (voluntary · nothing in return ·
+// What is said before signing, every time: the four facts (voluntary · nothing in return ·
 //    non-refundable · cannot be undone) and the one the terms promise — no record is kept, the
 //    transaction id is the only proof (terms 11.5).
 
@@ -53,7 +53,7 @@ export interface WalletDonateOptions {
   feeCap?: string | undefined;
   /** `--wallet N`: which wallet the gift comes from, this run only. Absent = the account's number. */
   wallet?: string | undefined;
-  /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+  /** Seams, not options — no flag reaches them. */
   readActiveWallet?: () => Promise<number>;
   readDonation?: (server: string) => Promise<DonationConfig>;
   readChain?: (network: Network) => SendReads | Promise<SendReads>;
@@ -94,7 +94,7 @@ export async function walletDonate(operands: readonly string[], options: WalletD
   }
 
   const resolved = await requireAccountCode();
-  // ⛔ A gift leaves the same wallet storage is paid from, and it is resolved before the review is
+  // A gift leaves the same wallet storage is paid from, and it is resolved before the review is
   //    priced — so the address a person reads is the address the coins leave.
   const wallet = await payingWalletIndex(options);
   const address = await walletAddress(resolved.code, wallet);
@@ -200,7 +200,7 @@ export async function walletDonate(operands: readonly string[], options: WalletD
   say(`  Thank you. Your gift was sent. Transaction ${digest}`);
   say(`  ${explorerTxUrl(digest, network)}`);
   say(`  Keep that id: no record of this gift exists anywhere else.`);
-  // ⛔ THE OWNER'S OWN THANKS, IN BOTH LANGUAGES, after every gift whatever its size — the same two
+  // The owner's own thanks, in both languages, after every gift whatever its size — the same two
   //    sentences the browser shows and the standing tip prints, held in one place so they cannot
   //    drift apart.
   say(``);

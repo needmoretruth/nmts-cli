@@ -1,4 +1,4 @@
-// ⛔ THE DEFECT THESE GUARD. The web app's network variable silently means "testnet" when empty,
+// The defect these guard. The web app's network variable silently means "testnet" when empty,
 //    and a Node process does not refuse the way a production build does. A tool that inherited
 //    that would look for a mainnet account's files on testnet and report success.
 
@@ -24,12 +24,12 @@ test("the live server is mainnet without being told", () => {
   withEnv(undefined, () => assert.equal(resolveNetwork(DEFAULT_SERVER), "mainnet"));
 });
 
-test("⛔ an EMPTY network variable does not silently mean testnet — it means 'still unset'", () => {
+test("an EMPTY network variable does not silently mean testnet — it means 'still unset'", () => {
   withEnv("", () => assert.equal(resolveNetwork(DEFAULT_SERVER), "mainnet"));
   withEnv("", () => assert.throws(() => resolveNetwork("http://localhost:3300"), NmtsError));
 });
 
-test("⛔ any server that is not the live one must SAY which network, or the run stops", () => {
+test("any server that is not the live one must SAY which network, or the run stops", () => {
   withEnv(undefined, () => {
     assert.throws(() => resolveNetwork("http://localhost:3300"), NmtsError);
     assert.throws(() => resolveNetwork("https://staging.example"), NmtsError);

@@ -1,10 +1,10 @@
 // The three marks — star, pin and label — set and cleared from the command line.
 //
-// ⛔ EVERY ASSERTION READS THE SEALED LIST THE TOOL ACTUALLY SENT, opened with the engine. What
+// Every assertion reads the sealed list the tool actually sent, opened with the engine. What
 //    the command printed is the one thing that cannot stand in for it: a mark that was announced
 //    and not written looks identical on the terminal.
 //
-// ⛔ AND "OFF" IS ASSERTED AS ABSENCE, not as `false`. The format spells a mark that is off by
+// And "off" is asserted as absence, not as `false`. The format spells a mark that is off by
 //    leaving the field out, so a tool that wrote `favorite: false` would round-trip through the
 //    codec as off while adding a member to every entry anybody ever un-starred.
 
@@ -48,7 +48,7 @@ test("star marks every file named, in one write", async () => {
   });
 });
 
-test("⛔ unstar takes the field away entirely rather than writing that it is off", async () => {
+test("unstar takes the field away entirely rather than writing that it is off", async () => {
   await withSandbox(drive, "mark-unstar", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt", favorite: true })]);
     assert.equal(await unstar(["a.txt"], opts(collect())), 0);
@@ -77,7 +77,7 @@ test("pin and unpin move only the pin, leaving the other marks where they were",
     assert.equal(await pin(["a.txt"], opts(collect())), 0);
     const pinned = (await drive.lastWritten(code)).find((e) => e.id === "a");
     assert.equal(pinned?.pinned, true);
-    // ⛔ Discriminating: a version that replaced the marks rather than adding one would also make
+    // Discriminating: a version that replaced the marks rather than adding one would also make
     //    the line above pass.
     assert.equal(pinned?.favorite, true, "pinning cleared the star");
 
@@ -123,7 +123,7 @@ test("the same label put on twice is not worn twice", async () => {
   });
 });
 
-test("⛔ a label that is only spaces is refused — it would name nothing anybody could ever pick", async () => {
+test("a label that is only spaces is refused — it would name nothing anybody could ever pick", async () => {
   await withSandbox(drive, "mark-label-blank", async (code) => {
     await drive.serve(code, two());
     const failure = await refusal(label("   ", ["a.txt"], opts(collect())));
@@ -134,10 +134,10 @@ test("⛔ a label that is only spaces is refused — it would name nothing anybo
 
 // ── what a mark may be put on ─────────────────────────────────────────────────────────────────
 
-test("⛔ a folder cannot be marked — nothing would ever show it", async () => {
+test("a folder cannot be marked — nothing would ever show it", async () => {
   await withSandbox(drive, "mark-folder", async (code) => {
     await drive.serve(code, [folder({ id: "F", name: "photos" })]);
-    // ⚠ Made one at a time: a promise that rejects before the loop reaches it is an unhandled
+    // Made one at a time: a promise that rejects before the loop reaches it is an unhandled
     //   rejection, and the runner fails the test for it rather than for what it was testing.
     for (const run of [
       () => star(["photos"], opts(collect())),
@@ -152,7 +152,7 @@ test("⛔ a folder cannot be marked — nothing would ever show it", async () =>
   });
 });
 
-test("⛔ one path that names nothing refuses the whole run", async () => {
+test("one path that names nothing refuses the whole run", async () => {
   await withSandbox(drive, "mark-refuse", async (code) => {
     await drive.serve(code, two());
     const failure = await refusal(star(["a.txt", "gone.txt"], opts(collect())));
@@ -163,7 +163,7 @@ test("⛔ one path that names nothing refuses the whole run", async () => {
 
 // ── the compare-and-swap retry ────────────────────────────────────────────────────────────────
 
-test("⛔ a mark that loses the race asks again which file the path names", async () => {
+test("a mark that loses the race asks again which file the path names", async () => {
   await withSandbox(drive, "mark-race", async (code) => {
     await drive.serve(code, two());
     // While the tool is writing, another device renames the file out from under the path.
@@ -173,7 +173,7 @@ test("⛔ a mark that loses the race asks again which file the path names", asyn
     ]);
 
     const failure = await refusal(star(["a.txt"], opts(collect())));
-    // ⛔ Deciding once, outside the attempt, would star the file at that id anyway — a mark on
+    // Deciding once, outside the attempt, would star the file at that id anyway — a mark on
     //    something the caller never named, put there by a path that no longer points at it.
     assert.equal(failure.exitCode, 4);
     assert.match(failure.message, /Nothing in this account is at/);

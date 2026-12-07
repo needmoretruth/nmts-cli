@@ -1,10 +1,10 @@
 // The recovery list riding in a wallet upload (`upload-recovery-patch.ts`, spec 2026-09-20 unit B).
 //
-// ⛔ THE QUILT IS THE STORAGE NETWORK'S OWN LAYOUT. The protocol here lays it out with the Walrus
+// The quilt is the storage network's own layout. The protocol here lays it out with the Walrus
 //    SDK's real `encodeQuilt`, offline, so the patch indices and the patch id are the ones an
 //    aggregator reads — and the patch id is checked against the SDK's own encoder.
 //
-// ⛔ WHAT RIDES IS OPENED. The list's patch is taken out of what was handed to the encoder and
+// What rides is opened. The list's patch is taken out of what was handed to the encoder and
 //    opened with the NMTS key at the format's offsets, and the riding file must be in it under the
 //    own-quilt placement that names its patch.
 
@@ -139,7 +139,7 @@ test("with the copy on, the list rides in the file's quilt and the server is tol
     assert.ok(file !== undefined);
     assert.notEqual(given[0], STREAM, "the rail was handed the bare file, not the quilt");
 
-    // ⛔ THE PART NAMES ITS PATCH, AND ITS OWN LENGTH — not the quilt's.
+    // The part names its patch, and its own length — not the quilt's.
     assert.equal(paid.sealedLen, STREAM.length);
     assert.equal(paid.blobId, blobIdOf(given[0] ?? new Uint8Array()));
     const quilts = pathToFileURL(join(import.meta.dirname, "..", "node_modules", "@mysten", "walrus", "dist", "utils", "quilts.mjs")).href;
@@ -154,7 +154,7 @@ test("with the copy on, the list rides in the file's quilt and the server is tol
       "the patch id is not the one an aggregator reads",
     );
 
-    // ⛔ WHAT RODE OPENS, AND NAMES THE FILE IN ITS OWN QUILT.
+    // What rode opens, and names the file in its own quilt.
     const opened = await openRecoveryList(code, toBase64Url(list.contents));
     assert.equal(field(opened, "seq"), 4, "the list did not beat the server's number");
     const items = field(opened, "items");
@@ -171,7 +171,7 @@ test("with the copy on, the list rides in the file's quilt and the server is tol
   });
 });
 
-test("⛔ an account's first upload rides too: with no file list yet, the list is that one file", async () => {
+test("an account's first upload rides too: with no file list yet, the list is that one file", async () => {
   await withAccount(fake, "ride-first", async (code) => {
     await fake.serve(code, null);
     fake.copyOn = true;
@@ -206,7 +206,7 @@ test("with the copy off, the file goes up on its own and nothing is recorded", a
   });
 });
 
-test("⛔ a list that cannot be built never fails the upload — it is said, and the file goes up alone", async () => {
+test("a list that cannot be built never fails the upload — it is said, and the file goes up alone", async () => {
   await withAccount(fake, "ride-broken", async (code) => {
     await serveThreeFiles(fake, code);
     fake.copyOn = true;

@@ -1,12 +1,12 @@
 // `nmts tip` — the standing share of every storage payment that goes to the developer as a gift.
 //
-// ⛔ THE SHARE IS ASSERTED THROUGH THE SEALED LIST, never through what the command said. It lives
+// The share is asserted through the sealed list, never through what the command said. It lives
 //    in that blob or nowhere, and a settings field carried by neither direction of the codec is a
 //    real defect this format has had: every save dropped it, on every device, silently. Setting it
 //    and then reading it back through the blob the tool actually wrote is the only assertion that
 //    could fail for that.
 //
-// ⛔ AND NOTHING HERE MAY SEND ANYTHING. This command writes a setting; the sending happens after a
+// And nothing here may send anything. This command writes a setting; the sending happens after a
 //    payment (`standing-tip.test.ts`). No signer is supplied below, so a run that tried to spend
 //    would reach a real one and fail loudly.
 
@@ -60,7 +60,7 @@ test("2.5 % goes into the sealed list with the instant the terms were agreed to,
     assert.equal(drive.written.length, 1, `it wrote the list ${drive.written.length} times`);
     assert.match(set.lines.join("\n"), /now sends 2\.5 % of what it paid to the developer/);
 
-    // ⛔ Read back through the blob the tool actually sent: 25 tenths and the agreement's instant.
+    // Read back through the blob the tool actually sent: 25 tenths and the agreement's instant.
     const read = collect();
     assert.equal(await tip(undefined, opts(read)), 0);
     const text = read.lines.join("\n");
@@ -69,7 +69,7 @@ test("2.5 % goes into the sealed list with the instant the terms were agreed to,
   });
 });
 
-test("⛔ a share above 10 % is confirmed in words, and `n` writes nothing", async () => {
+test("a share above 10 % is confirmed in words, and `n` writes nothing", async () => {
   await withGiftTermsAgreed("tip-high-no", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt" })]);
     const asked: string[] = [];

@@ -1,9 +1,9 @@
 // The keystroke rules for typing a secret, with no terminal attached.
 //
-// ⛔ WHY THIS IS ITS OWN FILE. The first version of this logic zeroed the buffer inside the same
+// Why this is its own file. The first version of this logic zeroed the buffer inside the same
 //    branch that then read it, so the answer came back as a run of NUL bytes — a defect that a
 //    terminal-attached function cannot be tested for without a terminal. Split out, the rules are
-//    a pure function over bytes and every rule below has a test that goes red on its own.
+//    a pure function over bytes and every rule below has a test that fails on its own.
 const CTRL_C = 0x03;
 const CTRL_D = 0x04;
 const BACKSPACE = 0x7f;
@@ -15,13 +15,13 @@ const CSI = 0x5b;
 /**
  * Accumulates typed bytes into a secret.
  *
- * ⛔ `wipe()` is separate from `take()` on purpose: the caller reads the value and only then
+ * `wipe()` is separate from `take()` on purpose: the caller reads the value and only then
  *    clears the buffer. Doing both in one step is what produced the NUL-run defect this file
  *    exists to make impossible.
  */
 export class SecretReader {
     #bytes = [];
-    // ⛔ AN ARROW KEY IS THREE BYTES, NOT ONE. A terminal sends ESC [ A; dropping only the ESC (it
+    // An arrow key is three bytes, not one. A terminal sends ESC [ A; dropping only the ESC (it
     //    is a control byte) leaves `[A` sitting in the middle of the secret, and the person sees
     //    nothing because nothing is echoed. They then get a wrong-code error they cannot explain.
     //    So the whole sequence is consumed: after ESC [, bytes are swallowed until the final byte
@@ -30,7 +30,7 @@ export class SecretReader {
     /**
      * Whatever followed the newline in the chunk that finished the last answer.
      *
-     * ⚠ It is bytes a person typed at a prompt that is now closed — which is the NEXT prompt's
+     * It is bytes a person typed at a prompt that is now closed — which is the NEXT prompt's
      *   input. It never contains anything the caller did not send here.
      */
     #leftover = new Uint8Array(0);
@@ -58,11 +58,11 @@ export class SecretReader {
             if (byte === CTRL_D && this.#bytes.length === 0)
                 return { kind: "cancelled" };
             if (byte === CARRIAGE_RETURN || byte === LINE_FEED) {
-                // ⛔ WHAT CAME AFTER THE NEWLINE IS KEPT, NOT DROPPED. A person answering three prompts by
+                // What came after the newline is kept, not dropped. A person answering three prompts by
                 //    pasting three lines sends all of them in ONE chunk; a reader that stopped at the
                 //    first newline and threw the rest away lost the next two answers, and the run ended
                 //    in "Cancelled" — which reads as something the person did.
-                // ⛔ COPIED, NOT A VIEW. `chunk` is the stream's own buffer and Node reuses it for the
+                // Copied, not a view. `chunk` is the stream's own buffer and Node reuses it for the
                 //    next read; `Buffer.prototype.slice` returns a window onto that same memory, so what
                 //    was kept here would be overwritten — or zeroed by the caller wiping the chunk it was
                 //    handed. Measured: the next prompt read an empty buffer and the run ended in

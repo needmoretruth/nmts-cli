@@ -1,16 +1,16 @@
 // What a caller does next about a refusal the server explained.
 //
-// ⛔ IT LIVES BESIDE `api.ts` RATHER THAN INSIDE IT. This is one table with one job — a code in, a
+// It lives beside `api.ts` rather than inside it. This is one table with one job — a code in, a
 //    sentence out — and it had grown to be most of the file it sat in, which is why the request
 //    path there had no room left to learn anything new. Splitting on this line leaves each file
 //    readable as one thing.
 //
-// ⛔ `check:advice` READS THIS FILE'S SWITCH and compares it, as a set, against every code
+// `check:advice` reads this file's switch and compares it, as a set, against every code
 //    `api/src/error.rs` can send. A code in neither this table nor that gate's SILENT list is not
 //    a decision, it is an oversight — so moving this table means moving what the gate reads, and
 //    both moved together.
 //
-// ⛔ EACH SENTENCE NAMES ONE NEXT STEP, OR SAYS THERE IS NONE. "Unauthorized" tells an agent
+// Each sentence names one next step, or says there is none. "Unauthorized" tells an agent
 //    nothing it can act on; "this key was revoked — make a new one" tells it whether to retry, to
 //    ask a person, or to stop. Several entries exist only to stop an agent from retrying the one
 //    remedy that cannot possibly work.
@@ -25,7 +25,7 @@ export function adviseFor(code) {
                 "has no place to make one, this server does not have API keys switched on.");
         case "UNAUTHORIZED":
             return "The credential is missing or expired. Check NMTS_API_KEY, or make a new key.";
-        // ⛔ Each of these says something different on purpose, because the remedies are different
+        // Each of these says something different on purpose, because the remedies are different
         //    and a program that cannot tell them apart will retry the one thing that cannot work.
         case "SESSION_REVOKED":
             return "That is a browser session somebody ended from another device, not an API key. A key is what a program should carry; NMTS_API_KEY is where it goes.";
@@ -51,16 +51,16 @@ export function adviseFor(code) {
             return ("The same message reached the developer within the last day, so this one was not filed " +
                 "twice. Nothing was lost. Sending it again will be refused again: say something the " +
                 "first message did not, or read the reply on the thread that is already open.");
-        // ⛔ THE REFUSAL IS CORRECT AND THERE IS NOTHING HERE TO WORK AROUND. Accepting terms is a
+        // The refusal is correct and there is nothing here to work around. Accepting terms is a
         //    person reading a document and agreeing to it; a program doing it for them would be
         //    signing on somebody else's behalf, and this tool holds an API key, not a person. So the
         //    only thing missing was the advice — without it an agent gets a bare 403 and starts
         //    trying credentials, which is the one thing that cannot be the cause.
-        // ⭐ 2026-09-06: the person no longer needs a browser for it. `nmts accept-terms`
+        // 2026-09-06: the person no longer needs a browser for it. `nmts accept-terms`
         //    is refused in mode auto and asks them to type the version, so the advice names it — an
         //    agent still cannot run it, and the sentence says so.
         //
-        // ⚠ It does not say WHICH requests are refused. The server gates some and not others (reading
+        // It does not say WHICH requests are refused. The server gates some and not others (reading
         //   and deleting are not gated today), that line has moved twice, and a sentence here naming
         //   the list would be a copy of it that nothing keeps true.
         case "TERMS_ACCEPTANCE_REQUIRED":
@@ -68,7 +68,7 @@ export function adviseFor(code) {
                 "request until it does. Nothing an agent runs can accept them. Ask the person to run " +
                 "`nmts accept-terms` themselves (it is refused in mode auto), or to accept on the " +
                 "account screen at nmts.me. Other requests may still work in the meantime.");
-        // ⛔ A KEY IS NOT ENOUGH HERE AND NEVER WILL BE. These routes rebuild what makes the account
+        // A key is not enough here and never will be. These routes rebuild what makes the account
         //    recoverable without NMTS, and the owner's rule is that the code is re-entered for them.
         //    An agent that reads this as "my key is wrong" starts making new keys, which is the one
         //    remedy that cannot work.
@@ -127,7 +127,7 @@ export function adviseFor(code) {
         case "CREDIT_DAILY_CAP":
             return ("The account has spent its allowance for today. The refusal carries the cap and what is " +
                 "spent. Waiting for the day to turn is the only remedy. Buying credits does not lift it.");
-        // ⛔ FOUR CODES, FOUR REMEDIES, and that is why the server did not send one. They are cleared
+        // Four codes, four remedies, and that is why the server did not send one. They are cleared
         //    by four different acts — name an account of your own · name a different one · send less ·
         //    send some — and a retry loop that could not tell them apart would do the wrong one.
         case "CREDIT_TRANSFER_OUTSIDE_FAMILY":
@@ -155,7 +155,7 @@ export function adviseFor(code) {
             return ("This internet connection has taken its share of this week's places today. The limit is " +
                 "on the connection, so another account here hits it too.");
         // ── Storage, the chain, and what is safe to retry ─────────────────────────────────────────
-        // ⛔ THE THREE OUTCOMES ARE DIFFERENT AND AN AGENT MUST NOT COLLAPSE THEM. Refused means it did
+        // The three outcomes are different and an agent must not collapse them. Refused means it did
         //    not happen. Failed means it did not finish. Uncertain means nobody knows — and that is the
         //    one where retrying blindly can spend money twice.
         case "CHAIN_REQUEST_REFUSED":

@@ -1,6 +1,6 @@
 // Multipart staging: the pieces, and what becomes of them.
 //
-// ⛔ THE REAL STAGING, ON A REAL DIRECTORY. What goes wrong in this code is ordering and integrity,
+// The real staging, on a real directory. What goes wrong in this code is ordering and integrity,
 //    and a stub that keeps pieces in a map has neither problem — it would test the protocol above
 //    it and nothing here. The one thing stubbed is the store at the end, because that is the step
 //    that spends money.
@@ -53,7 +53,7 @@ async function stage(key: string, pieces: ReadonlyArray<[number, string]>): Prom
   return { id, list: list.sort((a, b) => a.partNumber - b.partNumber) };
 }
 
-// ⛔ MEASURED FROM A REAL CLIENT: rclone sent parts 1, 3 and 2 in that order, concurrently. A
+// Measured from a real client: rclone sent parts 1, 3 and 2 in that order, concurrently. A
 //    staging that appends as pieces arrive assembles that file wrong and nothing complains.
 test("pieces that arrive out of order still make the file in order", async () => {
   const { id, list } = await stage("notes/big.txt", [
@@ -85,7 +85,7 @@ test("only the listed pieces make the file, and a piece sent twice is its last v
   assert.equal(stored.at(-1)?.bytes, "again-two");
 });
 
-test("⛔ a listed tag that is not what was staged is InvalidPart, and a list out of order is InvalidPartOrder", async () => {
+test("a listed tag that is not what was staged is InvalidPart, and a list out of order is InvalidPartOrder", async () => {
   const { id, list } = await stage("wrong.bin", [
     [1, "a"],
     [2, "b"],
@@ -101,7 +101,7 @@ test("⛔ a listed tag that is not what was staged is InvalidPart, and a list ou
   assert.equal(stored.at(-1)?.bytes, "ab");
 });
 
-test("⛔ a piece whose body failed its rules is refused and not kept", async () => {
+test("a piece whose body failed its rules is refused and not kept", async () => {
   const id = await staging.begin("x.bin", META);
   const before = stored.length;
   const refused = Promise.reject(new BodyRefusal(400, "BadDigest", "not what was declared"));
@@ -111,14 +111,14 @@ test("⛔ a piece whose body failed its rules is refused and not kept", async ()
   await staging.abort(id, "x.bin");
 });
 
-test("⛔ a piece that is shorter than it said is refused", async () => {
+test("a piece that is shorter than it said is refused", async () => {
   const id = await staging.begin("y.bin", META);
   const short = { stream: Readable.from([Buffer.from("short")]), size: 999, verified: Promise.resolve() };
   await assert.rejects(staging.part(id, "y.bin", 1, short), { code: "IncompleteBody" });
   await staging.abort(id, "y.bin");
 });
 
-test("⛔ a finish that fails keeps every piece, so the same finish can be sent again", async () => {
+test("a finish that fails keeps every piece, so the same finish can be sent again", async () => {
   const { id, list } = await stage("retry.bin", [[1, "kept"]]);
   failNext = new Error("the network dropped");
   await assert.rejects(staging.complete(id, "retry.bin", list), /network dropped/);
@@ -130,7 +130,7 @@ test("⛔ a finish that fails keeps every piece, so the same finish can be sent 
   assert.equal((await staging.complete(id, "retry.bin", list)).outcome, "stored");
 });
 
-test("⛔ an upload answers only to the key it began with", async () => {
+test("an upload answers only to the key it began with", async () => {
   const { id, list } = await stage("mine.bin", [[1, "m"]]);
   await assert.rejects(staging.part(id, "other.bin", 2, piece("o")), { code: "NoSuchUpload" });
   await assert.rejects(staging.complete(id, "other.bin", list), { code: "InvalidRequest" });
@@ -148,7 +148,7 @@ test("aborting leaves nothing behind", async () => {
   });
 });
 
-test("⛔ an id nobody began is not an upload", async () => {
+test("an id nobody began is not an upload", async () => {
   await assert.rejects(staging.complete(randomUUID(), "k", [{ partNumber: 1, etag: md5("x") }]), { code: "NoSuchUpload" });
   await assert.rejects(staging.part(randomUUID(), "k", 1, piece("x")), { code: "NoSuchUpload" });
   await assert.rejects(staging.abort(randomUUID(), "k"), { code: "NoSuchUpload" });
@@ -181,7 +181,7 @@ test("the uploads in progress and their pieces can be listed", async () => {
   await staging.abort(id, "listed/a.bin");
 });
 
-test("⛔ an upload nobody has touched for more than a day is removed when the next one begins", async () => {
+test("an upload nobody has touched for more than a day is removed when the next one begins", async () => {
   const { id } = await stage("stale.bin", [[1, "old"]]);
   clock += UPLOAD_LIFETIME_MS + 1;
   const fresh = await staging.begin("fresh.bin", META);
@@ -194,9 +194,9 @@ test("⛔ an upload nobody has touched for more than a day is removed when the n
   await staging.abort(fresh, "fresh.bin");
 });
 
-// ⛔ COUNTED FROM THE LAST PIECE, NOT FROM THE BEGINNING: a large file sent slowly over more than a
+// Counted from the last piece, not from the beginning: a large file sent slowly over more than a
 //    day is still arriving, and taking its pieces away would make it impossible to finish.
-test("⛔ an upload still receiving pieces is kept past a day from when it began", async () => {
+test("an upload still receiving pieces is kept past a day from when it began", async () => {
   const id = await staging.begin("slow.bin", META);
   const first = await staging.part(id, "slow.bin", 1, piece("day one-"));
   clock += UPLOAD_LIFETIME_MS - 1000;

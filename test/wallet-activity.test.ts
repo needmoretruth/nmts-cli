@@ -123,7 +123,7 @@ test("--json says the same rows with base units as strings", async () => {
   });
 });
 
-test("⛔ a chain that did not answer is a refusal with a cause, never an empty list", async () => {
+test("a chain that did not answer is a refusal with a cause, never an empty list", async () => {
   await withAccount("wallet-activity-down", async () => {
     const out = collect();
     const failure = await walletActivity({
@@ -144,7 +144,7 @@ test("⛔ a chain that did not answer is a refusal with a cause, never an empty 
   });
 });
 
-test("⛔ a history read only to the node's window never says the wallet has no transaction", async () => {
+test("a history read only to the node's window never says the wallet has no transaction", async () => {
   await withAccount("wallet-activity-partial", async (code) => {
     const me = await walletAddress(code);
     const empty = collect();

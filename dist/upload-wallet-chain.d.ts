@@ -6,7 +6,7 @@ import type { Certificate } from "./upload-wire.ts";
 /**
  * The most this tool will pay an upload relay as a tip, in MIST, per network.
  *
- * ⚠ A SECOND COPY of the browser's `RELAY_TIP_MAX_MIST`, for the same reason `WAL_COIN_TYPES` is:
+ * A second copy of the browser's `RELAY_TIP_MAX_MIST`, for the same reason `WAL_COIN_TYPES` is:
  *   this package imports nothing from that tree. It is a CEILING, not the charge — the relay's own
  *   tip configuration sets the amount, which the review prints — and a relay asking for more than
  *   this is refused by the SDK before anything is signed.
@@ -25,10 +25,10 @@ export declare function payingClient(network: Network, relayUrl: string): Paying
 /**
  * The register transaction of ONE part — the tip, then either a purchase or a held resource.
  *
- * ⛔ SENDER FIRST. `coinWithBalance` and the SDK's own coin selection pick WAL and SUI from the
+ * Sender first. `coinWithBalance` and the SDK's own coin selection pick WAL and SUI from the
  *    sender's address when the fragments resolve; without it the build fails late.
  *
- * ⛔ EVERY PRICE IS READ HERE, ON FRESH STATE — the held resource's write cost included. It used to
+ * Every price is read here, on fresh state — the held resource's write cost included. It used to
  *    arrive from the review's quote, and the register transaction pays EXACTLY what it is given:
  *    a price vote landing between the review and the signature (a long seal, a resumed upload) made
  *    the chain abort the registration in `destroy_zero` or `split` instead of charging the new price.
@@ -45,7 +45,7 @@ export declare function certifyTransaction(client: PayingClient, input: {
 /**
  * The blob object a register transaction created, and when its storage ends.
  *
- * ⛔ THE OBJECT IS FOUND BY ITS TYPE, not by position: the transaction also creates the leftover
+ * The object is found by its type, not by position: the transaction also creates the leftover
  *    resource on a cut, and on a purchase the storage object is created and consumed inside it.
  */
 export declare function createdBlob(client: PayingClient, created: Executed["created"]): Promise<{

@@ -1,18 +1,18 @@
 // `nmts mkdir`, `nmts mv` and `nmts rename` — the three edits that touch no bytes.
 //
-// ⛔ WHAT THEY DO IS IN `drive-edit.ts`; WHAT IS HERE IS THE TERMINAL. The list editing moved out
+// What they do is in `drive-edit.ts`; what is here is the terminal. The list editing moved out
 //    the day the SDK needed the same three verbs without one — one implementation, two callers, so
 //    "what does moving onto a taken name do" is answered in a single place.
 //
-// ⛔ NONE OF THESE ASKS THE SERVER TO CHANGE ANYTHING BUT THE SEALED LIST. A folder has no server
+// None of these asks the server to change anything but the sealed list. A folder has no server
 //    row at all, and a name and a parent live only inside the list — the server holds an id, a
 //    size and a time, and was deliberately never given a place to put a name
 //    (`PATCH /v1/items/{id}` was removed from the API for exactly that reason).
-//    ⚠ They are not offline and they are not unobserved: each one reads the list and writes it
+//    They are not offline and they are not unobserved: each one reads the list and writes it
 //      back, so the server sees a manifest write of a known size at a known moment. The sentence
 //      that used to sit here said "invisible to us", which was never true (2026-08-23).
 //
-// ⛔ AND NONE OF THEM STOPS TO ASK. Renaming, moving and making a folder are reversible and cost
+// And none of them stops to ask. Renaming, moving and making a folder are reversible and cost
 //    nothing, which is the whole test for whether this tool interrupts somebody. It does not.
 import { makeFolder, moveEntries, renameEntry, requireNewName } from "../drive-edit.js";
 import { normalisePath } from "../drive-paths.js";
@@ -22,7 +22,7 @@ const say_ = (line) => void process.stdout.write(`${line}\n`);
 /**
  * Make a folder, and any folder above it that is missing.
  *
- * ⚠ MISSING PARENTS ARE CREATED, and that is a decision rather than a convenience — the reason is
+ * Missing parents are created, and that is a decision rather than a convenience — the reason is
  *   beside the code that does it, in `drive-edit.ts`. Every folder made is named in the output, so
  *   it is never a surprise.
  */
@@ -38,7 +38,7 @@ export async function mkdir(path, options = {}) {
         say(JSON.stringify({ path: wanted, id: parentId, made }));
         return 0;
     }
-    // ⛔ THE FOLDERS ARE NAMED, NOT COUNTED. "including 2 folder(s) above it" cannot disagree with
+    // The folders are named, not counted. "including 2 folder(s) above it" cannot disagree with
     //    what was written, so it could never have caught a helper quietly renaming one.
     if (made.length === 0)
         say(`"${wanted}" is already there. Nothing was made.`);
@@ -50,7 +50,7 @@ export async function mkdir(path, options = {}) {
  * Move things into a folder. Every operand but the last is something to move; the last is where
  * they go, and an empty one means the top of the drive.
  *
- * ⛔ ONE WRITE FOR THE WHOLE RUN, however many things are named, and every guard is re-decided
+ * One write for the whole run, however many things are named, and every guard is re-decided
  *    inside the attempt. Both reasons are in `drive-edit.ts`, beside the loop that keeps them.
  */
 export async function mv(operands, options = {}) {
@@ -79,7 +79,7 @@ export async function mv(operands, options = {}) {
         }));
         return 0;
     }
-    // ⛔ THE THINGS ARE NAMED, NOT COUNTED. "2 things moved" cannot disagree with what was written,
+    // The things are named, not counted. "2 things moved" cannot disagree with what was written,
     //    so it could never catch a run that moved something the caller did not name.
     const names = outcome.moved.map((m) => `"${m.name}"`).join(", ");
     say(outcome.moved.length > 0
@@ -102,7 +102,7 @@ export async function rename(path, name, options = {}) {
             nextStep: `For example: nmts rename notes.txt "meeting notes.txt"`,
         });
     }
-    // ⛔ ASKED HERE AS WELL AS INSIDE, AND IT IS THE SAME FUNCTION RATHER THAN A SECOND COPY. A name
+    // Asked here as well as inside, and it is the same function rather than a second copy. A name
     //    with a `/` in it is wrong about the ARGUMENT, so it is refused before a session is opened —
     //    otherwise a machine with no API key would be told about the key instead of about the name
     //    that was typed.

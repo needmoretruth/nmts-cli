@@ -1,6 +1,6 @@
 // What an NMTS key's wallet is, and what a balance is allowed to claim.
 //
-// ⛔ THE ENGINE IS NOT MOCKED. The point of the derivation tests is that the SAME WebAssembly the
+// The engine is not mocked. The point of the derivation tests is that the SAME WebAssembly the
 //    browser runs produces the same address here; a fake would prove only that this file agrees
 //    with itself. What IS supplied is the chain, because the questions worth asking about balances
 //    are the ones a healthy chain never answers: a coin type that does not exist, a node that
@@ -27,13 +27,13 @@ import { generateCode } from "./helpers.ts";
 /**
  * Fixed seeds and the addresses they must produce.
  *
- * ⛔ NOT THIS PACKAGE'S OWN OUTPUT. The same three pairs are what the standalone NMTS recovery
+ * Not this package's own output. The same three pairs are what the standalone NMTS recovery
  *    tool holds ITS address computation to, and that program shares no code with this one — it
  *    builds an address from scratch in Rust, with no Sui library anywhere in it. So a change here
  *    that quietly altered what an address is has to disagree with an implementation that could not
  *    have been changed at the same time.
  *
- * ⚠ The seeds are constants and hold nothing: an all-zero seed and an all-ones seed are not keys
+ * The seeds are constants and hold nothing: an all-zero seed and an all-ones seed are not keys
  *   anybody derives, and no account produces them.
  */
 const SEED_VECTORS: readonly (readonly [string, string])[] = [
@@ -59,13 +59,13 @@ function bytesOf(hex: string): Uint8Array {
 
 // ── the address ───────────────────────────────────────────────────────────────────────────────
 
-test("⛔ a seed produces the address another implementation of this derivation produces", () => {
+test("a seed produces the address another implementation of this derivation produces", () => {
   for (const [hex, address] of SEED_VECTORS) {
     assert.equal(addressFromSeed(bytesOf(hex)), address, `seed ${hex}`);
   }
 });
 
-test("⛔ the address is the one the browser derives — same offsets, same index, same key type", async () => {
+test("the address is the one the browser derives — same offsets, same index, same key type", async () => {
   // The browser's steps, written out with the numbers rather than with this package's own table,
   // so that moving the wallet root or reaching for another wallet has to disagree with them:
   // bytes [176,208) of the derivation are the wallet root, the NMTS key wallet is index 0, and the
@@ -102,7 +102,7 @@ test("a malformed code is refused, and the refusal never repeats it back", async
   assert.ok(!String(failure).includes(bogus), "the refusal carried the input");
 });
 
-test("⛔ the wallet root and the seed are wiped before the address is handed back", async () => {
+test("the wallet root and the seed are wiped before the address is handed back", async () => {
   const glue = await loadCrypto();
   const derived = glue.kdf_derive(glue.account_code_parse(await generateCode()));
   // The REAL engine function, wrapped rather than replaced: what is watched is which buffers it
@@ -125,7 +125,7 @@ test("⛔ the wallet root and the seed are wiped before the address is handed ba
   assert.ok(root !== null && seed !== null, "the engine was never asked for a wallet seed");
   assert.ok(root.every((b) => b === 0), "the wallet root was left in memory");
   assert.ok(seed.every((b) => b === 0), "the wallet seed was left in memory");
-  // ⛔ AND THE CALLER'S BUFFER IS LEFT ALONE. It holds every key in the account and it is the
+  // And the caller's Buffer is left alone. It holds every key in the account and it is the
   //    caller's to wipe; a helper that cleared it would break the caller that still needs it.
   assert.ok(derived.some((b) => b !== 0), "it wiped a buffer that was not its own");
   derived.fill(0);
@@ -170,7 +170,7 @@ test("both balances come back as the numbers the chain gave", async () => {
   assert.deepEqual(balances.wal, { read: true, baseUnits: 42n });
 });
 
-test("⛔ one coin failing does not silence the other", async () => {
+test("one coin failing does not silence the other", async () => {
   const reader: ChainReader = {
     async totalOf(coinType: string): Promise<bigint> {
       if (coinType === SUI_COIN_TYPE) throw new Error("the node timed out");
@@ -186,7 +186,7 @@ test("⛔ one coin failing does not silence the other", async () => {
   assert.deepEqual(balances.wal, { read: true, baseUnits: 7n });
 });
 
-test("⛔ a zero for a coin type this chain has never heard of is NOT reported as a zero", async () => {
+test("a zero for a coin type this chain has never heard of is NOT reported as a zero", async () => {
   // Measured behaviour, and the reason this check exists: asking a Sui node for a coin type that
   // does not exist answers a balance of 0, exactly like an empty wallet does.
   const balances = await readBalances(answering({ [SUI_COIN_TYPE]: 0n, [WAL]: 0n }, [SUI_COIN_TYPE]), WAL);
@@ -201,7 +201,7 @@ test("a zero the chain vouches for is a zero", async () => {
   assert.deepEqual(balances.wal, { read: true, baseUnits: 0n });
 });
 
-test("⛔ a zero whose check could not be made is not a confirmed zero either", async () => {
+test("a zero whose check could not be made is not a confirmed zero either", async () => {
   const reader: ChainReader = {
     async totalOf(): Promise<bigint> {
       return 0n;
@@ -233,7 +233,7 @@ test("a balance that is not zero is its own proof, and costs no second question"
 
 // ── the number a person reads ─────────────────────────────────────────────────────────────────
 
-test("⛔ an amount is exact — dust never reads as zero and big totals keep every digit", () => {
+test("an amount is exact — dust never reads as zero and big totals keep every digit", () => {
   assert.equal(coinAmount(0n), "0");
   assert.equal(coinAmount(1n), "0.000000001");
   assert.equal(coinAmount(1_000_000_000n), "1");

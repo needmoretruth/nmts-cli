@@ -1,16 +1,16 @@
 // `nmts wallet storage split|merge|transfer` — reshaping the storage resources the wallet holds,
-// and handing one over. ⛔ EACH SIGNS. What the contract allows, what a change would leave behind,
+// and handing one over. Each signs. What the contract allows, what a change would leave behind,
 // the dry run that prices it and the signature are `storage-control.ts`, which the SDK calls as
 // well; this file is the terminal over it: the words typed, the review read, and `--yes`.
 //
-// ⛔ THE ORDER IS THE SAFETY, and it is kept over there: ① the resources are READ from the chain and
+// The order is the safety, and it is kept over there: ① the resources are READ from the chain and
 //    the named ones must be this wallet's ② the rules judge the request and say why not ③ the exact
 //    transaction is dry-run for its fee, and a refusal there ends the run ④ the review ⑤ without
 //    `--yes` that is the end ⑥ the wallet unlock is held against the fee — scope `storage` for
 //    cutting and joining, scope `all` for handing over ⑦ only then the signature. Steps ⑤ and ⑥ are
 //    this file's, handed in as the gate.
 //
-// ⛔ HANDING OVER MOVES NO FILE. The owner's sentence for the browser holds here: what goes is size
+// Handing over moves no file. The owner's sentence for the browser holds here: what goes is size
 //    and remaining time; a file's bytes are sealed with keys the NMTS key derives and stay
 //    unreadable to whoever receives the resource. It cannot be undone and NMTS cannot recall it.
 import { requireAccountCode } from "../code-access.js";
@@ -28,7 +28,7 @@ import { formatBytes } from "./wallet-storage.js";
 export async function walletStorageOps(op, rest, options = {}) {
     const say = options.write ?? ((line) => process.stdout.write(`${line}\n`));
     const resolved = await requireAccountCode();
-    // ⛔ WHICH WALLET, FIRST — the resources are read from this address, the review names it, and the
+    // Which wallet, first — the resources are read from this address, the review names it, and the
     //    same wallet signs; a resource is reshaped by the wallet that holds it and by no other.
     const wallet = await payingWalletIndex(options);
     const address = await walletAddress(resolved.code, wallet);
@@ -37,14 +37,14 @@ export async function walletStorageOps(op, rest, options = {}) {
     const network = resolveNetwork(server, options.network ?? stored?.network);
     // What was typed, as values. Everything past this is judged against the chain's own answer.
     const { ask, command } = asked(op, rest, options);
-    // ⛔ WITHOUT `--yes` THE RUN STOPS AT THE REVIEW, exactly as `--dry-run` does — the two differ
+    // Without `--yes` the run stops at the review, exactly as `--dry-run` does — the two differ
     //    only in what is said afterwards and in the exit code, which is this file's business.
     const stopAtReview = options.dryRun === true || options.yes !== true;
     const outcome = await reshapeStorage({ network, code: resolved.code, wallet, address }, ask, {
         reads: options.storageReads,
         sign: options.signStorage,
         dryRun: stopAtReview,
-        // ⚠ THE SENTENCES A PERSON READS ARE THIS FILE'S. The library judges; what a refusal calls
+        // The sentences a person reads are this file's. The library judges; what a refusal calls
         //   the thing that was wrong — a flag, another command — belongs where somebody typed it.
         hints: {
             cannotRead: "Nothing was signed.",
@@ -57,7 +57,7 @@ export async function walletStorageOps(op, rest, options = {}) {
             if (!options.json)
                 describe(say, review, wallet);
         },
-        // ⑥ The unlock, held against the fee this review measured. ⛔ Throwing here signs nothing.
+        // ⑥ The unlock, held against the fee this review measured. Throwing here signs nothing.
         agree: (review) => {
             requireWalletGrant(review.plan.action, spendOf(review), new Date(options.now ?? Date.now()));
         },

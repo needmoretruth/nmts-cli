@@ -13,7 +13,7 @@ export interface McpOptions {
 /**
  * Every schema this program actually serves, for the gate that checks they can be enforced.
  *
- * ⛔ IT BUILDS THE REAL TABLE rather than restating it. A hand-kept list of tool names in a test is
+ * It builds the real table rather than restating it. A hand-kept list of tool names in a test is
  *    a list that goes stale the day somebody adds a tool, and the failure is a tool nobody checks.
  *    The context here is a placeholder — no tool reads it while its schema is being looked at.
  */

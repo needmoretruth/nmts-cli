@@ -1,7 +1,7 @@
 // `nmts link make` → `list` → `open` → `revoke`, against a local server that plays both the NMTS API
 // and a Walrus aggregator. No fetch mocking: the wire and the crypto are what is tested.
 //
-// ⛔ THE PROPERTIES WORTH THE HARNESS: the secret is in the printed link and in no request; `open`
+// The properties worth the harness: the secret is in the printed link and in no request; `open`
 //    runs with no NMTS key and no API key and asks the server for the token only; a link that hides
 //    the name still brings the file back at its real length (the sealed document keeps the size);
 //    and once the link is cut, `open` is refused.
@@ -18,6 +18,7 @@ import { NmtsError } from "../src/errors.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, sealFile, sealFileList } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const ITEM_ID = "3f2b1a90-0000-4000-8000-000000000002";
 const TOKEN = "AbCdEfGhIjKlMnOpQrStUv";
@@ -83,7 +84,7 @@ const server: Server = createServer((req, res) => {
     send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
   });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;

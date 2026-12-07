@@ -1,16 +1,16 @@
 // The one test both hosts sit: what "keeping state" has to mean, whoever is keeping it.
 //
-// ⛔ ONE FUNCTION, RUN FROM TWO TEST FILES. `test/host-node.test.ts` runs it over the Node host and
+// One function, run from two test files. `test/host-node.test.ts` runs it over the Node host and
 //    the SDK's `test/host-browser.test.ts` runs it over the browser one. Two tests written
 //    separately would drift, and the way that drift shows up is a half-finished upload that
 //    resumes on a laptop and starts again in a browser — the same account, the same file, two
 //    answers.
 //
-// ⛔ IT REPORTS EVERY VIOLATION RATHER THAN THROWING AT THE FIRST. A host that is wrong is usually
+// It reports every violation rather than throwing at the first. A host that is wrong is usually
 //    wrong about one thing; a list says which, and a caller that wanted an assertion gets one by
 //    asserting the list is empty.
 //
-// ⚠ IT WRITES. The keys all sit under `contract/`, which nothing else uses, and each one is
+// It writes. The keys all sit under `contract/`, which nothing else uses, and each one is
 //   removed before the function returns — including when a check above it failed.
 /** Where this check keeps its scratch. Nothing else in the package writes under it. */
 const AREA = "contract";
@@ -49,7 +49,7 @@ export async function hostContract(host) {
         await state.write(one, first);
         if (!same(await state.read(one), first))
             say("read() did not hand back the bytes write() was given");
-        // ⛔ THE SECOND WRITE REPLACES. A store that appended, or that kept the first value, would make
+        // The second write replaces. A store that appended, or that kept the first value, would make
         //    every record in the package grow a second version nobody reads.
         const second = sample(96, 2);
         await state.write(one, second);
@@ -70,7 +70,7 @@ export async function hostContract(host) {
             say("remove() left the key in keys()");
         // Removing what is not there is how every caller here clears a record it may never have made.
         await state.remove(one);
-        // ⛔ ONE MEBIBYTE, BECAUSE THAT IS WHAT AN UPLOAD KEEPS. A reservation holds a sealed part, and
+        // One mebibyte, because that is what an upload keeps. A reservation holds a sealed part, and
         //    a store that quietly truncated or refused at some smaller size would lose exactly the
         //    records that let a large upload resume — and nothing else would notice.
         const large = sample(1024 * 1024, 4);

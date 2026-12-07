@@ -1,12 +1,12 @@
 // The gateway itself: an S3 request in, this account's drive out.
 //
-// ⛔ LOOPBACK ONLY, AND NO OPTION TO CHANGE IT. The machine running this already holds the NMTS
+// Loopback only, and no Option to change it. The machine running this already holds the NMTS
 //    key, and one signature is all that stands between a request and every file in the account.
 //    Bound to an address other people can reach, that one signature becomes the whole lock on the
 //    account -- and the key it checks was printed on somebody's terminal. This is the same call the
 //    rest of the system made on 2026-08-20 when every container port was pulled back to loopback.
 //
-// ⚠ WHICH OPERATION A REQUEST IS, IS DECIDED IN `routes.ts`, and each operation is answered in the
+// Which operation a request is, is decided in `routes.ts`, and each operation is answered in the
 //   file it names (`object-read.ts`, `object-write.ts`, `multipart.ts`); what a caller has to hand
 //   this is in `contract.ts`. What is here is the socket and the pair: the two things that decide
 //   who can reach the drive at all.
@@ -25,7 +25,7 @@ export const BIND_ADDRESS = "127.0.0.1";
 /**
  * How a Node server in front of this gateway is made -- `createServer(GATEWAY_SERVER_OPTIONS, …)`.
  *
- * ⛔ NO LIMIT ON THE WHOLE REQUEST. Node's default gives a request five minutes from its first byte
+ * No limit on the whole request. Node's default gives a request five minutes from its first byte
  *    to its last, and then cuts it: an upload of a few gigabytes over an ordinary line takes longer
  *    than that, and was cut part way every time. What stops a client that holds a connection open
  *    for nothing is the limit on headers, kept here as Node's default because setting the other to
@@ -35,7 +35,7 @@ export const GATEWAY_SERVER_OPTIONS = { requestTimeout: 0, headersTimeout: 60_00
 /**
  * How long a request body may go without a byte arriving before the connection is closed.
  *
- * ⚠ ONLY WHILE THE BODY IS ARRIVING. Once its last byte is in, what follows -- a file being sealed
+ * Only while the body is arriving. Once its last byte is in, what follows -- a file being sealed
  *   and sent to the storage network, which can take minutes -- is this side's work, and the
  *   connection is not the client's to lose for it. Time the body spends waiting on this side (a
  *   disk that is slow to take it) is not counted either.
@@ -68,7 +68,7 @@ function declaresBody(req) {
 /**
  * Close the connection when the request's body stops arriving for `idleMs`, until its last byte is in.
  *
- * ⚠ IT WATCHES THE SOCKET'S COUNT OF BYTES, NOT THE BODY'S EVENTS. Listening for the body's data
+ * It watches the socket's count of bytes, not the body's events. Listening for the body's data
  *   would start it flowing before whoever reads it is ready. While the body waits on this side --
  *   as many bytes buffered as the stream holds -- the quiet is this side's, and is not counted.
  */
@@ -98,7 +98,7 @@ export function watchBodyIdle(req, idleMs = BODY_IDLE_MS) {
     req.once("close", () => clearInterval(tick));
 }
 /**
- * ⛔ TWO PAIRS WITH ONE ID ARE REFUSED BEFORE ANYTHING IS ANSWERED. Which secret, and which bucket
+ * Two pairs with one ID are refused before anything is answered. Which secret, and which bucket
  *    restriction, a request is held to would otherwise be decided by the order of a list. The check
  *    at request time (`sigv4.ts`) answers neither pair for a list changed after this.
  */
@@ -117,7 +117,7 @@ function refuseDuplicatePairs(credentials) {
 /**
  * The gateway as a handler, which is the form that listens to nothing.
  *
- * ⛔ SEPARATE FROM `createGateway` BECAUSE WHO LISTENS IS NOT THIS FILE'S DECISION. The
+ * Separate from `createGateway` because who listens is not this file's decision. The
  *    command-line tool binds loopback and says why at the top of this file; a business mounting
  *    this behind its own TLS has already made that decision, and a library that opened a socket of
  *    its own would be making it again, differently. What it should make that socket with is
@@ -128,7 +128,7 @@ export function gatewayHandler(options) {
     const log = options.log;
     return (req, res) => {
         watchBodyIdle(req);
-        // ⛔ THE LOG HEARS WHY, THE CLIENT DOES NOT. A failure's own words -- a local path, a database's
+        // The log hears why, the client does not. A failure's own words -- a local path, a database's
         //    error, NMTS's refusal -- are answered with a fixed sentence (`answer.ts`), and the line
         //    `routes.ts` writes when the response closes carries them instead, with the path taken out.
         const told = log === undefined ? options : { ...options, log: (line) => log(withReason(line, res)) };
@@ -143,7 +143,7 @@ export function gatewayHandler(options) {
  * What the request's line and headers alone say it will be refused with, or null when nothing
  * known before its body stands in its way: the signature, and whether the pair may touch the bucket.
  *
- * ⛔ ASKED BEFORE `100 Continue`, SO A REFUSED UPLOAD NEVER SENDS ITS BODY. A client that sends
+ * Asked before `100 Continue`, so a refused upload never sends its body. A client that sends
  *    `Expect: 100-continue` waits for that line before sending gigabytes; Node sends it by itself
  *    unless a server asks first, and then a request whose signature does not hold uploaded its whole
  *    body to be refused at the end. A server that handles `Expect` itself calls this first.

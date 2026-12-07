@@ -6,7 +6,7 @@ export declare const API_KEY_ENV_VAR = "NMTS_API_KEY";
 /**
  * Opens a passphrase-locked stored code without a terminal.
  *
- * ⚠ A passphrase in an environment variable protects the FILE, not this run: anything that can
+ * A passphrase in an environment variable protects the FILE, not this run: anything that can
  *   read this variable can read the code the moment the tool decodes it. What it still buys is
  *   real — a copied home directory, a backup, an image layer and a stolen disk all yield nothing
  *   — and it is the only shape that works where no person is present to type.
@@ -15,7 +15,7 @@ export declare const PASSPHRASE_ENV_VAR = "NMTS_PASSPHRASE";
 /**
  * Names a FILE holding the NMTS key, rather than holding it directly.
  *
- * ⛔ THE ONLY SAFE WAY TO GIVE A CONTAINER A SECRET. See `readSecretFile`.
+ * The only safe way to give a container a secret. See `readSecretFile`.
  */
 export declare const CODE_FILE_ENV_VAR = "NMTS_ACCOUNT_CODE_FILE";
 /** Names a file holding the API key. Same reason. */
@@ -25,7 +25,7 @@ export type CredentialSource = "env" | "secret-file" | "file" | "file-locked";
 /**
  * An NMTS key that has been FOUND but not necessarily opened.
  *
- * ⛔ THE TWO CASES ARE SEPARATE TYPES so that no caller can read `.code` off a locked one. A
+ * The two cases are separate types so that no caller can read `.code` off a locked one. A
  *    single shape with a nullable field would compile everywhere and be wrong in exactly one
  *    place — the command that forgot to unlock and treated "no code" as "not signed in".
  */
@@ -42,7 +42,7 @@ export declare function credentialsPath(): string;
 /**
  * What is kept on disk. `apiKey` is absent until API keys exist and one has been supplied.
  *
- * ⛔ EXACTLY ONE OF `accountCode` AND `lockedCode`, and `isCredentials` enforces it. A file with
+ * Exactly one of `accountCode` and `lockedCode`, and `isCredentials` enforces it. A file with
  *    both would leave a reader to choose, and the wrong choice is the plain copy of a code
  *    somebody asked to have locked.
  */
@@ -50,7 +50,7 @@ export interface Credentials {
     /**
      * The NMTS key in the clear.
      *
-     * ⛔ ONLY WHEN THE PERSON CHOSE IT (`login --plain`, behind the `unsafe-code-storage` consent).
+     * Only when the person chose it (`login --plain`, behind the `unsafe-code-storage` consent).
      *    The default writes `lockedCode` instead.
      */
     accountCode?: string;
@@ -63,7 +63,7 @@ export interface Credentials {
     /**
      * Which storage network that server uses.
      *
-     * ⛔ Stored rather than inferred each run: the network decides WHERE the files are, and a later
+     * Stored rather than inferred each run: the network decides WHERE the files are, and a later
      *    run that guessed differently from the run that uploaded would look in the wrong place and
      *    report an empty account.
      */
@@ -74,7 +74,7 @@ export declare function modesAreEnforced(): boolean;
 /**
  * Can this machine actually keep a file private, where the NMTS key would go?
  *
- * ⛔ IT MEASURES RATHER THAN ASSUMES. "Not Windows" is not the same question: a container with a
+ * It measures rather than assumes. "Not Windows" is not the same question: a container with a
  *    bind mount from a Windows host, a network drive, an exFAT stick and several FUSE filesystems
  *    all accept `chmod` and then ignore it. The mode comes back as whatever the filesystem felt
  *    like, and the tool would have written the NMTS key into a file anybody can read while
@@ -104,7 +104,7 @@ export declare class CredentialsTooOpenError extends Error {
 /**
  * Read credentials from disk, refusing a file other users can read.
  *
- * ⛔ The refusal is the point. A credentials file that went world-readable — copied with `cp -r`,
+ * The refusal is the point. A credentials file that went world-readable — copied with `cp -r`,
  *    restored from an archive, written by an older version — is a leak that nothing else in the
  *    system would ever mention. Reading it anyway and carrying on is how that stays quiet.
  */
@@ -119,7 +119,7 @@ export declare function resolveAccountCode(): ResolvedCode | null;
 /**
  * Read a secret out of the file an environment variable NAMES.
  *
- * ⛔ THIS IS HOW A SECRET GETS INTO A CONTAINER. An environment variable holding the value itself
+ * This is how a secret gets into a container. An environment variable holding the value itself
  *    is readable by anybody who can inspect the container — `docker inspect` prints the whole
  *    environment, and so does the API behind it. A variable holding a PATH gives that reader a
  *    filename and nothing else, while the value rides in on a `--secret` mount, a tmpfs, or a
@@ -133,7 +133,7 @@ export declare function readSecretFile(variable: string): string | null;
 /**
  * The API key this run should use, and where it came from.
  *
- * ⚠ SEPARATE FROM THE NMTS KEY ON PURPOSE, and the two can come from different places. The
+ * Separate from the NMTS key on purpose, and the two can come from different places. The
  *   code is what opens the files; the key is only what makes the server answer without a human
  *   check. Somebody may keep the code in the environment for one run while the key stays on the
  *   machine, or the other way round, and neither combination is unusual enough to refuse.

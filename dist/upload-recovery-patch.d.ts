@@ -40,10 +40,10 @@ export declare function rideRecoveryList(ctx: RideContext): RecoveryRide;
 /**
  * The ride for one wallet upload, planned for its one part: the ride, and the length to price.
  *
- * ⚠ THE PROOF IS `authSecret` — what every sign-in sends and the proof header carries. The caller
+ * The proof is `authSecret` — what every sign-in sends and the proof header carries. The caller
  *   already holds the code for the upload itself, so building it here asks nothing new of anybody.
  *
- * ⚠ THE FILE IS READ ONCE MORE, to find its records (a resume prices what the first run stored). A
+ * The file is read once more, to find its records (a resume prices what the first run stored). A
  *   ride is a file of one part under 64 MiB, so nothing larger is read twice.
  */
 export declare function planWalletRide(ctx: {

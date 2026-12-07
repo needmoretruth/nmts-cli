@@ -1,6 +1,6 @@
 // The two steps after the money has moved: get the bytes onto the network, and make the file real.
 //
-// ⛔ SPLIT OUT OF `upload.ts` SO THAT FILE STAYS READABLE IN ONE SITTING. It is the file that
+// Split out of `upload.ts` so that file stays readable in one sitting. It is the file that
 //    decides what gets bought; these are the steps it drives afterwards, and both of them run in a
 //    world where the account has ALREADY PAID. Every failure message below therefore has to say so
 //    — "try again" is honest advice before the reserve and misleading after it.
@@ -22,7 +22,7 @@ const STORAGE_KIND_QUILT_PATCH = 1;
 const NETWORK_WALRUS = 0;
 /** Only this account can read it. Sharing is a separate act, made in a browser. */
 const VISIBILITY_PERSONAL = 0;
-/** ITEM PARTS `owner_kind`: the person's own wallet paid. ⚠ The server decides this itself, from the absence of a reservation; the field is sent for wire compatibility, as the browser sends it. */
+/** ITEM PARTS `owner_kind`: the person's own wallet paid. The server decides this itself, from the absence of a reservation; the field is sent for wire compatibility, as the browser sends it. */
 const OWNER_USER_WALLET = 0;
 
 function why(error: unknown): string {
@@ -38,9 +38,9 @@ export async function pushPart(
     nonce: Uint8Array;
     registerTxDigest: string;
     blobObjectId: string;
-    /** ⛔ The bytes the reservation bought — from the record on a resume. Never re-sealed ones. */
+    /** The bytes the reservation bought — from the record on a resume. Never re-sealed ones. */
     sealed: Uint8Array;
-    /** ⛔ The relay the tip was paid to. From the record on a resume. */
+    /** The relay the tip was paid to. From the record on a resume. */
     relayUrl: string;
   },
 ): Promise<void> {
@@ -85,11 +85,11 @@ export async function pushPart(
 /**
  * Make the file real: one `POST /v1/items` naming EVERY part and the reservation that paid for it.
  *
- * ⛔ ONE CALL FOR THE WHOLE FILE. The server derives the item's size as the sum of the parts'
+ * One call for the whole file. The server derives the item's size as the sum of the parts'
  *    sealed lengths and refuses a set whose indices are not a contiguous 0..n — so a file cannot
  *    be committed a piece at a time, and a part left out is not a smaller file, it is a rejection.
  *
- * ⛔ EVERY FACT HERE COMES OFF A RECORD. The parts were read back from what was written down
+ * Every fact here comes off a record. The parts were read back from what was written down
  *    before each reservation; the key and the content hash come from whichever record the caller
  *    read them from. A resumed run that used its own freshly generated key would produce a file
  *    that is paid for, present, correctly named — and impossible to open.
@@ -104,17 +104,17 @@ export async function commitItem(
   // read the epoch clock: a number we do not have is not a number to invent.
   const expiryEpoch = input.currentEpoch === null ? 0 : input.currentEpoch + input.epochs;
   const found = await readItemRecord(fileKey);
-  // ⛔ ONLY THIS UPLOAD'S RECORD COUNTS. One carrying another run id was left by an earlier upload
+  // Only this upload's record counts. One carrying another run id was left by an earlier upload
   //    of the same bytes to the same place, and answering its item for the parts just bought would
   //    name the OLD file for them. A record an earlier version wrote carries none, and is this
   //    upload's by the only rule that version had.
   const previous = found !== null && (found.runId === undefined || found.runId === input.runId) ? found : null;
-  // ⛔ ALREADY COMMITTED IS NOT COMMITTED AGAIN. The record outlives the commit precisely so a run
+  // Already committed is not committed again. The record outlives the commit precisely so a run
   //    that died before writing the file list does not make a second file out of storage that is
   //    already named.
   if (previous?.itemId !== undefined) return previous.itemId;
   const attempt = previous?.attempt ?? 0;
-  // ⚠ A commit an earlier version attempted keeps the key it was attempted under, because the server
+  // A commit an earlier version attempted keeps the key it was attempted under, because the server
   //   may already hold its row; every other commit is this upload's.
   const runId = previous === null ? input.runId : previous.runId;
   const record = runId === undefined ? { attempt } : { attempt, runId };
@@ -142,7 +142,7 @@ export async function commitItem(
         "bytes. The retry is recognised and does not make a second file.",
     });
   }
-  // ⛔ Written down before returning: from here on the file EXISTS and is paid for, and the only
+  // Written down before returning: from here on the file EXISTS and is paid for, and the only
   //    thing still missing is the account's own list. Losing the record now would make it
   //    unreachable.
   await writeItemRecord(fileKey, { ...record, itemId: view.id });
@@ -152,7 +152,7 @@ export async function commitItem(
 /**
  * One part as `POST /v1/items` takes it.
  *
- * ⛔ WHO PAID IS SAID BY ONE FIELD AND NOTHING ELSE. A part the treasury paid for names its
+ * Who paid is said by one field and nothing else. A part the treasury paid for names its
  *    reservation and the server checks it; a part the person's wallet paid for names none, and
  *    carries instead what the recovery list needs — the blob object and the epoch the chain says
  *    the storage ends at — exactly as the browser's wallet-paid commit does.

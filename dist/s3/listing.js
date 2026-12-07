@@ -1,15 +1,15 @@
 // The drive as an S3 client sees it: one bucket, and a key for every live file.
 //
-// ⛔ THE MAPPING IS THE WHOLE DESIGN, so it is written down here rather than spread across the
+// The mapping is the whole design, so it is written down here rather than spread across the
 //    server. A key is the file's path with the leading slash removed -- `photos/a.jpg` -- because
 //    that is what every S3 tool will put back on the disk when it syncs. Nothing else in this
 //    account's shape is exposed: not item ids, not the trash, not the marks.
 //
-// ⛔ TRASHED FILES ARE NOT KEYS. Being in the trash is inherited from a folder, so filtering on the
+// Trashed files are not keys. Being in the trash is inherited from a folder, so filtering on the
 //    entry's own field alone would list files whose bytes the server already refuses -- an S3 client
 //    would see them, ask for them, and get a failure for every one.
 //
-// ⛔ A FOLDER IS A FOLDER MARKER: the key `photos/`, no bytes, and the tag of an empty object.
+// A folder is a folder marker: the key `photos/`, no bytes, and the tag of an empty object.
 //    That is how S3 itself holds an empty folder — the zero-byte object a console's "create folder"
 //    makes and every sync tool knows to skip — so a folder here lists, HEADs and GETs exactly like
 //    one there, and a zero-byte PUT of `photos/` is how a client makes one. Without it a folder
@@ -21,7 +21,7 @@ import { buildIndex, fullPathOf, isLive, KIND_FOLDER } from "../drive-paths.js";
  * The bucket `nmts s3` serves. Named for what it is, and not configurable: two names for one drive
  * is worse.
  *
- * ⚠ IT IS THIS COMMAND'S ANSWER, NOT THE SERVER'S RULE. The gateway takes a resolver, because a
+ * It is this command's answer, not the server's rule. The gateway takes a resolver, because a
  *   business running it in front of many of its users' accounts has one bucket per account; what
  *   `nmts s3` hands it is a resolver that knows this name and no other.
  */
@@ -31,13 +31,13 @@ export const MAX_KEYS_LIMIT = 1000;
 /**
  * An ETag that is stable for a file and changes when the file does.
  *
- * ⛔ IT IS A HASH OF WHAT CHANGES WHEN THE FILE DOES: the entry's id, its time and its size. A file
+ * It is a hash of what changes when the file does: the entry's id, its time and its size. A file
  *    replaced at the same key is a new entry; one edited in place has a new time. The tag used to
  *    be the id and the time laid side by side and cut to 32 characters, which for a long id cut the
  *    time off altogether — and a tag that does not change when the file does is how a sync tool
  *    decides there is nothing to fetch.
  *
- * ⛔ IT ENDS IN `-1` FOR A REASON. S3 clients treat an ETag that looks like a hex digest as the
+ * It ends in `-1` for a reason. S3 clients treat an ETag that looks like a hex digest as the
  *    MD5 of the object and check downloads against it; this drive has no MD5 of anything -- the
  *    bytes are encrypted before they leave the machine and the digest it does keep is a different
  *    function. The `-N` suffix is S3's own mark for "assembled from parts, not an MD5", and every
@@ -53,7 +53,7 @@ export const EMPTY_ETAG = `"d41d8cd98f00b204e9800998ecf8427e"`;
 /**
  * Two keys in the order S3 lists them, which is the order of their UTF-8 bytes.
  *
- * ⛔ NOT `<`. JavaScript compares UTF-16 code units, and those put a character above U+FFFF (most
+ * NOT `<`. JavaScript compares UTF-16 code units, and those put a character above U+FFFF (most
  *    emoji) BEFORE one in U+E000–U+FFFF, where UTF-8 puts it after. A client that pages through a
  *    listing resumes after the last key it saw, so a listing in the other order skips keys or
  *    repeats them.
@@ -77,7 +77,7 @@ export function isFolderKey(key) {
  * Every live file in the account, and every live folder as its marker, as keys, in the order S3
  * promises: ascending by key.
  *
- * ⚠ A MARKER'S ENTRY IS THE FOLDER'S, WITH AN EMPTY `dekWrapped`. A folder has no key to open, and
+ * A marker's entry is the folder's, with an empty `dekWrapped`. A folder has no key to open, and
  *   the reader refuses an entry with none; the empty string says "nothing to open", and the drive's
  *   own `fetch` answers a folder with no bytes before anything would try.
  */
@@ -159,11 +159,11 @@ export function listObjects(objects, folders, query) {
     const after = query.after;
     const started = after === null ? rows : rows.filter((r) => compareKeys(r.sort, after) > 0);
     const page = started.slice(0, maxKeys);
-    // ⚠ `max-keys=0` asks for nothing and is answered nothing, untruncated: S3's answer, and the only
+    // `max-keys=0` asks for nothing and is answered nothing, untruncated: S3's answer, and the only
     //   one a client can act on — "truncated" with no key to resume after has it ask again forever.
     const truncated = maxKeys > 0 && started.length > page.length;
     const last = page[page.length - 1];
-    // ⛔ Split in a loop rather than two filter-and-map passes: a `map` over a filtered array cannot
+    // Split in a loop rather than two filter-and-map passes: a `map` over a filtered array cannot
     //    convince the type checker that the field is there, and the usual way round that is to invent
     //    an empty row for a case that cannot happen — which is how an empty key reaches a client.
     const contents = [];

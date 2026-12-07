@@ -1,11 +1,11 @@
 // Sharing, between two actual accounts.
 //
-// ⛔ TWO ACCOUNTS, NOT ONE — but that still does not pin the derivation offsets, and saying it did
+// Two accounts, not one — but that still does not pin the derivation offsets, and saying it did
 //    would be the third version of the same mistake in one day. Both accounts read their secrets
 //    through the SAME table, so a table that is four bytes off makes two parties who are wrong in
 //    exactly the same way, and they agree perfectly. Measured: shifting the key-agreement seed and
 //    then the sender secret left all nine of these green.
-//    ▶ The offsets are held by `web/test/cli-kdf-offsets.test.ts`, against the browser's own table.
+//    The offsets are held by `web/test/cli-kdf-offsets.test.ts`, against the browser's own table.
 //      Any check that reads both sides from one table can only prove the table is used
 //      consistently — never that it is right.
 //
@@ -70,7 +70,7 @@ function rowFor(
   };
 }
 
-test("⛔ a file shared from one account opens in the other — key, name, size and sender", async () => {
+test("a file shared from one account opens in the other — key, name, size and sender", async () => {
   const crypt = await loadCrypto();
   const sender = await party();
   const recipient = await party();
@@ -92,7 +92,7 @@ test("⛔ a file shared from one account opens in the other — key, name, size 
   recipient.keys.wipe();
 });
 
-test("⛔ a third account cannot open a share it was not sent", async () => {
+test("a third account cannot open a share it was not sent", async () => {
   const crypt = await loadCrypto();
   const sender = await party();
   const recipient = await party();
@@ -108,7 +108,7 @@ test("⛔ a third account cannot open a share it was not sent", async () => {
   stranger.keys.wipe();
 });
 
-test("⛔ the sealed name is committed to — rewriting it closes the envelope", async () => {
+test("the sealed name is committed to — rewriting it closes the envelope", async () => {
   // This is the property that stops a server serving a file under a name nobody sealed: the name's
   // exact bytes are hashed into the key that wraps the file key.
   const crypt = await loadCrypto();
@@ -124,7 +124,7 @@ test("⛔ the sealed name is committed to — rewriting it closes the envelope",
   recipient.keys.wipe();
 });
 
-test("⛔ the file's id is committed to as well", async () => {
+test("the file's id is committed to as well", async () => {
   const crypt = await loadCrypto();
   const sender = await party();
   const recipient = await party();
@@ -146,7 +146,7 @@ test("a row that will not open is still listed, with a reason and no sender", as
     item_id: ITEM_ID,
     size: 100,
     created_at: "2026-08-24T00:00:00Z",
-    dek_share_ct: Buffer.from(new Uint8Array(1240)).toString("base64url"),
+    dek_share_ct: Buffer.from(new Uint8Array(1801)).toString("base64url"),
     name_share_ct: Buffer.from(new Uint8Array(200)).toString("base64url"),
     content_hash_share_ct: Buffer.from(new Uint8Array(104)).toString("base64url"),
   };
@@ -180,7 +180,7 @@ test("a file with no recorded hash is refused rather than shared unprovable", as
   recipient.keys.wipe();
 });
 
-test("⛔ an identity that does not fingerprint to the address asked for is refused", async () => {
+test("an identity that does not fingerprint to the address asked for is refused", async () => {
   const crypt = await loadCrypto();
   const sender = await party();
   const intended = await party();
@@ -230,7 +230,7 @@ test("a mistyped address is caught here, not by asking the server about it", asy
 });
 
 test("the name is sealed under sharing's own separator, not the account's", async () => {
-  // ⛔ A recipient holds the file key and nothing else, so the name has to travel under that key.
+  // A recipient holds the file key and nothing else, so the name has to travel under that key.
   //    Sealing it under the account's own separator would produce something only the SENDER could
   //    open, which is a share that hands over a file with no name.
   const crypt = await loadCrypto();

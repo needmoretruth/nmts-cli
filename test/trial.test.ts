@@ -1,7 +1,7 @@
 // `nmts trial` against a real local server — the two routes it reads and writes, and the
 // sentences it produces for each answer they can give.
 //
-// ⛔ WHAT IS BEING HELD HERE IS MOSTLY WORDING, and that is not a soft claim. This command's whole
+// What is being held here is mostly wording, and that is not a soft claim. This command's whole
 //    job is to state rules it does not own and to pass on refusals it cannot work around: a
 //    refusal explained as the wrong thing sends an agent to make another credential, which is the
 //    one action that can never help.
@@ -14,6 +14,7 @@ import { after, test } from "node:test";
 import { trial } from "../src/commands/trial.ts";
 import { API_KEY_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 
@@ -66,7 +67,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 base = `http://127.0.0.1:${address.port}`;
@@ -117,7 +118,7 @@ async function refusalFrom(action: string | undefined): Promise<NmtsError> {
   return failed;
 }
 
-test("⛔ reading the week states the rules and takes nothing", async () => {
+test("reading the week states the rules and takes nothing", async () => {
   await withSandbox("trial-read", async () => {
     const out = collect();
     assert.equal(await trial(undefined, { server: base, network: "testnet", write: out.write }), 0);
@@ -130,13 +131,13 @@ test("⛔ reading the week states the rules and takes nothing", async () => {
     // The meter, as two numbers the server owns.
     assert.match(said, /3 of 19/u);
     assert.match(said, /64 credits/u);
-    // ⛔ AND NOTHING WAS ASKED FOR. A read that applied would spend the account's one chance for
+    // And nothing was asked for. A read that applied would spend the account's one chance for
     //    the week on somebody who wanted to know how many places were left.
     assert.ok(!calls.some((c) => c.startsWith("POST")), `a read applied: ${calls.join(" · ")}`);
   });
 });
 
-test("⛔ with no live human check the caller is sent to `nmts verify`, and the trial is not read", async () => {
+test("with no live human check the caller is sent to `nmts verify`, and the trial is not read", async () => {
   await withSandbox("trial-unverified", async () => {
     verified = false;
     const failed = await refusalFrom(undefined);
@@ -146,7 +147,7 @@ test("⛔ with no live human check the caller is sent to `nmts verify`, and the 
   });
 });
 
-test("⛔ applying reports the grant, and asks once", async () => {
+test("applying reports the grant, and asks once", async () => {
   await withSandbox("trial-apply", async () => {
     const out = collect();
     assert.equal(await trial("apply", { server: base, network: "testnet", write: out.write }), 0);
@@ -155,11 +156,11 @@ test("⛔ applying reports the grant, and asks once", async () => {
   });
 });
 
-// ⛔⭐ THE APPLICATION CARRIES NO BROWSER-CHECK TOKEN, and it is granted anyway (decided
+// The application carries no browser-check token, and it is granted anyway (decided
 //    2026-09-06). Before it, the route asked every application for one and this tool could not
 //    produce it, so the whole command was unusable against the live service. What stands in for it
 //    is the account's four-week check, which `GET /v1/agent/verify` above already reported live.
-test("⛔ the application sends no browser-check token and is granted", async () => {
+test("the application sends no browser-check token and is granted", async () => {
   await withSandbox("trial-apply-no-token", async () => {
     const out = collect();
     assert.equal(await trial("apply", { server: base, network: "testnet", write: out.write }), 0);
@@ -168,7 +169,7 @@ test("⛔ the application sends no browser-check token and is granted", async ()
   });
 });
 
-test("⛔ an account that already has its place is told so, and does not apply again", async () => {
+test("an account that already has its place is told so, and does not apply again", async () => {
   await withSandbox("trial-already", async () => {
     week = { ...week, already: true };
     const out = collect();
@@ -179,12 +180,12 @@ test("⛔ an account that already has its place is told so, and does not apply a
   });
 });
 
-test("⛔ a server that still asks for a browser check sends the caller to `nmts verify`", async () => {
+test("a server that still asks for a browser check sends the caller to `nmts verify`", async () => {
   await withSandbox("trial-turnstile", async () => {
     refuseApplyWith = "TURNSTILE_FAILED";
     const failed = await refusalFrom("apply");
     const said = `${failed.message}\n${failed.nextStep}`;
-    // ⛔ THE ADVICE `api.ts` CARRIES FOR THIS CODE IS WRONG HERE — it says a machine credential
+    // The advice `api.ts` carries for this code is wrong here — it says a machine credential
     //    waives the check. What waives it on this route is the account's four-week check, so a
     //    caller that read the generic advice would make another key and be refused again.
     assert.ok(!/API key/iu.test(said), `it blamed the credential: ${said}`);
@@ -193,7 +194,7 @@ test("⛔ a server that still asks for a browser check sends the caller to `nmts
   });
 });
 
-test("⛔ a full week is passed on as a full week, with no retry suggested", async () => {
+test("a full week is passed on as a full week, with no retry suggested", async () => {
   await withSandbox("trial-full", async () => {
     refuseApplyWith = "TRIAL_FULL";
     const failed = await refusalFrom("apply");
@@ -203,7 +204,7 @@ test("⛔ a full week is passed on as a full week, with no retry suggested", asy
   });
 });
 
-test("⛔ a word this command does not know is refused rather than guessed at", async () => {
+test("a word this command does not know is refused rather than guessed at", async () => {
   await withSandbox("trial-unknown-word", async () => {
     const failed = await refusalFrom("claim");
     assert.equal(failed.exitCode, 2);

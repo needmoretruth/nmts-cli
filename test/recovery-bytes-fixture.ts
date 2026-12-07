@@ -1,12 +1,12 @@
 // One account, written out by `nmts recovery-list` with the clock and the engine's randomness held
 // still — so two builds of the command can be compared byte for byte.
 //
-// ⛔ WHY THE TWO ARE HELD. A recovery list carries the moment it was written and one sealed
+// Why the two are held. A recovery list carries the moment it was written and one sealed
 //    envelope, whose nonce is drawn from the engine's generator. Left alone, two runs of the SAME
 //    code never agree, so "identical file bytes" could not be asked at all. Holding both still is
 //    what turns "the command became a shell over the library and nothing changed" into a check.
 //
-// ⚠ THE RANDOMNESS IS HELD ONLY INSIDE `writeHeld`, and given back on the way out — a key or a
+// The randomness is held only inside `writeHeld`, and given back on the way out — a key or a
 //   nonce drawn from a counter anywhere else would be a defect, not a fixture.
 
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -56,7 +56,7 @@ export async function serveThreeFiles(fake: FakeRecovery, code: string): Promise
 /**
  * Run `body` with `Date.now()`/`new Date()` fixed and the engine's generator counting from zero.
  *
- * ⚠ THE ENGINE IS ALREADY LOADED BEFORE THIS RUNS (the fake seals the files with it), so what is
+ * The engine is already loaded before this runs (the fake seals the files with it), so what is
  *   swapped is the function it calls for bytes, not anything it caches.
  */
 export async function writeHeld<T>(body: () => Promise<T>): Promise<T> {

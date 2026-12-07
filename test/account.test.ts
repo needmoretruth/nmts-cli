@@ -1,6 +1,6 @@
 // The crypto chain, end to end, in Node: a code in, an identity out, with the real engine.
 //
-// ⛔ THE ENGINE IS NOT MOCKED. The point of these tests is that the SAME WebAssembly the browser
+// The engine is not mocked. The point of these tests is that the SAME WebAssembly the browser
 //    runs derives the same values here. A fake would prove only that this file agrees with itself.
 
 import { strict as assert } from "node:assert";
@@ -22,7 +22,7 @@ test("a generated code derives an account id and a public code", async () => {
   // 16 bytes as base64url is 22 characters with no padding.
   assert.match(identity.accountId, /^[A-Za-z0-9_-]{22}$/);
   // The public code is grouped Crockford Base32 with a trailing check symbol.
-  assert.match(identity.publicCode, /^[0-9A-Z]{9}-[0-9A-Z]{9}-[0-9A-Z]{8}[0-9A-Z*~$=U]$/);
+  assert.match(identity.publicCode, /^(?:[0-9A-Z]{6}-){8}[0-9A-Z]{4}[0-9A-Z*~$=U]$/);
 });
 
 test("the same code always derives the same identity — the derivation is not random", async () => {
@@ -39,7 +39,7 @@ test("two different codes derive different identities", async () => {
   assert.notEqual(a.publicCode, b.publicCode);
 });
 
-test("⛔ a one-character change is REFUSED — the check symbol is what makes a typo visible", async () => {
+test("a one-character change is REFUSED — the check symbol is what makes a typo visible", async () => {
   const code = await generateCode();
   // Flip the first data character to a different symbol in the same alphabet.
   const flipped = (code[0] === "0" ? "1" : "0") + code.slice(1);

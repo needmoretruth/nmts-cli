@@ -1,19 +1,19 @@
 // AWS Signature Version 4, the verifying half.
 //
-// ⛔ WHY A LOCAL SERVER CHECKS SIGNATURES AT ALL. This gateway listens on the loopback address of a
+// Why a local server checks signatures at all. This gateway listens on the loopback address of a
 //    machine that already holds an NMTS key, and a request that reaches it can upload, read and
 //    delete that account's files. "It is only local" is not an argument: every other program on the
 //    machine, and every page a browser on it loads, can also reach 127.0.0.1. The signature is the
 //    one thing that separates the tool the person started from everything else running as them.
 //
-// ⛔ TWO WAYS TO CARRY ONE SIGNATURE. An `Authorization` header, which is what every S3 client
+// Two ways to carry one signature. An `Authorization` header, which is what every S3 client
 //    sends, and a presigned URL (`X-Amz-Algorithm`, `X-Amz-Credential`, … in the query), which is
 //    what a client hands to somebody who has no key: a browser, `curl`, a download link. Both are
 //    checked by the same code against the same pairs with the same comparison; what differs is only
 //    where the parts are read from, and that a presigned URL carries its own lifetime. The query
 //    form is read in `sigv4-presigned.ts`; what both forms share is in `sigv4-canonical.ts`.
 //
-// ⛔ WHAT IS DELIBERATELY NOT HERE. The body is not read here. The signature covers a payload hash
+// What is deliberately not here. The body is not read here. The signature covers a payload hash
 //    the client DECLARES in `x-amz-content-sha256`, and whether the bytes that follow really hash to
 //    that value -- or, for a chunk-signed body, whether each chunk's signature holds -- can only be
 //    known once they have arrived. This module checks that the declared value is one S3 allows and
@@ -66,7 +66,7 @@ export interface GatewayCredential {
   /**
    * The only buckets this pair may touch. Absent means every bucket the gateway serves.
    *
-   * ⛔ IT IS WHAT KEEPS ONE CUSTOMER'S KEY OFF ANOTHER CUSTOMER'S BUCKET. A gateway in front of
+   * It is what keeps one customer's key off another customer's bucket. A gateway in front of
    *    many accounts hands each caller its own pair, and without this every pair would open every
    *    account the resolver knows.
    */
@@ -138,12 +138,12 @@ function present(request: IncomingRequest): Presented | Refusal {
   const presigned = isPresigned(parts);
   const header = headerValue(request.headers, "authorization");
 
-  // ⛔ ONE SIGNATURE PER REQUEST. With both, which one was checked would be a choice this code
+  // One signature per request. With both, which one was checked would be a choice this code
   //    made, and the other would be a signature nobody verified riding on a request that passed.
   if (presigned && header !== undefined) {
     return refuse("InvalidArgument", "a request is signed by an authorization header or by its query, not both");
   }
-  // ⛔ NO SESSION TOKENS, IN EITHER FORM. This gateway hands out plain pairs and nothing else, so a
+  // No session tokens, in either form. This gateway hands out plain pairs and nothing else, so a
   //    request signed with temporary credentials was not signed with one of them. The presigned
   //    form's query parameter is refused where that form is read.
   if (headerValue(request.headers, "x-amz-security-token") !== undefined) {
@@ -172,7 +172,7 @@ function isRefusal(value: Presented | Refusal): value is Refusal {
 /**
  * The check itself, once the parts have been found and the pair chosen.
  *
- * ⛔ A PRESIGNED URL LIVES FROM ITS DATE TO ITS DATE PLUS `X-Amz-Expires`, AND NO LONGER. The skew
+ * A presigned URL lives from its date to its date plus `X-Amz-Expires`, and no longer. The skew
  *    rule still guards its start -- a URL dated further ahead than the clock may drift is refused --
  *    but its end is the lifetime it names with no slack added: slack on an expiry is a link that
  *    still works after the person who made it was told it would not.
@@ -286,12 +286,12 @@ export function verifySignature(
 /**
  * Which of a gateway's pairs the request named, without telling the clock how many there are.
  *
- * ⛔ EVERY PAIR IS COMPARED AND THE LOOP DOES NOT STOP EARLY. An access key id is not a secret --
+ * Every pair is compared and the loop does not stop early. An access key id is not a secret --
  *    it travels in the header in the clear -- but a scan that returned at the first match would
  *    take a length of time that says WHERE in the list a key sits, and that is a fact about the
  *    gateway's customers rather than about the request.
  *
- * ⛔ TWO PAIRS WITH ONE ID ARE NOBODY'S. Which secret, and which bucket restriction, a request is
+ * Two pairs with one ID are nobody's. Which secret, and which bucket restriction, a request is
  *    held to would otherwise be whichever came later in the list -- a choice made by the order a
  *    business happened to build it in. `gatewayHandler` refuses such a list when the gateway is
  *    made; this answers `"ambiguous"` for a list changed after that.
@@ -316,7 +316,7 @@ function named(
 /**
  * The whole check, against every pair a gateway answers to: which one signed, and whether it did.
  *
- * ⚠ THE THREE REFUSALS ARE DIFFERENT ON PURPOSE. "No signature at all", "a key this gateway does
+ * The three refusals are different on purpose. "No signature at all", "a key this gateway does
  *   not have" and "a signature that does not hold" are three different things for whoever is
  *   reading a client's logs, and none of them says anything about what is in the drive.
  */

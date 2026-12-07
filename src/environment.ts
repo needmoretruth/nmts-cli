@@ -1,16 +1,16 @@
 // Working out where this tool is running, and what that means for the NMTS key.
 //
-// ⛔ IT IS FOR THE AGENT, AND THE AGENT IS FOR THE PERSON. A program driving this tool cannot see
+// It is for the agent, and the agent is for the person. A program driving this tool cannot see
 //    what a person can — whether it is inside a container, whether the home directory survives the
 //    next run, whether the code it was handed can be kept private here. Those are the facts that
 //    decide whether an upload is safe to start, and they are exactly the facts nobody thinks to
 //    mention. So they are measured and printed.
 //
-// ⛔ EVERY ANSWER IS MEASURED OR "UNKNOWN". There is no guessing here: not knowing is a fact worth
+// Every answer is measured or "unknown". There is no guessing here: not knowing is a fact worth
 //    reporting, and an invented one is worse than a missing one. The failure this avoids is the
 //    tool cheerfully saying "not a container" on a runtime it has never heard of.
 //
-// ⚠ NOTHING HERE IS A SECURITY BOUNDARY. Everything below is discoverable by anything running in
+// Nothing here is a security boundary. Everything below is discoverable by anything running in
 //   the same place; none of it protects anything. It exists so that what happens next is a
 //   decision rather than a surprise.
 
@@ -33,7 +33,7 @@ export interface Environment {
   /**
    * Is root here somebody else on the host?
    *
-   * ⚠ NOT THE SAME QUESTION AS `uid`. A rootless container is uid 0 inside and an ordinary user
+   * Not the same question as `uid`. A rootless container is uid 0 inside and an ordinary user
    *   outside; a rootful one is root in both places. `null` where it cannot be measured.
    */
   rootMapped: boolean | null;
@@ -50,7 +50,7 @@ export interface Environment {
   /**
    * Which agent hosts left a marker in this environment.
    *
-   * ⚠ EVERY ONE OF THESE IS AN ANCESTOR, NOT NECESSARILY THE PARENT — markers are inherited, so a
+   * Every one of these is an ancestor, not necessarily the parent — markers are inherited, so a
    *   tool started by an agent that was itself started by another agent sees both. The direct
    *   parent is only knowable over the protocol, and that lives in the MCP server, not here.
    *   Empty means no marker was found, which includes every host that clears the environment.
@@ -84,7 +84,7 @@ export function detectContainment(): Containment {
 /**
  * Is this process inside a USER NAMESPACE that maps root to somebody else?
  *
- * ⛔ THIS IS WHAT "ROOTLESS" ACTUALLY MEANS, and measuring the uid instead gets it backwards.
+ * This is what "rootless" actually means, and measuring the uid instead gets it backwards.
  *    A rootless Podman container runs as uid 0 INSIDE — so "am I root?" answers yes — while that
  *    0 maps to an ordinary user on the host, which is the whole point. `/run/.containerenv` was
  *    the obvious place to ask and it is EMPTY on the Podman measured here (2026-08-23), so the
@@ -153,7 +153,7 @@ export interface Advice {
 /**
  * What this environment means, in the terms somebody has to decide in.
  *
- * ⛔ WRITTEN FOR AN AGENT TO REPEAT TO A PERSON. Each line is a complete sentence about a fact
+ * Written for an agent to repeat to a person. Each line is a complete sentence about a fact
  *    that was measured here, so passing it along loses nothing. None of it is an instruction
  *    aimed past the reader.
  */
@@ -185,7 +185,7 @@ export function adviseFor(env: Environment, hasStoredCode: boolean): Advice[] {
         `environment is visible to anybody who can inspect it. Put the NMTS key in a file and name ` +
         `that file in NMTS_ACCOUNT_CODE_FILE, or pipe it in.`,
     });
-    // ⛔ TWO DIFFERENT FACTS, and conflating them is how "rootless" gets reported backwards. What
+    // Two different facts, and conflating them is how "rootless" gets reported backwards. What
     //    matters for the host is whether root HERE is root THERE; the uid inside is separate.
     if (env.rootMapped === true) {
       out.push({
@@ -244,7 +244,7 @@ export function adviseFor(env: Environment, hasStoredCode: boolean): Advice[] {
     });
   }
 
-  // ⛔ THE ONE THING THAT SURPRISES PEOPLE. Three of the five agents this tool knows clear the
+  // The one thing that surprises people. Three of the five agents this tool knows clear the
   //    environment before starting an MCP server and put back a fixed list of names — none of
   //    which is ours. So a person who exported the NMTS key, attached the tool, and watched
   //    it say "not found" did everything right; the value was dropped between the two. Saying so

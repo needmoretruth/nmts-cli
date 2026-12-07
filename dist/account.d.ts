@@ -10,7 +10,7 @@ export interface AccountIdentity {
  * Check that a string is a real NMTS key — or its 15-word recovery phrase — and return the key in
  * its display form, so what gets stored is the key whichever spelling was typed.
  *
- * ⛔ This is the engine's own parser, which verifies the trailing check symbol. A typo therefore
+ * This is the engine's own parser, which verifies the trailing check symbol. A typo therefore
  *    fails HERE, offline, instead of becoming a sign-in failure the person cannot tell apart from
  *    a wrong password, a network problem or a suspended account. The engine's own message is not
  *    repeated: it can contain the input.

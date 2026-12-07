@@ -1,17 +1,17 @@
 // `nmts deposit [<n>]` — how many credits this account sets aside on each credit-paid upload,
 // when the upload itself does not say.
 //
-// ⛔ IT IS A DEFAULT, NOT A CHARGE. Nothing here moves a credit: it records the number `nmts put`
+// It is a default, not a charge. Nothing here moves a credit: it records the number `nmts put`
 //    and `nmts push` will send with the next upload. What the deposit then does is pay the chain
 //    fee of a later operation on that file, measured rather than spent whole, with the remainder
 //    returned when the storage period ends.
 //
-// ⛔ IT LIVES IN THE SEALED FILE LIST, NOT ON THIS MACHINE — the same place, and for the same
+// It lives in the sealed file list, not on this machine — the same place, and for the same
 //    reasons, as `nmts padding`: the server must not learn it (a per-account default is a small
 //    fingerprint a server could keep), and it follows the ACCOUNT, so a phone and a laptop set the
 //    same amount aside. That is why reading it costs a list read and setting it costs a list write.
 //
-// ⚠ AND IT APPLIES TO WHAT IS UPLOADED NEXT. A deposit already set aside on a stored file is that
+// And it applies to what is uploaded next. A deposit already set aside on a stored file is that
 //   file's, and changing this number does not move it.
 
 import {
@@ -41,7 +41,7 @@ const WHAT_ZERO_COSTS =
 export async function deposit(wanted: string | undefined, options: DepositOptions = {}): Promise<number> {
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
 
-  // ⛔ BEFORE THE NETWORK. A number outside the range is a command line to fix, not a question to
+  // Before the network. A number outside the range is a command line to fix, not a question to
   //    ask the server, and clamping it would record an amount nobody typed.
   const asked = parseDepositArgument(wanted);
 
@@ -67,7 +67,7 @@ export async function deposit(wanted: string | undefined, options: DepositOption
     return 0;
   }
 
-  // ⛔ NO LIST, NO SETTING — the same refusal `padding` makes, for the same reason: the default
+  // No list, no setting — the same refusal `padding` makes, for the same reason: the default
   //    lives inside the sealed list, and writing an empty one just to hold a setting would make a
   //    first `ls` say "a list exists" about an account nothing was ever put in.
   const before = await readFileList(session.server, session.apiKey, session.code, session.accountId);

@@ -15,10 +15,10 @@ export declare function listParts(call: Call, staging: Staging | undefined, uplo
 /**
  * `ListMultipartUploads`: every upload begun here and not yet finished or aborted.
  *
- * ⚠ A READ-ONLY DRIVE HAS NONE, and says so with an empty list rather than a refusal: the question
+ * A read-only drive has none, and says so with an empty list rather than a refusal: the question
  *   has a true answer, and `rclone cleanup` asks it before deciding there is nothing to clean.
  *
- * ⛔ PAGED OVER ROWS, NOT UPLOADS. A common prefix is one row however many uploads it stands for,
+ * Paged over rows, not uploads. A common prefix is one row however many uploads it stands for,
  *    and the next page resumes after the last row answered — the prefix itself, when that is what
  *    it was, so none of the uploads it stood for come back on the next page as if new. And one
  *    key's uploads resume after the marker's id whether or not that upload still exists: ids sort

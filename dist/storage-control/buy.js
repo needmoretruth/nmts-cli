@@ -1,22 +1,22 @@
 // Buying a storage resource on its own — a size and a term, with no file — decided, priced, signed
 // and handed back rather than printed.
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap B2 · plan 2026-11-10 §1.2). NMTS bought storage only inside
+// WHY (spec 2026-09-20 Deponejo · gap B2 · plan 2026-11-10 §1.2). NMTS bought storage only inside
 //    an upload. A business that keeps one large resource and cuts a piece off it for each customer
 //    (`split` → `transfer`) had to buy that resource with the Walrus client — a reason to use Walrus
 //    directly. This sits beside split, merge and transfer, with the same two callers: `nmts wallet
 //    storage buy` and the SDK's `buyStorage`.
 //
-// ⛔ THE ORDER IS THE SAFETY, the one `reshape.ts` keeps: ① the term is judged against what the
+// The order is the safety, the one `reshape.ts` keeps: ① the term is judged against what the
 //    network sells ② the price is read fresh ③ both balances are read and a wallet known to be short
 //    is refused with both numbers ④ the exact transaction is dry-run, and a refusal there ends the
 //    run ⑤ the review is handed out ⑥ `dryRun` stops here ⑦ `agree` is the gate ⑧ only then the
 //    signature, and the resource the chain created is read back by its type.
 //
-// ⚠ THE SIZE IS A RESOURCE'S SIZE — the encoded bytes a storage listing shows and `split` cuts by —
+// The size is a resource's size — the encoded bytes a storage listing shows and `split` cuts by —
 //   not a file's. A file of N bytes needs more once encoded; an upload's dry run says how much.
 //
-// ⚠ NOTHING HERE WRITES TO A STREAM, ASKS ANYBODY ANYTHING OR REACHES FOR `node:`.
+// Nothing here writes to a stream, asks anybody anything or reaches for `node:`.
 import { NmtsError } from "../errors.js";
 import { chooseUploadEpochs } from "../upload-wallet-plan.js";
 import { coinAmount } from "../wallet.js";
@@ -124,7 +124,7 @@ async function defaultBuyReads(network) {
     return {
         readWindow: async () => (await import("../extend-chain.js")).extendReads(network).readWindow(),
         async price(sizeBytes, epochs) {
-            // ⚠ THE PROTOCOL'S UNIT IS ONE MEBIBYTE OF ENCODED SIZE, rounded up, and reserving space
+            // The protocol's unit is one mebibyte of encoded size, rounded up, and reserving space
             //   charges storage alone. If this arithmetic ever drifted from the contract's, the dry run
             //   below aborts (`destroy_zero` or `split`) and nothing is signed.
             const state = await freshWalrus(client).systemState();

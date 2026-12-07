@@ -1,6 +1,6 @@
 // What one client can make a gateway hold: an object's size, writes at once, and lengths that disagree.
 //
-// ⛔ WHY. There were no limits: every byte of an upload lands on this machine's disk before it is
+// WHY. There were no limits: every byte of an upload lands on this machine's disk before it is
 //    sealed, so one client with a loop could fill the disk every other account's uploads need.
 
 import { strict as assert } from "node:assert";
@@ -30,7 +30,7 @@ after(() => gateway.close());
 const put = (target: string, text: string, headers: Record<string, string> = {}): Promise<Response> =>
   send(HOST, "PUT", target, { body: Buffer.from(text), headers });
 
-test("⛔ an object over maxObjectBytes is EntityTooLarge — a PUT, a part, a finish and a copy's source", async () => {
+test("an object over maxObjectBytes is EntityTooLarge — a PUT, a part, a finish and a copy's source", async () => {
   const before = drive.stores.length;
   const whole = await put("/b/too-big.txt", "eleven bytes");
   assert.equal(whole.status, 400);
@@ -59,13 +59,13 @@ test("⛔ an object over maxObjectBytes is EntityTooLarge — a PUT, a part, a f
   assert.equal(drive.stores.length, before, "something over the limit reached the store");
 });
 
-test("⛔ the spool counts the bytes that arrive, whatever length was declared", async () => {
+test("the spool counts the bytes that arrive, whatever length was declared", async () => {
   const path = join(mkdtempSync(join(tmpdir(), "nmts-limit-")), "spool");
   const body = { stream: Readable.from([Buffer.alloc(8), Buffer.alloc(8)]), size: null, verified: Promise.resolve() };
   await assert.rejects(spoolBody(body, path, { md5: false, limit: 10 }), { code: "EntityTooLarge" });
 });
 
-test("⛔ a write past maxConcurrentWrites is 503 SlowDown with Retry-After, and the next one goes through", async () => {
+test("a write past maxConcurrentWrites is 503 SlowDown with Retry-After, and the next one goes through", async () => {
   storeDelayMs = 200;
   try {
     const [first, second] = await Promise.all([
@@ -84,9 +84,9 @@ test("⛔ a write past maxConcurrentWrites is 503 SlowDown with Retry-After, and
   assert.equal((await send(HOST, "GET", "/b?list-type=2")).status, 200);
 });
 
-// ⛔ A PLAIN BODY HAS ONE LENGTH. Two that disagree mean one of them is a lie, and either choice
+// A plain body has one length. Two that disagree mean one of them is a lie, and either choice
 //    would judge the bytes against a number the client may not have meant.
-test("⛔ Content-Length and x-amz-decoded-content-length that disagree on a plain body are refused", async () => {
+test("Content-Length and x-amz-decoded-content-length that disagree on a plain body are refused", async () => {
   const res = await put("/b/lengths.txt", "four", { "x-amz-decoded-content-length": "9" });
   assert.equal(res.status, 400);
   assert.match(await res.text(), /disagree/);

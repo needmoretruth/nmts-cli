@@ -11,7 +11,7 @@ import { S3Refusal } from "../src/s3/answer.ts";
 
 const INHERITED = ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"];
 
-test("⛔ an entity named like an inherited property is an unknown entity, not the property", () => {
+test("an entity named like an inherited property is an unknown entity, not the property", () => {
   for (const name of INHERITED) {
     const xml = `<Delete><Object><Key>&${name};</Key></Object></Delete>`;
     assert.throws(
@@ -25,7 +25,7 @@ test("⛔ an entity named like an inherited property is an unknown entity, not t
   ]);
 });
 
-test("⛔ an extension named like an inherited property is an unknown type", () => {
+test("an extension named like an inherited property is an unknown type", () => {
   for (const name of INHERITED) assert.equal(contentTypeOf(`a.${name}`), UNKNOWN_TYPE, name);
   assert.equal(contentTypeOf("a.html"), "text/html; charset=utf-8");
 });
@@ -56,7 +56,7 @@ const CONTROL = String.fromCharCode(1);
 const ESCAPE = String.fromCharCode(0x1b);
 const LONE = String.fromCharCode(0xd800);
 
-test("⛔ a listing with control characters in its names is still a document XML 1.0 can carry", () => {
+test("a listing with control characters in its names is still a document XML 1.0 can carry", () => {
   const keys = [`bell${CONTROL}.txt`, `esc${ESCAPE}[0m.txt`, `half${LONE}.txt`, "fine.txt"];
   const xml = listing(keys, null);
   assert.doesNotMatch(xml, FORBIDDEN);
@@ -75,7 +75,7 @@ test("encoding-type=url hands the exact name back, control characters included",
   assert.match(xml, /<Key>half%EF%BF%BD.txt<\/Key>/);
 });
 
-test("⚠ a carriage return in a name survives parsing, which a raw one does not", () => {
+test("a carriage return in a name survives parsing, which a raw one does not", () => {
   const xml = listing(["a\rb.txt"], null);
   assert.match(xml, /<Key>a&#xD;b.txt<\/Key>/);
   const read = parseXml(xml.slice(xml.indexOf("<ListBucketResult")));

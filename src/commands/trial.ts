@@ -1,23 +1,23 @@
 // `nmts trial` — this week's free trial: what is left of it, and asking for a place.
 //
-// ⛔ THE RULES ARE THE SERVER'S AND THIS COMMAND ONLY REPORTS THEM. One application per account
+// The rules are the server's and this command only reports them. One application per account
 //    per ISO week, first come first served against a budget the server decides weekly. There is
 //    no flag here that asks for more, no retry loop that waits for a place to open, and no way to
 //    name an amount — a place is what the week says it is. Every refusal below is passed on as
 //    the server's answer with the remedy named, never worked around.
 //
-// ⛔ ASKING IS A SEPARATE WORD FROM LOOKING. `nmts trial` reads and takes nothing; `nmts trial
+// Asking is a separate word from looking. `nmts trial` reads and takes nothing; `nmts trial
 //    apply` spends this account's one chance for the week. A command that applied because it was
 //    run would spend that chance for somebody who wanted to know how many places were left.
 //
-// ⛔ IT NEEDS A PERSON'S CHECK, AND SAYS SO INSTEAD OF REPORTING A BARE REFUSAL. Both routes are
+// It needs a person's check, and says so instead of reporting a bare refusal. Both routes are
 //    open to an API key only while somebody has passed the account's human check inside the last
 //    four of the server's weeks. The server decides scope before it looks at that check, so a
 //    caller can be told "the key was not given permission" when what is actually missing is a
 //    person — which sends an agent to make another key, the one thing that cannot help. So the
 //    standing check is asked about first, and the answer names `nmts verify`.
 //
-// ⛔ AND APPLYING ASKS FOR NO BROWSER TOKEN OF ITS OWN (2026-09-06). `POST
+// And applying asks for no browser token of its own (2026-09-06). `Post
 //    /v1/trial/apply` used to run a fresh browser check on every application, which closed the
 //    route to this tool completely: a command line has no browser, so the application was refused
 //    however good the credentials were. The server now reads the account's four-week check as the
@@ -91,7 +91,7 @@ export async function trial(action: string | undefined, options: TrialOptions = 
     return 0;
   }
 
-  // ⛔ ALREADY IN IS NOT A FAILURE. The account holds the thing the command asks for, so the run
+  // Already in is not a failure. The account holds the thing the command asks for, so the run
   //    ends at 0 — and it does not send the application, because the answer is already known and
   //    the server would spend a refusal saying so.
   if (week.already) {
@@ -128,7 +128,7 @@ interface Granted {
 async function apply(server: string, apiKey: string, week: Week): Promise<Granted> {
   let answer: unknown;
   try {
-    // ⚠ AN EMPTY BODY, AND NOT A MISSING ONE. The route reads one field — the browser check's
+    // An empty body, and not a missing one. The route reads one field — the browser check's
     //   token — and treats absent and blank alike; sending `{}` is what a tool that always sends
     //   JSON sends, and there is nothing else this end could put in it.
     answer = await request(server, "/v1/trial/apply", { method: "POST", token: apiKey, body: {} });
@@ -157,7 +157,7 @@ async function apply(server: string, apiKey: string, week: Week): Promise<Grante
 /**
  * Say what each refusal actually means, and what — if anything — changes it.
  *
- * ⛔ NONE OF THESE IS RETRIED HERE. Two of them (a full week, a lost race) are decided by other
+ * None of these is retried here. Two of them (a full week, a lost race) are decided by other
  *    people's applications and a loop would only take the next place from whoever asked next; the
  *    rest are decided by a person or by the operator. An agent that reads "try again" retries;
  *    every message below says what would have to change instead.
@@ -165,12 +165,12 @@ async function apply(server: string, apiKey: string, week: Week): Promise<Grante
 function explain(error: unknown, week: Week): unknown {
   if (!(error instanceof ServerError)) return error;
   switch (error.code) {
-    // ⚠ ONLY THE REFUSAL, NOT THE OUTAGE. `TURNSTILE_UNAVAILABLE` means the check's verifier
+    // Only the refusal, not the outage. `TURNSTILE_UNAVAILABLE` means the check's verifier
     //   could not be reached, which is a passing condition on the server's side and keeps
     //   `api.ts`'s ordinary handling — telling somebody to go to a browser would send them to a
     //   screen that is refusing for the same reason.
     case "TURNSTILE_FAILED":
-      // ⛔ THE ADVICE `api.ts` CARRIES FOR THIS CODE IS THE WRONG ONE HERE, and that is why this
+      // The advice `api.ts` carries for this code is the wrong one here, and that is why this
       //    case exists. It says a machine credential is what waives the check; on this route what
       //    waives it is the account's four-week check, and a caller sent to make another
       //    credential would make one and be refused again.
@@ -236,7 +236,7 @@ function readWeek(answer: unknown): Week {
   };
 }
 
-/** A count the server sent, or 0. ⚠ 0 and "not decided" are told apart by `computed`, not by this. */
+/** A count the server sent, or 0. 0 and "not decided" are told apart by `computed`, not by this. */
 function whole(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
@@ -266,7 +266,7 @@ function asJson(week: Week): Record<string, unknown> {
 /**
  * The week, one fact per line.
  *
- * ⛔ "NOT DECIDED YET" IS NOT "NO PLACES". A week with no computed budget row answers zero for
+ * "Not decided yet" is not "no places". A week with no computed budget row answers zero for
  *    everything, and printing that as "0 places" would be this tool deciding something the server
  *    has not.
  */
@@ -298,7 +298,7 @@ function sayWeek(say: (line: string) => void, week: Week): void {
 /**
  * The rules, printed every time and not only when one bites.
  *
- * ⛔ THEY ARE NOT THIS TOOL'S TO CHANGE, so they are stated where somebody reads them before
+ * They are not this tool's to change, so they are stated where somebody reads them before
  *    applying rather than quoted back as an error afterwards.
  */
 function sayRules(say: (line: string) => void): void {

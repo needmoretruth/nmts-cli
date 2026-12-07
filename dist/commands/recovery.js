@@ -1,30 +1,30 @@
 // `nmts recovery` — fetching the standalone recovery program, checked, into a file you name.
 //
-// ⛔ WHY IT EXISTS. The recovery program is the answer to "NMTS is gone and I still have my
+// Why it exists. The recovery program is the answer to "NMTS is gone and I still have my
 //    NMTS key": it reads files back off the public storage network on its own, talking to no
 //    NMTS server. Until its release workflow existed, getting it meant installing a Rust toolchain
 //    and building it — a fair ask of somebody auditing it, an unfair one of somebody who has just
 //    lost access to their files, and an impossible one for an agent working in a terminal.
 //
-// ⛔ IT NEVER OVERWRITES AND IT NEVER INSTALLS ITSELF. One file, in the directory the caller
+// It never overwrites and it never installs itself. One file, in the directory the caller
 //    named, under the name the release published it as; a name that is taken is a refusal unless
 //    `--force` says otherwise; and the full path is printed. Nothing is copied onto a PATH
 //    directory, nothing is added to a shell profile, nothing on this machine is made to point at
 //    it. A program that quietly drops an executable somewhere the shell will find it has not saved
 //    anybody a step — it has taken a decision that was not its to take.
 //
-// ⛔ THE BYTES ARE CHECKED BEFORE THEY ARE MADE RUNNABLE. `SHA256SUMS` is fetched first, the tag
+// The bytes are checked before they are made runnable. `SHA256SUMS` is fetched first, the tag
 //    the release resolved to is taken out of that request's redirects, and the executable is then
 //    asked for from THAT tag — never from "latest" a second time, which could answer from a
 //    release published in between. The file is written without an executable bit, hashed, and only
 //    then made runnable; a hash that does not match leaves nothing on the disk at all.
 //
-// ⛔ IT IS NOT AN MCP TOOL, AND MUST NOT BECOME ONE. `commands/mcp.ts` offers a model four things:
+// It is not an MCP tool, and must not become one. `commands/mcp.ts` offers a model four things:
 //    who the account is, what is in it, one file out and one file in. Downloading an executable
 //    and setting its executable bit is not a step a model takes on somebody's behalf — the person
 //    who runs this has to be the person who decided to have it.
 //
-// ⚠ WHAT IT ASKS OF THE NETWORK IS NOT THE NMTS API. It talks to the source-hosting site the
+// What it asks of the network is not the NMTS API. It talks to the source-hosting site the
 //   recovery program is published on, and to nothing else; no NMTS key, no API key and no
 //   session is involved, and the command works signed out.
 import { createHash } from "node:crypto";
@@ -37,7 +37,7 @@ const DOWNLOAD_TIMEOUT_MS = 120_000;
 /**
  * How many hops one address may take.
  *
- * ⚠ Two are ordinary — "latest" to the tagged address, and that to wherever the bytes are served
+ * Two are ordinary — "latest" to the tagged address, and that to wherever the bytes are served
  *   from. More than a handful is a loop, and a loop with no cap is a command that never returns.
  */
 const MAX_REDIRECTS = 5;
@@ -46,7 +46,7 @@ const MAX_SUMS_BYTES = 1024 * 1024;
 /**
  * A ceiling on the executable.
  *
- * ⛔ THE WHOLE FILE IS HELD IN MEMORY, because it has to be hashed before any of it is allowed to
+ * The whole file is held in memory, because it has to be hashed before any of it is allowed to
  *    become runnable. That makes "how big is it" a question this command has to answer rather than
  *    discover: the published ones are single-digit megabytes, and this is ten times over.
  */
@@ -59,14 +59,14 @@ export async function recovery(options = {}) {
     const wanted = executableFor(platform, arch);
     if (wanted === null)
         throw noExecutableFor(platform, arch, source);
-    // ⛔ ASKED BEFORE ANYTHING IS DOWNLOADED. A taken name is a refusal either way, and finding out
+    // Asked before anything is downloaded. A taken name is a refusal either way, and finding out
     //    after several megabytes have crossed somebody's connection helps nobody. The reservation
     //    that actually makes it safe is the `wx` write below — this is the fast half of it.
     const destination = destinationFor(options.out, wanted.asset);
     if (options.force !== true && existsSync(destination))
         throw alreadyThere(destination, "downloaded");
     const sums = await fetched(sumsUrl(source), MAX_SUMS_BYTES, SUMS_FILE);
-    // ⛔ THE TAG COMES OUT OF THE REQUEST THAT WAS JUST ANSWERED. Asking for "latest" a second time
+    // The tag comes out of the request that was just answered. Asking for "latest" a second time
     //    would be a second question, and two questions can get two answers: a release published
     //    between them would hand over an executable that the sums in hand do not describe, and the
     //    mismatch would look like a corrupt download rather than what it is.
@@ -78,7 +78,7 @@ export async function recovery(options = {}) {
         throw noLineFor(wanted.asset, tag, lookup.why);
     const from = assetUrl(source, tag, wanted.asset);
     const got = await fetched(from, MAX_EXECUTABLE_BYTES, wanted.asset);
-    // ⛔ 0600 AND NOT EXECUTABLE. The bit that makes this runnable goes on further down, after the
+    // 0600 and not executable. The bit that makes this runnable goes on further down, after the
     //    hash matched — between here and there the file on the disk is bytes nobody has checked, and
     //    a run interrupted in that window must not leave something a shell will start.
     try {
@@ -92,18 +92,18 @@ export async function recovery(options = {}) {
     }
     const digest = createHash("sha256").update(got.bytes).digest("hex");
     if (digest !== lookup.hash) {
-        // ⛔ NOTHING IS LEFT BEHIND. A file that failed this check is not a partial download to resume
+        // Nothing is left behind. A file that failed this check is not a partial download to resume
         //    or an artefact to inspect — it is bytes of unknown provenance under the name of a program
         //    somebody is about to run when everything else has already gone wrong.
         //
-        // ⚠ WITH `--force` THAT MEANS THE OLD FILE IS GONE TOO, and it is the honest outcome rather
+        // With `--force` that means the old file is gone too, and it is the honest outcome rather
         //   than an oversight: `--force` said this name was the caller's to replace, and the two
         //   things that could be left here are a file they asked to be rid of and one nothing
         //   checked. Without `--force` this branch is only ever reached for a file this run made.
         rmSync(destination, { force: true });
         throw doesNotMatch(wanted.asset, tag, lookup.hash, digest);
     }
-    // ⚠ THE HOST'S PLATFORM DECIDES, not the one being fetched for: the bit is a property of the
+    // The host's platform decides, not the one being fetched for: the bit is a property of the
     //   filesystem being written to. Windows has no executable bit and `chmod` there is a no-op at
     //   best, so it is not asked for.
     if (process.platform !== "win32")
@@ -118,7 +118,7 @@ export async function recovery(options = {}) {
             writtenTo: destination,
             bytes: got.bytes.length,
             sha256: digest,
-            // ⛔ BOTH SENTENCES REACH A READER THAT ONLY PARSES JSON. An agent handing this file to
+            // Both sentences reach a reader that only parses JSON. An agent handing this file to
             //    somebody has to be able to say what was and was not established, in the same words.
             proves: CHECK_PROVES,
             doesNotProve: CHECK_DOES_NOT_PROVE,
@@ -157,7 +157,7 @@ function destinationFor(out, asset) {
 /**
  * Fetch one address, following redirects by hand.
  *
- * ⛔ BY HAND BECAUSE THE CHAIN IS THE ANSWER. `redirect: "follow"` reports only where a request
+ * By hand because the chain is the answer. `redirect: "follow"` reports only where a request
  *    ended, and where this one ends carries no release tag — the hop that names the tag is in the
  *    middle. Following it here is what lets the executable be asked for from the same release as
  *    the sums, which is the whole point of checking them.
@@ -192,7 +192,7 @@ async function fetched(from, cap, what) {
                 });
             }
             const next = new URL(location, current);
-            // ⛔ A REDIRECT MAY NOT DOWNGRADE THE CONNECTION. A request that started encrypted and is
+            // A redirect may not downgrade the connection. A request that started encrypted and is
             //    talked down to a plain one hands whoever is in the middle the executable to write.
             if (wasSecure && next.protocol !== "https:") {
                 throw new NmtsError(`${what} was redirected off an encrypted connection.`, {
@@ -217,7 +217,7 @@ async function fetched(from, cap, what) {
         if (Number.isFinite(declared) && declared > cap)
             throw tooBig(what, cap);
         const bytes = new Uint8Array(await response.arrayBuffer());
-        // ⚠ Asked again after the fact: the header above is a claim, and this is the measurement.
+        // Asked again after the fact: the header above is a claim, and this is the measurement.
         if (bytes.length > cap)
             throw tooBig(what, cap);
         return { bytes, chain };

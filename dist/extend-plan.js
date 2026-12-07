@@ -1,16 +1,16 @@
 // What extending a file's storage would buy, worked out before anything is signed.
 //
-// ⛔ NO NETWORK, NO SDK, NO KEY. Everything here is arithmetic over numbers somebody else read, so
+// No network, no SDK, no key. Everything here is arithmetic over numbers somebody else read, so
 //    `node --test` can drive every branch — including the ones a live storage network only reaches
 //    by being at its ceiling, or by having sold a lease that already ran out. The reads live in
 //    `extend-chain.ts`, the signature in `wallet-sign.ts`, and neither can be reached from here.
 //
-// ⛔ THE CHAIN IS THE AUTHORITY ON WHEN A LEASE ENDS, not the server's `expiry_epoch`. That column
+// The chain is the authority on when a lease ends, not the server's `expiry_epoch`. That column
 //    is client-reported and advisory — it is what `nmts expiring` ranks by, because ranking is all
 //    it does — and a command that spends money reads the Blob object itself. The server's answer
 //    is used for exactly one thing: knowing WHICH blobs to ask the chain about.
 //
-// ⛔ AND AN EXTENSION IS ADDED TO WHAT IS LEFT, never counted from today. Extending early loses
+// And an extension is added to what is left, never counted from today. Extending early loses
 //    nothing, which is why this tool is allowed to offer it at all; the new end is
 //    `endEpoch + epochs`, and that is the number every day count below is measured from.
 import { NmtsError } from "./errors.js";
@@ -19,13 +19,13 @@ import { BINARY_NAME } from "./product.js";
 /**
  * The longest extension the NMTS server will RECORD, in epochs.
  *
- * ⛔ IT IS THE SERVER'S NUMBER AND IT IS CHECKED HERE ANYWAY, before the money moves. `api`'s
+ * It is the server's number and it is checked here anyway, before the money moves. `api`'s
  *    `MAX_EXTEND_EPOCHS` (routes/storage.rs) refuses to record anything longer — and the recording
  *    happens AFTER the signature, so a length the chain would happily sell and the server would
  *    refuse to write down produces the worst outcome this command has: storage that is really
  *    extended, paid for, and a drive that goes on saying the old date.
  *
- * ⚠ A SECOND COPY, deliberately. The alternative is discovering the limit from a 400 after
+ * A second copy, deliberately. The alternative is discovering the limit from a 400 after
  *   spending. `check:cli-routes` holds the addresses level; nothing holds this number level, so it
  *   is named with its origin and the refusal it produces says what the server would have said.
  */
@@ -34,7 +34,7 @@ export const MAX_RECORDABLE_EPOCHS = 104;
  * How long an extension is when nobody says.
  *
  * The same term one credit buys on the upload rail (`upload-price.ts`, `UPLOAD_EPOCHS`) and the
- * cheapest rung the browser's picker offers. ⚠ It is a number of EPOCHS, not of days: two epochs
+ * cheapest rung the browser's picker offers. It is a number of EPOCHS, not of days: two epochs
  * is two days on testnet and twenty-eight on mainnet, so every surface that prints it prints the
  * days beside it, read from the network's own clock.
  */
@@ -42,7 +42,7 @@ export const DEFAULT_EXTEND_EPOCHS = 2;
 /**
  * The preview, or a refusal.
  *
- * ⛔ A TARGET THIS CANNOT READ IS A REFUSAL, NOT A TARGET TO SKIP. Skipping one would produce a
+ * A target this cannot read is a refusal, not a target to skip. Skipping one would produce a
  *    transaction that extends some of a file's blobs and leaves the others to expire — and the
  *    file is unreadable if any single one of them goes, so the money would buy nothing.
  */
@@ -78,7 +78,7 @@ export function asExtendPreview(value) {
 /**
  * Refuse, before anything is signed, a blob the paying wallet does not hold.
  *
- * ⛔ WHAT A WALLET PAID FOR, ONLY THAT WALLET EXTENDS (`pay.ts` in the SDK says the same). The chain
+ * What a wallet paid for, only that wallet extends (`pay.ts` in the SDK says the same). The chain
  *    enforces it — but only after a signature was asked for, and for a remote signer (an operator's
  *    server signing for a customer) that is a request to sign a transaction that cannot run. Named
  *    here, each blob and who holds it, so the caller knows which wallet to pay from instead.
@@ -109,7 +109,7 @@ function normaliseAddress(address) {
 /**
  * When the file actually runs out: the SOONEST end epoch across the blobs it rides on.
  *
- * ⛔ SOONEST, NOT FURTHEST. One expired blob is enough to make the file unreadable, so the file's
+ * Soonest, not furthest. One expired blob is enough to make the file unreadable, so the file's
  *    deadline is the first of them. Null when there is no lease to read, which is a real state
  *    (every part on treasury-paid storage) and is never drawn as "now".
  */
@@ -134,7 +134,7 @@ export function headroom(leases, current, maxAhead) {
 /**
  * How many epochs to buy: what was asked for, or the default, checked against both ceilings.
  *
- * ⛔ IT REFUSES RATHER THAN CLAMPS. Quietly buying fewer epochs than somebody asked for spends
+ * It refuses rather than clamps. Quietly buying fewer epochs than somebody asked for spends
  *    their money on something they did not ask for, and quietly buying more spends more of it.
  *    Each refusal names the ceiling that produced it, because the two have different remedies:
  *    the network's is a wait, the server's is a shorter extension repeated later.
@@ -181,7 +181,7 @@ function parseEpochs(asked) {
 /**
  * The network's clock and how far ahead it sells, or the refusal for a network that would not say.
  *
- * ⛔ Not "nothing needs extending". The two look identical from outside and mean opposite things.
+ * Not "nothing needs extending". The two look identical from outside and mean opposite things.
  */
 export async function readWindowOrRefuse(reads, network) {
     const window = await reads.readWindow();

@@ -1,7 +1,7 @@
 // The tier table and the gate: every command has an act, and each tier meets each mode the way
 // the table says.
 //
-// ⛔ THE TWO THAT MATTER MOST: a command with no tier is a command nobody decided about, so the
+// The two that matter most: a command with no tier is a command nobody decided about, so the
 //    entry point and the table are held together here; and an ultra-high act in an auto mode is
 //    refused whatever is unlocked — a regression there is an erased account nobody typed for.
 
@@ -24,7 +24,7 @@ function isolate(): string {
   return dir;
 }
 
-test("⛔ every command the entry point dispatches has an act, and every act has a tier", () => {
+test("every command the entry point dispatches has an act, and every act has a tier", () => {
   const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
   const commands = [...main.matchAll(/^\s*case "([a-z-]+)":/gmu)].map((m) => m[1] ?? "");
   assert.ok(commands.length > 40, `parsed only ${commands.length} commands from main.ts — the parser broke`);
@@ -46,7 +46,7 @@ test("an act is what is DONE, not the command word", () => {
   assert.equal(actOf(parseArgs(["frobnicate"])), null);
 });
 
-test("⛔ a public code is read, made or revoked — and a replacement is the revoke", () => {
+test("a public code is read, made or revoked — and a replacement is the revoke", () => {
   assert.equal(actOf(parseArgs(["public-code"])), "public-code");
   assert.equal(actOf(parseArgs(["public-code", "--publish"])), "public-code.publish");
   assert.equal(actOf(parseArgs(["public-code", "list", "--activity"])), "public-code.list");
@@ -108,7 +108,7 @@ test("low and medium: default asks, the auto modes run", async () => {
   }
 });
 
-test("⛔ high is locked until unlocked, then asked about in every mode but skip", async () => {
+test("high is locked until unlocked, then asked about in every mode but skip", async () => {
   assert.equal(await outcome("whoami.reveal", "default"), "refused:5", "locked, and it ran");
   assert.equal(await outcome("whoami.reveal", "auto-low", { yes: true }), "refused:5", "locked, and --yes opened it");
   assert.equal(await outcome("whoami.reveal", "default", { unlocked: true, answer: "y" }), "asked-y");
@@ -120,7 +120,7 @@ test("⛔ high is locked until unlocked, then asked about in every mode but skip
   assert.equal(await outcome("devices.sign-out", "auto-low", { unlocked: true, yes: true }), "ran");
 });
 
-test("⛔ ultra-high: a person in default, never an auto mode, skip only with a written reason", async () => {
+test("ultra-high: a person in default, never an auto mode, skip only with a written reason", async () => {
   assert.equal(await outcome("delete-account", "default"), "asks-itself");
   assert.equal(await outcome("delete-account", "auto-low", { yes: true }), "refused:5");
   assert.equal(await outcome("delete-account", "auto-high", { yes: true }), "refused:5");

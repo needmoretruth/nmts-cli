@@ -2,12 +2,12 @@
 // signers — one that fails the test by being called, one that answers a digest and remembers what
 // it was asked to sign.
 //
-// ⛔ THEY LIVE HERE BECAUSE TWO FILES USE THEM. The tests for what this command DOES and the tests
+// They live here because two files use them. The tests for what this command DOES and the tests
 //    for what it REFUSES are separate files (the length gate is the honest reason, and that is the
 //    line worth splitting on), and a second copy of the fake chain is how the two start disagreeing
 //    about what a lease looks like.
 //
-// ⛔ THE QUOTE IS ARITHMETIC A TEST CAN PREDICT, not a number read back out of the code under
+// The quote is arithmetic a test can predict, not a number read back out of the code under
 //    test. A fixture that asked the product what the price should be would agree with any
 //    arithmetic at all, including the wrong one.
 

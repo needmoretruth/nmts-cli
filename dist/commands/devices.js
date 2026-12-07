@@ -1,25 +1,25 @@
 // `nmts devices` — what is signed in to this account.
 //
-// ⛔ WHY IT EXISTS. An account run from a terminal could see everything about itself except who
+// Why it exists. An account run from a terminal could see everything about itself except who
 //    was holding a session to it. The browser has had that list since sessions had names; the one
 //    account nobody is watching a screen for had nothing. The server opened the READ to a key
 //    holding the files:read permission and left the two sign-outs shut, so this command lists and
 //    cannot end anything.
 //
-// ⛔ SIGNING A DEVICE OUT IS A PERSON'S ACT, AND `--sign-out` KEEPS IT ONE (2026-09-06 · CLI parity
+// Signing a device out is a person's act, and `--sign-out` keeps it one (2026-09-06 · CLI parity
 //    ③-2). A key alone must never end sessions: a stolen key that could end the browser's session
 //    could lock the person out of the one screen that revokes it, and the server still refuses a
 //    bare key. What opens the door is the NMTS key's proof beside the key — whoever holds the
 //    code can sign in and do the same from a browser — so this option needs the code on this
 //    machine, is refused in mode auto before the code is opened, and asks once before it acts.
 //
-// ⚠ THE DEVICE NAME IS SEALED AND STAYS SEALED HERE. It is encrypted under a key derived from the
+// The device name is sealed and stays sealed here. It is encrypted under a key derived from the
 //   NMTS key, which the server has never had — so what a listing can honestly show is when a
 //   session started, when it was last used, and when it runs out. This command does not open the
 //   name: opening it needs the NMTS key, and this command runs on a key alone so that it
 //   works on a machine where the code is not present at all.
 //
-// ⚠ AND THE NETWORK IS NOT RESOLVED HERE. Nothing in this answer is stored on the storage
+// And the network is not resolved here. Nothing in this answer is stored on the storage
 //   network, so demanding to be told which one a development server uses would refuse a run over
 //   a fact it never consults — the same reading `listfile` and `env` already take.
 import { accountProofFor } from "../account-proof.js";
@@ -47,14 +47,14 @@ function asDevices(value) {
         const created = row["created_at"];
         const used = row["last_used_at"];
         const expires = row["expires_at"];
-        // ⛔ A ROW THIS CANNOT READ IS SKIPPED, NOT INVENTED. A device shown with made-up times is
+        // A row this cannot read is skipped, not invented. A device shown with made-up times is
         //    worse than one row fewer: somebody looking for a session they did not start would be
         //    reading a fiction.
         if (typeof id !== "string" || typeof created !== "string")
             continue;
         out.push({
             id,
-            // ⚠ WHETHER IT HAS A NAME, NOT THE NAME. The value is ciphertext this command cannot open,
+            // Whether it has a name, not the name. The value is ciphertext this command cannot open,
             //   and printing base64 would be printing noise while implying it means something.
             named: typeof row["label_ct"] === "string" && row["label_ct"] !== "",
             created_at: created,
@@ -67,7 +67,7 @@ function asDevices(value) {
 }
 export async function devices(options = {}) {
     const say = options.write ?? ((line) => process.stdout.write(`${line}\n`));
-    // ⛔ THE KEY AND NOT THE NMTS KEY. This read needs no code, so asking for one would refuse a
+    // The key and not the NMTS key. This read needs no code, so asking for one would refuse a
     //    run over a credential it never uses — and on a machine holding only a key it would make
     //    the one command about that machine's own access the one command it cannot run.
     const apiKey = requireApiKey();
@@ -97,7 +97,7 @@ export async function devices(options = {}) {
     say(`  ${rows.length} signed in. The name each device was given is encrypted with your NMTS`);
     say(`  key, which the server has never had, so it is not shown here.`);
     say(``);
-    // ⛔ IT SAYS WHAT THIS CANNOT DO, rather than leaving a reader to find out by trying. A refusal
+    // It says what this cannot do, rather than leaving a reader to find out by trying. A refusal
     //    discovered by running something is a refusal an agent retries.
     say(`  \`${BINARY_NAME} devices --sign-out <id>\` (or \`all\`) ends one. A person's act that needs the`);
     say(`  NMTS key on this machine. A key alone cannot, so a stolen key cannot end the browser's.`);
@@ -126,7 +126,7 @@ async function signOut(server, apiKey, options, say) {
             return 1;
         }
     }
-    // ⛔ THE PROOF IS BUILT FOR THIS ONE REQUEST AND NOTHING KEEPS IT.
+    // The proof is built for this one request and nothing keeps it.
     const accountProof = await accountProofFor({ code: held.code, source: held.source });
     if (target === "all") {
         const answered = await request(server, "/v1/account/sessions", { method: "DELETE", token: apiKey, accountProof });

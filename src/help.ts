@@ -1,13 +1,13 @@
 // What `nmts` prints when asked what it can do.
 //
-// ⛔ COMMANDS THAT ARE NOT BUILT ARE MARKED, NOT HIDDEN. An agent that discovers a command by
+// Commands that are not built are marked, not hidden. An agent that discovers a command by
 //    running it and getting "unknown command" learns the wrong thing — it will try synonyms. Being
 //    told the command exists and is unfinished is a fact it can act on: stop, and do not retry.
 
 import { AGENTS_DOC, BINARY_NAME, HOME_URL, PRODUCT_NAME, SOURCE_URL, VERSION } from "./product.ts";
-// ⛔ THE COPY IS IMPORTED, NOT RETYPED. The same sentences are printed by `nmts support --help`
+// The copy is imported, not retyped. The same sentences are printed by `nmts support --help`
 //    and above every preview, and what they promise is what is taken out of a message before it
-//    leaves — not a promise to keep in two versions. ⚠ That module has no imports of its own, so
+//    leaves — not a promise to keep in two versions. That module has no imports of its own, so
 //    reading it here costs `nmts --help` nothing (`check:cli-startup`).
 import { ATTACH_LOG_TEXT, SUPPORT_LONG, supportHelpText } from "./support-copy.ts";
 import {
@@ -17,7 +17,7 @@ import {
   CODE_FILE_ENV_VAR,
   PASSPHRASE_ENV_VAR,
 } from "./credentials.ts";
-// ⛔ THE NAMES COME FROM THE MODULE THAT HAS NO IMPORTS, not from the modules that USE them. Those
+// The names come from the module that has no imports, not from the modules that USE them. Those
 //    three reach the host register, and loading them to print a variable's name would put that
 //    chain in front of every `nmts --help` (`check:cli-startup`).
 import { AGGREGATOR_ENV_VAR, NETWORK_ENV_VAR, SERVER_ENV_VAR } from "./env-vars.ts";
@@ -208,7 +208,7 @@ export function helpText(version: string): string {
     ``,
     ...ATTACH_LOG_TEXT.map((line) => `  ${line}`),
     ``,
-    // ⛔ THE TWO SENTENCES ABOUT THE CHECK ARE IMPORTED, NOT RETYPED. They are also printed by
+    // The two sentences about the check are imported, not retyped. They are also printed by
     //    the command itself, and a second copy is how one of them starts promising more than the
     //    other. What is added here is the other half of the same honesty: where the file goes.
     `THE RECOVERY PROGRAM`,
@@ -222,7 +222,7 @@ export function helpText(version: string): string {
     `  It writes one file where you point it, refuses a name that is already taken unless you`,
     `  pass --force, and installs nothing: no copy goes onto your PATH.`,
     ``,
-    // ⛔ IT IS WRITTEN DOWN BECAUSE IT IS THE ONLY REQUEST THIS TOOL MAKES THAT NOBODY ASKED FOR.
+    // It is written down because it is the only request this tool makes that nobody asked for.
     //    Everything else it sends goes to the NMTS server or the storage network because a command
     //    needed it. This one goes to a third host, on its own, and a tool that does that without
     //    saying so is one whose network behaviour has to be found out with a packet capture.
@@ -245,12 +245,12 @@ export function helpText(version: string): string {
     ``,
     `  ${HOME_URL}`,
     ``,
-    // ⛔ THE LAST THING ON THE SCREEN, AND ADDRESSED TO A PROGRAM. An agent handed this tool with
+    // The last thing on the screen, and addressed to a program. An agent handed this tool with
     //    no instructions runs `--help`, reads a list of verbs, and has no idea what NMTS is, what
     //    an NMTS key is, or why `put` costs money. One line pointing at a document written FOR
     //    it is the whole difference between guessing and knowing.
     //
-    // ⚠ IT POINTS, IT DOES NOT INSTRUCT. There is nothing here that tries to change what a reader
+    // It points, it does not instruct. There is nothing here that tries to change what a reader
     //   does beyond naming a document — no imperative aimed past the agent at its operator, no
     //   claim of authority, nothing that would read as an attempt to steer somebody else's model.
     //   A tool that talked to agents that way would deserve to be distrusted, and would teach
@@ -272,7 +272,7 @@ export function helpText(version: string): string {
  * `nmts help <command>`: the document for one command, from `docs/commands/`, or the list of
  * documents when the name matches none.
  *
- * ⚠ The directory is read only here, so `--help` itself pays nothing for it (`check:cli-startup`).
+ * The directory is read only here, so `--help` itself pays nothing for it (`check:cli-startup`).
  *   Each document names the commands it covers on its `Commands:` line; that line is the index.
  */
 export async function helpFor(topic: string): Promise<{ text: string; found: boolean }> {
@@ -297,7 +297,7 @@ export async function helpFor(topic: string): Promise<{ text: string; found: boo
 
 /**
  * What `--help`, a bare run, `help`, and `help <command>` print, and the exit code.
- * ⛔ `support` has help of its own: it is READ before deciding, not scanned for an option name.
+ * `support` has help of its own: it is READ before deciding, not scanned for an option name.
  */
 export async function printHelp(
   args: { command: string | null; operands: readonly string[] },

@@ -1,6 +1,6 @@
 // `nmts delete-account` against the fake server: what is sent, what is refused, what is said.
 //
-// ⛔ THE ONE THAT MATTERS MOST IS THE REFUSAL: an erasure nobody typed for is the silent failure.
+// The one that matters most is the refusal: an erasure nobody typed for is the silent failure.
 
 import { strict as assert } from "node:assert";
 import { after, test } from "node:test";
@@ -55,7 +55,7 @@ test("anything but the exact sentence erases nothing", async () => {
   });
 });
 
-test("⛔ --yes alone does not stand for the sentence: outside skip-permissions it is still typed", async () => {
+test("--yes alone does not stand for the sentence: outside skip-permissions it is still typed", async () => {
   await withSandbox(drive, "delete-account-yes-default", async () => {
     const input = answering("no");
     assert.equal(await deleteAccount({ server: drive.base, yes: true, write: collect().write, readLine: input.readLine }), 1);

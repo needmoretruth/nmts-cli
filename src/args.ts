@@ -1,17 +1,17 @@
 // Turning argv into a command and its options.
 //
-// ⛔ NO SECRET IS EVER AN OPTION. There is no --code and no --api-key: on Linux any process can read
+// No secret is ever an Option. There is no --code and no --api-key: on Linux any process can read
 //    another's command line, and the shell records it. A test asserts no option name looks like one.
 //
-// ⛔ AN UNKNOWN OPTION IS AN ERROR, NOT A SHRUG: `--serverr` must not silently talk to the live server.
+// An unknown Option is an error, not a shrug: `--serverr` must not silently talk to the live server.
 //
-// ⛔ THE OPTIONS ARE A TABLE, NOT A LADDER OF `if`s: the tables below are the only place an option
+// The options are a table, not a ladder of `if`s: the tables below are the only place an option
 //    is spelled, so it cannot exist as `--x value` and not as `--x=value`.
 
 import { NmtsError } from "./errors.ts";
 import type { ParsedArgs } from "./arg-options.ts";
 
-// ⛔ RE-EXPORTED: every file of this tool takes the option type from `args.ts`, one path.
+// Re-exported: every file of this tool takes the option type from `args.ts`, one path.
 export type { ParsedArgs } from "./arg-options.ts";
 
 /** Which field a value-taking option fills. */
@@ -59,7 +59,7 @@ const VALUE_OPTIONS = {
   "--message": "message",
   "--message-file": "messageFile",
   "--lang": "lang",
-  // ⛔ A PATH, NEVER THE KEY ITSELF. `cli/test/args.test.ts` refuses option names that look like a
+  // A path, never the key itself. `cli/test/args.test.ts` refuses option names that look like a
   //    credential and lists this one as the exception it is: what it names is a FILE, the shape
   //    this tool already recommends for every other secret (`NMTS_ACCOUNT_CODE_FILE`).
   "--sui-key-file": "suiKeyFile",
@@ -78,7 +78,7 @@ const VALUE_OPTIONS = {
 /**
  * Which field an option that may be given more than once appends to.
  *
- * ⛔ ITS OWN TABLE, so that "repeatable" is a property of the option rather than of the code that
+ * Its own table, so that "repeatable" is a property of the option rather than of the code that
  *    happens to read it. An option in the value table that a caller repeats today keeps only the
  *    last one, silently, which is the wrong answer for a list of values to remove.
  */
@@ -89,13 +89,13 @@ const LIST_OPTIONS = {
 /**
  * Which field an option that MAY carry a value fills, with "" for a bare one.
  *
- * ⛔ THE VALUE IS TAKEN ONLY WHEN IT IS A NUMBER. `--attach-log send` must not read `send` as a
+ * The value is taken only when it is a number. `--attach-log send` must not read `send` as a
  *    count and leave the command line without its action; every value this shape of option takes
  *    is a count, so "is it digits" is the whole question.
  */
 const OPTIONAL_VALUE_OPTIONS = {
   "--attach-log": "attachLog",
-  // ⛔ IT MOVED HERE ON 2026-09-20, AND THE RULE ABOVE IS WHY IT COULD. Every value `--wallet` has
+  // It moved here on 2026-09-20, and the rule above is why it could. Every value `--wallet` has
   //    ever taken is a wallet NUMBER, so "is it digits" answers the whole question — and
   //    `nmts login --wallet --sui-key-file …` needs the bare form, which a value option refuses as
   //    a missing value. The two readers of the field already treat `""` as "not given"
@@ -138,8 +138,8 @@ const FLAG_OPTIONS = {
   "--hide-name": "hideName",
 } as const satisfies Record<string, keyof ParsedArgs>;
 
-// ⛔ Derived from the tables, not written again. A hand-kept list is how an option ends up tested
-//    for one property and accepted with another. ⚠ Every option that carries a value is in here,
+// Derived from the tables, not written again. A hand-kept list is how an option ends up tested
+//    for one property and accepted with another. Every option that carries a value is in here,
 //    whichever table it lives in — the test that refuses a secret-looking option name reads this.
 export const OPTIONS_TAKING_A_VALUE = [
   ...Object.keys(VALUE_OPTIONS),
@@ -178,7 +178,7 @@ function append(
 }
 
 /**
- * Every flag starts false. ⛔ THE KEY TYPE IS DERIVED FROM THE TABLE, so a flag added above and
+ * Every flag starts false. The key type is derived from the table, so a flag added above and
  * forgotten here stops the build — and written out one flag at a time rather than built at run
  * time, because a shape the compiler cannot see would let a new flag arrive as `undefined`.
  */
@@ -193,7 +193,7 @@ const FLAG_DEFAULTS: Record<(typeof FLAG_OPTIONS)[keyof typeof FLAG_OPTIONS], bo
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const parsed: ParsedArgs = { command: null, operands: [], ...FLAG_DEFAULTS };
   let index = 0;
-  // ⛔ EVERYTHING AFTER `--` IS A NAME, NOT AN OPTION. Files in a drive are named by people and by
+  // Everything after `--` is a name, not an Option. Files in a drive are named by people and by
   //    other programs, and a name is allowed to start with a dash. Without this, `nmts rm -h`
   //    printed the help text and EXITED 0 — a silent false success on a deletion, for a path
   //    `nmts ls --json` had just handed the caller (2026-08-23).
@@ -236,7 +236,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     }
     if (isValueOption(token)) {
       const value = argv[index];
-      // ⛔ A LONE `-` IS A VALUE, NOT AN OPTION. It is how every tool spells "the standard
+      // A lone `-` is a value, not an Option. It is how every tool spells "the standard
       //    streams", and `--out -` is what sends a fetched file to stdout instead of the disk.
       //    The rest of the test is unchanged and still catches `--out --force`, which is a
       //    missing value; this is the same exception the unknown-option check below already

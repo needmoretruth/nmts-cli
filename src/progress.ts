@@ -1,14 +1,14 @@
 // Showing how far along something is, without making a mess of a pipe.
 //
-// ⛔ A TERMINAL AND A PIPE ARE DIFFERENT AUDIENCES. A person watching wants one line that rewrites
+// A terminal and a pipe are different audiences. A person watching wants one line that rewrites
 //    itself; an agent capturing stdout wants text it can read, and a thousand carriage returns in
 //    its buffer is noise it has to strip before it can find the answer. So the same reporter
 //    behaves differently depending on where it is writing, and the decision is made once, here.
 //
-// ⛔ IT NEVER WRITES TO STDOUT WHEN THE OUTPUT IS MACHINE-READABLE. `--json` promises one JSON
+// It never writes to stdout when the output is machine-readable. `--json` promises one JSON
 //    document and nothing else; a progress line would break every parser that trusted that.
 //
-// ⛔ THE TERMINAL SINK IS NOT HERE. Writing to a real stderr is Node's, so it is in
+// The terminal sink is not here. Writing to a real stderr is Node's, so it is in
 //    `progress-node.ts`; what is left runs in a page, where the same reporter drives a caller's
 //    own `onProgress`.
 
@@ -78,14 +78,14 @@ export class Progress {
 /**
  * A `fetch` that counts the bytes of the request body as they go out.
  *
- * ⛔ THE BODY IS RE-WRAPPED, NOT RE-READ. The bytes are handed to the request as a stream that
+ * The body is re-wrapped, not re-read. The bytes are handed to the request as a stream that
  *    reports each chunk on its way past, so nothing is copied and the count is what actually left
  *    rather than what was queued.
  *
- * ⚠ `duplex: "half"` is required by the fetch specification for a streaming body and Node enforces
+ * `duplex: "half"` is required by the fetch specification for a streaming body and Node enforces
  *   it. Without it the request throws before a single byte is sent.
  *
- * ⛔ IT WRAPS `reachFetch`, NOT THE GLOBAL. Counting the bytes must not be a way around the
+ * It wraps `reachFetch`, not the global. Counting the bytes must not be a way around the
  *    function a caller asked every request to go through — this is the one request in an upload
  *    that carries the file.
  */
@@ -115,7 +115,7 @@ export function countingFetch(
       body: stream,
       duplex: "half",
     };
-    // ⚠ A streaming body has no length the runtime can work out, and some servers need one.
+    // A streaming body has no length the runtime can work out, and some servers need one.
     const headers = new Headers(init?.headers);
     if (!headers.has("content-length")) headers.set("content-length", String(total));
     next.headers = headers;

@@ -36,7 +36,7 @@ test("a plain body with its digest comes out as it went in", async () => {
   assert.equal(outcome.size, DATA.length);
 });
 
-test("⛔ a plain body that does not hash to its signed digest is refused", async () => {
+test("a plain body that does not hash to its signed digest is refused", async () => {
   const signed = signPlain("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN, DATA, sha256hex(DATA), {
     "content-length": String(DATA.length),
   });
@@ -52,7 +52,7 @@ test("UNSIGNED-PAYLOAD is taken as it comes", async () => {
   accepted(await decode(signed), DATA);
 });
 
-test("⛔ a body with no length at all is refused before a byte is read", async () => {
+test("a body with no length at all is refused before a byte is read", async () => {
   const signed = signPlain("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN, DATA, "UNSIGNED-PAYLOAD");
   refused(await decode(signed), 411, "MissingContentLength", true);
 });
@@ -68,14 +68,14 @@ test("a plain body sent with only x-amz-decoded-content-length is counted agains
   refused(await decode(signed, { body: Buffer.concat([DATA, Buffer.from("x")]) }), 400, "IncompleteBody", false);
 });
 
-test("⛔ a plain body cut off by the connection is not a whole body", async () => {
+test("a plain body cut off by the connection is not a whole body", async () => {
   const signed = signPlain("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN, DATA, "UNSIGNED-PAYLOAD", {
     "content-length": String(DATA.length),
   });
   refused(await decode(signed, { body: DATA.subarray(0, 500), cut: true }), 400, "IncompleteBody", false);
 });
 
-test("⛔ a body that says aws-chunked while the signature declares a plain payload is refused", async () => {
+test("a body that says aws-chunked while the signature declares a plain payload is refused", async () => {
   const signed = signPlain("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN, DATA, "UNSIGNED-PAYLOAD", {
     "content-length": String(DATA.length),
     "content-encoding": "aws-chunked",
@@ -130,7 +130,7 @@ test("every x-amz-checksum-* header is held to the bytes", async () => {
   }
 });
 
-test("⛔ a checksum this gateway does not know is refused, not skipped", async () => {
+test("a checksum this gateway does not know is refused, not skipped", async () => {
   const headers = { "content-length": String(DATA.length) };
   const unknownHeader = signPlain("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN, DATA, "UNSIGNED-PAYLOAD", {
     ...headers,

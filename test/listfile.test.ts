@@ -1,11 +1,11 @@
 // `nmts listfile` — the copy of the sealed file list a person keeps on their own disk.
 //
-// ⛔ THE ASSERTIONS OPEN WHAT WAS WRITTEN. A file that says the right things in its header and
+// The assertions open what was written. A file that says the right things in its header and
 //    carries bytes nothing can open is worse than no file: somebody keeps it for years believing
 //    they are covered. So one test takes the `sealed` field out of the document, opens it with the
 //    NMTS key, and checks the entries are the ones the account had.
 //
-// ⛔ AND ONE TEST READS THE FILE LOOKING FOR WHAT MUST NOT BE IN IT. This artefact is meant to be
+// And one test reads the file looking for what must not be in it. This artefact is meant to be
 //    kept somewhere ordinary — another machine, a backup drive — so a plaintext file name or, far
 //    worse, the NMTS key leaking into it would turn a safety copy into a liability.
 
@@ -80,7 +80,7 @@ test("a read keeps the sealed list, and the command writes it out in the shared 
       assert.equal(field(field(about, "sealed"), "opened_with"), "nmts-account-code");
       assert.match(String(field(about, "app_version")), /nmts-cli/, "the file does not say what wrote it");
 
-      // ⛔ The bytes have to OPEN. Everything above could be right about a file nobody can use.
+      // The bytes have to OPEN. Everything above could be right about a file nobody can use.
       const sealed = field(doc, "sealed");
       assert.equal(typeof sealed, "string");
       const recovered = await openFileList(code, String(sealed));
@@ -91,7 +91,7 @@ test("a read keeps the sealed list, and the command writes it out in the shared 
   });
 });
 
-test("⛔ the file carries neither the NMTS key nor any plaintext name", async () => {
+test("the file carries neither the NMTS key nor any plaintext name", async () => {
   await withAccount(fake, "listfile-leaks", async (code) => {
     await fake.serve(code, [entry({ id: "a", name: "severance-agreement.pdf" })]);
     await ls(server(lines()));
@@ -103,10 +103,10 @@ test("⛔ the file carries neither the NMTS key nor any plaintext name", async (
       const slug = identity.accountId.replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
       const text = readFileSync(join(dir, `nmts-file-list-${slug}-0001.${LIST_FILE_EXTENSION}`), "utf8");
 
-      assert.ok(!text.includes(code), "⛔ the NMTS key is in the file — this plus the code IS the account");
+      assert.ok(!text.includes(code), "the NMTS key is in the file — this plus the code IS the account");
       assert.ok(
         !text.includes(identity.displayCode),
-        "⛔ the NMTS key, in its readable spelling, is in the file",
+        "the NMTS key, in its readable spelling, is in the file",
       );
       assert.ok(!text.includes("severance"), "a file name reached the plaintext part of the wrapper");
     } finally {
@@ -115,7 +115,7 @@ test("⛔ the file carries neither the NMTS key nor any plaintext name", async (
   });
 });
 
-test("⛔ a machine that has never read the list is told so, and writes nothing", async () => {
+test("a machine that has never read the list is told so, and writes nothing", async () => {
   await withAccount(fake, "listfile-none", async () => {
     const dir = scratch();
     try {
@@ -161,7 +161,7 @@ test("`--out -` puts the document on standard output and every word for a person
     const doc: unknown = JSON.parse(document.join(""));
     assert.equal(field(doc, "format"), LIST_FILE_FORMAT);
     assert.ok(said.out.length > 0, "it said nothing about what the file is");
-    // ⚠ The filename is fair game in either stream; what must not be there is the DOCUMENT — a
+    // The filename is fair game in either stream; what must not be there is the DOCUMENT — a
     //   line of it on the same stream would make `… --out - > copy` a file with words glued on.
     const words = said.out.join("\n");
     assert.ok(!words.includes('"format"'), "part of the document went to the stream a person reads");
@@ -171,7 +171,7 @@ test("`--out -` puts the document on standard output and every word for a person
 
 // ── the copy tracks the list ──────────────────────────────────────────────────────────────────
 
-test("⛔ a newer version replaces the copy, and an older one never does", async () => {
+test("a newer version replaces the copy, and an older one never does", async () => {
   await withAccount(fake, "listfile-newer", async (code) => {
     const identity = await identityOf(code);
     await fake.serve(code, [entry({ id: "a", name: "budget.xlsx" })]);
@@ -187,7 +187,7 @@ test("⛔ a newer version replaces the copy, and an older one never does", async
     assert.equal(second?.ct, fake.servedCt());
     assert.equal((await openFileList(code, String(second?.ct))).length, 2);
 
-    // ⛔ And an older blob does not push the newer copy out. The record of what this machine has
+    // And an older blob does not push the newer copy out. The record of what this machine has
     //    seen can be lost or cleared; the copy must not be talked backwards when it is.
     assert.ok(first !== null);
     await recordWrittenList(identity.accountId, 1, first.ct);
@@ -212,7 +212,7 @@ test("a chunked list is written out as its index AND every part it names", async
       const slug = identity.accountId.replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
       const text = readFileSync(join(dir, `nmts-file-list-${slug}-0001.${LIST_FILE_EXTENSION}`), "utf8");
 
-      // ⛔ THE COPY HAS TO OPEN INTO THE ACCOUNT'S NAMES. A wrapper that carried the index alone
+      // The copy has to open into the account's names. A wrapper that carried the index alone
       //    would look right in every field and be a copy of nothing anybody can use.
       const read = parseFileListFile(text);
       assert.equal(read.chunks.length, 2, "the parts did not travel with the index");
@@ -242,12 +242,12 @@ test("the reader takes both shapes: one blob, and an index with its parts", asyn
   assert.match(many.content, /"version": 2/, "a copy carrying parts still calls itself shell 1");
   assert.deepEqual(parseFileListFile(many.content).chunks, ["cGFydC1vbmU", "cGFydC10d28"]);
 
-  // ⛔ A shell that says it is in parts and carries none is refused rather than read as empty.
+  // A shell that says it is in parts and carries none is refused rather than read as empty.
   const broken = many.content.replace(/"chunks": \[[^\]]*\],/, "");
   assert.throws(() => parseFileListFile(broken), /carries none/);
 });
 
-test("⛔ a machine holding the index but not its parts refuses, and writes nothing", async () => {
+test("a machine holding the index but not its parts refuses, and writes nothing", async () => {
   await withAccount(fake, "listfile-partless", async (code) => {
     await fake.serveChunked(code, [[entry({ id: "a", name: "budget.xlsx" })]]);
     await ls(server(lines()));

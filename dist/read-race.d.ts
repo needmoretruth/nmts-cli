@@ -1,13 +1,13 @@
 /**
  * Asking many aggregators for one object without paying a timeout per dead one (D51, 2026-11-09).
  *
- * ⛔ WHY. The read list became every aggregator in Walrus's operator registry that served the probe
+ * WHY. The read list became every aggregator in Walrus's operator registry that served the probe
  *    blob (dozens). Asked one after another, a dead first row cost its whole timeout before the second
  *    was asked. Here the first host is asked at once and the next when one fails or after `hedgeMs`
  *    with no answer; the first to send its headers wins, the others are cancelled, and only that one
  *    sends a body. A dead row costs `hedgeMs`, not a minute.
  *
- * ⛔ A HOST THAT DOES NOT ANSWER IS GIVEN UP AFTER `headerTimeoutMs`, so hanging rows cannot fill the
+ * A host that does not answer is given up after `headerTimeoutMs`, so hanging rows cannot fill the
  *    in-flight cap for long. With every row hanging, the whole list is through in about
  *    (rows ÷ cap) × header timeout, and the storage nodes are asked after it (`walrus.ts`).
  */

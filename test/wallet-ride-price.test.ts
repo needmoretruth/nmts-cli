@@ -1,12 +1,12 @@
 // The price a person agrees to is the price of the bytes that are registered — with the recovery
 // list riding in the quilt and without it (spec 2026-09-20 unit B, review of 11-10).
 //
-// ⛔ THE QUILT IS LARGER THAN THE FILE. Storage is bought for the bytes handed to the register
+// The quilt is larger than the file. Storage is bought for the bytes handed to the register
 //    signature, so the review's WAL line, the shortfall check and what the ledger is told must all be
 //    the quote for those same bytes. A quote taken on the file alone while a quilt is registered lets
 //    the spend pass the amount agreed, and fails a wallet holding exactly what the review asked for.
 //
-// ⛔ THE ARITHMETIC IS THE FAKE CHAIN'S, NOT THE PRODUCT'S: `sealedLen × epochs` of storage plus
+// The arithmetic is the fake chain's, not the product's: `sealedLen × epochs` of storage plus
 //    `sealedLen` of write (`fake-put-wallet.ts`), so the price of a length is known from outside.
 
 import { strict as assert } from "node:assert";
@@ -112,7 +112,7 @@ function agreesWithRegister(run: Run): void {
   assert.deepEqual(run.spent.map((s) => s.walFrost), [run.review.budget.walNeededFrost], "the ledger was told another amount than the one agreed");
 }
 
-test("⛔ with the list riding, the quilt is what is quoted, agreed, registered and spent", async () => {
+test("with the list riding, the quilt is what is quoted, agreed, registered and spent", async () => {
   await withAccount(fake, "price-ride", async (code) => {
     await serveThreeFiles(fake, code);
     fake.copyOn = true;
@@ -121,7 +121,7 @@ test("⛔ with the list riding, the quilt is what is quoted, agreed, registered 
     assert.ok(run.outcome?.kind === "uploaded" && run.outcome.recoveryList !== null, "the list did not ride");
     agreesWithRegister(run);
 
-    // ⛔ AND THE PERSON READS THAT PRICE, with the reason it is more than the file.
+    // And the person reads that price, with the reason it is more than the file.
     const review = run.review;
     assert.ok(review !== null);
     const said: string[] = [];
@@ -144,7 +144,7 @@ test("without the list, the file alone is quoted, agreed, registered and spent",
   });
 });
 
-test("⛔ a resumed ride quotes the quilt the first run stored, not the file", async () => {
+test("a resumed ride quotes the quilt the first run stored, not the file", async () => {
   await withAccount(fake, "price-resume-ride", async (code) => {
     await serveThreeFiles(fake, code);
     fake.copyOn = true;

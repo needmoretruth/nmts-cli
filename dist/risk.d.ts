@@ -485,7 +485,7 @@ export declare function actOf(args: ParsedArgs): ActId | null;
 /**
  * The hook `main.ts` calls once per run: find the act, pass it through the gate, and when the
  * gate itself has taken the yes, hand the command a `--yes` so it does not ask twice.
- * ⚠ The gate is loaded only when there is an act: this file is on every run's path
+ * The gate is loaded only when there is an act: this file is on every run's path
  *    (`check:cli-startup`), and the gate reaches the consent and prompt modules.
  */
 export declare function gateArgs(args: ParsedArgs): Promise<void>;

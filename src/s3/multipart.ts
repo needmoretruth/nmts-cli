@@ -1,22 +1,22 @@
 // Uploads that arrive in pieces.
 //
-// ⛔ WHY IT IS NOT OPTIONAL. Every S3 client switches to this above a size of its own choosing --
+// Why it is not optional. Every S3 client switches to this above a size of its own choosing --
 //    rclone's default is 200 MiB -- so a gateway without it works on small files and fails on the
 //    large ones, which is the half of a backup that matters most.
 //
-// ⛔ MEASURED FROM A REAL CLIENT, NOT FROM THE SPECIFICATION. What rclone actually sends is:
+// Measured from a real client, not from the specification. What rclone actually sends is:
 //    `POST ?uploads=` to begin · `PUT ?partNumber=N&uploadId=…` for each piece, CONCURRENTLY AND
 //    OUT OF ORDER (1, 3, 2 in the capture) · `POST ?uploadId=…` carrying the part list to finish.
 //    The out-of-order part is the one a from-the-specification implementation gets wrong, because
 //    reading the spec top to bottom suggests a sequence.
 //
-// ⛔ THE PART LIST THE CLIENT SENDS IS WHAT THE FILE IS MADE OF. A client may stage a piece it then
+// The part list the client sends is what the file is made of. A client may stage a piece it then
 //    leaves out — a retry that sent part 3 twice under different numbers, a resumed upload that
 //    re-cut its pieces — and S3 builds the object from the list, checking each listed tag against
 //    what it staged. Joining everything staged instead makes a file that is longer than the one
 //    the client meant, and reports it as stored.
 //
-// ⚠ THE PIECES ARE STAGED, and staging is the caller's business rather than this file's: this
+// The pieces are staged, and staging is the caller's business rather than this file's: this
 //   module speaks the protocol and the staging it is handed does the filesystem.
 
 import { S3Refusal, sendXml } from "./answer.ts";
@@ -80,7 +80,7 @@ export async function uploadPart(call: Call, staging: Staging, uploadId: string,
 /**
  * The whole object's checksum a finish names, if it names one.
  *
- * ⚠ S3's DEFAULT KIND IS COMPOSITE, except for CRC64NVME, which is only ever full-object. A
+ * S3's DEFAULT KIND IS COMPOSITE, except for CRC64NVME, which is only ever full-object. A
  *   composite value may carry `-N` after it, the number of parts, which is not part of the value.
  */
 function objectChecksumOf(call: Call): ObjectChecksum | null {
@@ -105,13 +105,13 @@ function objectChecksumOf(call: Call): ObjectChecksum | null {
 export async function completeUpload(call: Call, staging: Staging, uploadId: string): Promise<void> {
   const condition = writeConditionOf(call.req, "CompleteMultipartUpload");
   const checksum = objectChecksumOf(call);
-  // ⛔ `x-amz-checksum-*` HERE IS THE OBJECT'S, NOT THE PART LIST'S — see `multipart-assemble.ts`.
+  // `x-amz-checksum-*` here is the object's, not the part list's — see `multipart-assemble.ts`.
   const body = decodeBody(call.req, call.verdict, { checksumsDescribeObject: true });
   if (body instanceof BodyRefusal) throw body;
   const text = await consuming(body, () => readBodyText(body, MAX_COMPLETE_BODY, "The part list"));
   const parts = completeAskOf(parseXml(text));
   precheck(objectsOf(await call.source.entries()), call.key, condition);
-  // ⛔ The 200 begins when the staging says the upload and the list hold — see `long-answer.ts`.
+  // The 200 begins when the staging says the upload and the list hold — see `long-answer.ts`.
   await answerAfter(call, async (accepted) => {
     const outcome = await staging.complete(uploadId, call.key, parts, { accepted, condition, checksum });
     return completeUploadXml(call.bucket, call.key, outcome.etag);
@@ -161,10 +161,10 @@ interface Row {
 /**
  * `ListMultipartUploads`: every upload begun here and not yet finished or aborted.
  *
- * ⚠ A READ-ONLY DRIVE HAS NONE, and says so with an empty list rather than a refusal: the question
+ * A read-only drive has none, and says so with an empty list rather than a refusal: the question
  *   has a true answer, and `rclone cleanup` asks it before deciding there is nothing to clean.
  *
- * ⛔ PAGED OVER ROWS, NOT UPLOADS. A common prefix is one row however many uploads it stands for,
+ * Paged over rows, not uploads. A common prefix is one row however many uploads it stands for,
  *    and the next page resumes after the last row answered — the prefix itself, when that is what
  *    it was, so none of the uploads it stood for come back on the next page as if new. And one
  *    key's uploads resume after the marker's id whether or not that upload still exists: ids sort

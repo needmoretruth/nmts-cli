@@ -1,12 +1,12 @@
 // `nmts recovery` — the standalone recovery program, fetched and checked.
 //
-// ⛔ WHAT THESE HOLD, AND WHY EACH ONE MATTERS. This command is the only one in the tool that puts
+// What these hold, and why each one matters. This command is the only one in the tool that puts
 //    an executable on somebody's disk, and it is reached at the worst moment somebody has: they
 //    have lost access to their files. Every property below is one a defect could take away
 //    silently — a near-match binary that cannot start, an unchecked file left behind after a bad
 //    download, a file quietly replaced.
 //
-// ⛔ NOTHING HERE REACHES THE INTERNET. The release page is a server on this machine, so a run
+// Nothing here reaches the internet. The release page is a server on this machine, so a run
 //    with no network still fails for a real reason rather than for the absence of one.
 
 import { strict as assert } from "node:assert";
@@ -50,7 +50,7 @@ const refusal = async (run: Promise<unknown>): Promise<NmtsError> => {
 // ── which file this machine gets ──────────────────────────────────────────────────────────────
 
 test("every platform the release publishes gets its own executable, and no other", async () => {
-  // ⛔ The table is asserted as a SET, not looked up twice. A mapping test that asks the same
+  // The table is asserted as a SET, not looked up twice. A mapping test that asks the same
   //    function the command asks would agree with it however wrong both are.
   assert.deepEqual(
     PUBLISHED.map((e) => e.asset).sort(),
@@ -92,11 +92,11 @@ test("every platform the release publishes gets its own executable, and no other
   }
 });
 
-test("⛔ a machine with no published executable is told which have one, and how to build", async () => {
+test("a machine with no published executable is told which have one, and how to build", async () => {
   serveEverything();
   const dir = scratch();
   try {
-    // ⛔ NO `source` OVERRIDE HERE. The address a person is sent to build from has to be the real
+    // No `source` override here. The address a person is sent to build from has to be the real
     //    one, and the only way to see the real one is to let the command use it. Nothing reaches
     //    the network: the platform is refused before anything is asked for, which the last
     //    assertion in this test is what proves.
@@ -158,7 +158,7 @@ test("a good download lands, is runnable, and says what the check does and does 
       flat.includes("does not show who published that release"),
       "it did not say what the check does not show",
     );
-    // ⛔ NOT ONE WORD MORE THAN THAT. A checksum published beside the file it describes carries no
+    // Not one word more than that. A checksum published beside the file it describes carries no
     //    claim about who produced either, and a reader who takes "verified" out of this output has
     //    been told something nobody established.
     for (const overclaim of [/\bverified\b/i, /\btrusted\b/i, /\bsafe\b/i, /\bauthentic/i]) {
@@ -170,8 +170,8 @@ test("a good download lands, is runnable, and says what the check does and does 
   }
 });
 
-test("⛔ the executable comes from the release the sums came from, not from whatever is newest now", async () => {
-  // ⛔ THE DISCRIMINATING CASE: a release is published BETWEEN the two requests. A command that
+test("the executable comes from the release the sums came from, not from whatever is newest now", async () => {
+  // The discriminating case: a release is published BETWEEN the two requests. A command that
   //    asks for "latest" twice gets a file the sums in its hand do not describe, and the two are
   //    then compared to no purpose — the mismatch would read as a corrupt download. Resolving the
   //    tag once and reusing it is what makes the comparison mean anything at all.
@@ -216,7 +216,7 @@ test("⛔ the executable comes from the release the sums came from, not from wha
   }
 });
 
-test("⛔ a download whose hash does not match leaves NO file behind", async () => {
+test("a download whose hash does not match leaves NO file behind", async () => {
   serveEverything();
   // The sums describe a different file, so what arrives cannot match what was promised.
   release.sums = `${createHash("sha256").update("something else").digest("hex")}  nmts-recovery-linux-x86_64\n`;
@@ -231,14 +231,14 @@ test("⛔ a download whose hash does not match leaves NO file behind", async () 
     assert.deepEqual(
       readdirSync(dir),
       [],
-      "⛔ an unchecked executable was left on the disk under the name of a program somebody is about to run",
+      "an unchecked executable was left on the disk under the name of a program somebody is about to run",
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("⛔ SHA256SUMS with no line for this file is a refusal, and nothing is downloaded", async () => {
+test("SHA256SUMS with no line for this file is a refusal, and nothing is downloaded", async () => {
   serveEverything();
   release.sums = `${"0".repeat(64)}  nmts-recovery-macos-aarch64\n`;
   const dir = scratch();
@@ -260,7 +260,7 @@ test("⛔ SHA256SUMS with no line for this file is a refusal, and nothing is dow
 
 // ── what is already on the disk ───────────────────────────────────────────────────────────────
 
-test("⛔ it will not replace a file that is already there, and --force is what does", async () => {
+test("it will not replace a file that is already there, and --force is what does", async () => {
   serveEverything();
   const dir = scratch();
   const target = join(dir, "nmts-recovery-linux-x86_64");
@@ -338,8 +338,8 @@ test("an unpublished platform maps to nothing at all", () => {
 
 // ── the agent surface ─────────────────────────────────────────────────────────────────────────
 
-test("⛔ it is not offered to a model as an MCP tool", async () => {
-  // ⛔ THE REAL TABLE, NOT THE SOURCE TEXT. This used to read `commands/mcp.ts` and look for the
+test("it is not offered to a model as an MCP tool", async () => {
+  // The real table, not the source text. This used to read `commands/mcp.ts` and look for the
   //    word — which stopped meaning anything the moment that file gained a paragraph SAYING this
   //    download is deliberately absent, and would have stopped meaning anything anyway once the
   //    tools moved into their own modules. A grep over prose cannot tell a declaration from an

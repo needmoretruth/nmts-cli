@@ -2,12 +2,12 @@
 // what is at a set of keys sent to the trash. `drive.ts` builds one of these for every drive that
 // may be written.
 //
-// ⛔ EVERY DECISION IS TAKEN INSIDE THE KEY'S LOCK, ON A LIST READ THERE (`drive-lock.ts`). Whether
+// Every decision is taken inside the key's lock, on a list read there (`drive-lock.ts`). Whether
 //    the key is free, whether a condition holds, whether the bytes are the ones already stored —
 //    each is a fact about the list at one moment, and a list cached for seconds, or read before
 //    another write to the same key finished, answers them for a moment that has passed.
 //
-// ⛔ THE TAG ANSWERED IS THE TAG OF THE FILE THIS REQUEST STORED, found by the id the store
+// The tag answered is the tag of the file this request stored, found by the id the store
 //    returned. "Whatever is at the key afterwards" was somebody else's file whenever another write
 //    landed in between — and a client that holds a tag which never belonged to its own upload
 //    compares every later listing against the wrong thing.
@@ -60,7 +60,7 @@ export function placeOf(key: string): { folder: string | undefined; name: string
 /**
  * Refuse a key that a folder, or a file above it, already stands in the way of.
  *
- * ⛔ A FILE AND A FOLDER CANNOT SHARE A PATH, and the upload path, handed one that did, stored the
+ * A file and a folder cannot share a path, and the upload path, handed one that did, stored the
  *    file as `photos (2)` — a 500 for a key that still held nothing, and another stored copy on
  *    every retry. That is a conflict about the key, so it is a 409.
  */
@@ -111,12 +111,12 @@ export function createWriter(setup: WriterSetup): DriveWriter {
   /**
    * Store one local file at a drive key, making the folders above it if they are missing.
    *
-   * ⭐ IDENTICAL CONTENT IS NOT AN ERROR. Nothing is sent and nothing is charged, and the caller is
+   * Identical content is not an error. Nothing is sent and nothing is charged, and the caller is
    *    told the upload finished — because the statement it was making, "that file is at that key",
    *    is true. Answering 409 there is what made every backup run fail on every file it had already
    *    stored, and a sync tool writes 409 down as a failure.
    *
-   * ⛔ UNDER `replace`, EVERY STORE ASKS FOR THE OVERWRITE RULE, not only the ones this list says
+   * Under `replace`, every store asks for the overwrite rule, not only the ones this list says
    *    are taken: another device can put a file at the key between this read and the store, and the
    *    rename rule would then store this one beside it as `name (2)`.
    */
@@ -146,7 +146,7 @@ export function createWriter(setup: WriterSetup): DriveWriter {
       }
 
       if (folder !== undefined) await account.makeFolder(folder);
-      // ⛔ A NAME ONLY THE TRASH HOLDS IS FREE TO S3, so the trashed holder moves aside first
+      // A name only the trash holds is free to S3, so the trashed holder moves aside first
       //    (`drive-trashed-name.ts`) — otherwise the upload path numbers this file instead.
       if (account.freeTrashedName !== undefined && trashedHolders(known, folder, name).length > 0) {
         await account.freeTrashedName(folder, name);
@@ -208,7 +208,7 @@ export function createWriter(setup: WriterSetup): DriveWriter {
         // Not there, or named twice: gone either way, which is what S3 answers.
         if (object === undefined || seen.has(object.key)) return;
         seen.add(object.key);
-        // ⛔ A FOLDER MARKER NAMES THE FOLDER, NOT WHAT IS IN IT. Deleting `photos/` while files are
+        // A folder marker names the folder, not what is in it. Deleting `photos/` while files are
         //    under it would trash every one of them; in S3 it removes an empty object and leaves the
         //    files. So a folder goes to the trash only once nothing live is left inside it.
         if (isFolderKey(object.key) && objects.some((o) => o.key !== object.key && o.key.startsWith(object.key))) return;
@@ -234,7 +234,7 @@ export function createWriter(setup: WriterSetup): DriveWriter {
       }
       setup.forget();
       if (errors.size > 0) {
-        // ⛔ A KEY ALREADY GONE IS DELETED, whoever sent it to the trash first.
+        // A key already gone is deleted, whoever sent it to the trash first.
         const now = await fresh();
         for (const [at, error] of errors) {
           const key = keys[at] ?? "";
@@ -260,15 +260,15 @@ export function createWriter(setup: WriterSetup): DriveWriter {
       }
       checkNotEmpty(body.size);
       checkDeclaredSize(body.size, max);
-      // ⛔ THE BODY IS SPOOLED TO A FILE FIRST, 0600, and deleted whatever happens. The upload
-      //    path reserves storage, cuts parts and seals them from a file; ⛔ `spoolBody` returns
+      // The body is spooled to a file first, 0600, and deleted whatever happens. The upload
+      //    path reserves storage, cuts parts and seals them from a file; `spoolBody` returns
       //    only once the body's own rules held, so nothing reaches `storeFile` before that.
       return await withSpool(async (spool) => {
         await spoolBody(body, spool, { md5: false, limit: max });
         return await storeFile(key, spool, meta, condition);
       });
     },
-    // ⚠ A COPY IS A DOWNLOAD AND AN UPLOAD. The bytes are sealed under the source file's own key,
+    // A copy is a download and an upload. The bytes are sealed under the source file's own key,
     //   which the destination does not hold, so there is nothing to copy but the plaintext —
     //   fetched into a spool, checked against its recorded hash on the way, and stored like any
     //   other upload, same-file rule and all.

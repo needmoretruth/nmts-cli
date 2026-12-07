@@ -1,6 +1,6 @@
 // The credit-paid upload, end to end, for ONE file.
 //
-// ⛔ THIS IS THE ONLY PATH IN THIS TOOL THAT SPENDS. Everything else reads. The order of the steps
+// This is the only path in this tool that spends. Everything else reads. The order of the steps
 //    below is not a style choice — it is what stands between an interruption and money that bought
 //    nothing:
 //
@@ -12,18 +12,18 @@
 //    nonce that reproduce the blob the reservation bought. After it, so the transaction the relay
 //    checks its tip in is not lost with the process.
 //
-// ⛔ A RESUME READS THE RECORD AND NOT THE CALLER. Sealing is non-deterministic, so a run that
+// A resume reads the record and not the caller. Sealing is non-deterministic, so a run that
 //    re-sealed and then resumed would push bytes that are not the blob the treasury registered —
 //    the relay refuses them, forever, and the credits are gone. Everything the reservation bought
 //    is a function of ONE PARTICULAR SEALING of the file: the blob id, the wrapped file key, the
 //    content hash, the relay that was tipped. All of it comes back out of the record.
 //
-// ⛔ NO WALLET IS TOUCHED AND NOTHING IS SIGNED HERE. The treasury pays for the storage against
+// No wallet is touched and nothing is signed here. The treasury pays for the storage against
 //    credits the account already holds; this tool encodes bytes, asks the server to buy, pushes
 //    the bytes at the relay and reports what the storage nodes signed. There is no signer in this
 //    file and no transaction is built.
 //
-// ⛔ EVERY SEAM IS INJECTED. The storage-network protocol and the api are interfaces, so the tests
+// Every seam is injected. The storage-network protocol and the api are interfaces, so the tests
 //    drive the real decisions — including every failure branch — without a network and without
 //    spending anything. The seams themselves are in `upload-wire.ts`.
 
@@ -64,12 +64,12 @@ function why(error: unknown): string {
 /**
  * Buy storage for ONE PART, put its bytes on the network, and stop there.
  *
- * ⛔ IT DOES NOT MAKE A FILE. Committing is one act for the whole file — `commitItem` names every
+ * It does not make a file. Committing is one act for the whole file — `commitItem` names every
  *    part at once — and a part that returns from here is bought, filled and certified storage that
  *    nothing in the account can see yet. Splitting it this way is what lets a file be larger than
  *    memory: the parts are bought one at a time, each written down before its own money moves.
  *
- * ⛔ IT DOES NOT WRITE THE FILE LIST either. That is the caller's step, and it must happen before
+ * It does not write the file list either. That is the caller's step, and it must happen before
  *    the records are cleared — a committed file the list does not name is invisible and, to the
  *    person, indistinguishable from one that never uploaded.
  */
@@ -77,7 +77,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
   const { api, protocol, key, sealed, onStep } = input;
   const existing = await readReservationRecord(key);
 
-  // ⛔ THE STORED PLACEMENT WINS THE ARGUMENT, AND A DISAGREEMENT STOPS THE RUN. The bytes on disk
+  // The stored placement wins the argument, and a disagreement stops the run. The bytes on disk
   //    were sealed as part i of n and paid for as that; pushing them while this run believes the
   //    file splits some other way would file storage under the wrong position in the file. It
   //    happens for one ordinary reason — the same file put again with a different part size — so
@@ -107,7 +107,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
       });
     }
   }
-  // ⛔ JUDGED ON THE SAME READ THAT WOULD RESUME IT. A record another sealing of this file wrote is
+  // Judged on the same read that would resume it. A record another sealing of this file wrote is
   //    refused here, not picked up (`upload-run.ts`).
   refuseOtherSealing(existing, input);
 
@@ -136,7 +136,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
       return paidPart(record, ledgerId, true);
     }
     if (!isLive(status.state)) {
-      // ⛔ THE RECORD IS KEPT AND ITS ATTEMPT NUMBER GOES UP. The server replays a reservation row
+      // The record is kept and its attempt number goes up. The server replays a reservation row
       //    under its key whatever state it is in — `failed` included — so the next run, which reads
       //    its key off this record, would be handed the same dead row and told to start over into
       //    it. Forever. Counting up is what starting over actually means. (A record written before
@@ -170,7 +170,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
       nonce: fromBase64Url(record.nonceB64),
       registerTxDigest: status.register_tx_digest,
       blobObjectId: status.blob_object_id,
-      // ⛔ THE STORED BYTES AND THE STORED RELAY. Not the caller's — see the module header.
+      // The stored bytes and the stored relay. Not the caller's — see the module header.
       //    Read here, and only here: a part that came back certified never needs them at all.
       sealed: await readReservationBytes(key),
       relayUrl: record.relayUrl,
@@ -199,7 +199,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
 
   const nonceB64 = toBase64Url(meta.nonce);
   const record: Reservation = {
-    // ⛔ The attempt number is CARRIED FORWARD, not reset. A record that survives a dead
+    // The attempt number is CARRIED FORWARD, not reset. A record that survives a dead
     //    reservation is exactly the case that needs a different idempotency key.
     attempt: existing?.attempt ?? 0,
     ...runIdField(existing, input.runId),
@@ -218,7 +218,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
     name: input.entry.name,
     parentId: input.entry.parentId,
   };
-  // ⛔ BEFORE THE MONEY. See the module header.
+  // Before the money. See the module header.
   await writeReservation(key, record, sealed);
 
   onStep?.({ step: "reserving" });
@@ -242,10 +242,10 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
     throw new UploadError({
       phase: "reserve",
       message: why(error),
-      // ⛔ A refusal did not spend. A request that never got an answer MIGHT have — and the record
+      // A refusal did not spend. A request that never got an answer MIGHT have — and the record
       //    is on disk either way, so the next run asks the server instead of guessing here.
       paid: false,
-      // ⛔ THE SERVER'S CODE GOES WITH IT. Credits that ran out and a ceiling that was hit are two
+      // The server's code goes with it. Credits that ran out and a ceiling that was hit are two
       //    different things for a program to do, and the words alone do not say which.
       from: error,
       nextStep:
@@ -299,7 +299,7 @@ export async function buyAndPushPart(input: UploadInput): Promise<PaidPart> {
 /**
  * What the commit needs about a finished part — read off the RECORD, never off the run.
  *
- * ⛔ THE SAME REASON THE FILE LIST ENTRY COMES FROM THE RECORD. What is stored on the network is
+ * The same reason the file list entry comes from the record. What is stored on the network is
  *    one particular sealing; a resumed run that named its own freshly computed blob id or length
  *    would commit a part that does not exist.
  */
@@ -316,12 +316,12 @@ function paidPart(record: Reservation, ledgerId: number, resumed: boolean): Paid
 /**
  * The idempotency key for one attempt at one part of one upload.
  *
- * ⛔ THE RUN ID AND THE ATTEMPT NUMBER ARE BOTH IN IT. Without them the key is a pure function of
+ * The run ID and the attempt number are both in it. Without them the key is a pure function of
  *    the account, the bytes and the destination — and the server replays whatever row it has under
  *    a key: a settled one that can never become storage, or the one an EARLIER upload of the same
  *    file bought for bytes that are not these (`newRunId` in `upload-store.ts`).
  *
- * ⚠ A record an earlier version wrote has no run id and keeps the key that version asked under,
+ * A record an earlier version wrote has no run id and keeps the key that version asked under,
  *   because that is where its reservation is.
  */
 function idempotencyKey(key: string, record: Reservation): string {
@@ -344,7 +344,7 @@ export function entryOf(record: Reservation): UploadResult["entry"] {
 /**
  * The record with everything the dead reservation put on it removed.
  *
- * ⛔ Explicit, not `delete`: a field left behind here is a resumed run believing it holds a
+ * Explicit, not `delete`: a field left behind here is a resumed run believing it holds a
  *    transaction the relay will accept, and the failure would arrive after the money moved.
  */
 function stripReservation(record: Reservation): Reservation {

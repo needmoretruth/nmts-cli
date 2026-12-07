@@ -1,13 +1,13 @@
 // The chain facts a sponsored-transaction check needs, read live for one network.
 //
-// ⛔ WHAT A NODE ANSWERS DOES NOT DECIDE WHAT IS SIGNED BY ITSELF. The system object is this
+// What a node answers does not decide what is signed by itself. The system object is this
 //    package's own constant (`packageConfig`), so a call on any other object is refused whatever a
 //    node says. The Walrus package id is read from that object; a node that lied about it could only
 //    point at a call that is still handed coins of written amounts (`sponsor-check.ts`), so the most
 //    it could take is the policy's WAL. An operator who wants no node in that answer pins
 //    `walrusPackageId` in the policy.
 //
-// ⚠ THE RELAYS' TIP ADDRESSES COME FROM THE RELAYS THEMSELVES — the relay this tool uploads through
+// The relays' tip addresses come from the relays themselves — the relay this tool uploads through
 //   and the known ones for the network. A relay that cannot be read adds no address, so a tip to it
 //   is refused rather than guessed; pin `relayTipAddresses` to decide them yourself.
 

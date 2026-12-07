@@ -1,6 +1,6 @@
 // `nmts balance` and `nmts public-code`, against a server that answers on this machine.
 //
-// ⛔ THE ONE THAT MATTERS IS THE LAST: a server listing a public code this key does not derive at
+// The one that matters is the last: a server listing a public code this key does not derive at
 //    that number means the NMTS key this machine is holding is not the one the account was made
 //    with. "The write was refused" would be a much smaller fact than the one worth telling somebody.
 
@@ -18,6 +18,7 @@ import { SERVER_ENV_VAR } from "../src/server.ts";
 import { shareKeysOf } from "../src/share.ts";
 import { publicCodesState, resetPublicCodes, servePublicCodes } from "./fake-public-codes.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 
@@ -34,7 +35,7 @@ const server: Server = createServer((req, res) => {
   if (servePublicCodes(req.method ?? "GET", url, req, res)) return;
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await listenLocal(server);
 const port = server.address();
 if (port === null || typeof port !== "object") throw new Error("no port");
 const BASE = `http://127.0.0.1:${port.port}`;
@@ -102,7 +103,7 @@ test("credits held as deposits get their own line, said as tied up rather than s
   });
 });
 
-// ⛔ TWO NUMBERS PER FILE, because a deposit is spent a fee at a time. "64 held" says nothing
+// Two numbers per file, because a deposit is spent a fee at a time. "64 held" says nothing
 //    about whether any of it has gone, and a person deciding whether to release a file needs to
 //    know how much of that file's own deposit is still there.
 test("a file's deposit is listed as what it set aside and what has been spent of it", async () => {
@@ -131,7 +132,7 @@ test("--json hands back the shape and prints nothing else", async () => {
   });
 });
 
-// ⛔ AN AI ACCOUNT IS AN ORDINARY ACCOUNT IN EVERY WAY BUT ONE — its own key, its own
+// An AI account is an ordinary account in every way but one — its own key, its own
 //    wallet, its own empty drive — so nothing in this output distinguished it from the account its
 //    maker uses. `whoami` cannot say it: that command asks the server nothing.
 test("an account made under another one is named as one, before the numbers", async () => {
@@ -149,7 +150,7 @@ test("an account made under another one is named as one, before the numbers", as
 
 test("an ordinary account is told nothing, and so is one whose server never said", async () => {
   await sandbox("balance-not-ai", async () => {
-    // ⚠ Two states in one test on purpose: `false` and ABSENT must behave the same, and absent is
+    // Two states in one test on purpose: `false` and ABSENT must behave the same, and absent is
     //   what every server older than the field answers with.
     const said: string[] = [];
     assert.equal(await balance({ write: (l) => said.push(l) }), 0);
@@ -173,7 +174,7 @@ test("--json carries the same fact, which is what the MCP tool hands a model", a
   });
 });
 
-test("⛔ an answer this version cannot read is refused, not half-read", async () => {
+test("an answer this version cannot read is refused, not half-read", async () => {
   // A missing field read as zero would print "0 credits" to somebody who has plenty, and the next
   // thing they do is buy credits they already had.
   await sandbox("balance-shape", async () => {
@@ -198,7 +199,7 @@ test("the public code is printed in the form a person reads, and an unpublished 
     const lines: string[] = [];
     assert.equal(await publicCode({ write: (l) => lines.push(l) }), 0);
     const said = lines.join("\n");
-    // ⛔ A SUBSTRING, NOT A PATTERN BUILT FROM THE VALUE. The displayed code ends in a Crockford
+    // A substring, not a pattern built from the value. The displayed code ends in a Crockford
     //    check symbol, and three of the five (`*`, `$`, `~`) mean something to a regular
     //    expression: a code ending in `$` compiled to an end-of-input anchor and the assertion
     //    failed on output that plainly contained it. That is roughly one run in twenty, and it
@@ -212,7 +213,7 @@ test("the public code is printed in the form a person reads, and an unpublished 
   });
 });
 
-test("⛔ --publish writes exactly the value this account's code derives", async () => {
+test("--publish writes exactly the value this account's code derives", async () => {
   await sandbox("public-code-publish", async ({ code }) => {
     const expected = await mine(code);
     const lines: string[] = [];
@@ -232,7 +233,7 @@ test("publishing twice writes once", async () => {
   });
 });
 
-test("⛔ a server holding a different public code stops, and says what that actually means", async () => {
+test("a server holding a different public code stops, and says what that actually means", async () => {
   await sandbox("public-code-mismatch", async () => {
     publicCodesState.codes = [
       { index: 0, address: "AAAAAAAAAAAAAAAAAAAAAA", created_at: "2026-09-01T00:00:00Z", revoked_at: null, sent: 0, received: 0, support: 0 },
@@ -247,7 +248,7 @@ test("⛔ a server holding a different public code stops, and says what that act
   });
 });
 
-test("⛔ --publish on an account whose code 0 was revoked once publishes the next number instead", async () => {
+test("--publish on an account whose code 0 was revoked once publishes the next number instead", async () => {
   await sandbox("public-code-walk", async ({ code }) => {
     publicCodesState.revokedAddresses.add((await mine(code)).raw);
     const lines: string[] = [];

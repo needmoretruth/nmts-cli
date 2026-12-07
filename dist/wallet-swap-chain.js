@@ -3,10 +3,10 @@
 // itself is NOT a live read — see the block above `checkedBluefinBinding`. The quotes live next door
 // in `wallet-swap-quote.ts`; both files read, and only `wallet-sign.ts` signs.
 //
-// ⛔ ONE BUILDER FOR THE FEE AND THE SIGNATURE. `estimateFee` and `wallet-sign.ts` both call
+// One builder for the fee and the signature. `estimateFee` and `wallet-sign.ts` both call
 //    `swapTransaction`, so the fee printed is the fee of the transaction that is then signed.
 //
-// ⛔ THE SHAPES ARE THE BROWSER'S, CALL FOR CALL. DeepBook: `pool::swap_exact_base_for_quote` when the
+// The shapes are the browser's, call for call. DeepBook: `pool::swap_exact_base_for_quote` when the
 //    coin going in is the pool's first coin (base), `swap_exact_quote_for_base` when it is the second,
 //    with an EMPTY DEEP coin so the fee comes off the input coin, and all THREE outputs (base, quote,
 //    DEEP) sent back to the signer — Move cannot drop a coin, so a forgotten one aborts the whole
@@ -19,7 +19,7 @@
 //    read off the Exchange object's own type. The ids come from `shared/lib/wallet/venue-ids.ts`,
 //    copied byte-for-byte from the browser.
 //
-// ⛔ OUR SHARE IS ZERO. No NMTS address, no fee argument, no output of ours in any of the three.
+// Our share is zero. No NMTS address, no fee argument, no output of ours in any of the three.
 import { coinWithBalance, Transaction } from "@mysten/sui/transactions";
 import { TESTNET_WALRUS_PACKAGE_CONFIG } from "@mysten/walrus";
 import { walrusClient, netGasFee } from "./extend-chain.js";

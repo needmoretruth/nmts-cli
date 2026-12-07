@@ -1,12 +1,12 @@
 // Which storage network this run uses — and why it is never guessed.
 //
-// ⛔ THE TRAP THIS EXISTS TO CLOSE. In the web app the network comes from an environment variable
+// The trap this exists to close. In the web app the network comes from an environment variable
 //    read at module load, and an EMPTY value silently means "testnet". A production build refuses
 //    to start that way; a Node process does not. So a tool that inherited that default would point
 //    a mainnet account at testnet aggregators, testnet relays and a testnet chain check — and
 //    would report that everything was fine while looking in a place the files were never in.
 //
-// ⛔ SO THE RULE HERE IS: the live server implies mainnet, and ANY other server must say which
+// So the rule here is: the live server implies mainnet, and ANY other server must say which
 //    network it is. There is no fallback. A tool that has to guess where somebody's files are
 //    should stop instead.
 

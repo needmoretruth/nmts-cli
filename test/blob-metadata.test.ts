@@ -1,4 +1,4 @@
-// ⛔ THE QUESTION THIS ANSWERS. A credit-paid upload has to tell the server the blob id, root hash
+// The question this answers. A credit-paid upload has to tell the server the blob id, root hash
 //    and tip nonce BEFORE the server buys storage — so the erasure coding has to happen on this
 //    machine. Whether that is possible outside a browser was the one thing that decided this
 //    tool's implementation language. This test is the standing proof: if it ever stops passing,
@@ -18,7 +18,7 @@ function client(): ReturnType<typeof makeClient> {
 }
 
 /**
- * ⛔ THE RPC URL IS DELIBERATELY UNREACHABLE. The claim under test is that the encode happens on
+ * The RPC URL is deliberately unreachable. The claim under test is that the encode happens on
  *    this machine; pointing at a real node would let a passing test hide a chain read. With
  *    `numShards` supplied there is nothing to ask, so a client that cannot reach anything must
  *    still produce a blob id — and if a future SDK starts reaching out, these tests fail loudly
@@ -33,7 +33,7 @@ function makeClient() {
   }).$extend(walrus({ packageConfig: TESTNET_WALRUS_PACKAGE_CONFIG }));
 }
 
-test("⛔ blob metadata is computed on THIS machine, with no browser and no network", async () => {
+test("blob metadata is computed on THIS machine, with no browser and no network", async () => {
   const bytes = new Uint8Array(4096);
   for (let i = 0; i < bytes.length; i += 1) bytes[i] = i % 251;
 

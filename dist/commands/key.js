@@ -1,25 +1,25 @@
 // `nmts key new` — make this machine's API key from the NMTS key it already holds.
 //
-// ⛔ WHY IT EXISTS. Setting this tool up took TWO secrets and two places: the NMTS key here,
+// Why it exists. Setting this tool up took TWO secrets and two places: the NMTS key here,
 //    and a key made at a browser — because the only door that minted one wanted a signed-in
 //    session as well as the code, and signing in goes through a human check no terminal can pass.
 //    So every automated setup began with a person at a screen, and a container that had the code
 //    still could not talk to the server. The server now has a door that takes the code alone, and
 //    this is the command that knocks on it: one secret in, one working machine out.
 //
-// ⛔ THE NMTS KEY IS NEVER AN ARGUMENT, and there is no option here that could carry one. It
+// The NMTS key is never an argument, and there is no option here that could carry one. It
 //    comes from where every other command gets it (`code-access.ts`), so a sealed store is opened
 //    the same way and an environment variable asks for the same agreement. What travels is the
 //    derived proof, which is what a sign-in sends and what `account-proof.ts` says is safe to
 //    send — never the code.
 //
-// ⛔ AND THERE IS NO MCP TOOL FOR THIS, DELIBERATELY. A key that could mint keys makes revoking
+// And there is no MCP tool for this, deliberately. A key that could mint keys makes revoking
 //    one meaningless — revoke it and the program has already made three — and the whole reason
 //    the server refuses a key at these doors is that the credential which mints credentials must
 //    be the one a person holds. A tool here would hand that back through the side of the surface
 //    the server closed. Making a key is a person's act, at a command line.
 //
-// ⚠ THE KEY STRING IS PRINTED IN EXACTLY ONE PLACE. By default it is written into this machine's
+// The key string is printed in exactly one place. By default it is written into this machine's
 //   credentials file and never shown; `--print` puts it on the screen once, for somebody who has
 //   to paste it into another machine. Nothing else here — no confirmation, no error, no --json
 //   without --print — carries it.
@@ -36,7 +36,7 @@ import { resolveServer } from "../server.js";
 /**
  * The three permissions a key can carry, by the names the account screen uses for them.
  *
- * ⛔ THE BITS ARE THE SERVER'S AND THEY ARE FROZEN. `api/src/domain/api_key.rs` defines 1, 2 and 4
+ * The bits are the server's and they are frozen. `api/src/domain/api_key.rs` defines 1, 2 and 4
  *    and the browser mirrors the same three numbers; a fourth would be a new scope, which is a
  *    decision rather than an addition here.
  */
@@ -48,7 +48,7 @@ const SCOPE_BITS = {
 /**
  * What a key gets when nobody says.
  *
- * ⛔ THE SAME DEFAULT THE ACCOUNT SCREEN OFFERS — read only. A default that could write or spend
+ * The same default the account screen offers — read only. A default that could write or spend
  *    would mean the narrowest thing anybody types is wider than the narrowest thing they could
  *    have asked for, and the screen and this tool would hand out different credentials for the
  *    same words.
@@ -57,7 +57,7 @@ const DEFAULT_SCOPES = "read";
 /**
  * How long a key lasts when nobody says.
  *
- * ⚠ A SECOND COPY OF THE SERVER'S `API_KEY_DEFAULT_TTL_SECS` (30 days), and it is a copy because
+ * A second copy of the server's `API_KEY_DEFAULT_TTL_SECS` (30 days), and it is a copy because
  *   there is nowhere to read the real one from: the route that reports the account's limits needs
  *   a key, and this is the command that does not have one yet. The server still decides the
  *   ceiling — a longer request is clamped, not refused — so the worst a stale number here does is
@@ -67,7 +67,7 @@ const DEFAULT_DAYS = 30;
 /**
  * `nmts key <verb>`.
  *
- * ⛔ A VERB AND NOT A BARE COMMAND. Three verbs: `new` mints, `list` shows, `revoke` cuts
+ * A verb and not a bare command. Three verbs: `new` mints, `list` shows, `revoke` cuts
  *    (`key-manage.ts` for the last two). All three present the NMTS key's proof and none is
  *    reachable with a key — a key cannot cut another key off, and that is what makes revoking
  *    mean something. `key` with no verb says which ones exist rather than doing one of them, so
@@ -116,7 +116,7 @@ export function scopeMask(spelled) {
     for (const name of names) {
         const bit = SCOPE_BITS[name];
         if (bit === undefined) {
-            // ⛔ REFUSED, NOT IGNORED. A misspelt permission that was quietly dropped would make a key
+            // Refused, not ignored. A misspelt permission that was quietly dropped would make a key
             //    narrower than the person believes, and they would find out from a refusal days later
             //    on a machine nobody is watching.
             throw new NmtsError(`\`${name}\` is not a permission a key can carry.`, {
@@ -158,7 +158,7 @@ function asIssued(value) {
         typeof scopes !== "number" ||
         typeof expiresAt !== "string") {
         throw new NmtsError("The server described the new key in a shape this version cannot read.", {
-            // ⛔ IT NAMES NO PART OF THE ANSWER. Whatever came back may contain the key.
+            // It names no part of the answer. Whatever came back may contain the key.
             nextStep: `A key may have been made even though this could not read the reply. Check the account ` +
                 `screen at ${HOME_URL} and revoke anything you did not mean to keep, then update this ` +
                 `tool: \`npm install -g ${BINARY_NAME}\`.`,
@@ -173,13 +173,13 @@ export async function keyNew(options = {}) {
     const held = await requireAccountCode();
     const stored = readCredentialsFile();
     const server = resolveServer(options.server ?? stored?.server);
-    // ⛔ RESOLVED ONLY WHEN THERE IS SOMEWHERE TO WRITE IT. The network is a property of the stored
+    // Resolved only when there is somewhere to write it. The network is a property of the stored
     //    credential and nothing in this request touches the storage network, so demanding to be
     //    told which one a development server uses — which `resolveNetwork` rightly does — would
     //    refuse a run that was never going to record the answer.
     const network = stored === null ? null : resolveNetwork(server, options.network ?? stored.network);
     const identity = await identityOf(held.code);
-    // ⛔ THE PROOF IS BUILT FOR THIS ONE REQUEST AND NOTHING KEEPS IT. `accountProofFor` also asks
+    // The proof is built for this one request and nothing keeps it. `accountProofFor` also asks
     //    for the agreement that covers sending it when the code came from an environment variable.
     const authSecret = await accountProofFor({ code: held.code, source: held.source });
     const issued = asIssued(await request(server, "/v1/account/api-keys/by-code", {
@@ -190,12 +190,12 @@ export async function keyNew(options = {}) {
             scopes: mask,
             lifetime_days: days,
         },
-        // ⛔ NOT REPEATED ON A TIMEOUT. A request that reached the server and died on the way back
+        // Not repeated on a timeout. A request that reached the server and died on the way back
         //    has already spent one of the two live keys this account may hold, and a retry would
         //    spend the other — leaving somebody at the cap with two keys they never received.
         retryBudgetMs: 0,
     }));
-    // ⛔ THE STORE IS THE ONE THIS TOOL ALREADY HAS, WRITTEN THE ONE WAY IT IS WRITTEN. Whatever
+    // The store is the one this tool already has, written the one way it is written. Whatever
     //    shape the NMTS key is in — sealed or in the clear — is carried through untouched:
     //    this command is about the key, and re-deciding how somebody's code is stored on the way
     //    past is exactly what `login` refuses to do with a key.
@@ -204,7 +204,7 @@ export async function keyNew(options = {}) {
         writeCredentials({ ...stored, server, network, apiKey: issued.key });
     }
     if (options.json === true) {
-        // ⛔ THE KEY IS IN THE JSON ONLY WHEN IT WAS ASKED FOR ON THE SCREEN. A machine-readable
+        // The key is in the JSON only when it was asked for on the screen. A machine-readable
         //    answer goes into logs and into whatever is driving this; the default must not put a
         //    credential there because a caller happened to want a parseable reply.
         const showKey = options.print === true || !canStore;
@@ -237,7 +237,7 @@ export async function keyNew(options = {}) {
         say(`    until it is revoked or it stops. It is about to be on this screen and in this`);
         say(`    terminal's scrollback.`);
         say(``);
-        // ⛔ ALONE ON ITS OWN LINE, for the reason `whoami --reveal` says: a line with nothing else
+        // Alone on its own line, for the reason `whoami --reveal` says: a line with nothing else
         //    on it is one a person can select without dragging a label into their clipboard.
         say(issued.key);
         say(``);

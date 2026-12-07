@@ -2,19 +2,19 @@
 // receive one, and take one back — for the command line, the SDK and a page, with nothing in it
 // that needs Node (spec 2026-09-20 unit C).
 //
-// ⛔ WHY IT IS ITS OWN ENTRY. An app built on NMTS could not share a person's file: the steps lived
+// Why it is its own entry. An app built on NMTS could not share a person's file: the steps lived
 //    inside `nmts share` and `nmts receive`, with the terminal wound through them. The commands are
 //    now shells over these functions, so what an app sends is what the command sends, byte for
 //    byte — the sealing itself is `share.ts`, untouched, and its order is load-bearing.
 //
-// ⛔ THE SAME FOR EVERY KEY HOLDER. `ShareAccount.bearer` is an API key or a delegation token. A
+// The same for every key holder. `ShareAccount.bearer` is an API key or a delegation token. A
 //    token reaches the sending doors and the account's own code doors only with its `share` bit AND
 //    the code's proof (`accountProof`), so the proof is sent on those requests and on no other. An
 //    API key is asked for a live human check there instead, and the proof is simply not needed.
 //
-// ⛔ RECEIVING IS `sharing-inbox.ts`, re-exported here so `./share` is one entry.
+// Receiving is `sharing-inbox.ts`, re-exported here so `./share` is one entry.
 //
-// ⛔ NO `node:`, NO `Buffer`, NO `process.` — `test/portable-closure.test.ts` walks this file.
+// No `node:`, no `Buffer`, no `process.` — `test/portable-closure.test.ts` walks this file.
 
 import { request } from "./api.ts";
 import { fromBase64Url, toBase64Url, utf8 } from "./bytes.ts";
@@ -42,7 +42,7 @@ export interface ShareAccount {
   readonly accountId: string;
   /** The chain the stored parts are on, as `resolveNetwork` answers it. */
   readonly network: string;
-  /** ⛔ base64url of the code's proof, for the sending and code doors only. Absent: not sent. */
+  /** base64url of the code's proof, for the sending and code doors only. Absent: not sent. */
   readonly accountProof?: string | undefined;
 }
 
@@ -93,7 +93,7 @@ export async function shareableFileAt(account: ShareAccount, target: string): Pr
  * Which live code sends: `as` when named, else the lowest-numbered live one — published first when
  * the account has none, as a first share does.
  *
- * ⛔ THE SAME ON EVERY ROOT. A delegation token reads the code list and publishes the
+ * The same on every root. A delegation token reads the code list and publishes the
  *    first code with its `share` bit and the code's proof, the proof this account already carries
  *    for the sending door. Until 2026-11-11 a token could not, and a device whose business held no
  *    key had no road to a code of its own.
@@ -120,7 +120,7 @@ async function senderKeys(crypt: CryptoGlue, account: ShareAccount, as: number |
 /**
  * Seal one file for one public code and send it.
  *
- * ⛔ THE CALLER HAS ALREADY DECIDED. The command asks its person between `shareableFileAt` and this
+ * The caller has already decided. The command asks its person between `shareableFileAt` and this
  *    call; a program decides by calling. Nothing here asks anybody anything.
  */
 export async function sendShare(
@@ -158,7 +158,7 @@ export async function sendShare(
       });
     }
     const recipientIdentity = fromBase64Url(identityB64);
-    // ⛔ CHECKED BEFORE ANYTHING IS ENCRYPTED TO IT. The engine checks it again inside the wrap;
+    // Checked before anything is encrypted to it. The engine checks it again inside the wrap;
     //    this exists so the refusal names WHICH thing was wrong.
     if (!identityMatches(crypt, recipientIdentity, recipientAddress)) {
       throw new NmtsError("The identity the server returned is not the one that public code names.", {
@@ -182,7 +182,7 @@ export async function sendShare(
       body: { item_id: entry.id, recipient_address: toBase64Url(recipientAddress), ...payload },
       ...(account.accountProof === undefined ? {} : { accountProof: account.accountProof }),
     });
-    // ⛔ READ BACK, NOT ECHOED. The server returns the address it actually STORED the share under.
+    // Read back, not echoed. The server returns the address it actually STORED the share under.
     const stored = typeof created === "object" && created !== null ? Reflect.get(created, "recipient_address") : null;
     if (typeof stored !== "string" || stored !== toBase64Url(recipientAddress)) {
       throw new NmtsError("The server filed this share against a different public code.", {

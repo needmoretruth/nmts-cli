@@ -1,30 +1,30 @@
 // What this machine does when an upload's name is already in use.
 //
-// ⛔ ASKED ONCE, AT SETUP, BECAUSE THERE IS NOBODY TO ASK LATER. This tool is run by backup jobs
+// Asked once, at setup, because there is nobody to ask later. This tool is run by backup jobs
 //    and by agents; a prompt in the middle of one is a prompt nobody sees, and a job that stops to
 //    wait for an answer has stopped. So the question is put where a person is definitely present
 //    -- signing in -- and the answer is kept.
 //
-// ⛔ THE DEFAULT IS TO RENAME, AND IT IS THE DEFAULT ON PURPOSE. Renaming loses nothing: the old
+// The default is to rename, and it is the default on purpose. Renaming loses nothing: the old
 //    file stays and the new one arrives beside it. Overwriting takes a file away from where the
 //    person put it, so the direction chosen when nobody has chosen is the one that moves nothing.
 //
-// ⚠ AND OVERWRITING MEANS SOMETHING WEAKER HERE THAN IN THE BROWSER. There it is final: NMTS keeps
+// And overwriting means something weaker here than in the browser. There it is final: NMTS keeps
 //   no previous versions, and the browser can destroy the stored row. This tool cannot -- the
 //   endpoint that does is closed to an API key on purpose -- so what it can do is put the old file
-//   in the trash, which `nmts restore` undoes for thirty days. ⛔ Every line this tool prints about
+//   in the trash, which `nmts restore` undoes for thirty days. Every line this tool prints about
 //   overwriting has to say that, and none of them may say "gone" or "cannot be brought back".
 //
-// ⛔ AN AGENT MAY NOT PICK OVERWRITE UNLESS A MODE SAYS IT MAY (owner, 2026-08-25: unless YOLO or
+// An agent may not pick overwrite unless a mode says it may (owner, 2026-08-25: unless YOLO or
 //    auto mode is on, the agent picks rename; with one on it decides for itself). That rule is
 //    enforced here rather than written down in the instructions and hoped for: `chosenBy` refuses
 //    to return `overwrite` for an agent while autonomy is off.
 //
-// ⚠ WHAT THIS CANNOT DO is tell an agent from a person. Nothing on a command line can. What it can
+// What this cannot do is tell an agent from a person. Nothing on a command line can. What it can
 //   do is make the destructive answer require a setting that was turned on deliberately, and say
 //   which setting decided.
 //
-// ⛔ A PROGRAM'S OWN CALL IS NOT A COMMAND LINE. `put(file, { onCollision })` in a library is
+// A program's own call is not a command line. `put(file, { onCollision })` in a library is
 //    written into a program by whoever wrote the program, and calling it is that program's
 //    decision — the same way calling it is the agreement to spend. It arrives here as a
 //    `ProgramChoice`, which nothing that reads a command line or a tool call can produce: those
@@ -64,7 +64,7 @@ export const COLLISION_MEANS: Readonly<Record<OnCollision, string>> = {
 /**
  * What a run asked for on the command line, or undefined for "use this machine's setting".
  *
- * ⛔ AN UNKNOWN WORD IS REFUSED, NOT ROUNDED DOWN. Silently reading `--on-collision overwite` as
+ * An unknown word is refused, not rounded down. Silently reading `--on-collision overwite` as
  *    the safe answer would look like it worked, and the person would find out from the drive.
  */
 export function parseAsked(typed: string | undefined): OnCollision | undefined {
@@ -92,7 +92,7 @@ function isChoice(value: unknown): value is OnCollision {
 /**
  * What this machine is set to.
  *
- * ⛔ Unreadable counts as `rename`, for the same reason autonomy unreadable counts as off: the
+ * Unreadable counts as `rename`, for the same reason autonomy unreadable counts as off: the
  *    fail-safe direction for "I do not know" is the one that destroys nothing.
  */
 export async function currentChoice(): Promise<OnCollision> {
@@ -141,18 +141,18 @@ export interface Decision {
 /**
  * What to do with this collision, and what settled it.
  *
- * ⛔ A STORED ANSWER IS A PERSON'S ANSWER AND IS NOT SECOND-GUESSED. Setup asks while somebody is
+ * A stored answer is a person's answer and is not second-guessed. Setup asks while somebody is
  *    definitely there; overriding that later because autonomy happens to be off would mean the
  *    tool ignoring the one answer it actually has from a person.
  *
- * ⛔ WHAT THE MODES GATE IS THE OTHER THING: an agent deciding, for THIS run, to overwrite when
+ * What the modes gate is the other thing: an agent deciding, for THIS run, to overwrite when
  *    nobody said so. That is the case the owner ruled on -- without a mode the agent picks rename
  *    -- and it is enforced here rather than written in the instructions and hoped for.
  *
- * ⛔ THE OVERRIDE IS ONE-WAY. A mode can let `overwrite` through; nothing here turns a `rename`
+ * The override is one-way. A mode can let `overwrite` through; nothing here turns a `rename`
  *    into an `overwrite`.
  *
- * ⛔ A PROGRAM'S CHOICE IS ANSWERED BEFORE ANY OF THAT, and only a `ProgramChoice` is one. A bare
+ * A program's choice is answered before any of that, and only a `ProgramChoice` is one. A bare
  *    `"overwrite"` is a command line's, whoever hands it in.
  */
 export async function decide(
@@ -164,10 +164,10 @@ export async function decide(
   setting?: OnCollision,
   mode?: Autonomy,
 ): Promise<Decision> {
-  // ⛔ NULL IS CHECKED BEFORE `typeof … === "object"`, which is also true of null: read as a
+  // Null is checked before `typeof … === "object"`, which is also true of null: read as a
   //    program's choice it threw on `.choice` instead of answering.
   if (askedFor === undefined || askedFor === null) return { choice: setting ?? (await currentChoice()), by: "setting" };
-  // ⚠ Only the exact word overwrites, as at the setup question: a value from untyped code that is
+  // Only the exact word overwrites, as at the setup question: a value from untyped code that is
   //   neither word is the answer that destroys nothing.
   if (typeof askedFor === "object") return { choice: askedFor.choice === "overwrite" ? "overwrite" : "rename", by: "program" };
   if (askedFor !== "overwrite") return { choice: "rename", by: "asked-for" };
@@ -181,7 +181,7 @@ export const ANSWER_NUMBER: Readonly<Record<OnCollision, string>> = { rename: "1
 /**
  * What somebody typed at the setup question.
  *
- * ⛔ ONLY THE EXACT NUMBER FOR OVERWRITE COUNTS, and everything else is the safe answer. A typo, an
+ * Only the exact number for overwrite counts, and everything else is the safe answer. A typo, an
  *    empty line, a closed pipe, a stray space, `y`, `yes` — none of them mean "delete my files".
  *    The answer that destroys something has to be typed on purpose.
  */

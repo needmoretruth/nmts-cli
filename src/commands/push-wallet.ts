@@ -1,7 +1,7 @@
 // `nmts push <directory> --pay wallet` — the wallet rail of `push`: each file priced, agreed to and
 // signed for on its own by `put-wallet.ts`, stopping at the first failure as the credit rail does.
 //
-// ⛔ SPLIT OUT OF `push.ts` FOR THE LENGTH GATE, and along the one seam that was already there:
+// Split out of `push.ts` for the length gate, and along the one seam that was already there:
 //    `push.ts` decides WHICH files go and where; this decides how the wallet pays for each.
 
 import { payingWalletIndex } from "../wallet-pay-index.ts";
@@ -41,7 +41,7 @@ export async function pushWithWallet(
     code: session.code,
     apiKey: session.apiKey,
     server: session.server,
-    // ⛔ Narrowed, not asserted: the session carries the name as text and the rail types it.
+    // Narrowed, not asserted: the session carries the name as text and the rail types it.
     network: resolveNetwork(session.server, session.network),
     accountId: session.accountId,
     crypt: await loadCrypto(),
@@ -53,7 +53,7 @@ export async function pushWithWallet(
       ...options,
       readActiveWallet: async () => activeWalletOf(run.settings),
     }),
-    // ⛔ ONCE FOR THE WHOLE RUN, not per file: it decides one sentence in each review and a read
+    // Once for the whole run, not per file: it decides one sentence in each review and a read
     //    per file would be one request per file for nothing. `--json` prints no review at all.
     networkCopy: options.json === true ? false : await readNetworkCopy(session.server, session.apiKey),
     progress: new Progress(options.json === true ? silentSink() : stderrSink(), "uploading"),
@@ -67,7 +67,7 @@ export async function pushWithWallet(
   const uploaded: string[] = [];
   try {
     for (const one of run.todo) {
-      // ⛔ On a dry run no folder is made either: the destination is resolved only when the
+      // On a dry run no folder is made either: the destination is resolved only when the
       //    upload is really going to happen, exactly as the credit rail does it.
       const parentId = options.dryRun === true ? null : await folderFor(session, run.folderIds, one.folder);
       if (!options.json) say(`  ${one.folder}/${one.name}`);

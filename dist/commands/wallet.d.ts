@@ -33,7 +33,7 @@ export interface WalletOptions {
     /**
      * Where the balances come from.
      *
-     * ⚠ A SEAM, NOT AN OPTION: no flag reaches it and nothing on a command line can supply one. It
+     * A seam, not an Option: no flag reaches it and nothing on a command line can supply one. It
      *   is here because the alternative is a test that talks to a live chain — which cannot run
      *   offline, answers differently every day, and can never be asked to fail on purpose, which is
      *   most of what this command has to get right.

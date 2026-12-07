@@ -1,11 +1,11 @@
 // Keeping the NMTS key on this machine — the four ways in, and the two agreements.
 //
-// ⛔ SPLIT OUT OF `cli.test.ts` WHEN THAT FILE PASSED ITS LENGTH CEILING. These run the real
+// Split out of `cli.test.ts` when that file passed its length ceiling. These run the real
 //    binary as a child process for the same reason the other file does: what is being tested is
 //    what a person or an agent sees, including the exit code, and an in-process call would test
 //    the functions rather than the tool.
 //
-// ⛔ NO SANDBOX HERE SEEDS AN AGREEMENT IT IS NOT TESTING. Six of these used to seed `plain-env`
+// No sandbox here seeds an agreement it is not testing. Six of these used to seed `plain-env`
 //    without thinking about it, which is exactly why none of them saw that `login` was a way into
 //    the environment variable that never asked.
 import { strict as assert } from "node:assert";
@@ -42,12 +42,12 @@ async function nmts(args: string[], env: Record<string, string> = {}): Promise<R
 /**
  * A config directory of this test's own, optionally with agreements already in it.
  *
- * ⛔ THE AGREEMENTS ARE NEVER SEEDED BY DEFAULT. Handing the code in through the environment asks
+ * The agreements are never seeded by default. Handing the code in through the environment asks
  *    for `plain-env` once, and storing it unsealed asks for `unsafe-code-storage`; a sandbox that
  *    granted both to every test would make the two tests below — the ones that prove the refusal
  *    happens — the only place the difference could be seen, and a wrong default would look green.
  */
-/** ⚠ Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
+/** Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
 const PASS = "correct horse battery staple";
 
 function sandbox(
@@ -61,7 +61,7 @@ function sandbox(
 }
 
 
-test("⛔ login seals by default — what lands on disk is not the NMTS key", async () => {
+test("login seals by default — what lands on disk is not the NMTS key", async () => {
   const s = sandbox("cli-login", "plain-env");
   const code = await generateCode();
   try {
@@ -70,7 +70,7 @@ test("⛔ login seals by default — what lands on disk is not the NMTS key", as
     const path = join(s.dir, "credentials.json");
     assert.ok(existsSync(path), "no credentials file was written");
     const raw = readFileSync(path, "utf8");
-    // ⛔ THE DISCRIMINATING ASSERTION. "There is a lockedCode field" would pass on a file that
+    // The discriminating assertion. "There is a lockedCode field" would pass on a file that
     //    also carried the code in the clear beside it, which is exactly the mistake worth
     //    catching. This one looks at every byte of the file.
     assert.ok(!raw.includes(code), "the sealed file carried the NMTS key anyway");
@@ -80,7 +80,7 @@ test("⛔ login seals by default — what lands on disk is not the NMTS key", as
     if (process.platform !== "win32") {
       assert.equal(statSync(path).mode & 0o077, 0, "credentials are readable by others");
     }
-    // ⛔ The two claims are separate and the tool must keep them separate: the code's SHAPE was
+    // The two claims are separate and the tool must keep them separate: the code's SHAPE was
     //    verified here, and whether the ACCOUNT exists was not.
     assert.match(r.stdout, /well-formed/);
     assert.match(r.stdout, /Whether the account EXISTS has not been checked/);
@@ -94,7 +94,7 @@ test("a sealed code is opened by the passphrase, and a wrong one opens nothing",
   const code = await generateCode();
   try {
     await nmts(["login"], { ...s.env, NMTS_ACCOUNT_CODE: code, NMTS_PASSPHRASE: PASS });
-    // ⚠ The stored copy is the only one in play from here: the environment variable is gone.
+    // The stored copy is the only one in play from here: the environment variable is gone.
     const right = await nmts(["whoami"], { ...s.env, NMTS_PASSPHRASE: PASS });
     assert.equal(right.code, 0, right.stderr);
     assert.match(right.stdout, /Account id\s+[A-Za-z0-9_-]{22}/);
@@ -104,7 +104,7 @@ test("a sealed code is opened by the passphrase, and a wrong one opens nothing",
     assert.match(wrong.stderr, /passphrase/i);
     assert.ok(!wrong.stdout.includes(code), "a wrong passphrase printed something from the code");
 
-    // ⛔ And with NO passphrase at all it says which of the ways out to take, rather than hanging
+    // And with NO passphrase at all it says which of the ways out to take, rather than hanging
     //    or reporting "not signed in" — which would send somebody looking for the wrong thing.
     const none = await nmts(["whoami"], s.env);
     assert.equal(none.code, 3);
@@ -114,7 +114,7 @@ test("a sealed code is opened by the passphrase, and a wrong one opens nothing",
   }
 });
 
-test("⛔ storing the code unsealed stops for an agreement, and writes nothing until it has one", async () => {
+test("storing the code unsealed stops for an agreement, and writes nothing until it has one", async () => {
   const s = sandbox("cli-plain-refused", "plain-env");
   const code = await generateCode();
   try {
@@ -135,8 +135,8 @@ test("⛔ storing the code unsealed stops for an agreement, and writes nothing u
   }
 });
 
-test("⛔ `login` ITSELF stops for the plain-environment agreement — it is a way in too", async () => {
-  // ⛔ THE HOLE AN ADVERSARIAL REVIEW FOUND. `login` read NMTS_ACCOUNT_CODE for itself instead of
+test("`login` ITSELF stops for the plain-environment agreement — it is a way in too", async () => {
+  // The hole an adversarial review found. `login` read NMTS_ACCOUNT_CODE for itself instead of
   //    going through the one door, so two commands laundered a code out of the environment into a
   //    sealed store — which needs no agreement — with nothing ever recorded. Every other sealed
   //    login test seeds `plain-env` into its sandbox, which is exactly why none of them saw it.
@@ -158,7 +158,7 @@ test("⛔ `login` ITSELF stops for the plain-environment agreement — it is a w
   }
 });
 
-test("⛔ a file named by NMTS_ACCOUNT_CODE_FILE is a way in for `login`, and asks nothing", async () => {
+test("a file named by NMTS_ACCOUNT_CODE_FILE is a way in for `login`, and asks nothing", async () => {
   const s = sandbox("cli-login-from-file");
   const code = await generateCode();
   try {
@@ -177,8 +177,8 @@ test("⛔ a file named by NMTS_ACCOUNT_CODE_FILE is a way in for `login`, and as
   }
 });
 
-test("⛔ a sealed login remembers the server and network it was made for", async () => {
-  // ⛔ It read `source === "file"` only, so the day sealing became the default, `whoami` began
+test("a sealed login remembers the server and network it was made for", async () => {
+  // It read `source === "file"` only, so the day sealing became the default, `whoami` began
   //    telling people on a development stack that they were on the live server and mainnet.
   const s = sandbox("cli-sealed-where", "plain-env");
   const code = await generateCode();
@@ -198,14 +198,14 @@ test("⛔ a sealed login remembers the server and network it was made for", asyn
   }
 });
 
-test("⛔ the code from a plain environment variable stops for an agreement first", async () => {
+test("the code from a plain environment variable stops for an agreement first", async () => {
   const s = sandbox("cli-plain-env-refused");
   const code = await generateCode();
   try {
     const refused = await nmts(["whoami"], { ...s.env, NMTS_ACCOUNT_CODE: code });
     assert.equal(refused.code, 5, refused.stderr);
     assert.match(refused.stderr, /plain-env/);
-    // ⛔ Discriminating: it must be refused for the right reason, not because nothing was found.
+    // Discriminating: it must be refused for the right reason, not because nothing was found.
     assert.ok(!/No NMTS key/.test(refused.stderr), "it read as 'not signed in' instead");
 
     grantConsents(s.dir, "plain-env");
@@ -216,7 +216,7 @@ test("⛔ the code from a plain environment variable stops for an agreement firs
   }
 });
 
-test("⛔ a file named by NMTS_ACCOUNT_CODE_FILE asks for nothing — it is the recommended way", async () => {
+test("a file named by NMTS_ACCOUNT_CODE_FILE asks for nothing — it is the recommended way", async () => {
   const s = sandbox("cli-secret-file");
   const code = await generateCode();
   try {
@@ -237,7 +237,7 @@ test("login --env writes nothing and prints the line to set, behind the same agr
   try {
     const refused = await nmts(["login", "--env"], { ...s.env, NMTS_ACCOUNT_CODE: code });
     assert.equal(refused.code, 5, refused.stderr);
-    // ⛔ DISCRIMINATING: moving the agreement one line later would still exit 5 — after printing
+    // DISCRIMINATING: moving the agreement one line later would still exit 5 — after printing
     //    the code. What is being tested is that nothing came out, not that something was refused.
     assert.ok(!refused.stdout.includes(code), "a refused --env printed the NMTS key anyway");
     assert.ok(!refused.stderr.includes(code), "a refused --env put the NMTS key on stderr");
@@ -245,7 +245,7 @@ test("login --env writes nothing and prints the line to set, behind the same agr
     grantConsents(s.dir, "plain-env");
     const r = await nmts(["login", "--env"], { ...s.env, NMTS_ACCOUNT_CODE: code });
     assert.equal(r.code, 0, r.stderr);
-    // ⛔ THIS is the one command allowed to print the code, and it must actually print it —
+    // THIS is the one command allowed to print the code, and it must actually print it —
     //    otherwise the line it hands over is a line that does not work.
     assert.ok(
       r.stdout.includes(`export ${CODE_ENV_VAR}='${code}'`),

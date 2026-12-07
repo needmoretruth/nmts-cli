@@ -1,12 +1,12 @@
 // What is taken out of a text, and — just as hard — what is left in it.
 //
-// ⛔ BOTH DIRECTIONS, RULE BY RULE. A redactor that replaces everything passes every test that
+// Both directions, rule by rule. A redactor that replaces everything passes every test that
 //    only asks "is the secret gone", and it makes the reports it protects useless: a file name, a
 //    folder, an address and the sentence the server refused with are the whole content of most
 //    reports. So every rule has a text it must replace, and every protected thing has a text it
 //    must leave exactly as it was.
 //
-// ⛔ THE ENVIRONMENT IS CLEARED FIRST. One rule reads `NMTS_*` out of this process, so a variable
+// The environment is cleared first. One rule reads `NMTS_*` out of this process, so a variable
 //    the runner happened to be started with would change what the other tests measure — and it
 //    would do it differently on somebody else's machine.
 
@@ -32,8 +32,8 @@ const CODE_GROUPED = "0123-4567-89AB-CDEF-GHJK-MNPQ-RSTV-WXYZ0";
 const CODE_SPACED = "0123 4567 89AB CDEF GHJK MNPQ RSTV WXYZ0";
 /** The API key's exact shape, built the way `fake-drive.ts` builds one. */
 const KEY = `nmts_ak1_Abcdefghijkl_${"x".repeat(43)}`;
-/** A public code: three groups of nine, twenty-seven symbols. It is meant to travel. */
-const PUBLIC_CODE = "A7QK2M9PW-RSTV0123X-456789ABC";
+/** A public code: nine groups of six, fifty-three symbols. It is meant to travel. */
+const PUBLIC_CODE = "A7QK2M-9PWRST-V0123X-456789-ABCDEF-GHJKMN-PQRSTV-WXYZ01-2345U";
 
 // ── One text each rule must replace ────────────────────────────────────────────────────────────
 
@@ -41,7 +41,7 @@ test("the NMTS key goes, run together, hyphenated or spaced", () => {
   assert.equal(redact(`my code is ${CODE} and it failed`), "my code is [account-code] and it failed");
   assert.equal(redact(`pasted ${CODE_GROUPED}.`), "pasted [account-code].");
   assert.equal(redact(`pasted ${CODE_SPACED}.`), "pasted [account-code].");
-  // ⛔ And after an `=`, which is where a code reaches a command line by mistake.
+  // And after an `=`, which is where a code reaches a command line by mistake.
   assert.equal(redact(`--message=${CODE}`), "--message=[account-code]");
 });
 
@@ -58,7 +58,7 @@ test("a value this process is holding goes, named by the variable it came from",
   }
 });
 
-test("⛔ the environment wins over the shape, so the label says where the value came from", () => {
+test("the environment wins over the shape, so the label says where the value came from", () => {
   // The design decision this pins: a value the process is holding is KNOWN to be a secret, and
   // naming the variable tells whoever reads the report more than the shape-based label would.
   process.env["NMTS_ACCOUNT_CODE"] = CODE;

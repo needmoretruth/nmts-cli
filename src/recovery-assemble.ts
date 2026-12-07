@@ -1,11 +1,11 @@
 // The steps both recovery artefacts share: prove the code, read the account, seal the list.
 //
-// ⛔ ONE PLACE, BECAUSE THE TWO COMMANDS MUST NOT DISAGREE. `recovery-list` writes the sealed list
+// One place, because the two commands must not disagree. `recovery-list` writes the sealed list
 //    as a file of its own; `kit` writes the same document inside the one file that also carries the
 //    NMTS key. If those were assembled twice, one of them would eventually be built from a
 //    check the other had dropped — and the difference would only show up in a recovery.
 //
-// ⛔ AND THE ASSEMBLY ITSELF IS THE LIBRARY'S (`recovery.ts`, spec 2026-09-20 unit B), so an app
+// And the Assembly itself is the library's (`recovery.ts`, spec 2026-09-20 unit B), so an app
 //    on the SDK hands its user the same bytes these commands write. What stays here is what only a
 //    terminal has: this machine's session, the agreement that lets it read the code, and the
 //    sentence that names the file on disk when the server's record fails.
@@ -39,7 +39,7 @@ export interface AssembledRecoveryList {
 
 export async function assembleRecoveryList(options: AssembleOptions = {}): Promise<AssembledRecoveryList> {
   const session = await openSession({ server: options.server, network: options.network });
-  // ⛔ THE AGREEMENT IS ASKED HERE, not in the library: a code read from a plain environment
+  // The agreement is asked here, not in the library: a code read from a plain environment
   //    variable needs this machine's consent before its proof is built (`account-proof.ts`).
   const accountProof = await accountProofFor({ code: session.code, source: session.source });
   const account: RecoveryAccount = {
@@ -64,7 +64,7 @@ export async function assembleRecoveryList(options: AssembleOptions = {}): Promi
 /**
  * Tell the server a list was written, and what number it carries.
  *
- * ⛔ THE FILE FIRST, THE RECORD SECOND — so this takes the path that already exists. The record is
+ * The file first, the record second — so this takes the path that already exists. The record is
  *    what makes an account screen say "your list is up to date"; saying that before the file
  *    exists would be a claim about something that may never have been written.
  */
@@ -73,7 +73,7 @@ export async function recordRecoveryList(assembled: AssembledRecoveryList, desti
   try {
     await recordWithServer(assembled.account, { seq, capturedAt: assembled.capturedAt });
   } catch (error) {
-    // ⛔ THE FILE IS GOOD AND THE RECORD IS NOT. Those are two different facts and the person needs
+    // The file is good and the record is not. Those are two different facts and the person needs
     //    both, so this neither swallows the failure nor pretends the run succeeded.
     if (error instanceof ServerError && error.code === "VERSION_CONFLICT") {
       throw new NmtsError(`The file was written, and the server did not record it: ${error.message}`, {

@@ -17,7 +17,7 @@ function isolate(): string {
   return dir;
 }
 
-test("⛔ every served tool has a tier row, and every row names a served tool", () => {
+test("every served tool has a tier row, and every row names a served tool", () => {
   const served = mcpToolSchemas().map((t) => t.name).sort();
   assert.deepEqual(Object.keys(TOOL_TIERS).sort(), served);
 });
@@ -46,7 +46,7 @@ test("medium: the default mode asks, the auto modes pass, a dry run is not the a
   assert.equal(await passTool("nmts_put", { file: "a" }, "skip-permissions", null), null);
 });
 
-test("⛔ high: locked until a person unlocks it, then asked in every mode but skip-permissions", async () => {
+test("high: locked until a person unlocks it, then asked in every mode but skip-permissions", async () => {
   const dir = isolate();
   try {
     const args = { path: "reports/q3.pdf", public_code: "PUB-1234" };
@@ -81,7 +81,7 @@ test("the wrapper puts the tier before the description and the gate before the r
   assert.equal(ran, 0);
 });
 
-test("⛔ revoking a public code is destructive and asked in every mode but skip, naming the code", async () => {
+test("revoking a public code is destructive and asked in every mode but skip, naming the code", async () => {
   assert.equal(annotationsOf("nmts_public_code_revoke").destructiveHint, true);
   assert.equal(annotationsOf("nmts_public_code").readOnlyHint, true);
   let asked = "";

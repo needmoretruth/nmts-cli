@@ -1,20 +1,20 @@
 // `nmts create` — bringing a NEW account into existence and handing its code to a person.
 //
-// ⛔ THE CODE IS MADE HERE AND IS THE ONLY COPY THAT WILL EVER EXIST. The server is told an
+// The code is made here and is the only copy that will ever exist. The server is told an
 //    account id and a one-way secret derived from the code; it stores a verifier of the second
 //    and never the code itself. Nothing on the far end can send it back, reset it, or recognise a
 //    replacement: if it is lost the account and every file in it are gone, for the holder and for
 //    NMTS alike. That is why the code is the LAST thing this prints, with nothing after it but
 //    the one command that would store it, and why nothing else in the output competes with it.
 //
-// ⛔ IT STORES NOTHING AND SWITCHES NOTHING OVER. `nmts login` is what puts a code on this
+// It stores nothing and switches nothing over. `nmts login` is what puts a code on this
 //    machine, and it is a separate act on purpose: this command runs with the credentials of the
 //    account that is DOING the creating, and writing the new code into `credentials.json` would
 //    silently replace them — the next `nmts ls` would report an empty account and nothing would
 //    say why. So the code is printed (or written where you point it), the command that stores it
 //    is named, and this stops.
 //
-// ⛔ WITH `--json` THE CODE DOES NOT GO INTO THE OUTPUT. Machine-readable output is read by a
+// With `--json` the code does not go into the output. Machine-readable output is read by a
 //    program, which means it lands in a pipe, a file, a CI log or an agent's transcript — the
 //    exact places `credentials.ts` spends its whole header keeping the NMTS key out of. So
 //    `--json` is refused unless `--out <file>` names somewhere for the code to go, and the JSON
@@ -24,18 +24,18 @@
 //    something that is not a person: what is safe to show a human at a terminal and what is safe
 //    to hand a program are different questions. `--out -` is refused for the same reason.
 //
-// ⛔ AND THE FILE IS WRITTEN BEFORE THE ACCOUNT IS ASKED FOR. A full disk, a bad path or a name
+// And the file is written before the account is asked for. A full disk, a bad path or a name
 //    already taken must fail while there is still nothing to lose; discovering it AFTER the
 //    server has created the account would mean an account exists whose only key we are about to
 //    drop. If the creation then fails, the file is removed again — no account, no code, no trace.
 //
-// ⛔⭐ THERE ARE TWO PATHS, AND WHICH ONE RUNS IS DECIDED BY WHAT THIS MACHINE HOLDS (2026-09-05).
+// There are two paths, and which one runs is decided by what this machine holds (2026-09-05).
 //    `POST /v1/accounts` takes either a solved human check — which no machine can produce
 //    — or an API key whose account had a PERSON pass that check within four of its weeks. That
 //    second door is this file, and it is only open to a caller that ALREADY has an account.
-//    ▶ With no such key, the command does not refuse any more: it makes the code here, buys a
+//    With no such key, the command does not refuse any more: it makes the code here, buys a
 //    one-time address with a proof of work, and prints it for a PERSON to open (`create-link.ts`).
-//    The person types the code in a browser and the account is made there. ⚠ The person is not
+//    The person types the code in a browser and the account is made there. The person is not
 //    optional in either path — what changes is whether they are being asked to pass a check for an
 //    account they already have, or to finish one that does not exist yet.
 import { rmSync } from "node:fs";
@@ -53,7 +53,7 @@ import { codeFileTarget, jsonNeedsAFile, writeCodeFile } from "./create-code-fil
 import { attachWalletToNewAccount, refuseIfWalletIsTaken, sayWalletAttached } from "./openers-attach.js";
 export async function create(options = {}) {
     const say = options.write ?? ((line) => process.stdout.write(`${line}\n`));
-    // ⛔ A PASS IN THE ENVIRONMENT IS A THIRD PATH, and it is taken before the other two look at
+    // A pass in the environment is a third path, and it is taken before the other two look at
     //    anything: a person already did their part on nmts.me/ai (`create-pass.ts`).
     const pass = process.env[AGENT_PASS_ENV_VAR]?.trim() ?? "";
     if (pass !== "")
@@ -62,10 +62,10 @@ export async function create(options = {}) {
     const stored = readCredentialsFile();
     const server = resolveServer(options.server ?? stored?.server);
     const network = resolveNetwork(server, options.network ?? stored?.network);
-    // ⛔ THE KEY PATH IS TAKEN ONLY WHEN IT WOULD ACTUALLY WORK. A key whose account has no live
+    // The key path is taken only when it would actually work. A key whose account has no live
     //    human check cannot create anything (the server refuses it), and refusing here instead
     //    would leave the caller with no way to make a first account at all — which is the wall this
-    //    tool used to end at. ⚠ A key that is revoked or unreadable still fails LOUDLY: `humanCheck`
+    //    tool used to end at. A key that is revoked or unreadable still fails LOUDLY: `humanCheck`
     //    throws for those, and falling through to the other path would hide a broken credential
     //    behind a flow that happens to work.
     const check = held === null ? null : await humanCheck(server, held.key);
@@ -82,14 +82,14 @@ export async function create(options = {}) {
         });
     }
     const apiKey = held.key;
-    // ⛔ EVERY REFUSAL THAT DOES NOT NEED THE NETWORK HAPPENS FIRST, so a run that was never going
+    // Every refusal that does not need the network happens first, so a run that was never going
     //    to work does not spend one of the creator's two accounts for the day finding that out.
     const codeFile = codeFileTarget(options.out);
     if (options.json === true && codeFile === null)
         throw jsonNeedsAFile();
     const inForce = await termsInForce(server, apiKey);
     const accepted = inForce === null ? null : acceptanceOffered(inForce, options);
-    // ⛔ THE WALLET IS ASKED BEFORE ANYTHING EXISTS. A wallet that already opens an account at this
+    // The wallet is asked before anything exists. A wallet that already opens an account at this
     //    number cannot be attached to a second one, and learning that after the account was made
     //    would leave behind an account nobody asked for, with a key somebody now has to keep.
     if (options.wallet !== undefined)
@@ -108,14 +108,14 @@ export async function create(options = {}) {
             body: {
                 account_id: proof.accountId,
                 auth_secret: proof.authSecret,
-                // ⚠ Absent when no documents are in force. The server ignores them in that case, and
+                // Absent when no documents are in force. The server ignores them in that case, and
                 //   sending a pair it is not asking for would be recording an acceptance of nothing.
                 ...(accepted === null ? {} : { terms_version: accepted.terms, privacy_version: accepted.privacy }),
             },
         });
     }
     catch (error) {
-        // ⛔ "THE REQUEST FAILED" AND "THE ACCOUNT WAS NOT CREATED" ARE DIFFERENT FACTS. A refusal the
+        // "The request failed" and "the account was not created" are different facts. A refusal the
         //    server ANSWERED is it deciding: nothing exists, and a code file for it is a file somebody
         //    keeps forever for nothing. A dropped connection, a timeout, or an answer nothing could
         //    parse leaves the question open — the account may be there — and deleting the file then
@@ -128,10 +128,10 @@ export async function create(options = {}) {
     }
     const createdAt = accountField(answer, "created_at");
     if (options.json === true && codeFile !== null) {
-        // ⚠ BEFORE THE ANSWER AND AFTER THE FILE, which is the safe order on this path: the code is
+        // Before the answer and after the file, which is the safe order on this path: the code is
         //   already on disk, so an attach that fails loses nothing but the attach.
         const attached = options.wallet === undefined ? null : await attachWalletToNewAccount({ server, code, wallet: options.wallet });
-        // ⛔ NO `account_code` FIELD, AND THERE NEVER WILL BE. See the header.
+        // No `account_code` field, and there never will be. See the header.
         say(JSON.stringify({
             account_id: proof.accountId,
             created_at: createdAt,
@@ -147,7 +147,7 @@ export async function create(options = {}) {
         sayTheCode(say, code);
     else
         sayWhereTheCodeWent(say, codeFile);
-    // ⛔ AFTER THE CODE IS OUT, AND THAT ORDER IS THE WHOLE OF IT. The account exists by now; a
+    // After the code is out, and that order is the whole of it. The account exists by now; a
     //    failure attaching the wallet must not be able to take the only copy of its NMTS key down
     //    with it, which is exactly what throwing before this printed would do.
     if (options.wallet !== undefined) {
@@ -155,7 +155,7 @@ export async function create(options = {}) {
     }
     return 0;
 }
-/** The pass path. ⚠ `--out` and `--wallet` belong to the other two and are refused, not dropped. */
+/** The pass path. `--out` and `--wallet` belong to the other two and are refused, not dropped. */
 async function throughPass(pass, options) {
     if (options.out !== undefined || options.wallet !== undefined || options.noWait === true) {
         throw new NmtsError(`--out, --wallet and --no-wait do not go with ${AGENT_PASS_ENV_VAR}.`, {
@@ -183,7 +183,7 @@ async function termsInForce(server, apiKey) {
         return null;
     const t = terms["required_terms_version"];
     const p = terms["required_privacy_version"];
-    // ⚠ BOTH OR NEITHER. The server holds one pair or none (`RequiredTerms`), so a half-answer is a
+    // Both or neither. The server holds one pair or none (`RequiredTerms`), so a half-answer is a
     //   version of this API this tool does not understand — and guessing which half to send would
     //   be recording an acceptance of a document nobody named.
     if (typeof t !== "string" || typeof p !== "string" || t === "" || p === "")
@@ -193,7 +193,7 @@ async function termsInForce(server, apiKey) {
 /**
  * The acceptance a PERSON offered on the command line, checked against what is in force.
  *
- * ⛔ THIS TOOL NEVER FILLS THESE IN. It has just read the two versions from the server and could
+ * This tool never fills these in. It has just read the two versions from the server and could
  *    put them in the request without asking anybody — and that is precisely the thing it must not
  *    do. The server's own rule for a credential held by a machine is that a machine cannot
  *    consent: a key that could accept would produce exactly the unrecorded acceptance the record
@@ -201,7 +201,7 @@ async function termsInForce(server, apiKey) {
  *    they have read the documents — so the two versions have to be typed, and typing the version
  *    rather than a yes is what makes the acceptance name a document instead of a prompt.
  *
- * ⚠ AND NO MECHANISM HERE CAN TELL A PERSON FROM A PROGRAM. Nothing in a command-line tool can.
+ * And no mechanism here can tell a person from a program. Nothing in a command-line tool can.
  *   That is why the refusal says out loud who is meant to type it, exactly as this tool's own
  *   agreements do — a rule, not a protection, and saying otherwise would be claiming one that is
  *   not there.
@@ -217,7 +217,7 @@ function termsRefusal(inForce, named) {
     return new NmtsError(named
         ? "The documents named on the command line are not the ones in force."
         : "A new account is recorded as accepting the documents in force, and nobody has.", {
-        // ⛔ 5 — "waiting on the person's agreement". Not 1: nothing went wrong, and not 2: the
+        // 5 — "waiting on the person's agreement". Not 1: nothing went wrong, and not 2: the
         //    command line is not malformed. What is missing is a decision only a person can take.
         exitCode: 5,
         nextStep: [
@@ -227,7 +227,7 @@ function termsRefusal(inForce, named) {
             `  Terms of Service  ${inForce.terms}`,
             `  Privacy Policy    ${inForce.privacy}`,
             ``,
-            // ⚠ THE DOCUMENTS ARE ON THE PRODUCT SITE, not on whatever --server names. A development
+            // The documents are on the product site, not on whatever --server names. A development
             //   server enforces versions and publishes no pages; sending somebody to read them there
             //   would send them nowhere.
             `Read them at ${HOME_URL}/terms and ${HOME_URL}/privacy .`,
@@ -249,7 +249,7 @@ function termsRefusal(inForce, named) {
 /**
  * Turn the two refusals this command can hear into something a reader can act on.
  *
- * ⚠ EVERYTHING ELSE IS LEFT ALONE. `api.ts` already advises on a revoked key, a scope a key was
+ * Everything else is left alone. `api.ts` already advises on a revoked key, a scope a key was
  *   not given, and an account that has not accepted the terms; repeating any of that here would
  *   be a second wording for one problem.
  */
@@ -278,7 +278,7 @@ function explain(error, inForce) {
 /**
  * The server never answered, so nobody here knows whether the account exists.
  *
- * ⛔ THE FILE IS KEPT AND THE DOUBT IS SAID OUT LOUD. Reporting this as a plain failure would
+ * The file is kept and the doubt is said out loud. Reporting this as a plain failure would
  *    leave somebody with a code file they think is rubbish, for an account that may hold the only
  *    thing they will ever be able to open it with.
  */
@@ -316,7 +316,7 @@ function sayCreated(say, accountId, server, network) {
 /**
  * The code, last, with the one thing that has to be understood before it.
  *
- * ⛔ NOTHING FOLLOWS IT BUT THE COMMAND THAT STORES IT. A screen of next steps under an NMTS
+ * Nothing follows it but the command that stores it. A screen of next steps under an NMTS
  *    key is how a person scrolls past the only copy of it.
  */
 function sayTheCode(say, code) {

@@ -1,19 +1,19 @@
 // `nmts kit` — the recovery kit: one file that is enough to get everything back.
 //
-// ⛔⛔ IT WRITES THE NMTS KEY IN THE CLEAR. That is the format, decided deliberately: the point
+// It writes the NMTS key in the clear. That is the format, decided deliberately: the point
 //    of the kit is that a person needs ONE thing, not two. So whoever holds this file holds the
 //    account and the wallet, and this command says exactly that at the moment it writes — not in a
 //    manual, not on a website. The moment somebody makes this file is the moment that fact
 //    matters, and it is not the moment anybody goes looking for a document.
 //
-// ⛔ IT WRITES NOWHERE BUT THE PATH THE CALLER NAMED. Nothing is copied into this tool's own
+// It writes nowhere but the path the caller named. Nothing is copied into this tool's own
 //    directory, nothing is left in a temporary file, nothing is printed to the terminal. A command
 //    that quietly kept a second copy of an NMTS key would be the worst defect in this program.
 //
-// ⛔ AND IT NEVER REPLACES A FILE NOBODY ASKED IT TO REPLACE. A taken name is a refusal unless
+// And it never replaces a file nobody asked it to replace. A taken name is a refusal unless
 //    `--force` says otherwise — the same rule every other writing command here follows.
 //
-// ⛔ NO PARTIAL KIT. If the recovery list cannot be built, nothing is written and the reason is
+// No partial kit. If the recovery list cannot be built, nothing is written and the reason is
 //    printed. The browser has a third state for this — a kit whose text says "the list could not
 //    be made this time" — because it is a screen and can carry that sentence to the person who
 //    just pressed the button. This file's MACHINE block has no field for it: `recovery_list: null`
@@ -44,12 +44,12 @@ export async function kit(options = {}) {
     }
     const identity = await identityOf(session.code);
     const file = buildRecoveryKit({
-        // ⛔ THE GROUPED FORM, which is what a person reads and types back. The kit is the artefact a
+        // The grouped form, which is what a person reads and types back. The kit is the artefact a
         //    person is told to print or to put in a drawer.
         code: identity.displayCode,
         accountId: session.accountId,
         generatedAt: nowFrom(parsed),
-        // ⚠ AN EMPTY ACCOUNT GETS `null`, WHICH MEANS "there were no files", and that is true here:
+        // An empty account gets `null`, which means "there were no files", and that is true here:
         //   the list was built and it covers nothing. It is NOT the spelling for a build that failed —
         //   this command refuses instead of reaching this line with an unknown.
         recoveryList: built.fileCount === 0 ? null : parsed,
@@ -59,7 +59,7 @@ export async function kit(options = {}) {
     if (options.force !== true && existsSync(destination))
         throw alreadyThere(destination);
     try {
-        // ⛔ 0600, AND IT IS NOT A FORMALITY HERE. This file is the NMTS key. On a filesystem that
+        // 0600, and it is not a formality here. This file is the NMTS key. On a filesystem that
         //    cannot keep the mode, this is still the only protection there is to ask for.
         writeFileSync(destination, file.content, {
             flag: options.force === true ? "w" : "wx",
@@ -81,7 +81,7 @@ export async function kit(options = {}) {
             mode: "0600",
             seq: assembled.seq,
             files: built.fileCount,
-            // ⛔ THE SENTENCE REACHES A READER THAT ONLY PARSES JSON. An agent that hands this file to
+            // The sentence reaches a reader that only parses JSON. An agent that hands this file to
             //    somebody has to be able to say what it is, in the same words.
             carries: ["account-code", "recovery-list"],
             warning: "This file contains the NMTS key in the clear. Anyone who holds it holds the " +
@@ -109,7 +109,7 @@ export async function kit(options = {}) {
 /**
  * The instant the embedded list was taken, read back out of the document rather than re-stamped.
  *
- * ⛔ THE TWO HALVES OF THIS FILE MUST NOT CLAIM DIFFERENT MOMENTS. A person comparing "Created" at
+ * The two halves of this file must not claim different moments. A person comparing "Created" at
  *    the top with `generated_at` inside would have no way to tell which one to believe.
  */
 function nowFrom(mapFile) {

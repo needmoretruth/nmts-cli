@@ -1,11 +1,11 @@
 // What each of an account's public codes has been used for: the shares sent from it and the shares
 // received with it — `nmts public-code list --activity` and the library's `publicCodes.list`.
 //
-// ⛔ THE NAMES ARE OPENED HERE, NOT READ FROM THE SERVER. The server knows which code a share went
+// The names are opened here, not read from the server. The server knows which code a share went
 //    through and nothing about what it holds: a received file's name is sealed by its sender and
 //    opens with the code it came to, and a sent file's name is this account's own, in its sealed list.
 //
-// ⚠ A ROW THAT WILL NOT OPEN IS STILL LISTED, with the reason and no name — the rule `openReceived`
+// A row that will not open is still listed, with the reason and no name — the rule `openReceived`
 //   keeps for the inbox, for the same reason: leaving it out would say less was received than was.
 
 import { request } from "./api.ts";
@@ -15,7 +15,7 @@ import { buildIndex, fullPathOf } from "./drive-paths.ts";
 import { isRecord } from "./guards.ts";
 import { readFileList } from "./manifest.ts";
 import type { PublicCodeList } from "./public-codes.ts";
-import { openReceived, receivedIndex, type ReceivedRow } from "./share.ts";
+import { openReceived, receivedIndex, receivedPage } from "./share.ts";
 import { shareKeyRing } from "./share-codes.ts";
 
 /** One share sent from a code. */
@@ -65,13 +65,6 @@ function rowsOf(answer: unknown): unknown[] {
   return isRecord(answer) && Array.isArray(answer["shares"]) ? answer["shares"] : [];
 }
 
-function isReceived(value: unknown): value is ReceivedRow {
-  if (!isRecord(value)) return false;
-  return ["id", "item_id", "dek_share_ct", "name_share_ct", "content_hash_share_ct"].every(
-    (name) => typeof value[name] === "string",
-  );
-}
-
 /** Every code's shares, by number. A code with none has two empty lists. */
 export async function codeActivity(
   crypt: CryptoGlue,
@@ -113,7 +106,7 @@ export async function codeActivity(
   const ring = shareKeyRing(crypt, code);
   try {
     const answer: unknown = await request(door.server, "/v1/shares/received", { token: door.token });
-    for (const row of rowsOf(answer).filter(isReceived)) {
+    for (const row of receivedPage(answer).rows) {
       const opened = openReceived(crypt, ring.at(receivedIndex(row)), row);
       opened.dek?.fill(0);
       slot(opened.toIndex).received.push({

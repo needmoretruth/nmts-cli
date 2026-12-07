@@ -1,25 +1,25 @@
 // `nmts handover make` and `nmts handover open` — handing one file to one account outside NMTS.
 //
-// ⛔ MAKE records nothing on the server. It reads this account's own file list and the stored
+// MAKE records nothing on the server. It reads this account's own file list and the stored
 //    pieces of the file, and — only when the recipient is given as a public code rather than a
 //    public code file — asks the server for the recipient's published identity, exactly as `share`
 //    does. No share row is written: the handover is a file on this disk, passed on by the person.
 //
-// ⛔ OPEN needs no API key and tells the NMTS server nothing about the file or who sent it: the file
+// OPEN needs no API key and tells the NMTS server nothing about the file or who sent it: the file
 //    carries everything, the NMTS key opens it, and the pieces come from Walrus aggregators. It asks
 //    the server two things at most, neither about this file: this account's own list of codes, only
 //    when code 0 did not open it and a key on this machine can read the list (which code to try
 //    next); and the public revoked list, one sixteenth at a time, never a single code
 //    (`revokedOnServer`). Offline, both are skipped and it still opens.
 //
-// ⛔ MAKE SENDS FROM A LIVE CODE of this account — the default, or `--as <n>` as `share` takes it —
+// Make sends from a live code of this account — the default, or `--as <n>` as `share` takes it —
 //    and refuses a recipient that is any code of this account, live or revoked.
 //
-// ⛔ A HANDOVER CANNOT BE TAKEN BACK. There is no row to delete. The recipient can download the file
+// A handover cannot be taken back. There is no row to delete. The recipient can download the file
 //    until its storage ends or its stored bytes are destroyed; removing it from the drive (`rm`,
 //    `erase`) does neither. The review printed before `--yes` says so.
 //
-// ⚠ `--out` MEANS THE SAME FILE-PATH THING EVERYWHERE: `make` writes the handover file there, `open`
+// `--out` means the same file-path thing everywhere: `make` writes the handover file there, `open`
 //   writes the received file there, as `receive --out` does. Without it, `make` writes
 //   `nmts-handover-<date>.nmtshandover` and `open` writes the sender's name — its last segment only —
 //   in the current directory.
@@ -117,7 +117,7 @@ async function make(target, options) {
     const out = resolve(options.out ?? handoverFileName(new Date()));
     checkOutput(out, force);
     const crypt = await loadCrypto();
-    // ⛔ A file that exists is read as a public code file; anything else must be a public code, whose
+    // A file that exists is read as a public code file; anything else must be a public code, whose
     //    check symbol is tested here before the network is asked anything.
     const codeFile = existsSync(options.to)
         ? readPublicCodeFileText(crypt, readPassedFile(options.to, MAX_PUBLIC_CODE_FILE_BYTES, "public code file"))
@@ -147,13 +147,13 @@ async function make(target, options) {
     const recipientShown = codeFile?.display ?? options.to;
     const codes = await readPublicCodes(session.server, session.apiKey);
     const senderIndex = senderIndexOf(codes, options.as);
-    // ⚠ A WARNING, NOT A REFUSAL: a revoked code still opens what is sealed to it. Only a file can
+    // A warning, not a refusal: a revoked code still opens what is sealed to it. Only a file can
     //   reach here with one — a typed revoked code has no identity to look up (410, below).
     const recipientRevoked = codeFile === null ? false : await revokedOnServer(session.server, codeFile.address);
     if (recipientRevoked === true && options.json !== true) {
         say(`Its owner has revoked this public code. Ask them for the code they use now.`);
     }
-    // ⛔ The same unlock as `share` — it gives another account this file — and asked every time.
+    // The same unlock as `share` — it gives another account this file — and asked every time.
     requireConsent("share");
     if (options.yes !== true) {
         const from = options.as === undefined ? "" : `, from public code #${senderIndex}`;
@@ -226,7 +226,7 @@ async function make(target, options) {
             network,
         });
         try {
-            // ⚠ 0600: nothing in it is readable without the recipient's key, but whom it is from is.
+            // 0600: nothing in it is readable without the recipient's key, but whom it is from is.
             writeFileSync(out, text, { flag: force ? "w" : "wx", mode: 0o600 });
         }
         catch (error) {
@@ -263,7 +263,7 @@ function goAhead(target, options) {
         words.push("--out", JSON.stringify(options.out));
     if (options.force === true)
         words.push("--force");
-    // ⚠ Already read as a number before the review is printed, so it is digits.
+    // Already read as a number before the review is printed, so it is digits.
     if (options.as !== undefined)
         words.push("--as", options.as.trim());
     if (options.server !== undefined)
@@ -292,7 +292,7 @@ function partsOf(value) {
         if (typeof index !== "number" || typeof kind !== "number" || typeof blob !== "string" || typeof len !== "number" || typeof exp !== "number") {
             throw new NmtsError("A stored piece was not described in a shape this version reads.");
         }
-        // ⛔ The recipient fetches from Walrus aggregators and nothing else.
+        // The recipient fetches from Walrus aggregators and nothing else.
         if (where !== NETWORK_WALRUS || (kind !== 0 && kind !== 1)) {
             throw new NmtsError("A piece of this file is not stored on Walrus in a way a handover can carry.", { nextStep: "Nothing was written." });
         }
@@ -312,7 +312,7 @@ async function open(file, options) {
         throw new NmtsError("Say which handover file to open.", { exitCode: 2, nextStep: `\`${BINARY_NAME} handover open <file>\`.` });
     }
     const text = readPassedFile(file, MAX_HANDOVER_FILE_BYTES, "handover file");
-    // ⛔ No session: that would demand an API key, and this path talks to no NMTS server. Only the
+    // No session: that would demand an API key, and this path talks to no NMTS server. Only the
     //    NMTS key (to open the file) and the network (which aggregators to ask) are needed.
     const code = await requireAccountCode();
     const stored = readCredentialsFile();
@@ -324,7 +324,7 @@ async function open(file, options) {
     let opened = null;
     try {
         opened = finishHandover(crypt, sealed, found.dek);
-        // ⛔ The name is the SENDER'S choice: only its last segment, in the current directory.
+        // The name is the SENDER'S choice: only its last segment, in the current directory.
         const destination = options.out !== undefined ? resolve(options.out) : destinationFor(".", opened.name);
         const parts = opened.parts.map((p, i) => ({
             part_index: i,
@@ -341,7 +341,7 @@ async function open(file, options) {
             chain,
             sink: fileSink(destination, { force: options.force === true }),
         });
-        // ⛔ Both by bucket, never by code; null (offline, refused) says nothing.
+        // Both by bucket, never by code; null (offline, refused) says nothing.
         const buckets = new Map();
         const toRevoked = found.revoked ?? (await revokedOnServer(server, found.address, buckets));
         const senderRevoked = await revokedOnServer(server, opened.senderAddress, buckets);

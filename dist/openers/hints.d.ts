@@ -1,7 +1,7 @@
 export interface OpenerHints {
     /**
      * The `nextStep` for a wallet that has no opener on this server — the sign-in that found
-     * nothing. ⚠ The account NUMBER is inside the signed bytes, so nothing can search for it.
+     * nothing. The account NUMBER is inside the signed bytes, so nothing can search for it.
      */
     noOpener?: string | undefined;
     /** The `nextStep` for a wallet whose two signatures over one message differed. */
@@ -13,7 +13,7 @@ export interface OpenerHints {
     /**
      * The `nextStep` for a wallet that already opens ANOTHER account at this account number.
      *
-     * ⚠ The way out is another number now and the SAME number at every later sign-in, which is a
+     * The way out is another number now and the SAME number at every later sign-in, which is a
      *   sentence about the caller's own options — so it is one of these rather than a fixed one.
      */
     opensAnother?: string | undefined;

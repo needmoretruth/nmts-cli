@@ -1,23 +1,23 @@
 // Turning a path a person typed into an entry in the sealed file list, and back.
 //
-// ⛔ PATHS ARE NOT STORED — THEY ARE COMPUTED. The list holds a name and a parent id per entry, so
+// Paths are not stored — they are computed. The list holds a name and a parent id per entry, so
 //    "photos/2026/a.jpg" exists only as the walk from a.jpg up to the root. Two folders may share
 //    a last name at different depths, which is why every lookup here matches the WHOLE path and
 //    why an ambiguous one is refused rather than resolved to the first hit.
 //
-// ⛔ AND NOTHING HERE GUESSES. A path that names nothing, and a path that names two things, are
+// And nothing here guesses. A path that names nothing, and a path that names two things, are
 //    both refusals with their own words. A command that picked one would eventually pick wrong on
 //    somebody's account and delete the other file.
 //
-// ⛔ "IN THE TRASH" IS INHERITED, NOT STAMPED (2026-08-23, found by adversarial review).
+// "In the trash" is inherited, not stamped (2026-08-23, found by adversarial review).
 //    Trashing a folder marks the FOLDER and nothing under it, on purpose: stamping the children
 //    would restart each one's own thirty-day clock and make "restore" ambiguous. So an entry is in
 //    the trash when it OR ANY ANCESTOR carries `deletedAt`, and reading only `entry.deletedAt` is
 //    wrong. This file used to do exactly that, and the result was a drive that listed files whose
 //    bytes the server had already stopped serving — the one state this tool is built to avoid.
-//    ▶ The walk lives in the browser's index module, which is copied here byte for byte.
+//    The walk lives in the browser's index module, which is copied here byte for byte.
 //
-// ⛔ ONE PATH FUNCTION, NOT THREE. `ls`, `get` and the lookups below each had their own walk, and
+// One path function, not three. `ls`, `get` and the lookups below each had their own walk, and
 //    two of them disagreed about a broken parent chain — so `ls` printed a path (`…/a.txt`) that no
 //    command would accept, while an unrelated healthy file at `a.txt` became unaddressable because
 //    the third walk silently resolved the orphan to the same string. **The path that is printed
@@ -32,7 +32,7 @@ export { buildIndex, isLive, shown, trashedAt };
 /**
  * What a broken parent chain is drawn as.
  *
- * ⚠ It is deliberately a character nobody types. An entry whose parent is missing HAS no path a
+ * It is deliberately a character nobody types. An entry whose parent is missing HAS no path a
  *   person can name, and pretending it sits at the root would let one orphan take a healthy file
  *   hostage: two different entries would answer to the same string and every command would refuse
  *   both as ambiguous.
@@ -41,7 +41,7 @@ const DETACHED = "…";
 /**
  * The full path of one entry, marked when the walk could not reach the root.
  *
- * ⚠ The `seen` set is not defensive tidiness: a list where two folders are each other's parent
+ * The `seen` set is not defensive tidiness: a list where two folders are each other's parent
  *   would loop forever, and a list is a file that can arrive from anywhere.
  */
 export function fullPathOf(index, entry) {
@@ -66,7 +66,7 @@ export function fullPathOf(index, entry) {
 /**
  * `/photos/2026/` and `./photos/2026` and `photos/2026` are one path.
  *
- * ⛔ AND SO ARE THE TWO SPELLINGS OF `café`. Unicode gives the same visible name more than one
+ * And so are the two spellings of `café`. Unicode gives the same visible name more than one
  *    byte sequence — macOS hands back the decomposed form from the shell and the filesystem while
  *    a browser typically wrote the composed one. Comparing raw bytes meant `nmts rm café` could
  *    address a DIFFERENT entry from the one on screen. Both sides of every comparison here are
@@ -76,13 +76,13 @@ export function fullPathOf(index, entry) {
 /**
  * Strip a folder's own path off one of its descendants, in DRIVE terms.
  *
- * ⛔ IT IS STRING ARITHMETIC AND NOT `node:path`. A drive path always uses `/`, whatever separator
+ * It is string arithmetic and not `node:path`. A drive path always uses `/`, whatever separator
  *    the machine reading it happens to use, and `path.relative` answers in the MACHINE's
  *    separator. On Windows that turned `deep/under.txt` into `deep\under.txt`, which the
  *    containment check downstream then refused as a name trying to leave its directory — so
  *    fetching a folder failed outright on one of the three platforms this tool ships for, and
  *    every test passed, because on the other two the two separators are the same character.
- *    ⚠ That is the whole class: a drive path and a path on this disk are different kinds of thing,
+ *    That is the whole class: a drive path and a path on this disk are different kinds of thing,
  *    and `node:path` is only ever right about the second.
  *
  * A path that is not under the prefix comes back unchanged — the caller decides what that means.
@@ -105,7 +105,7 @@ export function normaliseName(name) {
 /**
  * The one entry at this path, or a refusal saying which of the two ways it failed.
  *
- * ⛔ EXIT CODE 4, NOT 1: the command exists and could not do it, which is a different thing from
+ * Exit code 4, not 1: the command exists and could not do it, which is a different thing from
  *    the command being wrong. An agent is told to stop rather than to retry.
  */
 export function entryAt(entries, path, options = {}) {
@@ -120,7 +120,7 @@ export function entryAt(entries, path, options = {}) {
         at(e));
     const only = matches[0];
     if (only === undefined) {
-        // ⛔ A path that exists BUT IS IN THE TRASH gets its own sentence. "No such thing" would send
+        // A path that exists BUT IS IN THE TRASH gets its own sentence. "No such thing" would send
         //    somebody looking for a typo when what they need is `--all` or `restore`.
         const trashed = entries.some((e) => !isLive(index, e) && at(e));
         throw new NmtsError(trashed ? `"${target}" is in the trash.` : `Nothing in this account is at "${target}".`, {
@@ -141,7 +141,7 @@ export function entryAt(entries, path, options = {}) {
 /**
  * The folder id a destination names, or null for the top of the drive.
  *
- * ⚠ An empty destination is the ROOT, and that is not the same as "no destination given" being an
+ * An empty destination is the ROOT, and that is not the same as "no destination given" being an
  *   error: `--to ""` and `--to /` both mean the top, which is what somebody types to move
  *   something back out of a folder.
  */
@@ -156,7 +156,7 @@ export function folderIdFor(wanted, entries, nothingHappened) {
 /**
  * The names already used in one folder — what a new or renamed entry must not collide with.
  *
- * ⚠ Folded the same way paths are, so the two spellings of one visible name count as one taken
+ * Folded the same way paths are, so the two spellings of one visible name count as one taken
  *   name. Two entries a person cannot tell apart are worse than a refusal they can act on.
  */
 export function namesIn(entries, parentId) {

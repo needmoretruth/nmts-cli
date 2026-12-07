@@ -1,15 +1,15 @@
 // Rearranging what the account holds, without moving a byte or spending anything.
 //
-// ⛔ EVERYTHING HERE IS AN EDIT TO THE SEALED LIST AND NOTHING HERE IS PERMANENT. Names, folders
+// Everything here is an edit to the sealed list and nothing here is permanent. Names, folders
 //    and marks live only inside the list the NMTS key opens; the server never sees them and no
 //    stored bytes move. That is why these are the tools a model may use freely: the worst outcome
 //    is a tidy-up somebody has to undo, and every one of them has an undo.
 //
-// ⛔ WHAT IS DELIBERATELY ABSENT: permanent erase, and sweeping the trash. Putting something in the
+// What is deliberately absent: permanent erase, and sweeping the trash. Putting something in the
 //    trash is reversible and is here; taking it out for good is not, and a machine does not get to
 //    make that call on somebody's files. The command line still has both for a person.
 //
-// ⛔ SIX MARK VERBS ARE ONE TOOL, NOT SIX. A model choosing between `nmts_star` and `nmts_unstar`
+// Six mark verbs are one tool, not six. A model choosing between `nmts_star` and `nmts_unstar`
 //    is choosing between two spellings of the same decision, and the pair that gets forgotten is
 //    the "un" one. One tool with the mark named and a switch says what is actually being decided.
 import { deposit } from "../commands/deposit.js";

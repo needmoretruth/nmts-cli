@@ -10,7 +10,7 @@ export declare function pathString(names: readonly string[]): string;
 export declare function openRaw(crypt: CryptoGlue, dataKey: Uint8Array, envelope: string, aad: string, what: string): string;
 export interface BuildRecoveryListInput {
     crypt: CryptoGlue;
-    /** ⛔ BORROWED, NOT KEPT. The caller derived it and the caller wipes it. */
+    /** Borrowed, not kept. The caller derived it and the caller wipes it. */
     dataKey: Uint8Array;
     accountId: string;
     /** The account's own sealed file list, opened. */
@@ -37,7 +37,7 @@ export interface BuiltRecoveryList {
     /**
      * Live files the sealed file list names that the dump did not return.
      *
-     * ⛔ NOT A REFUSAL — a short list beats none, and the ordinary cause is a file whose upload never
+     * Not a refusal — a short list beats none, and the ordinary cause is a file whose upload never
      *    committed. But a caller must not report the account as covered while this is not empty.
      */
     missingFromSource: readonly string[];

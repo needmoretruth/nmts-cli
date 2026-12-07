@@ -2,14 +2,14 @@
 // signature check and the body decoder. The captures are in `s3-body-clients-plain.test.ts` and
 // `s3-body-clients-chunked.test.ts`.
 //
-// ⛔ WHY CAPTURES. The forms a body can take are only worth supporting as the clients actually send
+// Why captures. The forms a body can take are only worth supporting as the clients actually send
 //    them, and the specification leaves room a client can use differently: whether the last `\r\n`
 //    is there, whether `transfer-encoding: chunked` is signed, which checksum goes in a header and
 //    which in a trailer. Each captured request came off the wire from the client named, signed with
 //    the throwaway pair named here, recorded by a server that answered every request and kept
 //    nothing else. If the decoder stops accepting one of them, a real client stopped working.
 //
-// ⚠ How they were made: the AWS SDK for JavaScript v3 and rclone sent to a recording server on
+// How they were made: the AWS SDK for JavaScript v3 and rclone sent to a recording server on
 //   loopback; botocore (the library under the AWS CLI v1) built each request and handed it to a
 //   hook in place of the network, which is also how the "https" ones were made without a TLS
 //   server -- botocore puts the checksum in a trailer only when the endpoint is https.
@@ -20,6 +20,7 @@ import type { Readable } from "node:stream";
 
 import { BodyRefusal, decodeBody } from "../src/s3/body.ts";
 import { amzDateToMs, verifyAgainst } from "../src/s3/sigv4.ts";
+import { listenLocal } from "./local-server.ts";
 
 /** Not a secret: it never opened anything, and the recording server refused nothing and kept nothing. */
 export const CREDENTIAL = {
@@ -88,7 +89,7 @@ export async function replayer(): Promise<Replayer> {
       res.end(body, "latin1");
     });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address: AddressInfo | string | null = server.address();
   const port = typeof address === "object" && address !== null ? address.port : 0;
 

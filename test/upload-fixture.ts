@@ -1,9 +1,9 @@
 // Fakes for the credit-paid upload, shared by the two upload suites.
 //
-// ⛔ THE BLOB ID IS A HASH OF THE BYTES, and that is the whole value of this file. An earlier
+// The blob ID is a hash of the bytes, and that is the whole value of this file. An earlier
 //    version returned a constant and ignored its `bytes` argument, which made every resume test
 //    structurally blind to the one failure the module exists to prevent: pushing bytes that are
-//    not the blob the reservation bought. The code had that defect and every test was green.
+//    not the blob the reservation bought. The code had that defect and every test passed.
 //    A fake that ignores the input cannot test the code that reads it.
 
 import { createHash } from "node:crypto";
@@ -56,7 +56,7 @@ export function protocolThat(
       };
     },
     async uploadToRelay({ blobId, bytes }) {
-      // ⛔ The relay REFUSES bytes that are not the blob it was told to expect. That is what a real
+      // The relay REFUSES bytes that are not the blob it was told to expect. That is what a real
       //    relay does, and a fake that accepted anything would let the defect through again.
       const actual = blobIdOf(bytes);
       if (actual !== blobId) {
@@ -142,7 +142,7 @@ export function inputFor(api: UploadApi, protocol: BlobProtocol, key: string): U
 /**
  * Buy, push and commit a file that fits in ONE part — what most of these suites are about.
  *
- * ⛔ IT IS THE REAL PATH, NOT A SIMPLIFICATION. A file in one part is a file whose plan came out
+ * It is the real path, not a simplification. A file in one part is a file whose plan came out
  *    with one range in it; the same two steps run for every part of a large one. Driving them here
  *    is what keeps the branch that almost every upload takes covered by the suites that were
  *    written for it.
@@ -150,7 +150,7 @@ export function inputFor(api: UploadApi, protocol: BlobProtocol, key: string): U
 export async function uploadOnePart(
   input: UploadInput,
 ): Promise<{ itemId: string; resumed: boolean; ledgerId: number }> {
-  // ⛔ THE SAME SHORT CIRCUIT THE ORCHESTRATOR HAS. A committed file needs nothing from the server,
+  // The same short circuit the orchestrator has. A committed file needs nothing from the server,
   //    and asking anyway would be a round trip per part to learn what the record already says.
   const committed = await readItemRecord(input.key);
   if (committed?.itemId !== undefined && (committed.runId === undefined || committed.runId === input.runId)) {

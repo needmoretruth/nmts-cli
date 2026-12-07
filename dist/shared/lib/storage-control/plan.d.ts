@@ -10,13 +10,13 @@ export type FuseVerdict = {
 /**
  * Whether the contract will fuse these two.
  *
- * ⚠ Written so the order does not matter — the order a person picks them in means nothing.
+ * Written so the order does not matter — the order a person picks them in means nothing.
  */
 export declare function canFuse(a: StorageResource, b: StorageResource): FuseVerdict;
 /**
  * Where a resource stands against the current epoch.
  *
- * ⛔ "Ended" is decided by COMPARING EPOCHS, not dates — the rule this product learned from its
+ * "Ended" is decided by COMPARING EPOCHS, not dates — the rule this product learned from its
  *    expiry display, for the same reason here.
  */
 export declare function statusOf(resource: StorageResource, currentEpoch: number): "lapsed" | "notYet" | "usable";
@@ -25,13 +25,13 @@ export declare function usableFirst(resources: readonly StorageResource[], curre
 /**
  * Whether a file of `encodedBytes` that must last until `needUntilEpoch` fits in this resource.
  *
- * ⚠ `encodedBytes` is the size AFTER the storage network's encoding, not the plaintext size.
+ * `encodedBytes` is the size AFTER the storage network's encoding, not the plaintext size.
  */
 export declare function fits(resource: StorageResource, encodedBytes: number, needUntilEpoch: number): boolean;
 /**
  * What is left of the resource after that file goes in.
  *
- * ⛔ Registration DOES NOT GIVE THE REMAINDER BACK — putting 500 MB into a 1 GB resource binds
+ * Registration DOES NOT GIVE THE REMAINDER BACK — putting 500 MB into a 1 GB resource binds
  *    the whole gigabyte. That is why this number is shown: it is what a person chooses "cut to
  *    fit" or "use whole" on.
  */

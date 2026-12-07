@@ -1,16 +1,16 @@
 // `nmts put <file> --pay wallet` — one file in, sealed on this machine, its storage bought by the
 // PERSON'S OWN WALLET on the storage network instead of by credits.
 //
-// ⛔ THE UPLOAD ITSELF IS NOT HERE. `upload-wallet-put.ts` prices, refuses, signs, pushes and
+// The upload itself is not here. `upload-wallet-put.ts` prices, refuses, signs, pushes and
 //    records; this file is the terminal around it — the arguments, the printed review, the wallet
 //    agreement this machine holds, the spending ledger and the standing gift. The split is what
 //    lets the SDK pay from a wallet without a second copy of the order that keeps money safe.
 //
-// ⛔ THE REVIEW IS PRINTED BEFORE ANY REFUSAL, and the agreement is asked for only after a known
+// The review is printed before any refusal, and the agreement is asked for only after a known
 //    shortfall has already stopped the run — so a person who cannot afford it reads the numbers
 //    instead of a question. `--dry-run` stops at the review and never loads the signing module.
 //
-// ⛔ A HELD RESOURCE IS OFFERED, NEVER CHOSEN FOR THE PERSON — the owner's rule for storage
+// A held resource is offered, never chosen for the person — the owner's rule for storage
 //    resources: the leftover is shown in bytes and the person decides. The review names how many
 //    free resources the wallet holds; `--storage fit|whole|<id>` uses one and the review says in
 //    bytes what is cut free or bound with the file.
@@ -58,7 +58,7 @@ export interface WalletPayOptions {
   /**
    * `--from <drive path>`: re-upload a file the account's CREDITS paid for, on the wallet's money.
    *
-   * ⛔ IT IS A DOWNLOAD, A RE-SEAL AND AN OVERWRITE, not a transfer: no chain call can move the
+   * It is a download, a re-seal and an overwrite, not a transfer: no chain call can move the
    *    treasury's storage object to somebody's own wallet (`refill-source.ts`). The new file takes
    *    the old one's name and folder, and the old one goes to the trash.
    */
@@ -67,18 +67,18 @@ export interface WalletPayOptions {
   wallet?: string | undefined;
   /** The instant the wallet agreement is measured against. */
   now?: number;
-  /** ⚠ A SEAM, NOT AN OPTION — no flag reaches it. */
+  /** A seam, not an Option — no flag reaches it. */
   readChain?: (network: Network, relayUrl: string) => WalletUploadReads | Promise<WalletUploadReads>;
-  /** ⛔ SEPARATE FROM THE READS so a test can prove the review stops before this. */
+  /** Separate from the reads so a test can prove the review stops before this. */
   sign?: { register: SignBlobRegister; certify: SignBlobCertify };
   /**
    * `--trust-server-tip-address`: let THIS SERVER name where the standing gift goes.
    *
-   * ⛔ UNLIKE `tip` BELOW, THIS ONE IS A FLAG. It is off unless somebody typed it, and it belongs
+   * Unlike `tip` below, this one is a flag. It is off unless somebody typed it, and it belongs
    *    to a server they run themselves — see `standing-tip.ts` for what it costs elsewhere.
    */
   trustServerTipAddress?: boolean;
-  /** ⚠ SEAMS, NOT OPTIONS — the standing tip's own read and signature. No flag reaches them. */
+  /** Seams, not options — the standing tip's own read and signature. No flag reaches them. */
   tip?: Pick<StandingTipInput, "readDonation" | "sign">;
   /** The storage-network protocol and the server calls — seams for the tests, as `upload.ts` has. */
   protocol?: (network: Network, bodyBytes: number, onSent: (sent: number, total: number) => void) => BlobProtocol & { relayUrl: string };
@@ -118,7 +118,7 @@ export interface WalletUploadContext {
   /**
    * Does this account ask its uploads to carry the recovery list's storage-network copy?
    *
-   * ⛔ IT ONLY CHANGES A SENTENCE IN THE REVIEW, never what is signed or sent — which is why a read
+   * It only changes a sentence in the review, never what is signed or sent — which is why a read
    *    that fails arrives here as `null` instead of stopping an upload (`readNetworkCopy`).
    */
   networkCopy: boolean | null;
@@ -143,13 +143,13 @@ export async function putWithWallet(target: string | undefined, options: PutWall
       nextStep: `Make a key on the account screen at nmts.me and put it in ${API_KEY_ENV_VAR}, or store it with \`${BINARY_NAME} login\`.`,
     });
   }
-  // ⛔ MEASURED BEFORE A SINGLE NETWORK CALL, as it always was: a path that is not a file is a
+  // Measured before a single network call, as it always was: a path that is not a file is a
   //    command line to fix, and finding that out after three chain reads wastes somebody's time.
   const local = from === undefined ? { localPath: resolve(target ?? ""), size: measureLocal(resolve(target ?? "")) } : null;
   const stored = readCredentialsFile();
   const server = resolveServer(options.server ?? stored?.server);
   const network = resolveNetwork(server, options.network ?? stored?.network);
-  // ⛔ THE ROAD BEFORE THE PRICE (D50): on NMTS's own relay the parts are 64 MiB, and the credits
+  // The road before the price (D50): on NMTS's own relay the parts are 64 MiB, and the credits
   //    quoted below are the credits of those parts.
   await chooseUploadRoad({ network, server, apiKey: key.key, otherCompanies: true });
   const identity = await identityOf(resolved.code);
@@ -157,13 +157,13 @@ export async function putWithWallet(target: string | undefined, options: PutWall
   const asked = parseAsked(options.onCollision);
   const list = await readFileList(server, key.key, resolved.code, identity.accountId);
   const rule: PaddingRule = paddingRuleOf(list.manifest?.settings);
-  // ⛔ WHICH WALLET PAYS, BEFORE ANYTHING IS PRICED — out of the list that was just read, so this
+  // Which wallet pays, before anything is priced — out of the list that was just read, so this
   //    costs no second request and the address in the review is the address that signs.
   const wallet = await payingWalletIndex({
     ...options,
     readActiveWallet: async () => activeWalletOf(list.manifest?.settings),
   });
-  // ⛔ THE PLACE COMES FROM THE ORIGINAL, NOT FROM THE COMMAND LINE, when there is one: this
+  // The place comes from the original, not from the command line, when there is one: this
   //    replaces a file where it already sits, so its name and its folder are not open questions.
   const original = from === undefined ? null : findOriginal(list.manifest?.entries ?? [], from);
   const name = original?.name ?? options.name ?? basename(local?.localPath ?? "");
@@ -188,7 +188,7 @@ export async function putWithWallet(target: string | undefined, options: PutWall
     say,
     json: options.json === true,
   };
-  // ⛔ NOTHING IS DOWNLOADED FOR A DRY RUN. The price is arithmetic over the size the sealed list
+  // Nothing is downloaded for a dry run. The price is arithmetic over the size the sealed list
   //    already holds, and `walletPut` returns at the review before the source is read — so the
   //    empty path below can only be reached by a run that got past the review, which is this one.
   const scratch = original === null || options.dryRun === true ? null : await downloadForRefill({ server, apiKey: key.key, code: resolved.code, network, original });
@@ -198,12 +198,12 @@ export async function putWithWallet(target: string | undefined, options: PutWall
     const localPath = local?.localPath ?? scratch?.localPath ?? "";
     done = await uploadOneWithWallet(ctx, { localPath, size, name, parentId, destination, thumbOf: options.thumbOf }, options);
   } finally {
-    // ⛔ ON EVERY PATH OUT, INCLUDING THE FAILING ONES. What it removes is a decrypted copy of
+    // On every path out, including the failing ones. What it removes is a decrypted copy of
     //    somebody's file; leaving one behind because a signature was refused is the worst case.
     scratch?.remove();
   }
   if (done === null) return 0;
-  // ⛔ THE NAME AND THE TRASH, AFTER THE PAID-FOR BYTES ARE IN THE LIST. See `settleRefill` for why
+  // The name and the trash, after the paid-for bytes are in the list. See `settleRefill` for why
   //    this is a second write rather than an overwrite on the commit.
   const settled = original === null
     ? null
@@ -227,7 +227,7 @@ export async function putWithWallet(target: string | undefined, options: PutWall
 /**
  * The options `--from` leaves no room for, refused before anything is read.
  *
- * ⛔ REFUSED RATHER THAN IGNORED, for the reason `put-payer.ts` refuses the wallet-only options:
+ * Refused rather than ignored, for the reason `put-payer.ts` refuses the wallet-only options:
  *    somebody who typed `--name` meant it, and an upload that quietly used a different name would
  *    be discovered as a file in the wrong place, after the money moved.
  */
@@ -250,7 +250,7 @@ function refuseFromClashes(target: string | undefined, options: PutWalletOptions
  * Review, agree, upload and record ONE file for a person who is watching. Null when `--dry-run`
  * stopped at the review.
  *
- * ⛔ THE AGREEMENT HANDED IN BELOW IS THIS MACHINE'S GRANT, held against the total the review
+ * The agreement handed in below is this machine's grant, held against the total the review
  *    names. It is the one gate between a program and somebody's wallet, and the reason it is
  *    handed to the library rather than living inside it: a library call has nobody to ask.
  */
@@ -282,7 +282,7 @@ export async function uploadOneWithWallet(
         storage: options.storage,
         dryRun: options.dryRun,
         readChain: options.readChain,
-        // ⛔ THE KEY FILE'S WALLET SIGNS WHAT ITS ADDRESS WAS PRICED FOR (the SDK's `pay: { signer }` road).
+        // The key file's wallet signs what its address was priced for (the SDK's `pay: { signer }` road).
         sign: options.sign ?? (ctx.payer === undefined ? undefined : (await import("../wallet-sign-external.ts")).externalBlobSigners(ctx.payer)),
         protocol: options.protocol,
         api: options.api,
@@ -330,10 +330,10 @@ export async function uploadOneWithWallet(
     }
     return null;
   }
-  // ⛔ THE STANDING SHARE, AFTER THE PAYMENT AND NEVER INSIDE IT: a gift that fails must not fail
+  // The standing share, after the payment and never inside it: a gift that fails must not fail
   //    the upload. A resumed run paid nothing now, so it owes nothing now. In --json the tip speaks
   //    on stderr — stdout carries the machine's one answer and nothing else.
-  // ⛔ NOT WHEN A KEY FILE PAID: the gift would leave a wallet the person did not name for it.
+  // Not when a key file paid: the gift would leave a wallet the person did not name for it.
   if (ctx.payer === undefined) await (await import("../standing-tip.ts")).standingTipAfter({
     server: ctx.server,
     network: ctx.network,
@@ -352,7 +352,7 @@ export async function uploadOneWithWallet(
  * Whether this account asks its uploads to carry the recovery list's copy — for the review's one
  * sentence about it, and for nothing else.
  *
- * ⛔ A FAILED READ IS `null`, NOT A FAILED UPLOAD. What hangs on this is a sentence; a server that
+ * A failed read is `null`, not a failed upload. What hangs on this is a sentence; a server that
  *    could not answer, or one older than the field, must not cost somebody the upload they asked
  *    for. `--json` skips the read entirely — there is no review to print.
  */

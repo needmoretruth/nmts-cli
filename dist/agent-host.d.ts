@@ -6,7 +6,7 @@ export interface HostSighting {
     id: HostId;
     /**
      * `parent` — this host is on the other end of the pipe. `ancestor` — this host is somewhere above
-     * us, possibly several processes up. ⛔ Never collapse the two: the second is what an inherited
+     * us, possibly several processes up. Never collapse the two: the second is what an inherited
      * environment variable can honestly claim, and treating it as the first is how a tool running
      * inside two agents names the wrong one.
      */
@@ -19,19 +19,19 @@ export interface HostSighting {
 /**
  * Does this host wash the environment when it starts an MCP server?
  *
- * ⛔ MEASURED FROM EACH PROJECT'S SOURCE, not from behaviour we hope for:
+ * Measured from each project's source, not from behaviour we hope for:
  *      · Codex `env_clear()` then an eleven-name allow-list (`rmcp-client/src/utils.rs`).
  *      · Hermes an eight-name `_SAFE_ENV_KEYS` (`tools/mcp_tool.py`), documented as deliberate.
  *      · OpenClaw the MCP SDK's own six-name default (`agents/mcp-stdio-transport.ts`).
  *      · Claude Code and opencode pass the parent environment through.
- *    ⚠ The two that pass it through do so BY CHOICE — the SDK default they build on is the same
+ *    The two that pass it through do so BY CHOICE — the SDK default they build on is the same
  *      six names. This says what they do today, and nothing about what they promise.
  */
 export declare const WASHES_ENVIRONMENT: Readonly<Record<HostId, boolean>>;
 /**
  * Every host whose marker is in this environment.
  *
- * ⛔ A LIST, NOT AN ANSWER. Markers accumulate: an agent inside an agent leaves both, and that was
+ * A list, not an answer. Markers accumulate: an agent inside an agent leaves both, and that was
  *    seen while measuring (`OPENCODE=1` and `CLAUDECODE=1` arrived together). Returning the first
  *    match would name whichever host this function happens to test first.
  */
@@ -44,7 +44,7 @@ export interface ClientInfo {
 /**
  * Who is on the other end of this MCP pipe.
  *
- * ⛔ `mcp` IS NOT A HOST. It is the Python MCP SDK's default name, so every client built on that
+ * `mcp` is not a host. It is the Python MCP SDK's default name, so every client built on that
  *    SDK that does not set its own arrives calling itself that — Hermes among them. Reading it as
  *    a host name would put a confident wrong name on the screen, which is worse than an empty one.
  */
@@ -52,7 +52,7 @@ export declare function hostFromClientInfo(info: ClientInfo | undefined): HostSi
 /**
  * Hermes, and only on Linux.
  *
- * ⛔ IT IS THE ONLY HOST WITH NO MARKER OF ITS OWN IN EITHER OTHER PLACE. It washes the environment
+ * It is the only host with no marker of its own in either other place. It washes the environment
  *    and it never sets `clientInfo`, so what is left is the shape of the process that started us:
  *    on POSIX it inserts a watchdog written in Python between itself and the server. Windows gets
  *    no wrapper and therefore no signal — `null` there is "not measurable", not "not Hermes".

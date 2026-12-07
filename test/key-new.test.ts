@@ -1,6 +1,6 @@
 // `nmts key new` against a real local server: what it sends, what it stores, and what it prints.
 //
-// ⛔ THE FIRST TEST IS THE ONE THAT MATTERS MOST. What travels is the DERIVED PROOF — the same
+// The first test is the one that matters most. What travels is the DERIVED PROOF — the same
 //    value a sign-in sends — and never the NMTS key, which opens every file in the account.
 //    A regression there would not fail anything else: the server would answer, the key would work,
 //    and the one promise this product is built on would be gone.
@@ -39,7 +39,7 @@ test("it sends the derived proof and the account id — and never the NMTS key",
     const identity = await identityOf(code);
     assert.equal(body["account_id"], identity.accountId, "the account was named wrongly");
     assert.equal(body["auth_secret"], await accountProof(code), "the proof is not the sign-in one");
-    // ⛔ The code itself, in any spelling, must not be anywhere in what left this machine.
+    // The code itself, in any spelling, must not be anywhere in what left this machine.
     const raw = JSON.stringify(body);
     assert.ok(!raw.includes(code), "the NMTS key was sent to the server");
     assert.ok(!raw.includes(code.replace(/[\s-]/gu, "")), "the NMTS key was sent, ungrouped");
@@ -85,7 +85,7 @@ test("the key is stored on this machine and NOT printed", async () => {
     const written: unknown = JSON.parse(readFileSync(credentialsPath(), "utf8"));
     assert.ok(written !== null && typeof written === "object");
     assert.equal((written as Record<string, unknown>)["apiKey"], accountState.issue.key);
-    // ⛔ The secret half is nowhere on the screen. It was stored; showing it as well would put a
+    // The secret half is nowhere on the screen. It was stored; showing it as well would put a
     //    credential in this terminal's scrollback for no reason anybody asked for.
     const screen = out.lines.join("\n");
     assert.ok(!screen.includes(accountState.issue.key), "the key was printed without --print");
@@ -111,7 +111,7 @@ test("with no credentials file it stores nothing, says so, and prints the key an
     assert.equal(await keyNew({ server: drive.base, write: out.write }), 0);
     const screen = out.lines.join("\n");
     assert.match(screen, /NOTHING WAS STORED/);
-    // ⛔ It is printed even without --print, because this is the only moment it exists outside the
+    // It is printed even without --print, because this is the only moment it exists outside the
     //    server's memory and there is nowhere on this machine to put it.
     assert.ok(out.lines.includes(accountState.issue.key), "the key was lost rather than shown");
   });
@@ -159,7 +159,7 @@ test("the server's two refusals arrive with advice a caller can act on", async (
 });
 
 test("`key` with no verb, or a verb it does not have, names the three that exist", async () => {
-  // ⚠ Driven through the real parser rather than a hand-built options object: the dispatcher's
+  // Driven through the real parser rather than a hand-built options object: the dispatcher's
   //   whole job is reading the operand `main.ts` hands it, and a fabricated shape would not test
   //   that the operand is where this thinks it is.
   for (const typed of [["key"], ["key", "make"]]) {

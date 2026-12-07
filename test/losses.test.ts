@@ -1,11 +1,11 @@
 // `nmts losses` against a real local server: the daily check's findings, a re-check, and a dismiss.
 //
-// ⛔ THE LINES ARE ASSERTED WHOLE, not matched for a word. This output is a notice the law is
+// The lines are asserted whole, not matched for a word. This output is a notice the law is
 //    behind — what it says about a date, about there being no file name, and about what NMTS
 //    cannot do — and a test that only looked for "missing" would pass over a sentence that had
 //    lost the part somebody is owed.
 //
-// ⛔ AND THE ONE THAT MATTERS MOST IS THE REFUSAL. Putting a line down is a person saying they
+// And the one that matters most is the refusal. Putting a line down is a person saying they
 //    have read it, so a mode that lets an agent decide must not reach it. A regression there is
 //    silent: the line goes, the drive looks clean, and nobody was ever told.
 
@@ -70,7 +70,7 @@ test("one missing object: what was measured, the day it was missed, and no file 
   });
 });
 
-test("⛔ a line shown despite an objection, and one frozen at the person's request, say so", async () => {
+test("a line shown despite an objection, and one frozen at the person's request, say so", async () => {
   await withSandbox(drive, "losses-flags", async () => {
     drive.losses = [
       row({ blob_object_id: "0xaaa", required_notice: true }),
@@ -126,7 +126,7 @@ test("a re-check the chain answers without it says the line stays", async () => 
   });
 });
 
-test("⛔ a chain that did not answer is neither verdict — nothing changed", async () => {
+test("a chain that did not answer is neither verdict — nothing changed", async () => {
   await withSandbox(drive, "losses-recheck-unread", async () => {
     drive.losses = [row({ blob_object_id: "0xaaa" })];
     drive.recheckResult = "unread";

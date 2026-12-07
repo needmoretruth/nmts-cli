@@ -25,7 +25,7 @@ export function coinWordOf(raw, what) {
         return { coinType: text };
     throw new NmtsError(`Say which coin ${what}: SUI, WAL or USDC.`, { exitCode: 2, nextStep: USAGE });
 }
-/** The coin a word names on this network. ⛔ A full type must equal one of the three EXACT types. */
+/** The coin a word names on this network. A full type must equal one of the three EXACT types. */
 export function resolveCoin(word, network) {
     if ("coin" in word)
         return word.coin;

@@ -33,7 +33,7 @@ const handler = gatewayHandler({
   bucketOf: (name) => (name === "b" ? source : null),
   keepAliveMs: 5_000,
 });
-// ⛔ A server in front of the gateway that names every request itself, as a business's does.
+// A server in front of the gateway that names every request itself, as a business's does.
 const server = createServer((req, res) => {
   if (req.headers["x-test-request-id"] !== undefined) res.setHeader("x-amz-request-id", "FRONT-DOOR-0001");
   handler(req, res);
@@ -44,7 +44,7 @@ after(() => server.close());
 const copy = (to: string, extra: Record<string, string> = {}): Promise<Response> =>
   send(HOST, "PUT", to, { headers: { "x-amz-copy-source": "b/docs/report.pdf", ...extra } });
 
-test("⛔ a store refused in its first moments keeps its own status: the account cannot pay", async () => {
+test("a store refused in its first moments keeps its own status: the account cannot pay", async () => {
   drive.failNextStore(Object.assign(new Error("out of credits"), { code: "CREDITS_SHORT", status: 409 }));
   const res = await copy("/b/copy-refused.pdf");
   assert.equal(res.status, 403);
@@ -52,7 +52,7 @@ test("⛔ a store refused in its first moments keeps its own status: the account
   assert.equal(drive.textAt("copy-refused.pdf"), undefined);
 });
 
-test("⛔ a key that holds another file is 409 when refused at once, not an Error in a 200", async () => {
+test("a key that holds another file is 409 when refused at once, not an Error in a 200", async () => {
   const res = await copy("/b/taken.pdf");
   const text = await res.text();
   assert.equal(res.status, 409, text);
@@ -69,7 +69,7 @@ test("a store that finishes inside the interval is a plain 200 with the whole do
   assert.equal(drive.textAt("copy-fast.pdf"), "the report's bytes");
 });
 
-test("⛔ a request id already on the response is the one the answer names", async () => {
+test("a request id already on the response is the one the answer names", async () => {
   const fast = await copy("/b/copy-named.pdf", { "x-test-request-id": "1" });
   await fast.text();
   assert.equal(fast.headers.get("x-amz-request-id"), "FRONT-DOOR-0001");

@@ -39,7 +39,7 @@ export declare function freeCeiling(len: number, unitBytes: number, shape: Seali
 /**
  * The plaintext length to seal a final part from. Never smaller than `len`.
  *
- * ⛔ FINAL PART ONLY — see the module note.
+ * Final part only — see the module note.
  */
 export declare function paddedPlaintextLen(len: number, rule: PaddingRule, options: {
     unitBytes: number;

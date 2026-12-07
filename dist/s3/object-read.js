@@ -1,6 +1,6 @@
 // `GetObject` and `HeadObject`: one file, whole or in part, or only what is known about it.
 //
-// ⛔ THE ETAG HERE IS THE ETAG EVERYWHERE. A listing, a HEAD, a GET and the answer to the upload
+// The etag here is the etag everywhere. A listing, a HEAD, a GET and the answer to the upload
 //    that stored the file all name the same tag, because all of them come from `etagOf` on the
 //    same entry. A sync tool compares them to decide what to fetch again; two that disagree make
 //    it fetch everything, every time.
@@ -17,7 +17,7 @@ function httpDate(ms) {
 /**
  * The headers a file is answered with.
  *
- * ⛔ A FILE IS NEVER A PAGE OF THE GATEWAY'S ORIGIN. A business serves its users' files from its own
+ * A file is never a page of the gateway's origin. A business serves its users' files from its own
  *    host, often through presigned links a browser opens, and a file named `.html` or `.svg` is
  *    answered with a type a browser runs. `Content-Security-Policy: sandbox` makes whatever it runs
  *    run in an origin of its own, with no scripts and no reach into the host's cookies or storage;

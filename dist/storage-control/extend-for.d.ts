@@ -1,6 +1,6 @@
 import { type ExtendReads } from "../extend-plan.ts";
 import type { StorageHints } from "./hints.ts";
-/** Where to talk and with what. ⛔ No NMTS key: the user's is not here and none is needed. */
+/** Where to talk and with what. No NMTS key: the user's is not here and none is needed. */
 export interface ExtendForInput {
     server: string;
     network: string;
@@ -20,7 +20,7 @@ export interface ExtendForAsk {
     /** Price every file and sign nothing. */
     dryRun?: boolean | undefined;
 }
-/** The chain and the signature. ⚠ Seams, not options. */
+/** The chain and the signature. Seams, not options. */
 export interface ExtendForSeams {
     readChain?: ((network: string) => Promise<ExtendReads> | ExtendReads) | undefined;
     /** Signs one file's extension from the paying wallet and answers the transaction digest. */
@@ -58,7 +58,7 @@ export interface ExtendForResult {
     dryRun: boolean;
     /**
      * The paying wallet as the first plan read it, in FROST and MIST as decimal strings — the units of
-     * every amount here. ⛔ NULL IS NOT ZERO: the chain would not say, or no file was priced.
+     * every amount here. Null is not zero: the chain would not say, or no file was priced.
      */
     wallet: {
         address: string;
@@ -79,6 +79,6 @@ export interface ExtendForResult {
  * Extend a user's files from the paying wallet. Files not due, held by another wallet, already at the
  * network's ceiling or past their end are skipped and said so; the rest are bought one by one.
  *
- * ⛔ THIS SIGNS unless `dryRun` is set, and nothing it buys comes back.
+ * This signs unless `dryRun` is set, and nothing it buys comes back.
  */
 export declare function extendFor(input: ExtendForInput, ask: ExtendForAsk, seams: ExtendForSeams): Promise<ExtendForResult>;

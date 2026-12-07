@@ -2,7 +2,7 @@
 // storage companies on Filecoin. Paid with credits (the default), with WAL from the wallet
 // (`--pay wallet`), or — developer mode — by this key's own EVM wallet (`--pay evm`).
 //
-// ⛔ EVERYTHING BUT THE ONE FILE IS `heavy-run.ts`: the payer, the review, the agreement, the progress
+// Everything but the one file is `heavy-run.ts`: the payer, the review, the agreement, the progress
 //    and the failure words are the same for `push --tier heavy`, so they live once.
 
 import { basename, resolve } from "node:path";

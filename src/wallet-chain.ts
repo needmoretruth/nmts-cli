@@ -1,11 +1,11 @@
 // The real chain reads behind `nmts wallet` — the only file in this command that loads the Sui SDK.
 //
-// ⛔ SPLIT OUT SO THE COMMAND CAN BE TESTED. `wallet.ts` decides what a balance means and what is
+// Split out so the command can be tested. `wallet.ts` decides what a balance means and what is
 //    said when there is none; this only knows how to ask. Keeping the SDK out of the deciding half
 //    is what lets `node --test` drive every branch — including the ones a live chain would only
 //    produce by being broken.
 //
-// ⛔ IT READS AND CANNOT DO ANYTHING ELSE. No signer is built here, no transaction is assembled,
+// It reads and cannot do anything else. No signer is built here, no transaction is assembled,
 //    and the two calls below are the whole of this file's contact with the network: what one
 //    address holds, and whether a coin type exists. A balance is public data — anybody can ask the
 //    same question about the same address — so nothing about this run leaves that was not already
@@ -29,7 +29,7 @@ export const BALANCE_TIMEOUT_MS = 20_000;
 /**
  * Read balances for one address on one network.
  *
- * ⚠ THE NODE IS NOT TRUSTED WITH ANYTHING, and it does not have to be: what it answers is printed
+ * The node is not trusted with anything, and it does not have to be: what it answers is printed
  *   as a number and nothing is decided on it. A node that lies about a balance produces a wrong
  *   number on a screen — where its owner will see it disagree with every other wallet they own —
  *   and it cannot produce a wrong address, because the address never came from it.
@@ -48,7 +48,7 @@ export function chainReader(network: Network, address: string): ChainReader {
       return baseUnitsOf(balance.balance);
     },
     async knowsCoinType(coinType: string): Promise<boolean> {
-      // ⛔ ASKED RAW, NOT THROUGH `client.core.getCoinMetadata`: that helper answers `null` for ANY
+      // Asked raw, not through `client.core.getCoinMetadata`: that helper answers `null` for ANY
       //    failure, a timeout included, and then "the node did not answer" would print as "this
       //    chain does not know the coin". The node's own answer for a type that does not exist is the
       //    status NOT_FOUND (measured on both networks' four hosts, 2026-10-21); every other failure
@@ -70,7 +70,7 @@ export function chainReader(network: Network, address: string): ChainReader {
 /**
  * A total off the wire, as base units.
  *
- * ⛔ A STRING, AND IT STAYS EXACT. Balances run past what a JavaScript number holds without losing
+ * A string, and it stays exact. Balances run past what a JavaScript number holds without losing
  *    digits, so the value is never converted through one. Anything that is not a whole,
  *    non-negative count of base units is refused rather than rounded into something printable:
  *    this tool would rather say it could not read the balance than print a number the chain did

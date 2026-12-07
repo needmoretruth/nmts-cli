@@ -41,7 +41,7 @@ export declare function roomLeft(cap: string | null, spent: string): bigint | nu
 /**
  * Stop unless an active grant covers this signature and its amount, and say what would.
  *
- * ⛔ THE MESSAGE IS THE PRODUCT HERE, as with every other agreement: what happens, what can go
+ * The message is the product here, as with every other agreement: what happens, what can go
  *    wrong, what is not covered, and the one command that agrees — and, new for this key, the
  *    three things the grant carries.
  */

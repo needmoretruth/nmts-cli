@@ -1,6 +1,6 @@
 // A multipart upload as a client drives it: the part list it finishes with, and what it can ask about one.
 //
-// ⛔ THE LIST IS THE FILE. What gets stored is the parts the finish names, each checked against the
+// The list is the file. What gets stored is the parts the finish names, each checked against the
 //    tag its piece was answered with; `s3-staging.test.ts` checks the staging directly, and this
 //    file checks that the protocol reaches it and answers in S3's words.
 
@@ -59,7 +59,7 @@ test("only the parts the finish names are stored, in the order named", async () 
   assert.equal(drive.textAt("chosen.bin"), "one-three");
 });
 
-test("⛔ a tag that was not answered for that part is InvalidPart; a list out of order is InvalidPartOrder", async () => {
+test("a tag that was not answered for that part is InvalidPart; a list out of order is InvalidPartOrder", async () => {
   const id = await begin("checked.bin");
   const one = await part("checked.bin", id, 1, "a");
   const two = await part("checked.bin", id, 2, "b");
@@ -82,7 +82,7 @@ test("⛔ a tag that was not answered for that part is InvalidPart; a list out o
   assert.equal(drive.textAt("checked.bin"), undefined, "a refused finish stored something");
 });
 
-test("⛔ a finish at a different key than the upload began with is InvalidRequest", async () => {
+test("a finish at a different key than the upload began with is InvalidRequest", async () => {
   const id = await begin("here.bin");
   const one = await part("here.bin", id, 1, "x");
   const res = await finish("there.bin", id, [[1, one]]);
@@ -91,7 +91,7 @@ test("⛔ a finish at a different key than the upload began with is InvalidReque
   assert.equal(drive.textAt("there.bin"), undefined);
 });
 
-test("⛔ an upload id nobody began is NoSuchUpload, for a part, a finish, an abort and a listing", async () => {
+test("an upload id nobody began is NoSuchUpload, for a part, a finish, an abort and a listing", async () => {
   const id = "00000000-0000-4000-8000-000000000000";
   const put = await send(HOST, "PUT", `/b/k?partNumber=1&uploadId=${id}`, { body: Buffer.from("x") });
   assert.equal(put.status, 404);
@@ -101,7 +101,7 @@ test("⛔ an upload id nobody began is NoSuchUpload, for a part, a finish, an ab
   assert.equal((await send(HOST, "GET", `/b/k?uploadId=${id}`)).status, 404);
 });
 
-test("⛔ a part number outside 1 to 10000 is refused before its body is read", async () => {
+test("a part number outside 1 to 10000 is refused before its body is read", async () => {
   const id = await begin("numbers.bin");
   for (const n of ["0", "10001", "x"]) {
     const res = await send(HOST, "PUT", `/b/numbers.bin?partNumber=${n}&uploadId=${id}`, { body: Buffer.from("x") });
@@ -110,7 +110,7 @@ test("⛔ a part number outside 1 to 10000 is refused before its body is read", 
   }
 });
 
-test("⛔ a finish whose store fails keeps the parts, and the same finish sent again succeeds", async () => {
+test("a finish whose store fails keeps the parts, and the same finish sent again succeeds", async () => {
   const id = await begin("retried.bin");
   const one = await part("retried.bin", id, 1, "worth keeping");
   drive.failNextStore(Object.assign(new Error("The storage network did not answer."), { status: 502 }));

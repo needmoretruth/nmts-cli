@@ -1,13 +1,13 @@
 // What a DEVICE writes into the account settings — one edit, as desired state per field.
 //
-// ⛔ APART FROM `manifest-settings.ts` BECAUSE THE TWO ANSWER DIFFERENT QUESTIONS. That file says
+// Apart from `manifest-settings.ts` because the two answer different questions. That file says
 //    what the bytes carry and what a value some other build wrote is worth (out of range is
 //    DROPPED — falling back to a default is always safe to read). This one says what happens when
 //    a person moves a control here (out of range is CLAMPED — the slider must not be able to write
 //    something the codec would then throw away). Mixing the two is how a rule ends up applied on
 //    one side only.
 //
-// ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line package, and reached from there
+// PUBLISHED — copied byte-for-byte into the `nmts` command-line package, and reached from there
 //   through `manifest-ops.ts`, which re-exports everything below.
 
 import {
@@ -50,7 +50,7 @@ export function applyTipPatch(next: AccountSettings, tipTenths?: number, tipCons
  * Folds a wallet patch into a settings copy: out-of-range is clamped, wallet 0 and a list of one
  * clear, and the count is left holding the paying wallet.
  *
- * ⛔ THE COUNT FOLLOWS THE NUMBER, in this one write path. `wallet use 7` on a list of three
+ * The count follows the number, in this one write path. `wallet use 7` on a list of three
  *    wallets means the person is paying from a wallet the screen would not have drawn; raising the
  *    count here is what makes the two facts agree on every device at once, rather than in whichever
  *    screen happens to notice.
@@ -74,7 +74,7 @@ export function applyWalletPatch(next: AccountSettings, activeWallet?: number, w
 /**
  * Which size-padding rule an account seals its next upload under.
  *
- * ⛔ DECLARED BESIDE THE FIELD THAT CARRIES IT, not in `lib/crypto/padding.ts` where the padding
+ * Declared beside the field that carries it, not in `lib/crypto/padding.ts` where the padding
  *    itself lives — `padding.ts` imports it through `manifest-ops.ts`, which re-exports it. The
  *    direction matters: this file is copied byte-for-byte into the `nmts` command-line package,
  *    and a type reaching out of it into the crypto tree would drag that whole tree along with it

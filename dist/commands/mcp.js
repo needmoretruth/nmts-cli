@@ -1,6 +1,6 @@
 // `nmts mcp` — the same account, offered to an agent as tools instead of as a command line.
 //
-// ⛔ WHAT IT WILL AND WILL NOT DO. It offers most of what the command line offers: reading the
+// What it will and will not do. It offers most of what the command line offers: reading the
 //    account, fetching files, uploading them, rearranging them, and sharing one with another
 //    account. What it does NOT offer is not a gap to fill in later — a tool a model can call on
 //    its own is a different thing from a command a person typed, and this is the list of
@@ -18,12 +18,12 @@
 //        make and to keep.
 //    Nothing here can write outside the one directory the person named when they started it.
 //
-// ⛔ THE OUTPUT DIRECTORY IS CHOSEN BY THE PERSON, NEVER BY THE MODEL. Every tool that writes
+// The output directory is chosen by the person, never by the model. Every tool that writes
 //    takes a path INSIDE THE ACCOUNT and lands under that directory. There is nowhere in any tool
 //    declaration to put a path on this disk, which is what keeps that true as tools are added: a
 //    model that asks for `../../.ssh/authorized_keys` gets a refusal, not a surprise.
 //
-// ⛔ NOTHING BUT PROTOCOL GOES TO STDOUT — and two things had to change for that to be true.
+// Nothing but protocol goes to stdout — and two things had to change for that to be true.
 //    Prompts now write to stderr, and this server refuses to prompt at all (`allowPrompt: false`),
 //    because its stdin IS the protocol: a passphrase prompt here consumed the client's first
 //    message as a guess and put its own question on the wire. Everything a person reads goes to stderr — a stray line
@@ -37,7 +37,7 @@ import { API_KEY_ENV_VAR, CODE_ENV_VAR, readCredentialsFile, resolveApiKey } fro
 import { NmtsError } from "../errors.js";
 import { serve } from "../mcp.js";
 import { describeSighting } from "../agent-host.js";
-// ⚠ Re-exported so callers that knew it here keep working; the rule itself lives one level up now.
+// Re-exported so callers that knew it here keep working; the rule itself lives one level up now.
 import { destinationFor } from "../safe-path.js";
 export { destinationFor };
 import { BINARY_NAME, PRODUCT_NAME, VERSION } from "../product.js";
@@ -54,7 +54,7 @@ import { currentMode } from "../autonomy.js";
 /**
  * Which account this server is holding, answered without asking anything.
  *
- * ⛔ It is derived here, offline, from the code this process opened at startup. It says nothing
+ * It is derived here, offline, from the code this process opened at startup. It says nothing
  *    about whether that account exists on the server, whether it has credits, or whether the key
  *    beside it belongs to the same account — a model that treats "whoami answered" as "I am signed
  *    in and can spend" has been misled by its own tool.
@@ -78,7 +78,7 @@ function whoami(ctx) {
 /**
  * Every schema this program actually serves, for the gate that checks they can be enforced.
  *
- * ⛔ IT BUILDS THE REAL TABLE rather than restating it. A hand-kept list of tool names in a test is
+ * It builds the real table rather than restating it. A hand-kept list of tool names in a test is
  *    a list that goes stale the day somebody adds a tool, and the failure is a tool nobody checks.
  *    The context here is a placeholder — no tool reads it while its schema is being looked at.
  */
@@ -105,9 +105,9 @@ export async function mcp(options = {}) {
     // Every request from here on is the MCP server's, before the first one leaves (`client-id.ts`).
     identifyClient("mcp");
     const note = options.note ?? ((line) => process.stderr.write(`${line}\n`));
-    // ⛔ NO PROMPT FROM HERE. stdin is the protocol; see `OpenOptions.allowPrompt`.
+    // No prompt from here. stdin is the protocol; see `OpenOptions.allowPrompt`.
     //
-    // ⚠ AND THE CODE IS HELD FOR AS LONG AS THIS SERVER RUNS. A passphrase on a sealed store is a
+    // And the code is held for as long as this server runs. A passphrase on a sealed store is a
     //   gate at startup, not a gate per request: once this process has the code it keeps it, and
     //   every tool call it serves uses it without asking again. That is the only shape a server can
     //   have — there is nobody to ask mid-session — and it is written down here because somebody
@@ -134,7 +134,7 @@ export async function mcp(options = {}) {
     /**
      * How this session asks the person a question, filled in when the client says whether it can.
      *
-     * ⛔ IT STARTS AS "NO WAY TO ASK" AND THAT IS THE RIGHT STARTING POINT. A tool call cannot
+     * It starts as "no way to ask" and that is the right starting point. A tool call cannot
      *    arrive before `initialize`, so this is only ever read after the client has spoken; if a
      *    client somehow skipped that, the tools that need an answer refuse rather than assume one.
      */
@@ -149,7 +149,7 @@ export async function mcp(options = {}) {
     /**
      * The whole surface, in one place.
      *
-     * ⛔ THE ORDER IS THE ORDER A CLIENT SHOWS THEM IN, so it goes reads, then fetching, then
+     * The order is the order a client shows them in, so it goes reads, then fetching, then
      *    rearranging, then the one that hands a file to somebody else. A model scanning the list
      *    meets the harmless ones first and the irreversible one last, which is the order it should
      *    be thinking in.
@@ -161,20 +161,20 @@ export async function mcp(options = {}) {
         ...organiseTools(ctx),
         ...creditTools(ctx),
         ...shareTools(ctx),
-        // ⛔ LAST, AND NOT BECAUSE IT MATTERS LEAST. The order is the order a client shows them in,
+        // Last, and not because it matters least. The order is the order a client shows them in,
         //    and writing to the developer is the one thing here that is not about this account's
         //    files at all — a model scanning the list should meet it after everything the work
         //    itself needs.
         ...supportTools(ctx),
     ];
-    // ⛔ THE TIER GATE, AROUND EVERY TOOL (`mcp-tools/tiers.ts`): the same table the command line
+    // The tier gate, around every tool (`mcp-tools/tiers.ts`): the same table the command line
     //    reads, asked over elicitation instead of a terminal.
     const gated = withTiers(tools, ctx.asker);
-    // ⛔ To stderr, deliberately. A person starting this by hand should see what it is; a client
+    // To stderr, deliberately. A person starting this by hand should see what it is; a client
     //    reading stdout must see nothing but protocol.
     note(`${PRODUCT_NAME}, ${identity.accountId}, ${network}, files land in ${outDir}`);
     note(`Tools: ${tools.map((t) => t.name).join(", ")}`);
-    // ⚠ READ ONCE, BEFORE THE SERVER STARTS. The line below is written from a callback the
+    // Read once, before the server starts. The line below is written from a callback the
     //   protocol drives, and a callback that had to await would report the setting after the
     //   sentence it belongs to.
     const announcedMode = await currentMode();
@@ -183,7 +183,7 @@ export async function mcp(options = {}) {
         output: options.output ?? ((line) => process.stdout.write(`${line}\n`)),
         tools: gated,
         info: { name: BINARY_NAME, version: VERSION },
-        // ⛔ WHO CONNECTED, SAID ONCE, TO STDERR. It is the only moment this is knowable: the name
+        // Who connected, said once, to stderr. It is the only moment this is knowable: the name
         //    travels in `initialize` rather than in the environment, which is why it survives the
         //    three hosts that clear the environment before starting a server. A person reading the
         //    log of a server they did not start themselves has nowhere else to learn it.
@@ -193,11 +193,11 @@ export async function mcp(options = {}) {
             else if (client.name !== null)
                 note(`Client: ${client.name} (not an agent this version knows by name)`);
         },
-        // ⛔ AND WHETHER IT CAN BE ASKED ANYTHING, said once for the same reason. A person watching
+        // And whether it can be asked anything, said once for the same reason. A person watching
         //    this log needs to know before the first share, not when it is refused.
         onAsker: (built) => {
             asker = built;
-            // ⚠ A MODE THAT IS ON DECIDES THIS, so it is read here rather than assumed. Saying "every
+            // A mode that is on decides this, so it is read here rather than assumed. Saying "every
             //   share will ask you" to somebody who turned a mode on would be telling them the opposite
             //   of what their own setting does.
             if (announcedMode !== "default")

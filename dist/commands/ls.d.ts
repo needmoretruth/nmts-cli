@@ -21,7 +21,7 @@ export interface LsOptions {
     desc?: boolean;
     /** Add the tier each file is stored on — one more read of the server per file (`list-tier.ts`). */
     long?: boolean;
-    /** ⚠ A SEAM, NOT AN OPTION: where the tiers are read from. */
+    /** A seam, not an Option: where the tiers are read from. */
     readTiers?: (ids: readonly string[]) => Promise<Map<string, StorageTier | null>>;
     write?: (line: string) => void;
     /** The instant the trash countdown is measured against. Passed in so one listing means one moment. */

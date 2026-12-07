@@ -1,6 +1,6 @@
 // `nmts pull` — a folder, or a whole account, onto this machine.
 //
-// ⛔ THE PROPERTY THIS SUITE EXISTS FOR: one file that will not come back must not lose the ones
+// The property this suite exists for: one file that will not come back must not lose the ones
 //    that did. A single `get` refuses rather than writing a half-right file, and that is right for
 //    one file; applied to two hundred it would mean one unreadable file throws away every file
 //    fetched before it, and somebody runs it again and loses them again.
@@ -18,6 +18,7 @@ import { NETWORK_ENV_VAR } from "../src/network.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, sealFile, sealFileList } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 let manifestBody: unknown = { state: "absent" };
 const parts = new Map<string, unknown>();
@@ -44,7 +45,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("no port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -154,7 +155,7 @@ test("no folder named means the whole account", async () => {
   });
 });
 
-test("⛔ one file that will not come back does not lose the others", async () => {
+test("one file that will not come back does not lose the others", async () => {
   await sandbox("pull-partial", async (code, dir) => {
     const out = join(dir, "out");
     const good = await file(code, "a", "good.txt", null, "kept");
@@ -164,7 +165,7 @@ test("⛔ one file that will not come back does not lose the others", async () =
     await serveList(code, [good, bad, alsoGood]);
 
     const lines: string[] = [];
-    // ⛔ Exit 1, because something failed — but the files that worked are on disk.
+    // Exit 1, because something failed — but the files that worked are on disk.
     assert.equal(await pull(undefined, { out, write: (l) => lines.push(l) }), 1);
     assert.equal(readFileSync(join(out, "good.txt"), "utf8"), "kept");
     assert.equal(readFileSync(join(out, "also.txt"), "utf8"), "kept too");
@@ -187,13 +188,13 @@ test("files already there are skipped and counted, not replaced", async () => {
     assert.equal(readFileSync(join(out, "a.txt"), "utf8"), "mine, from before", "it was overwritten");
     assert.match(lines.join(" "), /1 already there/);
 
-    // ⛔ And --force is the only way past it, because that cannot be undone.
+    // And --force is the only way past it, because that cannot be undone.
     assert.equal(await pull(undefined, { out, force: true, write: () => {} }), 0);
     assert.equal(readFileSync(join(out, "a.txt"), "utf8"), "theirs");
   });
 });
 
-test("⛔ a name that would climb out of the destination is refused", async () => {
+test("a name that would climb out of the destination is refused", async () => {
   // Names in the sealed list are written by whoever holds the account. A name made of dots, or one
   // carrying a separator, must not be able to put a file somewhere nobody asked for.
   await sandbox("pull-escape", async (code, dir) => {

@@ -1,12 +1,12 @@
 // Reading bytes back from the Walrus storage network.
 //
-// ⛔ THE AGGREGATOR IS NOT TRUSTED, and nothing here pretends otherwise. Whatever these hosts hand
+// The aggregator is not trusted, and nothing here pretends otherwise. Whatever these hosts hand
 //    back goes straight into the NCF-3 stream decryptor, which authenticates every chunk under the
 //    file's own key. A host that returns the wrong bytes — by mistake or on purpose — produces a
 //    decryption failure, never a quietly wrong file. What an aggregator CAN do is refuse to serve,
 //    or serve nothing, which is why more than one is listed.
 //
-// ⛔ THE HOST LIST IS WRITTEN IN THREE LANGUAGES and `deploy/check-walrus-hosts.mjs` set-compares
+// The host list is written in three languages and `deploy/check-walrus-hosts.mjs` set-compares
 //    them: here, the browser build, and the standalone recovery tool. One copy going stale shows
 //    up as "file not found", which reads as "the file is gone" — so the machine holds them level
 //    rather than a person remembering to.
@@ -19,7 +19,7 @@ import { REGISTRY_AGGREGATORS } from "./road-hosts.generated.js";
 /**
  * Curated Walrus aggregator (read) endpoints per network, preference order.
  *
- * ⭐ 2026-09-22: a SECOND one per network, so "if one is down we move on" is true rather than
+ * 2026-09-22: a SECOND one per network, so "if one is down we move on" is true rather than
  *    written. Both came from the canonical operator registry (https://docs.wal.app/operators.json)
  *    and both answered `GET /v1/api` with 200 the same day. The browser's table carries the full
  *    provenance and the reason each host and not another; this copy exists because this package
@@ -36,7 +36,7 @@ export const PINNED_AGGREGATOR_HOSTS = {
     ],
 };
 /**
- * ⭐ D51: the two rows above, then every other aggregator in Walrus's operator registry that served
+ * D51: the two rows above, then every other aggregator in Walrus's operator registry that served
  *    the probe blob (`deploy/gen-roads.mjs`, the same generated list the browser and its CSP read).
  *    A read asks them as a staggered race, so a dead row costs a second and a half, not a timeout.
  */
@@ -51,19 +51,19 @@ function withRegistry(network) {
 /**
  * Curated Walrus upload-relay (write) endpoints per network, preference order.
  *
- * ⛔ A RELAY IS NOT AN AGGREGATOR, and the difference is money. The relay is named inside the
+ * A relay is not an aggregator, and the difference is money. The relay is named inside the
  *    register transaction the server pays a tip in, so the bytes have to go to the SAME host the
  *    reservation was made for. That is why a write picks its host BEFORE the storage is bought and
  *    then never moves: failing over to a second relay would push bytes nobody paid that relay for.
  *
- * ⭐ THE SECOND ROW (D51, 2026-11-10) is Studio Mirai's public relay, an operator in Walrus's registry
+ * The second row (D51, 2026-11-10) is Studio Mirai's public relay, an operator in Walrus's registry
  *    whose relay the registry does not list: found by asking each registry operator's relay-shaped
  *    name for `/v1/tip-config` (two of 366 answered, this one on both networks). Its tip is 3,000,000
  *    MIST plus 60 per encoded KiB, above Mysten's, so it is the second choice and only on a wallet
  *    upload (the person pays it and sees it first; the treasury pays only the relays the chain
  *    service allows). Picked once at the start of a run, like the roads after it (`upload-road.ts`).
  *
- * ⭐ THE LATER ROADS ARE NOT ROWS HERE (D50 · D51): the storage nodes, then NMTS's own no-tip relay,
+ * The later roads are not rows here (D50 · D51): the storage nodes, then NMTS's own no-tip relay,
  *    chosen once at the start of a run, before the price, only when no relay here answers.
  */
 export const RELAY_HOSTS = {
@@ -73,13 +73,13 @@ export const RELAY_HOSTS = {
 /**
  * Sui node endpoints per network, spoken to over gRPC-web (`sui-rpc.ts`), first-that-answers.
  *
- * ⛔ READ-MOSTLY, AND NOT TRUSTED WITH ANYTHING SECRET. Most commands ask one question here — how
+ * Read-mostly, and not trusted with anything secret. Most commands ask one question here — how
  *    many shards the storage network has, which the erasure coding needs; the wallet commands also
  *    read balances and submit transactions the person signed on this machine. No key is ever sent to
  *    one of these. A wrong shard count produces a blob id the storage network refuses, so it fails
  *    loudly at the relay rather than quietly storing something unreadable.
  *
- * ⭐ 2026-10-21 — THE SAME LIST AS THE BROWSER'S, AND A NEW ONE. Sui removed JSON-RPC from its node
+ * 2026-10-21 — the same list as the browser's, and a new one. Sui removed JSON-RPC from its node
  *    software in October 2026; the JSON-RPC mirrors this table held were dead (testnet) or about to be
  *    (mainnet). Every host below answered chain id, a balance, an object and the gas price over
  *    gRPC-web that morning. Two operators per network — Suiscan and Mysten Labs — in the browser's
@@ -113,7 +113,7 @@ export { AGGREGATOR_ENV_VAR, RELAY_ENV_VAR, SUI_RPC_ENV_VAR } from "./env-vars.j
  * The relay this run writes through: the caller's if it named one, then the environment's, then
  * the network's.
  *
- * ⛔ THE CALLER COMES FIRST AND IS READ ON EVERY HOST. A library's caller has no environment to
+ * The caller comes first and is read on every host. A library's caller has no environment to
  *    write, and until this order existed the `relay` option was answered by the browser host alone
  *    — so a program on a server named a relay and its bytes went to the public one, silently.
  */
@@ -133,12 +133,12 @@ export function relayHost(network) {
  * Every Sui node this run may ask (it must answer gRPC-web), in order: the caller's list if it named one, then the
  * environment's, then the network's.
  *
- * ⛔ Naming nodes REPLACES the list rather than adding to it — the same rule the aggregator
+ * Naming nodes REPLACES the list rather than adding to it — the same rule the aggregator
  *    override follows, and for the same reason: somebody who names a node is saying *those*, and
  *    quietly reaching a public mirror instead would send their traffic somewhere they did not
  *    choose.
  *
- * ⚠ THE CALLER MAY NAME SEVERAL AND A VARIABLE MAY NAME ONE. The failover below is the same
+ * The caller may name several and a variable may name one. The failover below is the same
  *   either way; a single name is a list of one.
  */
 export function suiRpcHosts(network) {
@@ -163,12 +163,12 @@ export function suiRpcHost(network) {
 /**
  * What a storage-network client talks to the storage nodes through, spread into its options.
  *
- * ⚠ THIS TOOL DOES NOT NORMALLY REACH A STORAGE NODE — it writes through an upload relay and reads
+ * This tool does not normally reach a storage node — it writes through an upload relay and reads
  *   through an aggregator. The option is filled anyway, because the one path that fell back to a
  *   node directly would be a request going round whatever the caller asked every request to go
  *   through, and the whole worth of that option is that there is no exception to it.
  *
- * ⛔ HERE RATHER THAN IN EACH CLIENT. Five of them are built in this package; five copies of the
+ * Here rather than in each client. Five of them are built in this package; five copies of the
  *    same line is five places for the sixth to be forgotten.
  */
 export function storageNodesThrough() {
@@ -185,7 +185,7 @@ function fromEnvironment() {
  * Which aggregators this read may ask, in order: the ones this call named, then the ones the
  * caller named for the client, then the environment's, then the network's.
  *
- * ⚠ THE CLIENT'S CHOICE IS NEW HERE. A caller that named aggregators used to be honoured only on
+ * The client's choice is new here. A caller that named aggregators used to be honoured only on
  *   the reads that carry a host list down as an argument; the rest of the package quietly went to
  *   the public ones, which is the same defect `relay` had.
  */
@@ -210,7 +210,7 @@ function hostsFor(network, options) {
 /**
  * Fetch one stored object: the hosts as a staggered race, then the storage nodes themselves (D51).
  *
- * ⛔ It reports what it tried. A read that fails everywhere is either a blob that is gone, a
+ * It reports what it tried. A read that fails everywhere is either a blob that is gone, a
  *    network that is wrong, or hosts that are all down, and those need different next steps — a
  *    bare "not found" would send somebody looking for the wrong one.
  */
@@ -222,7 +222,7 @@ async function readFrom(network, pathOf, what, options, node) {
         return raced;
     const notFound = tried.filter((t) => t.endsWith("→ 404")).length;
     const sawOther = tried.length > notFound;
-    // ⭐ D51: the storage nodes, when no aggregator served the bytes for a reason other than "not
+    // D51: the storage nodes, when no aggregator served the bytes for a reason other than "not
     //    found". Not when somebody named the hosts: naming them says "those", as above.
     if (node !== undefined && !named && sawOther && options.signal?.aborted !== true) {
         try {
@@ -243,7 +243,7 @@ async function readFrom(network, pathOf, what, options, node) {
 /**
  * Ask every host for one object as a staggered race (`read-race.ts`) and return the first body.
  *
- * ⛔ The reason each host failed is kept, not flattened to "failed". A timeout and a refused
+ * The reason each host failed is kept, not flattened to "failed". A timeout and a refused
  *    connection mean different things, and the reasons are what the person reads.
  */
 function readRace(hosts, pathOf, options, tried) {

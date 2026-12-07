@@ -1,7 +1,7 @@
 // The two PERMANENT doors, answered for a test: erasing rows for good, and destroying the
 // treasury's storage under a credit-paid file.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-account.ts` HAS ONE: `check:size` measures `fake-drive.ts`.
+// Its own file for the reason `fake-account.ts` has one: `check:size` measures `fake-drive.ts`.
 //    The seam is the one the server draws — everything here refuses a bare key, exactly as the
 //    server does, so a fake that answered without the proof could not fail for a tool that forgot
 //    to send it.
@@ -22,7 +22,7 @@ export interface EraseState {
   /**
    * Item ids whose release is refused because the balance cannot cover the doubled fee.
    *
-   * ⛔ THE ONE REFUSAL THAT IS A FAILURE RATHER THAN AN ANSWER, and so the only way to reach the
+   * The one refusal that is a failure rather than an answer, and so the only way to reach the
    *    path where NOTHING is erased behind a release that did not happen. 402 with the two credit
    *    amounts the real one carries (`domain::deposit::Refusal::FeeInsufficient`).
    */

@@ -1,10 +1,10 @@
 // WHO PAYS FOR AN UPLOAD, and which options mean anything once that is answered.
 //
-// ⛔ THE OPTIONS ARE REFUSED, NOT IGNORED. `--epochs 12 --pay credits` is somebody asking for a
+// The options are refused, not ignored. `--epochs 12 --pay credits` is somebody asking for a
 //    term credits do not sell; accepting it silently would upload for a different length than the
 //    person typed and charge them for it. Every refusal here happens before a file is measured.
 //
-// ⚠ They moved out of `put.ts` on 2026-09-16 (`--wallet` joined them and that file has a ceiling).
+// They moved out of `put.ts` on 2026-09-16 (`--wallet` joined them and that file has a ceiling).
 //   `put.ts` re-exports them, so `push.ts` and the tests spell the same path they always did.
 import { NmtsError } from "../errors.js";
 import { HEAVY_COPY } from "../heavy-copy.js";

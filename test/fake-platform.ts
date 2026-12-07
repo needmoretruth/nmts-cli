@@ -1,14 +1,14 @@
 // The Platform's business doors, answered for a test.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-drive.ts`.
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-drive.ts`.
 //
-// ⛔ IT VERIFIES THE SIGNATURE, AND IT REBUILDS THE SIGNED SENTENCE FROM THE WIRE. The bearer, the
+// It verifies the signature, and it rebuilds the signed sentence from the wire. The bearer, the
 //    method, the path and the raw body that arrived are what go into the message here — nothing is
 //    taken from the caller's own idea of what it signed. So a client that signed the wrong path,
 //    the wrong method or a different body is refused by this fake exactly as the server refuses it,
 //    which is the only part of the exchange a test on this side can actually judge.
 //
-// ⚠ WHAT IT IS NOT. It is not the verifier: whether `verify_strict` accepts a given encoding, what
+// What it is not. It is not the verifier: whether `verify_strict` accepts a given encoding, what
 //   a replayed signature costs, and every ceiling are the server's, and are judged where the server
 //   is. This answers shapes.
 
@@ -115,7 +115,7 @@ function answer(method: string, url: string, req: IncomingMessage, res: ServerRe
       },
     });
   }
-  // ⛔ THE QUERY STRING IS PART OF WHAT WAS SIGNED: the sentence above is rebuilt from the whole
+  // The query string is part of what was signed: the sentence above is rebuilt from the whole
   //    target that arrived, so a client that signed the bare path was refused before this line.
   if (method === "GET" && (url === "/p1/users" || url.startsWith("/p1/users?"))) {
     const query = new URL(url, "http://fake").searchParams;
@@ -149,14 +149,14 @@ function answer(method: string, url: string, req: IncomingMessage, res: ServerRe
     if (typeof next !== "string" || typeof proof !== "string") {
       return refuse("VALIDATION", 400, "the request body is not valid JSON");
     }
-    // ⛔ THE NEW KEY PROVES ITSELF OVER THE OLD ONE, which is what makes a rotation need both.
+    // The new key proves itself over the old one, which is what makes a rotation need both.
     const message = new Uint8Array([...utf8("nmts/p1/rotate/v1\n"), ...fromBase64Url(platformState.business.publicKey)]);
     if (!holds(next, message, proof)) {
       return refuse("BUSINESS_SIGNATURE_INVALID", 401, "the business signature was refused");
     }
     platformState.business.publicKey = next;
     platformState.rotations.push(next);
-    // ⚠ A FIXED INSTANT, because what a test can check is that the answer CARRIES the moment — a
+    // A fixed instant, because what a test can check is that the answer CARRIES the moment — a
     //   clock reading here would make the assertion about this fake's own timing.
     platformState.keyChangedAt = "2026-09-20T12:00:00Z";
     res.writeHead(204);
@@ -167,7 +167,7 @@ function answer(method: string, url: string, req: IncomingMessage, res: ServerRe
     return withCredentials(raw, json, refuse, bearer);
   }
   if (method === "POST" && url === "/p1/public-codes") {
-    // ⚠ Numbering only: whether each sign-in secret belongs to its user is the server's check.
+    // Numbering only: whether each sign-in secret belongs to its user is the server's check.
     const items = at(JSON.parse(raw), "items");
     if (!Array.isArray(items)) return refuse("VALIDATION", 400, "the request body is not valid JSON");
     const rows = items.map((item: unknown): Record<string, unknown> => (typeof item === "object" && item !== null ? { ...item } : {}));

@@ -1,10 +1,10 @@
 // The account-level settings that ride inside the sealed file list, and how they travel.
 //
-// ⛔ THEY ARE IN THE SEALED LIST BECAUSE THE SERVER MUST NOT LEARN THEM. Each one would otherwise
+// They are in the sealed list because the server must not learn them. Each one would otherwise
 //    be a small per-account fingerprint a server could keep, and each follows the account rather
 //    than the device, so two machines behave the same way for one person.
 //
-// ⛔ A SETTING IS NOT SAVED BECAUSE IT IS DECLARED — it is saved because both functions below name
+// A setting is not saved because it is declared — it is saved because both functions below name
 //    it. One shipped declared, written by its own screen and read by the uploader, and carried by
 //    NEITHER direction: every save dropped it silently, on every device, and the test standing
 //    beside it listed the fields it checked and so could only check what somebody remembered to
@@ -17,7 +17,7 @@ export const TEXT_SCALE_DEFAULT_PCT = 100;
 /**
  * The index range a wallet number is written in: whole, 0 to just under 2^31.
  *
- * ⛔ THE CEILING IS THE WIRE'S, NOT THE FORMAT'S. `walletSeed(N)` is defined for every N the
+ * The ceiling is the wire's, not the format's. `walletSeed(N)` is defined for every N the
  * engine can be handed; what is bounded here is what this build will WRITE and read back, so a
  * number some other build miswrote cannot come back as something no screen can draw.
  */
@@ -47,7 +47,7 @@ export function activeWalletOf(settings) {
 /**
  * How many wallets this account's list holds.
  *
- * ⛔ THE INVARIANT LIVES HERE: the paying wallet is always IN the list. A stored count that does
+ * The invariant lives here: the paying wallet is always IN the list. A stored count that does
  * not reach the active number is raised to hold it — never the other way round, because lowering
  * it would hide a wallet somebody is paying from, and a wallet cannot be deleted anyway.
  */
@@ -61,7 +61,7 @@ export const TIP_TENTHS_MAX = 1000;
 /**
  * The deposit range this format carries: whole credits, 0 to 64.
  *
- * ⚠ The SERVER's own ceiling rides on the account view (`deposit_max`) and is what the payment
+ * The SERVER's own ceiling rides on the account view (`deposit_max`) and is what the payment
  * screen holds the chosen figure inside. This pair is the format's bound, so a value written by
  * some other build is read back only when it is one this build can also write.
  */
@@ -166,7 +166,7 @@ export function settingsFromWire(w) {
         s.activeWallet = aw;
     if (usableWalletCount(wc) && wc !== WALLET_COUNT_DEFAULT)
         s.walletCount = wc;
-    // ⛔ AND THE INVARIANT IS RESTORED HERE, UPWARDS ONLY (`walletCountOf`). A list whose count does
+    // And the invariant is restored here, upwards only (`walletCountOf`). A list whose count does
     // not reach the paying wallet would draw a screen the paying wallet is missing from.
     const counted = walletCountOf(s);
     if (counted !== WALLET_COUNT_DEFAULT)

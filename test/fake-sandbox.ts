@@ -47,7 +47,7 @@ export async function withSandbox(
 /**
  * Seal a list at a version, naming something as the version it was built on when it needs to.
  *
- * ⚠ THE NAMED PREDECESSOR IS A PLACEHOLDER, and it is allowed to be: the codec requires any
+ * The named predecessor is a placeholder, and it is allowed to be: the codec requires any
  *   version above the first to name one, and nothing on the read path compares it against a blob
  *   this harness ever served. A test that needs the fork check itself uses `otherDeviceWrites`,
  *   which names the real one.

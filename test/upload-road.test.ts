@@ -1,11 +1,11 @@
 // The second upload road (D50): with Mysten Labs' relay blocked, an upload from this tool goes
 // through NMTS's own relay, on a fake one here, and with Mysten answering it never does.
 //
-// ⚠ SINCE D51 THE STORAGE NODES COME BEFORE THE OWN RELAY (owner 11-09). These cases are a machine
+// Since D51 the storage nodes come before the own relay (owner 11-09). These cases are a machine
 //   that cannot write to the nodes itself (`nodeRoad: false`), which is when the own relay is chosen
 //   at the start; `node-road.test.ts` holds the order.
 //
-// ⛔ IT DRIVES THE SDK'S OWN RELAY CLIENT. The protocol below is the one `put` and `push` use; only
+// It drives the SDK's own relay client. The protocol below is the one `put` and `push` use; only
 //    the network under it is faked, so the request that reaches the fake relay is the request the
 //    real one would get: its address, its credential, and no tip announced.
 

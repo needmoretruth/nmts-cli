@@ -1,20 +1,20 @@
 // NMTS Heavy, paid through an ORDER — credits, or WAL from the wallet once everything is stored.
 // Files in, sealed here, placed and uploaded by the shared order runner, committed as files.
 //
-// ⛔ THE ORDER OF THINGS IS THE SHARED RUNNER'S (`shared/lib/heavy/order-runner.ts`), byte for byte
+// The order of things is the shared runner's (`shared/lib/heavy/order-runner.ts`), byte for byte
 //    the browser's: open the order, per slot seal → PieceCID → place → upload → wait until stored,
 //    then pay when the wallet pays. This file supplies the edges — the sealer, the PieceCID, the
 //    upload through this package's `fetch`, the api — and commits each file afterwards.
 //
-// ⛔ ONE KEY PER FILE, MADE ONCE AND HELD FOR THE RUN. Every part of a file is sealed under it, and it
+// One key per file, made once and held for the run. Every part of a file is sealed under it, and it
 //    is wiped on every way out. There is no resume across runs: sealing is not deterministic, so a
 //    second run is a second order (the server removes an unbound order's pieces after a day and
 //    gives back the credits for slots that were never stored).
 //
-// ⛔ THE BYTES NEVER PASS THROUGH THE SERVER. They go from this process to the storage company the
+// The bytes never pass through the server. They go from this process to the storage company the
 //    server named, and the company checks them against the PieceCID computed here.
 //
-// ⛔ NO `node:` IMPORT. The SDK's browser entry reaches this file through `portable.ts`.
+// No `node:` import. The SDK's browser entry reaches this file through `portable.ts`.
 
 import { sha256 } from "@noble/hashes/sha2.js";
 
@@ -63,7 +63,7 @@ export interface HeavyPlanPart {
  * How a file is cut for Heavy: 512 MiB parts, the last one padded by the account's own rule —
  * exactly as Standard pads — and raised to the 39 bytes a legal piece needs.
  *
- * ⛔ ONLY THE LAST PART IS PADDED, for the reason `upload-file.ts` gives: a reader recovers where the
+ * Only the last part is padded, for the reason `upload-file.ts` gives: a reader recovers where the
  *    padding is from the file's size, and that answer is unique only while every earlier part is full.
  */
 export function planHeavyFile(size: number, rule: PaddingRule): HeavyPlanPart[] {
@@ -96,7 +96,7 @@ export interface PreparedHeavyFile {
   secrets: FileSecrets;
 }
 
-/** Read each file once for its content digest, and make its key. ⛔ The caller wipes `secrets.dek`. */
+/** Read each file once for its content digest, and make its key. The caller wipes `secrets.dek`. */
 export async function prepareHeavyFiles(
   crypt: CryptoGlue,
   dataKey: Uint8Array,
@@ -155,7 +155,7 @@ export interface HeavyOrderContext {
   signal?: AbortSignal | undefined;
   /** The key an order was already opened under (to show its price first); absent = a fresh one. */
   idempotencyKey?: string | undefined;
-  /** ⚠ Seams, not options: the order routes and the runner's edges, for tests. */
+  /** Seams, not options: the order routes and the runner's edges, for tests. */
   api?: HeavyOrderApi | undefined;
   deps?: Partial<Omit<HeavyRunDeps, "api" | "seal">> | undefined;
   commit?: typeof commitHeavyItem | undefined;
@@ -182,7 +182,7 @@ export interface HeavyOrderOutcome {
 /**
  * Upload these files as ONE Heavy order and commit each of them.
  *
- * ⛔ IT DOES NOT WRITE THE SEALED LIST — the caller does, before anything else, exactly as with
+ * It does not write the sealed list — the caller does, before anything else, exactly as with
  *    `uploadFile`. A committed file the list does not name is invisible to the person.
  */
 export async function heavyOrderPut(

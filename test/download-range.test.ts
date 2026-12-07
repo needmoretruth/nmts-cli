@@ -1,10 +1,10 @@
 // A range of a file costs the parts it falls in — not every part before it.
 //
-// ⛔ WHAT IS MEASURED IS THE STORAGE NETWORK'S BYTES. The fake aggregator counts every byte it hands
+// What is measured is the storage network's bytes. The fake aggregator counts every byte it hands
 //    out, honouring `Range` as the real ones do, so a reader that went back to the file's first byte
 //    for a late range would be visible here as the whole file being served.
 //
-// ⚠ Parts of 5 MiB, so each holds two of the format's 4 MiB chunks and a range can stop inside one.
+// Parts of 5 MiB, so each holds two of the format's 4 MiB chunks and a range can stop inside one.
 
 import { strict as assert } from "node:assert";
 import { createServer } from "node:http";
@@ -21,6 +21,7 @@ import { responseSink } from "../src/s3/response-sink.ts";
 import { uploadFile, type PlaintextSource } from "../src/upload-file.ts";
 import { generateCode } from "./helpers.ts";
 import { apiThat, isolate, protocolThat } from "./upload-fixture.ts";
+import { listenLocal } from "./local-server.ts";
 
 const MIB = 2 ** 20;
 const PART = 5 * MIB;
@@ -115,11 +116,11 @@ async function getRange(window: { start: number; end: number } | null): Promise<
       if (!res.headersSent) res.writeHead(500).end();
     });
   });
-  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("no port");
   try {
-    // ⚠ A refused read destroys a response whose status already went out, so the client may see
+    // A refused read destroys a response whose status already went out, so the client may see
     //   the connection drop rather than a body — both mean the same here, and `failure` says why.
     const bytes = await fetch(`http://127.0.0.1:${address.port}/`)
       .then(async (answer) => new Uint8Array(await answer.arrayBuffer()))
@@ -130,7 +131,7 @@ async function getRange(window: { start: number; end: number } | null): Promise<
   }
 }
 
-test("⛔ a range in the last part reads the headers before it, not the parts", async () => {
+test("a range in the last part reads the headers before it, not the parts", async () => {
   served = 0;
   const start = 11 * MIB;
   const { bytes, failure } = await getRange({ start, end: start + 99 });
@@ -159,7 +160,7 @@ test("a range across two parts, and one to the file's end, come back exact", asy
   assert.deepEqual(whole.bytes, FILE, "the whole-file path changed");
 });
 
-test("⛔ a part served in another part's place is refused, even though its bytes authenticate", async () => {
+test("a part served in another part's place is refused, even though its bytes authenticate", async () => {
   const kept = order;
   order = [kept[1] ?? "", kept[0] ?? "", kept[2] ?? ""];
   try {

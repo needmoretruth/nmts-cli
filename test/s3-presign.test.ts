@@ -1,13 +1,13 @@
 // Presigned URLs: the signature in the query string instead of a header, with a lifetime of its own.
 //
-// ⛔ THE FIRST FOUR ARE REAL. Two URLs from the AWS SDK for JavaScript v3's `getSignedUrl` and two
+// The first four are real. Two URLs from the AWS SDK for JavaScript v3's `getSignedUrl` and two
 //    from botocore's `generate_presigned_url` (the library under the AWS CLI v1), made with the
 //    throwaway pair below. They differ in ways a verifier built from the specification alone gets
 //    wrong: the JavaScript SDK signs `X-Amz-Content-Sha256=UNSIGNED-PAYLOAD` as a query parameter
 //    and adds `x-id` and checksum parameters of its own; botocore adds nothing. The rest are made by
 //    the test signer, to reach each refusal.
 //
-// ⚠ The clock is passed in, so these run the same in a year as they do today.
+// The clock is passed in, so these run the same in a year as they do today.
 
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
@@ -112,7 +112,7 @@ test("presigned URLs real clients made verify, as UNSIGNED-PAYLOAD", () => {
   }
 });
 
-test("⛔ every part of a real presigned URL is covered by its signature", () => {
+test("every part of a real presigned URL is covered by its signature", () => {
   for (const url of CAPTURED) {
     const now = (amzDateToMs(url.signedAt) ?? 0) + 5_000;
     const tampered: ReadonlyArray<readonly [string, IncomingRequest]> = [
@@ -129,7 +129,7 @@ test("⛔ every part of a real presigned URL is covered by its signature", () =>
   }
 });
 
-test("⛔ a presigned URL stops working when its lifetime ends, and not a second later", () => {
+test("a presigned URL stops working when its lifetime ends, and not a second later", () => {
   for (const url of CAPTURED) {
     const signedAt = amzDateToMs(url.signedAt) ?? 0;
     const end = signedAt + url.expires * 1000;
@@ -140,7 +140,7 @@ test("⛔ a presigned URL stops working when its lifetime ends, and not a second
   }
 });
 
-test("⛔ a presigned URL dated further ahead than the clock may drift is refused", () => {
+test("a presigned URL dated further ahead than the clock may drift is refused", () => {
   const url = CAPTURED[0];
   if (url === undefined) assert.fail("no capture");
   const signedAt = amzDateToMs(url.signedAt) ?? 0;
@@ -162,7 +162,7 @@ test("the test signer's presigned URLs verify, for any method and a query of the
   assert.equal(codeOf(verifySignature({ method: "GET", url: longest.target, headers: { host: HOST } }, CREDENTIAL, NOW)), "ok");
 });
 
-test("⛔ a lifetime outside 1 second to 7 days is refused", () => {
+test("a lifetime outside 1 second to 7 days is refused", () => {
   for (const expires of [0, MAX_PRESIGNED_EXPIRY_SECONDS + 1]) {
     const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, expires);
     const verdict = verifySignature({ method: "GET", url: url.target, headers: { host: HOST } }, CREDENTIAL, NOW);
@@ -176,7 +176,7 @@ test("⛔ a lifetime outside 1 second to 7 days is refused", () => {
   );
 });
 
-test("⛔ a presigned URL that is missing a part, repeats one or names another algorithm is refused", () => {
+test("a presigned URL that is missing a part, repeats one or names another algorithm is refused", () => {
   const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, 60);
   const variants = [
     url.target.replace(/&X-Amz-Signature=[0-9a-f]+/, ""),
@@ -192,13 +192,13 @@ test("⛔ a presigned URL that is missing a part, repeats one or names another a
   }
 });
 
-test("⛔ a presigned URL carrying a session token is refused, even with a good signature", () => {
+test("a presigned URL carrying a session token is refused, even with a good signature", () => {
   const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, 60, { "X-Amz-Security-Token": "session" });
   const verdict = verifySignature({ method: "GET", url: url.target, headers: { host: HOST } }, CREDENTIAL, NOW);
   assert.equal(codeOf(verdict), "InvalidToken");
 });
 
-test("⛔ a request signed both in its header and in its query is refused", () => {
+test("a request signed both in its header and in its query is refused", () => {
   const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, 60);
   const headerSigned = sign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN);
   const verdict = verifySignature({ method: "GET", url: url.target, headers: headerSigned.headers }, CREDENTIAL, NOW);

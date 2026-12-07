@@ -15,7 +15,7 @@ import { generateCode, grantConsents } from "./helpers.ts";
 
 const run = promisify(execFile);
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
-/** ⚠ Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
+/** Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
 const PASS = "correct horse battery staple";
 
 test("a phrase in either list is the same account as its key, and is stored as the key", async () => {

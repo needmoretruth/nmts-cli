@@ -1,18 +1,18 @@
 // `nmts wallet` — which wallet this NMTS key opens, and what the chain says is in it.
 //
-// ⛔ EVERY MODE HERE READS, EXCEPT `send`. Address, balance, activity and storage sign nothing and
+// Every mode here reads, except `send`. Address, balance, activity and storage sign nothing and
 //    ask for no agreement: the agreement ladder stops a program from signing with a wallet on
 //    somebody's behalf, and asking for it where nothing can move would teach a person to grant the
 //    one key that matters in order to look at a number. `send` lives in `wallet-send.ts`, prints a
 //    review, and signs only with --yes and under the wallet agreement.
 //
-// ⛔ THE ADDRESS AND THE BALANCES ARE DIFFERENT KINDS OF FACT, so they fail differently. The
+// The address and the balances are different kinds of fact, so they fail differently. The
 //    address is computed on this machine from the NMTS key and cannot fail for any reason
 //    outside it; the balances come from a public node that can be slow, wrong or down. `nmts
 //    wallet address` is the half that never needs a network, and it exists because "what is my
 //    address" is the question somebody asks when the network is the thing that is broken.
 //
-// ⛔ AND A BALANCE THAT COULD NOT BE READ IS PRINTED AS THAT, NEVER AS ZERO — in words for a
+// And a balance that could not be read is printed as that, never as zero — in words for a
 //    person, as `"read": false` for a program, and as a non-zero exit code for whatever is
 //    checking only that. An empty wallet and an unanswered question look identical on a screen,
 //    and one of them is a reason to stop.
@@ -69,7 +69,7 @@ export interface WalletOptions {
   /**
    * Where the balances come from.
    *
-   * ⚠ A SEAM, NOT AN OPTION: no flag reaches it and nothing on a command line can supply one. It
+   * A seam, not an Option: no flag reaches it and nothing on a command line can supply one. It
    *   is here because the alternative is a test that talks to a live chain — which cannot run
    *   offline, answers differently every day, and can never be asked to fail on purpose, which is
    *   most of what this command has to get right.
@@ -128,7 +128,7 @@ export async function wallet(what: string | undefined, options: WalletOptions = 
   if (mode === "swap") return (await import("./wallet-swap.ts")).walletSwap(options.rest ?? [], options);
   if (mode === "hall") return (await import("./wallet-hall.ts")).walletHall(options);
   const resolved = await requireAccountCode();
-  // ⛔ `wallet address --index N` IS OFFLINE — the person named the number, so there is no list to
+  // `wallet address --index N` is offline — the person named the number, so there is no list to
   //    read; without a number it is the first wallet. "Which one pays" is a question the list
   //    answers, and `wallet list` is where it is asked.
   const index = options.index === undefined || options.index === "" ? BUILT_IN_WALLET_INDEX : walletIndexOf(options.index);
@@ -136,7 +136,7 @@ export async function wallet(what: string | undefined, options: WalletOptions = 
 
   if (mode === "address") {
     if (options.json) {
-      // ⛔ NO `network` FIELD. There is no network in this answer — a wallet is the same wallet on
+      // No `network` field. There is no network in this answer — a wallet is the same wallet on
       //    every chain — and a field naming one would invite a reader to believe this address was
       //    looked up somewhere. The NUMBER is here, because it is what the address came from.
       say(JSON.stringify({ address, index }));
@@ -144,7 +144,7 @@ export async function wallet(what: string | undefined, options: WalletOptions = 
     }
     say(`Address  ${address}`);
     if (options.qr === true) {
-      // ⛔ THE SAME TEXT THE BROWSER'S CODE CARRIES — the bare address, nothing wrapped around it —
+      // The same text the browser's code carries — the bare address, nothing wrapped around it —
       //    so a phone that reads one reads the other. Medium error correction and a two-module
       //    quiet zone are the browser's settings too; without the quiet zone many scanners see nothing.
       const { renderUnicodeCompact } = await import("uqr");
@@ -158,7 +158,7 @@ export async function wallet(what: string | undefined, options: WalletOptions = 
     return 0;
   }
 
-  // ⛔ THE SERVER IS RESOLVED BUT NEVER CALLED. It is here for one thing only: the live server
+  // The server is resolved but never called. It is here for one thing only: the live server
   //    implies mainnet, and which chain to ask is a question this tool refuses to guess at
   //    (`network.ts`). Reading the stored file matches `whoami` — somebody who signed in against
   //    a development stack on testnet must not be shown a mainnet answer.
@@ -205,7 +205,7 @@ export async function wallet(what: string | undefined, options: WalletOptions = 
 }
 
 /**
- * ⛔ AN UNREAD BALANCE IS A FAILURE, even beside one that answered. A program that checks the exit
+ * An unread balance is a failure, even beside one that answered. A program that checks the exit
  *    code and nothing else is the ordinary case, and telling it "fine" while half the answer is
  *    missing is the same mistake as printing the missing half as zero.
  */
@@ -221,7 +221,7 @@ function inWords(balance: CoinBalance): string {
 /**
  * One balance, for a program.
  *
- * ⚠ `baseUnits` IS A STRING. A balance can hold more digits than a JSON number keeps, and a
+ * `baseUnits` is a string. A balance can hold more digits than a JSON number keeps, and a
  *   silently rounded total is worse than no total. `amount` is the same value written as a person
  *   reads it, exactly, so a caller never has to divide.
  */

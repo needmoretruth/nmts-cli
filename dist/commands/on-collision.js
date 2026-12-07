@@ -1,10 +1,10 @@
 // `nmts on-collision` — what this machine does when an upload's name is already in use.
 //
-// ⛔ IT IS A COMMAND FOR THE SAME REASON `mode` IS. The answer is asked for once while somebody is
+// It is a command for the same reason `mode` is. The answer is asked for once while somebody is
 //    signing in, but a machine that was set up by a script never saw that question, and a person
 //    who answered it once has to be able to change it without signing in again.
 //
-// ⛔ NO RISK FLAG HERE, unlike `mode`. This setting does not hand a decision to an agent — it
+// No risk flag here, unlike `mode`. This setting does not hand a decision to an agent — it
 //    records what a person wants — and the destructive answer is one word that says what it does.
 //    What the modes gate is the other case, an agent choosing overwrite for one run with nobody
 //    having said so, and that is enforced in `collision.ts` rather than by a flag on this command.

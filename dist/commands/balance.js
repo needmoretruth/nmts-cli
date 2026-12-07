@@ -1,17 +1,17 @@
 // `nmts balance` — what this account can still pay for.
 //
-// ⛔ WHY IT EXISTS AT ALL. Until 2026-08-24 this tool could quote the price of an upload and then
+// Why it exists at all. Until 2026-08-24 this tool could quote the price of an upload and then
 //    spend, and had no way to say "you have one credit left". The only route that reported a
 //    balance also carried the verb that erases the account, so a key could not reach the number
 //    without being able to reach that — and it correctly could not. The answer was a route that
 //    reads and can do nothing else; this is the command that calls it.
 //
-// ⚠ IT ASKS THE SERVER, UNLIKE `usage`. `usage` adds up the sealed file list, which is the
+// It asks the server, unlike `usage`. `usage` adds up the sealed file list, which is the
 //   account's own record of what exists. This is the ledger, which only the server holds. They
 //   answer different questions and neither substitutes for the other: one is "what do I have",
 //   the other is "what can I still buy".
 //
-// ⛔ IT DOES NOT READ THE CHAIN, so it does not say when stored files expire — it reports the
+// It does not read the chain, so it does not say when stored files expire — it reports the
 //    number the server holds and names the command that does read the clock. Two commands
 //    printing a storage deadline from two different sources is how they come to disagree.
 import { request } from "../api.js";
@@ -51,7 +51,7 @@ function asSummary(value) {
             // Deposits arrived with the server that returns them; an older server simply has none.
             held: typeof credits["held"] === "number" ? credits["held"] : 0,
             deposits: typeof credits["deposits_held"] === "number" ? credits["deposits_held"] : 0,
-            // ⛔ THE SERVER'S TWO NUMBERS, or none. A build that filled these in from a constant of its
+            // The server's two numbers, or none. A build that filled these in from a constant of its
             //    own would print what it believes rather than what the ledger will do, which is exactly
             //    the mistake the two ceilings above are read this way to avoid.
             deposit_max: typeof credits["deposit_max"] === "number" ? credits["deposit_max"] : 0,
@@ -71,7 +71,7 @@ function asSummary(value) {
 /**
  * The narrow account read, typed — for the other commands that need one number out of it.
  *
- * ⛔ ONE READER OF THIS ROUTE. A second command that narrowed the answer itself would be a second
+ * One reader of this route. A second command that narrowed the answer itself would be a second
  *    opinion about which fields a server is allowed to be missing.
  */
 export async function readAccountSummary(server, apiKey) {
@@ -80,7 +80,7 @@ export async function readAccountSummary(server, apiKey) {
 /**
  * The per-file deposit rows, when the answer carries them.
  *
- * ⛔ ABSENCE IS NOT ZERO ROWS DRESSED UP. The narrow read this command makes answers with the two
+ * Absence is not zero rows dressed up. The narrow read this command makes answers with the two
  *    totals and no list, so nothing is printed rather than a list claiming this account has no
  *    deposits. A row this version cannot read is dropped for the same reason: a file whose
  *    set-aside is a string is a file this build cannot say anything true about.
@@ -112,7 +112,7 @@ export async function balance(options = {}) {
         return 0;
     }
     const { credits, quota, storage } = summary;
-    // ⛔ FIRST, AND NOT UNDER THE NUMBERS. Whoever is reading has to know WHICH account these
+    // First, and not under the numbers. Whoever is reading has to know WHICH account these
     //    figures belong to before they mean anything: an AI account has its own key, its own wallet
     //    and its own empty drive, so "nothing here" is the ordinary answer rather than a loss.
     if (summary.ai_account) {
@@ -120,11 +120,11 @@ export async function balance(options = {}) {
         say(``);
     }
     say(`credits    ${plural(credits.remaining, "credit", "credits")}`);
-    // ⛔ SAID AS BYTES TOO, because "one credit" means nothing until you know what it buys. It is the
+    // Said as bytes too, because "one credit" means nothing until you know what it buys. It is the
     //    same number, not a second one — the server derives it from the same ledger read.
     say(`           = about ${humanSize(quota.granted)} for one lease period`);
     if (credits.soonest_expiry !== null) {
-        // ⚠ THIS IS THE CREDITS EXPIRING, NOT THE FILES. A granted credit has its own life; storage
+        // This is the credits expiring, not the files. A granted credit has its own life; storage
         //   already bought is not touched when one lapses.
         say(`           soonest to lapse unused: ${credits.soonest_expiry}`);
     }
@@ -132,7 +132,7 @@ export async function balance(options = {}) {
     if (credits.held > 0) {
         // Tied up, not spent: each credit-paid file puts a deposit down, returned when its period ends.
         say(`deposits   ${plural(credits.held, "credit", "credits")} held on ${plural(credits.deposits, "stored file", "stored files")}, back when the storage period ends`);
-        // ⚠ Per file, and what has already gone out of it. A deposit is spent a fee at a time, so
+        // Per file, and what has already gone out of it. A deposit is spent a fee at a time, so
         //   "set aside" and "spent" are two different numbers about the same file.
         for (const row of summary.deposits) {
             say(`           ${row.deposit_credits} set aside, ${row.spent_credits} spent`);

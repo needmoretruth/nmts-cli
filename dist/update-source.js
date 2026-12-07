@@ -1,22 +1,22 @@
 // Where a newer `nmts` comes from, and what "newer" means.
 //
-// ⛔ THE RELEASES OF THIS TOOL'S OWN REPOSITORY, NOT A PACKAGE REGISTRY. That is where this tool
+// The releases of this tool's own repository, not a package registry. That is where this tool
 //    is installed from today, so it is where "newest" is decided. Asking a registry it is not
 //    published to would answer a different question and answer it confidently — the worst shape a
 //    version check can have. If it is published to one as well, this file is where the two
 //    answers would have to be reconciled, and that will be a decision rather than a default.
 //
-// ⛔ NOTHING HERE READS A FILE OR THE NETWORK. The one hop across the network and the record it
+// Nothing here reads a file or the network. The one hop across the network and the record it
 //    writes are in `update-check.ts`. What is here is what an answer MEANS — the shape it has to
 //    have, how two versions compare, the exact command that installs one, and whether any of it is
 //    switched on — so all of it is testable without a server.
 //
-// ⛔ AND THAT IS ALSO WHY THE SWITCH IS HERE. The help text has to name it, and the help text is
+// And that is also why the switch is here. The help text has to name it, and the help text is
 //    what `nmts --help` prints: putting the name in the module that also opens files would make
 //    every run of the cheapest command load the file machinery to print one line. `check:cli-startup`
 //    measures exactly that, and it is how this was noticed.
 //
-// ⛔ NOTHING HERE PARSES A VERSION LOOSELY. A string that is not three numbers is not a version,
+// Nothing here parses a version loosely. A string that is not three numbers is not a version,
 //    and the answer to "is that one newer" is then "this cannot tell", never "yes". The direction
 //    matters: the failure of a loose parse is a tool that nags about an upgrade that does not
 //    exist, or worse, hands an unchecked string to a command line.
@@ -39,7 +39,7 @@ const TAG_PREFIX = `${SOURCE_URL}/releases/tag/`;
 /**
  * A version, exactly.
  *
- * ⛔ THREE NUMBERS AND NOTHING ELSE. Releases of this tool are tagged `v1.2.3`; a tag with a
+ * Three numbers and nothing else. Releases of this tool are tagged `v1.2.3`; a tag with a
  *    suffix is not a release of it, and treating one as a version would put whatever it contains
  *    into a URL and then onto a command line.
  */
@@ -53,7 +53,7 @@ export function isVersion(value) {
 /**
  * The version a `releases/latest` redirect landed on, or null.
  *
- * ⛔ THE ADDRESS IS CHECKED, NOT JUST READ. It arrives from the network, and a redirect that
+ * The address is checked, not just read. It arrives from the network, and a redirect that
  *    pointed somewhere else entirely would otherwise decide what this tool calls the newest
  *    release. It has to be the tag page of this repository, over an encrypted connection, and the
  *    tag itself has to be a version.
@@ -75,7 +75,7 @@ export function versionFromLocation(location) {
 /**
  * -1, 0 or 1 — or null when either side is not a version this can compare.
  *
- * ⚠ Null is not "equal". A caller that treats it as equal says nothing; one that treats it as
+ * Null is not "equal". A caller that treats it as equal says nothing; one that treats it as
  *   "newer" nags forever about a release that does not exist. Both callers here read it as
  *   "no answer".
  */
@@ -103,7 +103,7 @@ export function releasePageUrl(version) {
 /**
  * Where one release's package is.
  *
- * ⛔ THE TAGGED ADDRESS, NEVER "LATEST". This is handed to another program to install, and
+ * The tagged address, never "latest". This is handed to another program to install, and
  *    "latest" would install whatever is newest at the moment that program runs — which is not
  *    necessarily the version this tool just named on the screen. Naming the release means what
  *    was reported and what gets installed are the same thing.
@@ -116,7 +116,7 @@ export function packageUrl(version) {
 /**
  * The exact command that installs one release, as an argument list.
  *
- * ⛔ A LIST AND NOT A STRING, because it is both printed and run. A string would have to be split
+ * A list and not a string, because it is both printed and run. A string would have to be split
  *    again to be run, and splitting a string is where a shell gets involved — the one thing a
  *    command built partly from a value off the network must not touch. `packageUrl` has already
  *    refused anything that is not three numbers, so nothing here can carry a space, a quote or a
@@ -134,7 +134,7 @@ export function installCommandLine(version) {
 /**
  * The one line printed when a newer release exists.
  *
- * ⛔ IT SAYS WHAT IS PUBLISHED AND WHAT IS RUNNING, AND NOTHING ABOUT WHETHER TO UPGRADE. What is
+ * It says what is published and what is running, and nothing about whether to upgrade. What is
  *    in a release is not known here, and a line that called it important, recommended or a fix
  *    would be inventing a reason to act.
  */

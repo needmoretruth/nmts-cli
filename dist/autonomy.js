@@ -1,12 +1,12 @@
 // How much an agent driving this tool may decide on its own — the four modes.
 //
-// ⛔ THIS IS A DIFFERENT AXIS FROM UNLOCKING, and mixing the two would make both harder to reason
+// This is a different axis from unlocking, and mixing the two would make both harder to reason
 //    about. An unlock says "this machine's owner opened this capability" -- it is about WHAT the
 //    tool may do, it is recorded, and it stands until it is locked again. A mode says "an agent
 //    driving this tool may decide for me" -- it is about WHO CHOOSES, and it opens nothing that is
 //    locked. They are stored in different files for that reason.
 //
-// ⛔ THE FOUR, AND WHAT EACH ONE CHANGES (owner, 2026-09-06). Every act this tool performs carries a
+// The four, and what each one changes (owner, 2026-09-06). Every act this tool performs carries a
 //    risk tier (`risk.ts`: none · low · medium · high · ultra-high), and a mode decides which tiers
 //    go ahead without a person:
 //      default          a person is at the terminal. none runs; everything else is asked about;
@@ -21,13 +21,13 @@
 //      skip-permissions the person has left the chair. Nothing is refused and nothing asks;
 //                       ultra-high still demands a written reason, kept in the run log.
 //
-// ⛔ A MODE IS SWITCHED AT A TERMINAL, BY A PERSON, and that is the lock: the command refuses when
+// A mode is switched at a terminal, by a person, and that is the lock: the command refuses when
 //    stdin is not a terminal, which is how an agent's subprocess usually arrives. It is not a
 //    perfect lock — a pseudo-terminal can be made — so the instructions say the same thing in
 //    words: an agent may RECOMMEND a mode, with the full explanation, and never turn one on.
 //    Turning one OFF (`nmts mode default`) needs no terminal: the safe direction is never harder.
 //
-// ⚠ AND WHAT NO COMMAND-LINE TOOL CAN DO: tell whether a person or a program typed this. The
+// And what no command-line tool can do: tell whether a person or a program typed this. The
 //   protection here is that the choice is explicit, written down, dated, and announced on every
 //   run that uses it -- not that it cannot be automated.
 import { fromUtf8, utf8 } from "./bytes.js";
@@ -47,7 +47,7 @@ export const MODE_MEANS = {
 };
 /**
  * The whole explanation of one mode — what it is, what can go wrong, what is gained, and the way
- * out. ⛔ AN AGENT THAT RECOMMENDS A MODE SHOWS THIS TEXT, whole, to the person (AGENTS.md).
+ * out. An agent that recommends a mode shows this text, whole, to the person (AGENTS.md).
  */
 export function explain(mode) {
     const off = `Turn it off at any time: \`nmts mode default\`.`;
@@ -118,7 +118,7 @@ export function modeFromStored(value) {
 /**
  * What this machine is set to.
  *
- * ⛔ Unreadable counts as `default`. The fail-safe direction for "I do not know" is the one where
+ * Unreadable counts as `default`. The fail-safe direction for "I do not know" is the one where
  *    somebody is still asked -- a file that switches autonomy on when it cannot be parsed is worse
  *    than no file at all.
  */
@@ -162,9 +162,9 @@ export async function setMode(mode, version, now) {
 /**
  * The line every run prints when a mode is on.
  *
- * ⛔ IT IS PRINTED EVERY TIME, not once. A setting that stops announcing itself is a setting people
+ * It is printed every time, not once. A setting that stops announcing itself is a setting people
  *    forget they turned on, and this one decides whether anybody is asked before money is spent.
- *    ⚠ It goes to stderr: stdout belongs to whatever is reading this tool's output.
+ *    It goes to stderr: stdout belongs to whatever is reading this tool's output.
  */
 export function announcement(mode) {
     if (mode === "default")

@@ -1,11 +1,11 @@
 // `nmts terms` and `nmts privacy` against a real local server.
 //
-// ⛔ THE LANGUAGE AND THE DOCUMENT ARE BOTH ASSERTED, because getting either wrong is silent. The
+// The language and the document are both asserted, because getting either wrong is silent. The
 //    route reads anything that is not `ko` as English, so a tool that mis-spelled the option would
 //    hand somebody the wrong version of a legal document while looking like it worked — and the
 //    two are not interchangeable to whoever has to rely on one.
 //
-// ⛔ AND THE SAVED FILE CARRIES THE VERSION, from the server's own header. A copy whose name does
+// And the saved file carries the version, from the server's own header. A copy whose name does
 //    not say which version it is cannot be told apart from the next one, which is the whole point
 //    of keeping it.
 
@@ -113,7 +113,7 @@ test("--save will not write over a copy already kept", async () => {
 });
 
 test("nothing here opens a session or sends a credential", async () => {
-  // ⛔ THE PUBLIC DOCUMENTS ARE PUBLIC. A tool that reached for a credential to read the terms
+  // The public documents are public. A tool that reached for a credential to read the terms
   //    would fail for an account that has none, and would tell the server who was reading.
   const out = collect();
   assert.equal(await legal("terms", opts(out)), 0);

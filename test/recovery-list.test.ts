@@ -1,11 +1,11 @@
 // `nmts recovery-list` — the artefact that exists for the day this service does not.
 //
-// ⛔ THE ASSERTIONS OPEN WHAT WAS WRITTEN. A file that says the right things in its header and
+// The assertions open what was written. A file that says the right things in its header and
 //    carries bytes nothing can open is worse than no file: somebody keeps it for years believing
 //    they are covered. So the tests take the `sealed` field out of the document, open it with the
 //    NMTS key at the offsets the format document names, and check what is inside.
 //
-// ⛔ AND THE REFUSALS ARE CHECKED BY WHAT IS ON THE DISK AFTERWARDS, not by the message. "No
+// And the refusals are checked by what is on the disk afterwards, not by the message. "No
 //    partial list" is a claim about a directory, so the directory is what gets read.
 
 import { strict as assert } from "node:assert";
@@ -101,7 +101,7 @@ test("a multi-page walk describes every file, and the sealed list opens with the
       await storedFile(code, { id: "a3", name: "notes.md", size: 5 }),
     ]);
     fake.source = [storedRow("a1", [40]), storedRow("a2", [50, 40]), storedRow("a3", [5])];
-    // ⛔ Two per page, so the walk has to ask three times. A single-page fixture cannot fail for a
+    // Two per page, so the walk has to ask three times. A single-page fixture cannot fail for a
     //    reader that stops at the first one.
     fake.pageSize = 2;
 
@@ -130,7 +130,7 @@ test("a multi-page walk describes every file, and the sealed list opens with the
       assert.equal(field(about, "artifact"), "recovery-list");
       assert.equal(field(field(about, "sealed"), "context"), "nmts/v3/recovery-map");
       assert.match(String(field(about, "app_version")), /nmts-cli/);
-      // ⛔ NOTHING IN THE PLAINTEXT HEADER NAMES OR COUNTS WHAT IS INSIDE.
+      // Nothing in the plaintext header names or counts what is inside.
       const header = readFileSync(written, "utf8");
       for (const secret of ["budget.xlsx", "holiday.jpg", "notes.md", code]) {
         assert.ok(!header.includes(secret), `the plaintext header leaked ${secret}`);
@@ -166,7 +166,7 @@ test("a multi-page walk describes every file, and the sealed list opens with the
       assert.equal(field(field(field(list, "meta"), "storage"), "chain"), "testnet");
       assert.deepEqual(field(field(list, "meta"), "totals"), { items: 3, bytes: 135 });
 
-      // ⛔ AND THE SERVER WAS TOLD. Without this the account screen goes on saying no list exists.
+      // And the server was told. Without this the account screen goes on saying no list exists.
       assert.equal(fake.recorded.length, 1, out.out.join("\n"));
       assert.equal(field(fake.recorded[0], "kind"), "local");
       assert.equal(field(fake.recorded[0], "seq"), 1);
@@ -198,7 +198,7 @@ test("every request to a recovery route carries the proof a sign-in sends", asyn
   });
 });
 
-test("⛔ without the proof the server refuses, and the refusal says what to do about it", async () => {
+test("without the proof the server refuses, and the refusal says what to do about it", async () => {
   await withAccount(fake, "reclist-noproof", async (code) => {
     await fake.serve(code, []);
     const failure = await refusal(
@@ -210,7 +210,7 @@ test("⛔ without the proof the server refuses, and the refusal says what to do 
   });
 });
 
-test("⛔ a stored file whose parts are misnumbered produces NO file rather than a partial one", async () => {
+test("a stored file whose parts are misnumbered produces NO file rather than a partial one", async () => {
   await withAccount(fake, "reclist-misnumbered", async (code) => {
     await fake.serve(code, [await storedFile(code, { id: "a1", name: "one.txt", size: 80 })]);
     // Part 0 and part 2: a complete run of two would be 0 and 1, so a row has been repeated,
@@ -238,7 +238,7 @@ test("⛔ a stored file whose parts are misnumbered produces NO file rather than
   });
 });
 
-test("⛔ parts that do not add up to the size in the sealed file list produce NO file", async () => {
+test("parts that do not add up to the size in the sealed file list produce NO file", async () => {
   await withAccount(fake, "reclist-short", async (code) => {
     // The file list says 200 bytes; the dump offers two parts of 40. The file list is sealed under
     // the account key and the server cannot write it, which is what makes its number the one to
@@ -251,7 +251,7 @@ test("⛔ parts that do not add up to the size in the sealed file list produce N
       const out = lines();
       const failure = await refusal(recoveryList(opts(out, dir)));
       assert.match(failure.message, /do not add up/);
-      // ⛔ AND THE SIZE ITSELF IS NOT IN THE SENTENCE: a plaintext length is a value the server is
+      // And the size itself is not in the sentence: a plaintext length is a value the server is
       //    not told, and an agent copies error strings into logs.
       assert.ok(!failure.message.includes("200"), "the refusal printed the file's real size");
       assert.deepEqual(readdirSync(dir), []);
@@ -261,7 +261,7 @@ test("⛔ parts that do not add up to the size in the sealed file list produce N
   });
 });
 
-test("⛔ a stored file the sealed file list does not describe produces NO file", async () => {
+test("a stored file the sealed file list does not describe produces NO file", async () => {
   await withAccount(fake, "reclist-orphan", async (code) => {
     await fake.serve(code, [await storedFile(code, { id: "a1", name: "one.txt", size: 4 })]);
     fake.source = [storedRow("a1", [4]), storedRow("ghost", [4])];
@@ -278,7 +278,7 @@ test("⛔ a stored file the sealed file list does not describe produces NO file"
   });
 });
 
-test("⛔ the proof is not built from a plain environment variable without the agreement", async () => {
+test("the proof is not built from a plain environment variable without the agreement", async () => {
   const dir = testConfigDir("reclist-consent");
   const before = { dir: process.env["NMTS_CONFIG_DIR"], code: process.env[CODE_ENV_VAR] };
   rmSync(dir, { recursive: true, force: true });
@@ -320,7 +320,7 @@ test("a padded part is recorded as two numbers, and the document says it needs a
       assert.equal(await recoveryList(opts(out, dir)), 0, out.out.join("\n"));
       const written = join(dir, readdirSync(dir)[0] ?? "");
       const doc: unknown = JSON.parse(readFileSync(written, "utf8"));
-      // ⛔ THE VERSION IS A CEILING IN EVERY PUBLISHED READER, so a padded list must declare 4 —
+      // The version is a ceiling in every published reader, so a padded list must declare 4 —
       //    and an ordinary one must NOT, or every build already in somebody's hands refuses it.
       assert.equal(field(doc, "nrm"), 4, "a padded part is a v4 form");
       assert.equal(field(doc, "min_tool"), "0.2.0", "the version a person can go and download");

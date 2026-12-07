@@ -2,13 +2,13 @@
 // the wallet's money: read it out, seal it again, buy storage for the new sealing, and leave the old
 // file in the trash.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. The run replaces a file in place, which means two things can
+// What these are written to catch. The run replaces a file in place, which means two things can
 //    go wrong silently: the replacement lands somewhere else (a new name, the drive root) and the
 //    person has two paid-for copies, or the original is dropped from the list while the server still
 //    counts it live. Both are asserted against the list the tool actually wrote and the ids it
 //    actually sent.
 //
-// ⛔ AND THE DRY RUN MUST NOT READ THE FILE. It is a price, and a price that downloaded somebody's
+// And the dry run must not read the file. It is a price, and a price that downloaded somebody's
 //    file first would spend the storage network's bandwidth to answer arithmetic.
 
 import { strict as assert } from "node:assert";
@@ -33,7 +33,7 @@ const ITEM = "old-item";
 /**
  * A drive holding one credit-paid file inside a folder, stored where this suite's aggregator is.
  *
- * ⛔ THE FILE IS SEALED THE WAY THE PRODUCT SEALS ONE, so the download is the real one: the key is
+ * The file is sealed the way the product seals one, so the download is the real one: the key is
  *    wrapped under this account's data key and the whole-file hash is the account's own.
  */
 async function servePaidFile(code: string): Promise<void> {
@@ -86,7 +86,7 @@ test("--from prices the stored file without reading it, and signs nothing", asyn
   });
 });
 
-test("⛔ the re-upload keeps the name and the folder, and the credit-paid file goes to the trash", async () => {
+test("the re-upload keeps the name and the folder, and the credit-paid file goes to the trash", async () => {
   await withAggregator("put-from-run", async (code) => {
     await servePaidFile(code);
     const out = collect();
@@ -103,7 +103,7 @@ test("⛔ the re-upload keeps the name and the folder, and the credit-paid file 
       "the replacement did not take the original's name and folder",
     );
     assert.notEqual(live[0]?.id, ITEM, "the list still names the credit-paid item");
-    // ⛔ THE ORIGINAL IS STILL IN THE LIST, IN THE TRASH. Dropping the entry would leave a file the
+    // The original is still in the list, in the trash. Dropping the entry would leave a file the
     //    server still counts as live and nothing can restore.
     assert.ok(
       left.some((e) => e.id === ITEM && e.deletedAt !== undefined),
@@ -116,7 +116,7 @@ test("⛔ the re-upload keeps the name and the folder, and the credit-paid file 
   });
 });
 
-test("⛔ --from refuses the options it leaves no room for, and refuses to pay with credits", async () => {
+test("--from refuses the options it leaves no room for, and refuses to pay with credits", async () => {
   await withAggregator("put-from-refusals", async (code) => {
     await servePaidFile(code);
     const cases: [Record<string, unknown>, RegExp][] = [
@@ -136,7 +136,7 @@ test("⛔ --from refuses the options it leaves no room for, and refuses to pay w
         },
       );
     }
-    // ⛔ AND A LOCAL FILE BESIDE IT IS TWO FILES FOR ONE RUN.
+    // And a local file beside it is two files for one run.
     await assert.rejects(
       () => put("./notes.txt", putWalletOpts(drive, collect(), { from: "notes/a.txt" })),
       (error: unknown) => {

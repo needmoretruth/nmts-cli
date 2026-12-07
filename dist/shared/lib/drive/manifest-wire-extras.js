@@ -1,4 +1,4 @@
-// NMF-1 — the parts of an entry's wire form that are not its core facts. ⚠ PUBLISHED — copied
+// NMF-1 — the parts of an entry's wire form that are not its core facts. PUBLISHED — copied
 // byte-for-byte into the `nmts` command-line package with the codec that imports it; keep comments
 // self-contained English.
 //
@@ -9,7 +9,7 @@
 // THE CARRY RULE. An entry key this build has never heard of is kept verbatim on the entry and
 //   written back on the next save. Before it, a key was dropped when read, so an older build that
 //   SAVED rewrote every entry without the newer build's fields — a stale tab could clear stars,
-//   labels and anything added later. ⚠ It protects only from THIS build onward: a build without
+//   labels and anything added later. It protects only from THIS build onward: a build without
 //   this rule still drops what it does not know. That is why every optional field must still be
 //   safe to lose (see `MANIFEST_FORMAT_VERSION`).
 export function sharesToWire(shares) {
@@ -42,7 +42,7 @@ export function sharesFromWire(raw) {
     return clean.length > 0 ? clean : undefined;
 }
 /**
- * Every entry key this build reads. ⛔ A key added to `WireEntry` and not here would ALSO be
+ * Every entry key this build reads. A key added to `WireEntry` and not here would ALSO be
  * carried, and a mark this build clears would come back from the carried copy on the next save —
  * the codec test pins the two lists together.
  */

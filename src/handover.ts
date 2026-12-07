@@ -2,22 +2,22 @@
 // row (NCF-3 §5.6), and the public code file that lets a sender make one without asking the server
 // for the recipient's identity (§5.7).
 //
-// ⛔ NOTHING NEW IS BUILT HERE. The envelope and the sealed digest come from `sealShare` — the same
+// Nothing new is built here. The envelope and the sealed digest come from `sealShare` — the same
 //    bytes a built-in share posts. The name document is the share's, extended by two values, and the
 //    only extra sealed value is the list of stored pieces, under the file's own key with its own
 //    label. The text around them is the shared format module, byte for byte the one the browser
 //    uses, so both programs accept and refuse the same files.
 //
-// ⛔ THE PARTS LIST AND THE NETWORK ARE BOUND THROUGH THE NAME. The parts are sealed first, and
+// The parts list and the network are bound through the name. The parts are sealed first, and
 //    their SHA-256 and the network go into the name document, which the envelope covers. A reader
 //    compares both after opening the name; without that, anyone holding the file key could hand the
 //    recipient a list of their own choosing under the real sender's name.
 //
-// ⛔ OPENING ONE ASKS THE NMTS SERVER NOTHING. Everything the recipient needs is in the file; the
+// Opening one asks the NMTS server nothing. Everything the recipient needs is in the file; the
 //    pieces come from Walrus aggregators.
 //
-// ⛔ THE SENDER IS NAMED ONLY AFTER THE ENVELOPE OPENED, as for a received share: the file names
-//    its sender twice (the identity it carries and the envelope's first 16 bytes), the two must
+// The sender is named only after the envelope opened, as for a received share: the file names
+//    its sender twice (the identity it carries and the envelope's first 32 bytes), the two must
 //    agree, and the unwrap then proves that sender made it.
 
 import { createHash } from "node:crypto";
@@ -89,7 +89,7 @@ export function makeHandoverText(
   try {
     // The engine lowercases the id before binding it; the file carries that same spelling.
     const item = input.itemId.toLowerCase();
-    // ⚠ ORDER: parts first — their digest goes into the name, and the name into the envelope.
+    // ORDER: parts first — their digest goes into the name, and the name into the envelope.
     const parts = crypt.envelope_seal(input.dek, encoder.encode(AAD.handoverParts), encoder.encode(encodePartsList(input.parts)));
     const nameDocument = encodeHandoverName({
       name: input.name,
@@ -123,7 +123,7 @@ export interface OpenedHandover {
   size: number;
   /** The sender's public code, readable form — set only because the envelope opened. */
   sender: string;
-  /** The same code, 16 bytes — what a revoked-list lookup takes. */
+  /** The same code, 32 bytes: what a revoked-list lookup takes. */
   senderAddress: Uint8Array;
   parts: HandoverPart[];
   /** Earliest end epoch recorded when the file was made (exclusive); 0 when unknown. A hint. */

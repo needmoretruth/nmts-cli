@@ -1,6 +1,6 @@
 // The one place a tier meets a mode: refuse, ask, or wave through.
 //
-// ⛔ EVERY COMMAND PASSES HERE BEFORE IT RUNS (`main.ts`), with the act `risk.ts` names for its
+// Every command passes here before it runs (`main.ts`), with the act `risk.ts` names for its
 //    command line. What it decides, in this order and nowhere else:
 //      1. none runs.
 //      2. skip-permissions runs everything — an ultra-high act with a written --reason, kept in the
@@ -13,7 +13,7 @@
 //         asks itself is told so and asks in its own words; anything else is asked here — y/N at a
 //         terminal, or exit 5 with the sentence an agent shows the person, answered by --yes.
 //
-// ⛔ WHAT `--yes` PROVES: nothing. No command-line tool can tell whether a person or a program typed
+// What `--yes` proves: nothing. No command-line tool can tell whether a person or a program typed
 //    it. The instructions say an agent passes it only after the person said yes; this file makes the
 //    stop impossible to miss and the question the same every time. Saying more would be a claim.
 import { currentMode } from "./autonomy.js";
@@ -25,7 +25,7 @@ import { ACTS } from "./risk.js";
 /** Whether the unlock behind an act is open right now. */
 export async function unlocked(key, now) {
     if (key === "wallet") {
-        // ⚠ Loaded here, not at the top: the wallet module reaches the chain SDK, and this file
+        // Loaded here, not at the top: the wallet module reaches the chain SDK, and this file
         //    runs on every command (`check:cli-startup`).
         const { readWalletGrant, walletGrantState } = await import("./wallet-grant.js");
         return walletGrantState(readWalletGrant(), now) === "active";

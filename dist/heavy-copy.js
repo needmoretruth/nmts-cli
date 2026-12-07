@@ -1,14 +1,14 @@
 // Every sentence NMTS Heavy adds to this tool that a person or an agent reads — in one table.
 //
-// ⛔ Code never builds a Heavy sentence anywhere else; a new sentence is a new row here.
+// Code never builds a Heavy sentence anywhere else; a new sentence is a new row here.
 //
-// ⭐ TWO REGISTERS, ON PURPOSE. What `--tier heavy` says with credits or the wallet uses the drive's
+// Two registers, on purpose. What `--tier heavy` says with credits or the wallet uses the drive's
 //    words — the file is kept whole in two separate places — and names no network, company or token:
 //    a person choosing Heavy never has to learn one. The self-paid road (`--pay evm`, `heavy wallet`,
 //    `heavy fund`) is the developer's handle on Filecoin itself (what Filecoin allows directly must
 //    work here too), so it says Filecoin, USDFC and FIL plainly.
 //
-// ⚠ Values that take numbers are functions, so the wording can put the number where it reads best.
+// Values that take numbers are functions, so the wording can put the number where it reads best.
 /** What each runner phase is called on the progress lines. An unknown phase prints as itself. */
 const PHASE = {
     opened: "order opened",

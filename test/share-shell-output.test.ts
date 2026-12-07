@@ -1,6 +1,6 @@
 // The share commands print what they printed before they became shells over `sharing.ts`.
 //
-// ⛔ WHY THIS EXISTS (spec 2026-09-20 unit C). `nmts share`, `shares`, `shares --sent`, `receive` and
+// Why this exists (spec 2026-09-20 unit C). `nmts share`, `shares`, `shares --sent`, `receive` and
 //    `unshare` moved their work into the library an app calls, and a person reading the terminal or
 //    a program reading `--json` must not see one byte change. Every line below is written out whole,
 //    and the same file was run against the commands as they stood before the move: it passed there

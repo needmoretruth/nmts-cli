@@ -22,7 +22,7 @@ export interface WalletSwapOptions {
     /** `--wallet N`: which wallet swaps, this run only. Absent = the account's own number. */
     wallet?: string | undefined;
     now?: number;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+    /** Seams, not options — no flag reaches them. */
     readActiveWallet?: () => Promise<number>;
     readChain?: (network: Network) => SwapReads | Promise<SwapReads>;
     readPrices?: (server: string) => Promise<MarketPrices | null>;

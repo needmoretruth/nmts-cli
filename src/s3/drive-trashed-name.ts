@@ -1,12 +1,12 @@
 // Making room for a file whose name something in the trash still holds.
 //
-// ⛔ WHY. The drive keeps a trashed entry's name taken, so that restoring it can never land on top
+// WHY. The drive keeps a trashed entry's name taken, so that restoring it can never land on top
 //    of a live file — and the upload path, seeing the name taken, stores the new file as
 //    `report (2).pdf`. In S3 a deleted key is free. So a PUT to `report.pdf` after a DELETE of it
 //    was stored under another name, answered 500 because the key still held nothing, and stored
 //    again (and paid for again) on every retry.
 //
-// ⛔ THE TRASHED ONE MOVES, INSIDE THE TRASH; THE NEW ONE TAKES THE NAME. The holder is renamed to
+// The trashed one moves, inside the trash; the new one takes the name. The holder is renamed to
 //    the first free numbered name, so a restore later brings it back as `report (2).pdf` beside the
 //    new file rather than on top of it. Nothing leaves the trash and nothing is destroyed. This is
 //    the gateway's rule for a key; a person's own upload in the browser or with `nmts put` still
@@ -67,7 +67,7 @@ export function freeingIntents(
 /**
  * Rename whatever in the trash holds `name` in `folder`, in one write to the file list.
  *
- * ⛔ DECIDED AGAIN ON EVERY ATTEMPT, from the list that attempt read, as every edit of the list is.
+ * Decided again on every attempt, from the list that attempt read, as every edit of the list is.
  */
 export async function freeTrashedName(input: ListEditInput, folder: string | undefined, name: string): Promise<void> {
   await applyManyToList(input, (entries) => freeingIntents(entries, folder, name, Date.now()));

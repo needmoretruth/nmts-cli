@@ -1,6 +1,6 @@
 // An empty file: priced, sealed, bought, committed — and read back as nothing, checked.
 //
-// ⛔ WHY IT IS A FILE. S3 clients make empty objects routinely, and NCF-3 seals zero bytes as one
+// Why it is a file. S3 clients make empty objects routinely, and NCF-3 seals zero bytes as one
 //    empty final chunk. What these tests hold is that the whole path takes one, under both the rule
 //    that rounds it up and the one that stores exact sizes, and that the download path opens it.
 

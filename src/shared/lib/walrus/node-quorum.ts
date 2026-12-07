@@ -2,29 +2,29 @@
 //   wait a little for the rest, then stop. Shared byte for byte with the command line
 //   (`deploy/gen-cli-shared.mjs` copies it to `cli/src/shared/lib/walrus/`).
 //
-// ⛔ WHY. The SDK's `writeEncodedBlobToNodes` waits for EVERY node to answer or time out
+// WHY. The SDK's `writeEncodedBlobToNodes` waits for EVERY node to answer or time out
 //    (`Promise.all`). One slow or silent node therefore holds the whole upload until its request
 //    timeout, and the node road's timeout is long on purpose (a slow line must finish). Measured on
 //    testnet from a browser, 10 MiB, 2026-11-10: 80 % of the 1,521 sliver writes were in by 8 s and the
 //    quorum by about 7 s, but the last node answered at 66 s and five silent ones were cut at 135 s, so
 //    the upload took 229 s. The certificate needs a quorum, not every node; the nodes that missed the
 //    write recover their slivers from the others (Walrus's own sync), which is what the network is for.
-// ⛔ THE GRACE. After the quorum, the write waits as long again as the quorum took (2 s to 20 s), so a
+// The grace. After the quorum, the write waits as long again as the quorum took (2 s to 20 s), so a
 //    healthy network still gets nearly every confirmation and a straggler cannot hold the upload. Walrus's
 //    own client waits a time proportional to the time to quorum for the same reason.
-// ⛔ WHAT COUNTS AS QUORUM. The chain's rule and nothing else: the confirming nodes' shards, weighed by
+// What counts as quorum. The chain's rule and nothing else: the confirming nodes' shards, weighed by
 //    `bls_aggregate::is_quorum` (3 * weight >= 2 * n_shards + 1). Until 11-10 this also waited for more
 //    than two thirds of the NODES, because the SDK's certificate counts nodes; that count waited for
 //    confirmations the chain does not need and failed testnet writes at 63 of 97 nodes. The certificate
 //    is now built by the same shard rule (node-certificate.ts).
-// ⛔ A NODE WHOSE WRITE FAILED IS ASKED AGAIN, ALONE. Measured on testnet, 2026-11-10: 14 of 97 nodes
+// A node whose write failed is asked again, alone. Measured on testnet, 2026-11-10: 14 of 97 nodes
 //    answered NOT_REGISTERED to the metadata for longer than the SDK's three tries a second apart, and
 //    with 28 nodes not answering at all the rest fell short of the 65 a certificate needs. The SDK gives
 //    a node one try; a failed node is asked again 3, 6, 12 and 24 s later while the write is open, and
 //    the SDK's own metadata check then sends it only the slivers it lacks. Before, a few lost nodes
 //    failed the whole write and the upload sent every node everything again (80 MiB: 17,383 PUTs in a
 //    run with dead nodes, 4,569 in one whose first write went through; the gap is read as whole rewrites).
-// ⛔ THE STALL LIMIT. A node that never answers is held by its request timeout, which is long on purpose
+// The stall limit. A node that never answers is held by its request timeout, which is long on purpose
 //    (the whole encoded part on a slow line: 50 minutes for a 32 MiB part). One run sat for 25 minutes
 //    with no quorum and too few failures to give up. Once more than half the shards have confirmed, the
 //    write ends when no node has settled for four times as long as that took (at least 90 s): certified

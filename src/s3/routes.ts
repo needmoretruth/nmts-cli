@@ -1,6 +1,6 @@
 // Which answer an S3 request gets: the signature first, then the bucket, then the operation.
 //
-// ⛔ WHAT IS NOT ANSWERED IS REFUSED, LOUDLY. Every request is classified before anything is read
+// What is not answered is refused, loudly. Every request is classified before anything is read
 //    or written — the verb, whether it names a key, and which sub-resource it asks about — and a
 //    combination this gateway does not do gets 501 and a sentence naming it. The alternative --
 //    answering an empty listing, or a 200 with nothing behind it, or the file itself for a question
@@ -40,7 +40,7 @@ async function bucketsFor(options: GatewayOptions, credential: GatewayCredential
  * `max-keys` as S3 reads it: absent is the ceiling, above it is the ceiling, zero is zero keys, and
  * anything that is not a whole number of zero or more is refused.
  *
- * ⛔ THE NUMBER APPLIED IS THE NUMBER ECHOED in `<MaxKeys>`. `0` used to be read as "not given" and
+ * The number applied is the number echoed in `<MaxKeys>`. `0` used to be read as "not given" and
  *    answered a thousand keys, and a negative number sliced the listing from its far end.
  */
 function maxKeysOf(query: URLSearchParams): number {
@@ -58,7 +58,7 @@ function maxKeysOf(query: URLSearchParams): number {
 /**
  * The query, decoded exactly as the signature decodes it.
  *
- * ⛔ ONE DECODING. `URLSearchParams` reads `+` as a space and the signature check, like S3, reads
+ * One decoding. `URLSearchParams` reads `+` as a space and the signature check, like S3, reads
  *    it as `+`: a prefix of `a+b` was signed as one string and answered as another. Every
  *    parameter is taken from the same decoder the signature used, so what was signed is what is
  *    answered.
@@ -75,7 +75,7 @@ const writesRunning = new WeakMap<GatewayOptions, { count: number }>();
 /**
  * Run one write, or answer `SlowDown` when the gateway is already running as many as it allows.
  *
- * ⛔ A CEILING ON WHAT IS HELD AT ONCE. Every write in flight holds a spool of somebody's bytes on
+ * A ceiling on what is held at once. Every write in flight holds a spool of somebody's bytes on
  *    this disk and a connection to the network behind it; with no ceiling a client that opens a
  *    thousand uploads at once holds a thousand. S3's own answer to "too much at once" is 503
  *    `SlowDown`, and every client waits and sends again.
@@ -179,7 +179,7 @@ function routeOf(call: Call): Route {
     if (method === "GET") {
       return { name: query.get("list-type") === "2" ? "ListObjectsV2" : "ListObjects", run: () => listBucket(call) };
     }
-    // ⛔ MEASURED, NOT GUESSED: rclone's first act when copying a file is to create the bucket, and
+    // Measured, not guessed: rclone's first act when copying a file is to create the bucket, and
     //    a refusal here ends the copy before the upload is ever attempted. The bucket exists, so the
     //    honest answer to "make it" is that it is made.
     if (method === "PUT") {
@@ -230,7 +230,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse, options:
   const pathname = at < 0 ? url : url.slice(0, at);
   const method = (req.method ?? "GET").toUpperCase();
 
-  // ⛔ ONE LINE PER REQUEST: THE OPERATION AND THE STATUS. See `GatewayOptions.log` for why never a key.
+  // One line per request: the operation and the status. See `GatewayOptions.log` for why never a key.
   let operation = "Refused";
   const log = options.log;
   if (log !== undefined) res.once("close", () => log(`${operation} ${res.statusCode}`));

@@ -10,7 +10,7 @@ export interface ByteDestination {
 /**
  * Whether these bytes can go to a terminal without the terminal acting on them.
  *
- * ⛔ A TERMINAL EXECUTES WHAT IT IS SENT. An escape sequence stored in a file can retitle the
+ * A terminal executes what it is sent. An escape sequence stored in a file can retitle the
  *    window, blank the screen, change what the reader's next keystrokes mean, and on terminals
  *    that answer queries it can put text of its choosing into their next command line. So the
  *    question is not "will this look like rubbish" — it is "does this contain instructions", and
@@ -18,10 +18,10 @@ export interface ByteDestination {
  *    and gets a different answer: a program reading this is expected to handle whatever it asked
  *    for, and refusing binary there would make the whole option useless.
  *
- * ⚠ Tab, newline and carriage return are the three control characters that mean in a terminal
+ * Tab, newline and carriage return are the three control characters that mean in a terminal
  *   exactly what they mean in a text file, so they pass.
  *
- * ⚠ Bytes that are not well-formed UTF-8 fail too, and not for tidiness: what a terminal does with
+ * Bytes that are not well-formed UTF-8 fail too, and not for tidiness: what a terminal does with
  *   a broken sequence is its own business, and this is somebody else's terminal.
  */
 export declare function readableOnATerminal(bytes: Uint8Array): boolean;

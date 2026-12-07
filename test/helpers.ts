@@ -1,6 +1,6 @@
 // Shared test helpers.
 //
-// ⛔ CODES ARE GENERATED, NEVER HARD-CODED. A fixed NMTS key in a test file reads like a
+// Codes are generated, never hard-coded. A fixed NMTS key in a test file reads like a
 //    credential to every scanner and every person who finds it, and one day somebody creates the
 //    account it names. The engine makes a fresh one in under a millisecond.
 
@@ -26,7 +26,7 @@ let generate: ((...args: never[]) => unknown) | null = null;
 /**
  * Write consent grants straight into a sandbox config directory.
  *
- * ⛔ WHY TESTS NEED THIS AT ALL. Reading the NMTS key out of `NMTS_ACCOUNT_CODE` asks for the
+ * Why tests need this at all. Reading the NMTS key out of `NMTS_ACCOUNT_CODE` asks for the
  *    `plain-env` agreement once per machine, so almost every test that supplies a code that way
  *    would otherwise stop at exit 5 and prove nothing about what it was written for. The
  *    agreement itself is tested where it belongs — in `consent.test.ts` and `cli.test.ts` — and
@@ -97,7 +97,7 @@ function fn(host: Record<string, unknown>, name: string): (...args: never[]) => 
 /**
  * Seal a file list the way the browser does, so a test can serve one a real `ls` will open.
  *
- * ⛔ It seals with the SAME key the tool derives (`fileListKey`, bytes [80,112)) and the SAME
+ * It seals with the SAME key the tool derives (`fileListKey`, bytes [80,112)) and the SAME
  *    associated data. A test that used different ones would prove the tool agrees with the test
  *    rather than with the format.
  */
@@ -108,7 +108,7 @@ export async function sealFileList(code: string, body: Uint8Array): Promise<stri
 /**
  * Seal ONE CHUNK of a chunked file list, under the label chunks have of their own.
  *
- * ⛔ THE LABEL IS NOT THE INDEX'S, and that is the whole point of the constant. A harness that
+ * The label is not the index's, and that is the whole point of the constant. A harness that
  *    sealed a chunk under the index's label would be testing a document the product can never
  *    meet, and it would hide the one thing the second label buys: a chunk handed back where an
  *    index was asked for fails at the seal rather than at the parser.
@@ -134,7 +134,7 @@ async function sealUnder(code: string, aad: string, body: Uint8Array): Promise<s
 /**
  * Open a sealed file list — the inverse of `sealFileList`.
  *
- * ⛔ IT OPENS WHAT THE TOOL WROTE, WITH THE SAME KEY THE FORMAT NAMES. A test that asserted on
+ * It opens what the tool wrote, with the same key the format names. A test that asserted on
  *    what the tool THOUGHT it wrote would pass while the bytes on the wire said something else,
  *    which is exactly the failure a sealed format can hide.
  */
@@ -144,7 +144,7 @@ export async function openFileList(
   /**
    * Where the chunks of a version-2 list are, by name. Omit for a list that is one blob.
    *
-   * ⛔ A version-2 index carries NO entries, so a caller that passes nothing and meets one is told
+   * A version-2 index carries NO entries, so a caller that passes nothing and meets one is told
    *    so rather than handed an empty array. An empty list is the one answer this format may never
    *    give by accident.
    */
@@ -201,7 +201,7 @@ export interface SealedFile {
 /**
  * Seal a file the way the browser does, so a test can serve one a real `get` will open.
  *
- * ⛔ Same keys, same associated data, same order as the product: the file key is wrapped under the
+ * Same keys, same associated data, same order as the product: the file key is wrapped under the
  *    account's data key, the whole-file hash is sealed under the same key, and each part is its own
  *    NCF-3 stream under the file key. A test that used different ones would prove the tool agrees
  *    with the test rather than with the format.
@@ -230,7 +230,7 @@ export async function sealFile(
   const utf8 = new TextEncoder();
   const dekWrapped = b64(seal(dataKey, utf8.encode("nmts/v3/dek-wrap"), dek));
 
-  // ⛔ The hash covers the FILE, not the stored bytes. A padded last part carries more plaintext
+  // The hash covers the FILE, not the stored bytes. A padded last part carries more plaintext
   //    than the file holds, and hashing that would make the product's own check fail on a file it
   //    sealed correctly — the browser hashes what it writes out, which is `size` bytes.
   const total = pieces.reduce((n, piece) => n + piece.length, 0);
@@ -246,7 +246,7 @@ export async function sealFile(
   const contentHashCt = b64(seal(dataKey, utf8.encode("nmts/v3/content-hash"), new Uint8Array(hasher.digest())));
   dataKey.fill(0);
 
-  // ⛔ EACH PIECE NAMES ITS OWN PLACE (NCF-3 §4.1): part i of n in its header, as an upload seals
+  // Each piece names its own place (NCF-3 §4.1): part i of n in its header, as an upload seals
   //    it. A reader checks the place, so a helper that sealed every piece as "part 0 of 1" would
   //    make files no product ever makes. A single piece is part 0 of 1, which `encrypt_all` writes.
   // The constructor is the engine's own class; it is looked up by name like every other export.
@@ -271,17 +271,17 @@ export async function sealFile(
 /**
  * Assert a file's permissions, where permissions are a thing this machine can express.
  *
- * ⛔ WINDOWS HAS NO POSIX MODE. `writeFileSync(path, data, { mode: 0o600 })` there produces a file
+ * Windows has no POSIX mode. `writeFileSync(path, data, { mode: 0o600 })` there produces a file
  *    whose mode reads back as 0o666 however it was asked for, so a bare comparison passes on the
  *    machines we develop on and fails on the one platform only a continuous-integration run sees.
  *    It did: three tests at once, and nothing local could have told us.
  *
- * ⛔ THIS IS NOT A WAY OUT OF THE ASSERTION. `modesAreEnforced()` is the same question the product
+ * This is not a way out of the assertion. `modesAreEnforced()` is the same question the product
  *    itself asks before claiming a file is private — where the answer is no, the tool says so to
  *    the person rather than pretending. So the check is skipped exactly where the product drops
  *    the claim, and nowhere else: the write still asks for the mode on every platform.
  *
- * ⚠ ONE SPELLING, ON PURPOSE. This repository had three for the same idea — a `skip` option, an
+ * One spelling, on purpose. This repository had three for the same idea — a `skip` option, an
  *   `if (modesAreEnforced())`, and a bare `process.platform !== "win32"`. Three spellings is how a
  *   fourth place ends up with none.
  */

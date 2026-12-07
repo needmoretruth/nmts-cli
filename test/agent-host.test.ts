@@ -1,6 +1,6 @@
 // Which agent is running this tool — the markers, and the traps in reading them.
 //
-// ⛔ WHAT THIS FILE IS REALLY FOR. Every value below was measured on 2026-08-31 from the host's own
+// What this file is really for. Every value below was measured on 2026-08-31 from the host's own
 //    source or documentation, and a detector is exactly the kind of code that goes green while
 //    knowing nothing: it answers `null` for everything and every "does it refuse?" test passes.
 //    So each host has a POSITIVE case with its real marker AND a negative case for the marker that
@@ -41,11 +41,11 @@ test("each host is recognised by the marker it actually sets", () => {
   assert.deepEqual(hostsInEnvironment(NOTHING), [], "an empty environment names nobody");
 });
 
-// ⛔ THE TRAP THAT WOULD MAKE THIS DETECTOR WRONG EVERYWHERE. Claude Code and Hermes both write
+// The trap that would make this detector wrong everywhere. Claude Code and Hermes both write
 //    `AI_AGENT` with `${AI_AGENT:-…}`, so it holds the OUTERMOST host's name — an agent running
 //    inside another agent leaves the outer one's value standing. Reading it as "who am I under"
 //    names the wrong host in exactly the nested case where the answer matters.
-test("⛔ AI_AGENT alone never names a host", () => {
+test("AI_AGENT alone never names a host", () => {
   assert.deepEqual(hostsInEnvironment({ AI_AGENT: "claude-code_2-1-251_agent" }), []);
   assert.deepEqual(hostsInEnvironment({ AI_AGENT: "hermes-agent" }), []);
 });
@@ -61,7 +61,7 @@ test("Claude Code's version is read from AI_AGENT only when AI_AGENT is Claude C
   assert.equal(hostsInEnvironment({ CLAUDECODE: "1" })[0]?.version, null);
 });
 
-// ⛔ MEASURED, NOT IMAGINED: `OPENCODE=1` and `CLAUDECODE=1` arrived together while this was being
+// Measured, not imagined: `OPENCODE=1` and `CLAUDECODE=1` arrived together while this was being
 //    measured, because opencode passes the whole parent environment down. A detector that returned
 //    the first match would name whichever host it happened to test first.
 test("markers accumulate, and all of them are reported", () => {
@@ -76,9 +76,9 @@ test("a marker set to something else is not a marker", () => {
   assert.deepEqual(hostsInEnvironment({ CODEX_THREAD_ID: "" }), []);
 });
 
-// ⛔ Codex sets this ONLY under a sandbox, so its absence proves nothing — and reading it as a
+// Codex sets this ONLY under a sandbox, so its absence proves nothing — and reading it as a
 //    marker would report "not Codex" for every Codex run that is not sandboxed.
-test("⛔ CODEX_SANDBOX is not used as a marker", () => {
+test("CODEX_SANDBOX is not used as a marker", () => {
   assert.deepEqual(hostsInEnvironment({ CODEX_SANDBOX: "seatbelt" }), []);
 });
 
@@ -95,18 +95,18 @@ test("clientInfo names the host on the other end of the pipe", () => {
   assert.equal(hostFromClientInfo({ name: 7 }), null, "a name that is not a string is not a name");
 });
 
-// ⛔ THE VERSIONS THAT ARE PRESENT AND MEANINGLESS. OpenClaw pins "0.0.0" in its main path, and the
+// The versions that are present and meaningless. OpenClaw pins "0.0.0" in its main path, and the
 //    crate Codex speaks MCP with is versioned separately from the Codex a person installed. Showing
 //    either as "the version you are running" is a confident wrong answer.
-test("⛔ a version that does not mean what it looks like is not reported", () => {
+test("a version that does not mean what it looks like is not reported", () => {
   assert.equal(hostFromClientInfo({ name: "openclaw-bundle-mcp", version: "0.0.0" })?.version, null);
   assert.equal(hostFromClientInfo({ name: "codex-mcp-client", version: "0.4.0" })?.version, null);
 });
 
-// ⛔ THE ONE THAT WOULD PUT A WRONG NAME ON THE SCREEN. `mcp` is the Python MCP SDK's default
+// The one that would put a wrong name on the screen. `mcp` is the Python MCP SDK's default
 //    client name, so every client built on that SDK which does not set its own arrives calling
 //    itself that. Hermes is one of them — and so is anything else somebody wrote in an afternoon.
-test("⛔ the Python SDK's default name is not a host", () => {
+test("the Python SDK's default name is not a host", () => {
   assert.equal(hostFromClientInfo({ name: "mcp", version: "0.1.0" }), null);
 });
 
@@ -133,7 +133,7 @@ test("initialize is where the client is read, and nothing else is", () => {
   assert.equal(clientOf("not a request", () => null), null);
 });
 
-// ⛔ A NAME WE DO NOT KNOW IS STILL EVIDENCE. Dropping it leaves a person with no way to find out
+// A name we do not know is still evidence. Dropping it leaves a person with no way to find out
 //    what is talking to their account.
 test("an unknown client keeps its name and claims no host", () => {
   const seen = clientOf(
@@ -163,7 +163,7 @@ test("the three hosts that clear the environment are the three that clear it", (
   assert.deepEqual(washingHosts(hostsInEnvironment({ CLAUDECODE: "1" })), []);
 });
 
-// ⛔ THE POINT OF THE WHOLE MODULE. A person who exported the NMTS key and then attached the
+// The point of the whole module. A person who exported the NMTS key and then attached the
 //    tool did everything right and still gets "not found", because the host dropped the variable
 //    on the way. This is the sentence that says so while it can still be acted on.
 test("running under a host that clears the environment is warned about, by name", () => {

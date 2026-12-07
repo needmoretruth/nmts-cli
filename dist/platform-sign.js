@@ -1,24 +1,24 @@
 // The two Platform credentials, made here: a business's signature over one request, and the
 // delegation token it mints for one of its users.
 //
-// ⛔ THE SERVER HOLDS ONLY THE VERIFICATION HALF. A business makes this key pair, keeps the secret
+// The server holds only the verification half. A business makes this key pair, keeps the secret
 //    half, and registers the public half once. Nothing here is ever sent: what travels is a
 //    signature, and a signature cannot be turned back into the key that made it.
 //
-// ⛔ NO CURVE IS WRITTEN HERE. `@noble/curves` signs and verifies; this module decides only WHAT
+// No curve is written here. `@noble/curves` signs and verifies; this module decides only WHAT
 //    is signed. Every byte layout below is the one the server verifies, and each is a fixed
 //    sentence with its own context string — a signature made for one purpose must not verify as
 //    another, which is the whole reason the contexts exist.
 //
-// ⛔ THE BODY IS INSIDE A BUSINESS SIGNATURE, as a SHA-256 digest in lower-case hex. So a proxy
+// The body is inside a business signature, as a SHA-256 digest in lower-case hex. So a proxy
 //    that rewrote one byte of the request invalidates it, and a signature captured off one request
 //    cannot be replayed onto a different body, method or path.
 //
-// ⚠ THE FIELDS ARE NEWLINE-SEPARATED and none of them can contain a newline — the timestamp is
+// The fields are newline-separated and none of them can contain a newline — the timestamp is
 //   digits, the method is letters, a request path carries none, and the digest is hex. Joining
 //   them without a separator would let two different requests produce the same bytes.
 //
-// ⚠ A TOKEN'S PAYLOAD IS SIGNED AS THE BYTES THAT TRAVEL, never as a value re-encoded on the far
+// A token's payload is signed as the bytes that travel, never as a value re-encoded on the far
 //   side: two JSON writers disagree about spacing and key order, and a receiver that re-serialised
 //   would verify some correct tokens and refuse others.
 import { ed25519 } from "@noble/curves/ed25519.js";
@@ -50,18 +50,18 @@ export const DELEGATION_MAX_TTL_SECS = 2_592_000;
 /**
  * What a delegation token may open, by name.
  *
- * ⛔ THE FIRST THREE ARE AN API KEY'S OWN SCOPES, value for value. One vocabulary, so that a
+ * The first three are an API key's own scopes, value for value. One vocabulary, so that a
  *    business asking for "read and write" asks for the number a person's key already means by it.
  *    `register` is the fourth and opens exactly one door: making the account the token names.
  *
- * ⛔ `files_erase` IS THE FIFTH, AND AN API KEY HAS NO BIT OF THAT NAME. It opens the two acts
+ * `files_erase` is the fifth, and an API key has no bit of that name. It opens the two acts
  *    nothing undoes: erasing a file's record and this account's key to it, and destroying the
  *    treasury's storage under a file. Its own name rather than `files_write`, so a token minted so
  *    an app can upload cannot destroy — and it does not stand alone: both doors also ask for the
  *    account code's own proof on the same request, which is an act only whoever holds the code can
  *    perform. The token is the business's permission; the proof is the key holder's.
  *
- * ⛔ `share` IS THE SIXTH, AND IT IS BUILT THE SAME WAY (spec 2026-09-20 unit C). It opens what sends
+ * `share` is the sixth, and it is built the same way (spec 2026-09-20 unit C). It opens what sends
  *    a file's key out of the account: sharing it with another account and making a public link,
  *    and the lookup of the identity a share is sealed to. Those two sending doors also ask for the
  *    code's proof. Listing, receiving and cutting stay on `files_read` and `files_write`.
@@ -84,7 +84,7 @@ export const SCOPE_ALL = SCOPE_BITS.files_read |
 /**
  * A new key pair, from the runtime's own random source.
  *
- * ⚠ The randomness is the curve library's, which is the platform's `crypto.getRandomValues`. There
+ * The randomness is the curve library's, which is the platform's `crypto.getRandomValues`. There
  *   is no second source here: a key drawn from anything weaker is a business somebody else can
  *   speak for.
  */
@@ -103,7 +103,7 @@ export function businessPublicKey(privateKey) {
  * `/p1/users?after=…&limit=…`, neither dropped nor put in order. A signature that did not cover a
  * parameter the server then read would be a signature over half the request.
  *
- * ⚠ THE NONCE IS SIGNED AS THE TEXT THAT TRAVELS, base64url, on its own line after the moment —
+ * The nonce is signed as the text that travels, base64url, on its own line after the moment —
  *   so the sender and the receiver agree about the field without either re-encoding it.
  */
 export function businessSigningInput(ts, nonce, method, path, body) {
@@ -120,18 +120,18 @@ export function rotationSigningInput(oldPublicKey) {
 /**
  * The whole `Authorization: Bearer` value for one request to a Platform door.
  *
- * ⛔ ONE SIGNATURE, ONE REQUEST. The server remembers each accepted signature for the length of its
+ * One signature, one request. The server remembers each accepted signature for the length of its
  *    clock window and refuses a second presentation of the same one, so a value from here is not a
  *    credential to keep — it is made for the request it is about and spent on it.
  *
- * ⛔ AND THAT IS WHY THE NONCE IS HERE. Ed25519 is deterministic and the moment is whole seconds,
+ * And that is why the nonce is here. Ed25519 is deterministic and the moment is whole seconds,
  *    so two identical requests inside one second would otherwise be the same bytes — and the
  *    second of them would be refused as a replay of the first.
  */
 export function signBusinessRequest(request) {
     const ts = request.at ?? nowSeconds();
     const nonce = request.nonce ?? toBase64Url(randomBytes(NONCE_LEN));
-    // ⚠ Checked here because the server checks it: a credential it cannot describe is one it
+    // Checked here because the server checks it: a credential it cannot describe is one it
     //   refuses, and the refusal would arrive as an authentication failure on a correct request.
     exactly(nonce, NONCE_LEN, "nonce");
     const message = businessSigningInput(ts, nonce, request.method, request.path, request.body ?? new Uint8Array(0));
@@ -141,7 +141,7 @@ export function signBusinessRequest(request) {
 /**
  * Mint one delegation token.
  *
- * ⛔ THE LIFE IS REFUSED HERE AS WELL AS THERE. A token longer than the ceiling is refused by the
+ * The life is refused here as well as there. A token longer than the ceiling is refused by the
  *    server as malformed, which reaches the business as an authentication failure on somebody
  *    else's request; refusing it where it is made names the mistake to the program that made it.
  */
@@ -162,7 +162,7 @@ export function mintDelegation(request) {
     }
     const exp = (request.at ?? nowSeconds()) + Math.floor(request.ttlSecs);
     const nonce = request.nonce ?? toBase64Url(randomBytes(NONCE_LEN));
-    // ⚠ The nonce's shape is checked here because the server checks it: a payload it cannot describe
+    // The nonce's shape is checked here because the server checks it: a payload it cannot describe
     //   is one it refuses, and the refusal would arrive on a user's request rather than on this call.
     exactly(nonce, NONCE_LEN, "nonce");
     const payload = utf8(JSON.stringify({ v: 1, b: request.business, u: request.user, exp, s: scope, n: nonce }));
@@ -172,7 +172,7 @@ export function mintDelegation(request) {
 /**
  * The proof the new key makes of itself when a business replaces its key.
  *
- * ⛔ THE OLD KEY IS IN THE MESSAGE, so this proof is about THIS replacement and cannot be lifted
+ * The old key is in the message, so this proof is about THIS replacement and cannot be lifted
  *    onto another. The request carrying it is signed by the old key, so a rotation needs both
  *    halves in one hand.
  */
@@ -183,7 +183,7 @@ export function rotationProof(oldPublicKey, newPrivateKey) {
  * What a delegation token was minted FOR — the account it names and its scope — or null for a string
  * that is not one this can read.
  *
- * ⚠ IT IS NOT A CHECK THAT THE TOKEN IS VALID. Whether the signature holds and whether it has run
+ * It is not a check that the token is valid. Whether the signature holds and whether it has run
  *   out are the server's judgement and stay there; what is read here is what a caller can act on
  *   BEFORE spending — a token minted without `storage_spend` would be refused after the WAL had gone.
  */
@@ -243,7 +243,7 @@ function secretBytes(privateKey) {
 /**
  * Base64url of exactly this many bytes, or a refusal that names the field and never the value.
  *
- * ⛔ THE VALUE IS NOT IN THE MESSAGE. One of the things that comes through here is a private key,
+ * The value is not in the message. One of the things that comes through here is a private key,
  *    and a refusal a caller logs is not a place for it.
  */
 function exactly(text, length, what) {

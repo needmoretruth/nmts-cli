@@ -26,7 +26,7 @@ test("containment is one of the values this version knows, never invented", () =
   assert.ok(["docker", "podman", "container", "none", "unknown"].includes(detectContainment()));
 });
 
-test("⛔ nothing about a credential's VALUE is reported", () => {
+test("nothing about a credential's VALUE is reported", () => {
   const dir = isolate();
   try {
     const secret = "SOME-ACCOUNT-CODE-SHAPED-STRING-XYZ";
@@ -44,14 +44,14 @@ test("⛔ nothing about a credential's VALUE is reported", () => {
   }
 });
 
-test("⛔ a credential that was REFUSED is reported as refused, not as absent", () => {
+test("a credential that was REFUSED is reported as refused, not as absent", () => {
   const dir = isolate();
   try {
     process.env["NMTS_ACCOUNT_CODE_FILE"] = join(dir, "nothing-here");
     const lines: string[] = [];
     assert.equal(env({ json: true, write: (l) => lines.push(l) }), 0, "it crashed instead of answering");
     const parsed = JSON.parse(lines.join("")) as { accountCode: { present?: boolean; refused?: string } | null };
-    // ⛔ "not found" would be a lie with consequences. The same branch carries the case that
+    // "not found" would be a lie with consequences. The same branch carries the case that
     //    matters most — a credentials file gone world-readable — and this is the one command
     //    written to be run first on a machine nobody knows.
     assert.notEqual(parsed.accountCode, null, "a refusal was reported as 'no code here'");
@@ -63,7 +63,7 @@ test("⛔ a credential that was REFUSED is reported as refused, not as absent", 
   }
 });
 
-test("⛔ a refusal names the path and never the value", async () => {
+test("a refusal names the path and never the value", async () => {
   const dir = isolate();
   const secret = await generateCode();
   try {
@@ -75,7 +75,7 @@ test("⛔ a refusal names the path and never the value", async () => {
     assert.equal(env({ json: true, write: (l) => lines.push(l) }), 0);
     const whole = lines.join("");
     assert.match(whole, /credentials\.json/, "it did not say which file");
-    // ⛔ THE DISCRIMINATING PART. The parser's own message quotes about thirty characters of the
+    // The discriminating part. The parser's own message quotes about thirty characters of the
     //    input, and the input is the file the NMTS key is in.
     for (const run of secret.replace(/\s+/gu, "").match(/.{6}/gu) ?? []) {
       assert.ok(!whole.includes(run), `six characters of the NMTS key reached the output`);
@@ -91,7 +91,7 @@ test("advice names the filesystem when a file mode cannot be kept", () => {
   assert.ok(said.some((a) => a.level === "warn" && /does not keep the mode/.test(a.text)));
 });
 
-test("⛔ rootless is about the MAPPING, not about the uid inside", () => {
+test("rootless is about the MAPPING, not about the uid inside", () => {
   // A rootless container is uid 0 inside and an ordinary user outside. Reading the uid answers
   // the wrong question, and answers it backwards.
   const base = readEnvironment();
@@ -116,19 +116,19 @@ test("a container is told its config directory does not survive removal", () => 
   );
 });
 
-test("⛔ a closed pipe ends the run quietly — piping this output somewhere is ordinary", async () => {
+test("a closed pipe ends the run quietly — piping this output somewhere is ordinary", async () => {
   // Without this, Node turns EPIPE into a fatal error and the caller reads a stack trace where
   // the answer should be. An agent piping this anywhere would conclude the tool is broken.
   //
-  // ⛔ THE PIPE IS CLOSED FROM HERE, NOT BY A SHELL. This used to run `/bin/sh -c "… | head -2"`,
+  // The pipe is closed from here, not by a shell. This used to run `/bin/sh -c "… | head -2"`,
   //    which meant the one test of a platform-independent behaviour could only run where `/bin/sh`
   //    and `head` exist — so on Windows it did not fail, it errored, and this tool ships for
   //    Windows. Closing the read end from this process produces the same EPIPE at the child and
   //    needs nothing from the machine it runs on.
   //
-  // ⛔ AND IT IS CLOSED BEFORE THE CHILD WRITES, not after the first chunk. `env` prints little
+  // And it is closed before the child writes, not after the first chunk. `env` prints little
   //    enough to arrive in ONE chunk, so a version of this test that waited for that chunk and
-  //    then closed had already let the whole run finish — it stayed green with the handler
+  //    then closed had already let the whole run finish — it kept passing with the handler
   //    deleted, which is the shape of a test that holds nothing. Measured, not assumed.
   const child = spawn(process.execPath, [MAIN, "env"], { stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";

@@ -1,17 +1,17 @@
 // Sharing one file with one other account: what gets sealed, in what order, and why that order.
 //
-// ⛔ NOTHING HERE TRUSTS THE SERVER WITH A KEY. A share hands a recipient the file's own key,
+// Nothing here trusts the server with a key. A share hands a recipient the file's own key,
 //    wrapped so that only they can open it. The server stores an opaque envelope and three sealed
 //    fields; it can open none of them, and it cannot tell whether a share it stored is one that
 //    was actually made.
 //
-// ⛔ THE ORDER IS LOAD-BEARING. The name and the digest are sealed FIRST, and the exact bytes that
+// The order is load-bearing. The name and the digest are sealed FIRST, and the exact bytes that
 //    result are hashed into the key that wraps the file key. So a name sealed afterwards, or one
 //    byte different from what is actually sent, produces an envelope the recipient cannot open.
 //    That is what stops a server rewriting the name a file arrived under: it would have to produce
 //    a wrapping key it does not have.
 //
-// ⛔ OPENING IT IS THE AUTHENTICATION. There is no separate signature to check. The sender's own
+// Opening it is the authentication. There is no separate signature to check. The sender's own
 //    secret is inside the key agreement, so an envelope that opens at all could only have been
 //    made by the account it names. The claimed sender is therefore printed only AFTER the open
 //    succeeds — before that it is a claim, and printing a claim as a fact is how somebody trusts
@@ -22,9 +22,10 @@ import { NmtsError } from "./errors.js";
 import { decodeSharedFileInfo, encodeSharedFileInfo, } from "./shared/lib/share/shared-file-info.js";
 const encoder = new TextEncoder();
 /** Exact sizes the server checks. Named here so a wrong one is caught before a round trip. */
-const ENVELOPE_LEN = 1240;
+const ENVELOPE_LEN = 1801;
 const DIGEST_ENVELOPE_LEN = 104;
-const IDENTITY_LEN = 4989;
+const IDENTITY_LEN = 38781;
+const SEED_LEN = 32;
 /** Derive everything sharing needs from an NMTS key. */
 export function shareKeysOf(crypt, code) {
     const derived = crypt.kdf_derive(crypt.account_code_parse(code));
@@ -37,31 +38,31 @@ export function shareKeysOf(crypt, code) {
 }
 /** Code 0's keys out of one run of the key's derivation. The caller wipes `derived`. */
 export function shareKeysFromDerived(crypt, derived) {
-    const slice = (range) => derived.slice(range[0], range[1]);
-    const kemSeed = slice(DERIVED.shareKemSeed);
-    const authSecret = slice(DERIVED.shareAuthSecret);
-    const sigSeed = slice(DERIVED.shareSigSeed);
-    const address = slice(DERIVED.shareAddress);
-    const identity = crypt.share_public_key(kemSeed, authSecret, sigSeed);
-    if (identity.length !== IDENTITY_LEN) {
-        throw new NmtsError(`This account's sharing identity came out ${identity.length} bytes.`, {
-            nextStep: "Nothing was sent. The crypto engine and this tool disagree about the format.",
-        });
+    const root = derived.slice(DERIVED.shareIdRoot[0], DERIVED.shareIdRoot[1]);
+    try {
+        return shareKeysFromRoot(crypt, root, 0);
     }
-    return {
-        index: 0,
-        kemSeed,
-        authSecret,
-        sigSeed,
-        address,
-        identity,
-        display: crypt.share_address_display(address),
-        wipe() {
-            kemSeed.fill(0);
-            authSecret.fill(0);
-            sigSeed.fill(0);
-        },
-    };
+    finally {
+        root.fill(0);
+    }
+}
+/** Code `index`'s keys from an already-sliced `shareIdRoot`. The caller wipes the root, and the keys. */
+export function shareKeysFromRoot(crypt, root, index) {
+    const seeds = crypt.share_id_seeds(root, index);
+    try {
+        const identity = crypt.share_public_key_at(seeds, index);
+        if (identity.length !== IDENTITY_LEN) {
+            throw new NmtsError(`Public code #${index}'s identity came out ${identity.length} bytes.`, {
+                nextStep: "Nothing was sent. The crypto engine and this tool disagree about the format.",
+            });
+        }
+        const address = crypt.share_address_at(seeds.subarray(2 * SEED_LEN), index);
+        return { index, seeds, address, identity, display: crypt.share_address_display(address), wipe: () => seeds.fill(0) };
+    }
+    catch (error) {
+        seeds.fill(0);
+        throw error;
+    }
 }
 /**
  * Seal one file for one recipient.
@@ -79,18 +80,15 @@ export function sealShare(crypt, input) {
                 "nothing to check, and a share that proves nothing is not one this tool will make.",
         });
     }
-    // ⛔ SEALED FIRST, AND THESE EXACT BYTES ARE WHAT GETS SENT. See the module note.
+    // Sealed first, and these exact bytes are what gets sent. See the module note.
     const nameCt = crypt.envelope_seal(input.dek, encoder.encode(AAD.shareName), encoder.encode(input.nameDocument ?? encodeSharedFileInfo({ name: input.name, size: input.size })));
     const digestCt = crypt.envelope_seal(input.dek, encoder.encode(AAD.shareContentHash), input.digest);
     if (digestCt.length !== DIGEST_ENVELOPE_LEN) {
         throw new NmtsError(`A sealed content hash came out ${digestCt.length} bytes.`);
     }
-    // ⚠ THE SENDER'S NUMBER IS INSIDE THE ENVELOPE: it names which of this key's codes sent it, so a
-    //   code other than 0 wraps through the engine's numbered form.
+    // The sender's number is inside the envelope: it names which of this key's codes sent it.
     const k = input.keys;
-    const envelope = k.index === 0
-        ? crypt.share_wrap_dek(k.authSecret, k.sigSeed, input.recipientIdentity, input.recipientAddress, input.dek, input.itemId, nameCt, digestCt)
-        : crypt.share_wrap_dek_as(k.authSecret, k.sigSeed, k.index, input.recipientIdentity, input.recipientAddress, input.dek, input.itemId, nameCt, digestCt);
+    const envelope = crypt.share_wrap_dek_as(k.seeds, k.index, input.recipientIdentity, input.recipientAddress, input.dek, input.itemId, nameCt, digestCt);
     if (envelope.length !== ENVELOPE_LEN) {
         throw new NmtsError(`A share envelope came out ${envelope.length} bytes.`);
     }
@@ -99,6 +97,38 @@ export function sealShare(crypt, input) {
         name_share_ct: toBase64Url(nameCt),
         content_hash_share_ct: toBase64Url(digestCt),
     };
+}
+/**
+ * `GET /v1/shares/received`, read: each row with its sender's identity filled in from `senders`.
+ *
+ * The server lists every distinct sender identity once (38,781 bytes each) and a row says which
+ *    one by its place in that list; before 2026-12-05 every row carried its own copy. A row whose
+ *    place is missing or out of range keeps no identity and later reads as one that will not open.
+ */
+export function receivedPage(answer) {
+    if (typeof answer !== "object" || answer === null)
+        throw new NmtsError("The server's answer was not an object.");
+    const rows = Reflect.get(answer, "shares");
+    if (!Array.isArray(rows))
+        throw new NmtsError("The server did not list any shares.");
+    const senders = Reflect.get(answer, "senders");
+    const identities = Array.isArray(senders) ? senders : [];
+    const total = Reflect.get(answer, "total");
+    const read = rows.filter(isReceivedRow).map((row) => {
+        const at = Reflect.get(row, "sender");
+        const identity = typeof at === "number" ? identities[at] : undefined;
+        return typeof identity === "string" ? { ...row, sender_public_key: identity } : row;
+    });
+    return { rows: read, total: typeof total === "number" ? total : rows.length };
+}
+function isReceivedRow(value) {
+    if (typeof value !== "object" || value === null)
+        return false;
+    for (const name of ["id", "item_id", "dek_share_ct", "name_share_ct", "content_hash_share_ct"]) {
+        if (typeof Reflect.get(value, name) !== "string")
+            return false;
+    }
+    return true;
 }
 /**
  * Which of this account's codes a received row came to. A number the server should never send —
@@ -111,7 +141,7 @@ export function receivedIndex(row) {
 /**
  * Open one received share.
  *
- * ⛔ A ROW THAT WILL NOT OPEN IS STILL RETURNED. Dropping it would tell the account it was sent
+ * A row that will not open is still returned. Dropping it would tell the account it was sent
  *    less than it was, and the honest answer to "this one will not open" is to say so on its own
  *    line — not to leave a gap somebody has no way to notice.
  */
@@ -137,7 +167,7 @@ export function openReceived(crypt, keys, row) {
         // authenticate against, and an unauthenticated open is not one worth doing.
         return unopened("the sender's published identity is not available");
     }
-    // ⚠ Decoded inside the try: a row whose fields are not base64 is a row that will not open, and it
+    // Decoded inside the try: a row whose fields are not base64 is a row that will not open, and it
     //   is still listed.
     let envelope = new Uint8Array(0);
     let nameCt = new Uint8Array(0);
@@ -152,7 +182,7 @@ export function openReceived(crypt, keys, row) {
     catch {
         return unopened("it did not open with this account's keys");
     }
-    // ⛔ ONLY NOW. Before the unwrap succeeded this was a claim printed next to a file name, which is
+    // Only now. Before the unwrap succeeded this was a claim printed next to a file name, which is
     //    exactly how somebody comes to trust a file that was not sent by who it says.
     let sender;
     try {
@@ -182,13 +212,10 @@ export function openReceived(crypt, keys, row) {
 /**
  * Open one envelope with one of this account's codes. Throws when it will not open.
  *
- * ⚠ THE RECIPIENT'S NUMBER IS PART OF WHAT OPENS IT, so the keys must be the code it was sent to:
- *   code 0 through the engine's first form, any other through its numbered one.
+ * The recipient's number is part of what opens it, so the keys must be the code it was sent to.
  */
 export function unwrapWith(crypt, keys, s) {
-    return keys.index === 0
-        ? crypt.share_unwrap_dek(keys.kemSeed, keys.authSecret, keys.sigSeed, s.senderPublic, s.envelope, s.itemId, s.nameCt, s.digestCt)
-        : crypt.share_unwrap_dek_as(keys.kemSeed, keys.authSecret, keys.sigSeed, keys.index, s.senderPublic, s.envelope, s.itemId, s.nameCt, s.digestCt);
+    return crypt.share_unwrap_dek_as(keys.seeds, keys.index, s.senderPublic, s.envelope, s.itemId, s.nameCt, s.digestCt);
 }
 /** The digest a recipient checks the downloaded bytes against. */
 export function openSharedDigest(crypt, dek, digestCt) {
@@ -200,9 +227,9 @@ export function openSharedDigest(crypt, dek, digestCt) {
     }
 }
 /**
- * Turn what a person typed into the 16 bytes behind a public code.
+ * Turn what a person typed into the 32 bytes behind a public code.
  *
- * ⛔ A TYPO FAILS HERE, NOT AS A LOOKUP. Sending a mistyped address to the server would ask it a
+ * A typo fails here, not as a lookup. Sending a mistyped address to the server would ask it a
  *    question about somebody who might exist, and the answer is not ours to collect.
  */
 export function addressFromTyped(crypt, typed) {

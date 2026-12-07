@@ -1,17 +1,17 @@
 // The sponsored-upload check: what an operator's server runs before its wallet signs bytes that a
 // customer's device built.
 //
-// ⛔ THE PASSING CASES ARE REAL. `fixtures/sponsor/*.b64` are the three transactions a customer's
+// The passing cases are real. `fixtures/sponsor/*.b64` are the three transactions a customer's
 //    device sent to the operator's server on testnet (2026-11-10): reserve + register, certify and
 //    extend, built by this repository's own upload and extend code and executed by the chain
 //    (register 8XLr5kR7n9pypv5PznrqhUtFc7QAK9k7HbHBts5aF3ds, certify
 //    E9JtBWV6ntyWQuaucrkGLrZDrF4JiQV2knFnwJzvLbAN, extend ERgCoViTqXrf6QAxeQqXWNzzC3uvQsKJTaCTGRVa1Zk2).
 //    `facts.json` is what the chain said then. Nothing here reaches a network.
 //
-// ⛔ EVERY REFUSAL IS A MUTATION OF A REAL ONE, and each names the code it must be refused with. A
+// Every refusal is a mutation of a real one, and each names the code it must be refused with. A
 //    refusal test that would pass against a check that accepts everything proves nothing, so
 //    `SPONSOR_GUARD_UNDER_TEST=accept-all` swaps the check for one that signs anything: every
-//    refusal below must then go red (so does the first test, since that check measures nothing).
+//    refusal below must then fail (so does the first test, since that check measures nothing).
 //    The last test signs through `signSponsored`, which always runs the real check.
 
 import { strict as assert } from "node:assert";
@@ -91,17 +91,17 @@ test("the three transactions our own upload and extension sent pass, and what th
   assert.deepEqual(extend.ok && { wal: extend.spends.walFrost, bytes: extend.spends.bytes, epochs: extend.spends.epochs }, { wal: "530370", bytes: 2097152, epochs: 2 });
 });
 
-test("⛔ somebody else as the sender or the gas owner is refused", async () => {
+test("somebody else as the sender or the gas owner is refused", async () => {
   await assertRefused(mutate(REGISTER, (d) => void (d.sender = ATTACKER)), "SPONSOR_SENDER");
   await assertRefused(mutate(REGISTER, (d) => void (d.gasData.owner = ATTACKER)), "SPONSOR_GAS_OWNER");
 });
 
-test("⛔ a gas budget over the cap is refused", async () => {
+test("a gas budget over the cap is refused", async () => {
   await assertRefused(mutate(REGISTER, (d) => void (d.gasData.budget = "1000000000")), "SPONSOR_GAS_BUDGET");
   await assertRefused(REGISTER, "SPONSOR_GAS_BUDGET", { maxGasBudgetMist: 1_000_000n });
 });
 
-test("⛔ the policy's own network decides: another system object is refused", async () => {
+test("the policy's own network decides: another system object is refused", async () => {
   const other = `0x${"5e".repeat(32)}`;
   await assertRefused(
     mutate(REGISTER, (d) => {
@@ -114,7 +114,7 @@ test("⛔ the policy's own network decides: another system object is refused", a
   await assertRefused(REGISTER, "SPONSOR_NETWORK", { network: "mainnet" }, { systemObjectId: other });
 });
 
-test("⛔ a coin to anybody but the operator or a relay's tip address is refused", async () => {
+test("a coin to anybody but the operator or a relay's tip address is refused", async () => {
   // The relay tip redirected.
   await assertRefused(mutate(REGISTER, (d) => void (d.inputs[1] = pureAddress(ATTACKER))), "SPONSOR_TRANSFER");
   // The change of the tip sent elsewhere.
@@ -138,7 +138,7 @@ test("⛔ a coin to anybody but the operator or a relay's tip address is refused
   }), "SPONSOR_TRANSFER");
 });
 
-test("⛔ any call that is not Walrus storage, or Walrus from another package, is refused", async () => {
+test("any call that is not Walrus storage, or Walrus from another package, is refused", async () => {
   await assertRefused(mutate(REGISTER, (d) => void (moveCall(d, 7).package = `0x${"77".repeat(32)}`)), "SPONSOR_CALL");
   await assertRefused(mutate(REGISTER, (d) => void (moveCall(d, 7).function = "delete_blob")), "SPONSOR_CALL");
   await assertRefused(mutate(EXTEND, (d) => void (moveCall(d, 1).module = "staking")), "SPONSOR_CALL");
@@ -149,13 +149,13 @@ test("⛔ any call that is not Walrus storage, or Walrus from another package, i
   await assertRefused(mutate(EXTEND, (d) => void (moveCall(d, 1).arguments[3] = { $kind: "GasCoin", GasCoin: true })), "SPONSOR_CALL");
 });
 
-test("⛔ a kind of command an upload never needs is refused", async () => {
+test("a kind of command an upload never needs is refused", async () => {
   await assertRefused(mutate(REGISTER, (d) => {
     d.commands.push({ $kind: "Publish", Publish: { modules: ["AA=="], dependencies: ["0x1", "0x2"] } });
   }), "SPONSOR_COMMAND");
 });
 
-test("⛔ an input that receives, or draws on somebody's allowance, is refused", async () => {
+test("an input that receives, or draws on somebody's allowance, is refused", async () => {
   await assertRefused(mutate(EXTEND, (d) => {
     const owned = d.inputs[3]?.Object?.ImmOrOwnedObject;
     if (owned) d.inputs[3] = { $kind: "Object", Object: { $kind: "Receiving", Receiving: owned } };
@@ -166,7 +166,7 @@ test("⛔ an input that receives, or draws on somebody's allowance, is refused",
   }), "SPONSOR_INPUT");
 });
 
-test("⛔ a payment coin whose amount the bytes do not bound is refused", async () => {
+test("a payment coin whose amount the bytes do not bound is refused", async () => {
   // The whole WAL coin, not a cut of it.
   await assertRefused(mutate(EXTEND, (d) => void (moveCall(d, 1).arguments[3] = { $kind: "Input", Input: 3 })), "SPONSOR_UNBOUNDED");
   // A cut that a merge grew before it paid.
@@ -175,7 +175,7 @@ test("⛔ a payment coin whose amount the bytes do not bound is refused", async 
   }), "SPONSOR_UNBOUNDED");
 });
 
-test("⛔ buying storage that is not written into, or writing into storage already held, is refused", async () => {
+test("buying storage that is not written into, or writing into storage already held, is refused", async () => {
   // Reserve only: the register, the destroy and the transfer after it removed.
   await assertRefused(mutate(REGISTER, (d) => void d.commands.splice(7)), "SPONSOR_STORAGE");
   // Register into a resource the operator already holds instead of the one just reserved.
@@ -185,12 +185,12 @@ test("⛔ buying storage that is not written into, or writing into storage alrea
   }), "SPONSOR_STORAGE");
 });
 
-test("⛔ more space reserved than the blob needs, or a size that cannot be read, is refused", async () => {
+test("more space reserved than the blob needs, or a size that cannot be read, is refused", async () => {
   await assertRefused(mutate(REGISTER, (d) => void (d.inputs[3] = pureU64(10n * 74_042_000n))), "SPONSOR_SIZE");
   await assertRefused(EXTEND, "SPONSOR_SIZE", {}, { blobSize: async () => null });
 });
 
-test("⛔ the policy's limits: size, term, WAL and SUI", async () => {
+test("the policy's limits: size, term, WAL and SUI", async () => {
   await assertRefused(REGISTER, "SPONSOR_SIZE", { maxBytes: 1024 * 1024 });
   await assertRefused(EXTEND, "SPONSOR_SIZE", { maxBytes: 1024 * 1024 });
   await assertRefused(REGISTER, "SPONSOR_EPOCHS", { maxEpochs: 1 });
@@ -205,7 +205,7 @@ test("⛔ the policy's limits: size, term, WAL and SUI", async () => {
   await assertRefused(REGISTER, "SPONSOR_SUI", { maxSuiMist: 4_975_381n, maxGasBudgetMist: 10_000_000n });
 });
 
-test("⛔ bytes that are not a transaction, or do no Walrus work, are refused", async () => {
+test("bytes that are not a transaction, or do no Walrus work, are refused", async () => {
   await assertRefused(new Uint8Array([1, 2, 3]), "SPONSOR_NOT_A_TRANSACTION");
   await assertRefused(mutate(REGISTER, (d) => void d.commands.splice(4)), "SPONSOR_EMPTY");
 });

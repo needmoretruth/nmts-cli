@@ -16,7 +16,7 @@ import type { SignTransfer } from "../src/wallet-sign.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
 
 /**
- * ⚠ THESE TESTS CANNOT REACH THE SEALED FILE LIST (there is no server). The default reads the paying
+ * These tests cannot reach the sealed file list (there is no server). The default reads the paying
  *   wallet's number out of that list (`wallet-pay-index.ts`), so here it is pinned to the first
  *   wallet — what is measured is the order of review, consent and signature, not the number.
  */
@@ -95,7 +95,7 @@ async function refusal(run: Promise<unknown>): Promise<NmtsError> {
   return failure;
 }
 
-test("⛔ without --yes the review is printed, with the whole address and the fee, and nothing is signed", async () => {
+test("without --yes the review is printed, with the whole address and the fee, and nothing is signed", async () => {
   await withAccount("wallet-send-review", async () => {
     const out = collect();
     const sign = refuseToSign();
@@ -114,7 +114,7 @@ test("⛔ without --yes the review is printed, with the whole address and the fe
   });
 });
 
-test("⛔ the browser's rules judge the address and the amount, and an unread balance stops the run as unread", async () => {
+test("the browser's rules judge the address and the amount, and an unread balance stops the run as unread", async () => {
   await withAccount("wallet-send-rules", async () => {
     const quiet = { write: () => undefined, network: "testnet", sign: refuseToSign(), now: AT };
     assert.equal((await refusal(walletSend(["SUI", "1", "0x1234"], { ...FIRST_WALLET, ...quiet, readChain: () => reads() }))).exitCode, 2);
@@ -131,7 +131,7 @@ test("⛔ the browser's rules judge the address and the amount, and an unread ba
   });
 });
 
-test("⛔ --yes still needs a wallet agreement with scope all, and the ceiling counts the fee", async () => {
+test("--yes still needs a wallet agreement with scope all, and the ceiling counts the fee", async () => {
   await withAccount("wallet-send-grant", async () => {
     const quiet = { write: () => undefined, network: "testnet", yes: true, readChain: () => reads(), now: AT };
     const none = await refusal(walletSend(["SUI", "0.1", TO], { ...FIRST_WALLET, ...quiet, sign: refuseToSign() }));

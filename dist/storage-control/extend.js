@@ -1,23 +1,23 @@
 // Buying more storage time for one file that is already stored — worked out, signed and handed
 // back rather than printed.
 //
-// ⛔ ONE IMPLEMENTATION, TWO CALLERS. `nmts extend` is a terminal over this: the sentences a person
+// One implementation, two callers. `nmts extend` is a terminal over this: the sentences a person
 //    reads, the agreement this machine keeps, the exit code. The SDK is somebody else's program and
 //    needs the same act with none of those. What must not be written twice is the ORDER below,
 //    because every step of it is about money that does not come back.
 //
-// ⛔ IT PRICES BEFORE IT SPENDS, ALWAYS. `planExtension` reads, judges and quotes; it holds no key
+// It prices before it spends, always. `planExtension` reads, judges and quotes; it holds no key
 //    and signs nothing, so a caller that only wants a price never comes near `applyExtension`.
 //
-// ⛔ THE SERVER DOES NOT EXTEND ANYTHING. `POST /v1/items/{id}/extended` means "record an extension
+// The server does not extend anything. `POST /v1/items/{id}/extended` means "record an extension
 //    the device already signed": the storage is bought by the time it is called, so a failure there
 //    is a failure to WRITE THE DATE DOWN and comes back as itself. Reporting it as a failure to
 //    extend would invite a second run, and a second run pays again.
 //
-// ⛔ AND THE CHAIN IS THE AUTHORITY ON WHEN A LEASE ENDS, not the server's `expiry_epoch`. The
+// And the chain is the authority on when a lease ends, not the server's `expiry_epoch`. The
 //    server's answer is used for one thing: knowing WHICH blobs to ask the chain about.
 //
-// ⚠ Nothing here reaches for `node:`, and the chain and the signer are loaded only when no seam was
+// Nothing here reaches for `node:`, and the chain and the signer are loaded only when no seam was
 //   supplied.
 import { request } from "../api.js";
 import { buildIndex, entryAt, fullPathOf, KIND_FILE, normalisePath } from "../drive-paths.js";
@@ -32,7 +32,7 @@ import { coinAmount, walletAddress } from "../wallet.js";
 /**
  * Work out what extending this file would buy and what it would cost, without signing anything.
  *
- * ⛔ NO KEY IS DERIVED FOR SIGNING AND NO SIGNER IS LOADED. Everything here is a read, which is
+ * No key is derived for signing and no signer is loaded. Everything here is a read, which is
  *    what lets a price be asked for without an agreement being asked for first.
  */
 export async function planExtension(input, target, seams) {
@@ -53,7 +53,7 @@ export async function planExtension(input, target, seams) {
         });
     }
     const path = fullPathOf(buildIndex(entries), entry);
-    // ⛔ WHICH WALLET PAYS comes out of the list this run already read, before the price is measured
+    // Which wallet pays comes out of the list this run already read, before the price is measured
     //    against a balance: the address below is the one that will sign.
     const wallet = seams.wallet ?? activeWalletOf(settings);
     const address = seams.payer?.address ?? (await walletAddress(input.code, wallet));
@@ -72,14 +72,14 @@ export async function planExtension(input, target, seams) {
  * Plan one file's extension from its id. The NMTS server says which blobs, the chain says how long
  * each runs and who holds it, and the paying wallet's balances are read against the price.
  *
- * ⛔ NO NMTS KEY. This is what lets a business's server keep a user's files alive with the user's
+ * No NMTS key. This is what lets a business's server keep a user's files alive with the user's
  *    delegation token and its own wallet, while the key that opens the files stays on the user's
  *    device. The file is named by `item.label`: its path when a key opened the list, its id when
  *    nothing could.
  */
 export async function planItemExtension(where, item, seams) {
     const path = item.label;
-    // ⛔ THE SERVER SAYS WHICH BLOBS, AND NOTHING ELSE. Its `expiry_epoch` is client-reported and
+    // The server says which blobs, and nothing else. Its `expiry_epoch` is client-reported and
     //    advisory; anything that spends money reads the chain's own answer below.
     const preview = asExtendPreview(await request(where.server, `/v1/items/${encodeURIComponent(item.id)}/extend-preview`, {
         token: where.apiKey,
@@ -111,14 +111,14 @@ export async function planItemExtension(where, item, seams) {
                     `Fetching the file is what says whether they can still be read.`,
         });
     }
-    // ⛔ BEFORE THE PRICE AND BEFORE ANY SIGNATURE: a blob this wallet does not hold cannot be
+    // Before the price and before any signature: a blob this wallet does not hold cannot be
     //    extended by it, and the chain would only say so after somebody had been asked to sign.
     refuseUnheld(leases, seams.address, path);
     const epochs = chooseEpochs(seams.epochs, headroom(leases, clock.current, window.maxAhead));
     const newEndEpoch = endEpoch + epochs;
     const before = daysLeftUntilEpoch(clock, endEpoch, seams.now);
     const after = daysLeftUntilEpoch(clock, newEndEpoch, seams.now);
-    // ⛔ A COST THAT COULD NOT BE COMPUTED MUST NOT BECOME A COST OF ZERO. `quote` rejects rather
+    // A cost that could not be computed must not become a cost of zero. `quote` rejects rather
     //    than defaulting, and that rejection stops this run before anything is agreed to.
     const frost = await reads.quote(leases, epochs);
     const cohort = Math.max(0, ...preview.targets.map((t) => t.sharedItems));
@@ -152,7 +152,7 @@ export async function planItemExtension(where, item, seams) {
     };
 }
 /**
- * Buy it. ⛔ THIS SIGNS, and nothing below this line can be undone by anybody, NMTS included.
+ * Buy it. This signs, and nothing below this line can be undone by anybody, NMTS included.
  *
  * Nothing here asks whether the caller meant it: the price, both balances and any shortfall are in
  * the plan, and calling this is the answer.

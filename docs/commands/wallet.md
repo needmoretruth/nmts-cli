@@ -21,7 +21,7 @@ in it.
 number decides the rest: `wallet swap` swaps its coins, `wallet storage split|merge|transfer`
 reshapes the resources it holds, and `wallet hall --name` signs as its address. Each takes
 `--wallet <number>` to use a different one for that run only, without changing the setting.
-⛔ If the file list cannot be read, they refuse rather than falling back to wallet 0. Signing with
+If the file list cannot be read, they refuse rather than falling back to wallet 0. Signing with
 a wallet nobody chose is not a thing to guess at.
 
 ## Where SUI comes from, and why it is SUI

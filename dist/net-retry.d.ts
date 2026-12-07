@@ -1,7 +1,7 @@
 /**
  * How long a command goes on trying before it reports the failure.
  *
- * ⛔ SHORTER THAN ANYTHING ELSE, BECAUSE SOMEBODY TYPED THIS AND IS LOOKING AT IT. The long budget
+ * Shorter than anything else, because somebody typed this and is looking at it. The long budget
  *    is for work nobody is watching -- a page uploading in the background, which has money already
  *    spent on it and resumes where it stopped. A terminal that sits silent is indistinguishable
  *    from one that has hung, an agent has a deadline of its own, and running the command again
@@ -15,7 +15,7 @@ export type WaitReporter = (info: {
     error: unknown;
 }) => void;
 export interface KeepTryingOptions {
-    /** Whether this failure is worth repeating. ⛔ Required: see the header. */
+    /** Whether this failure is worth repeating. Required: see the header. */
     readonly retryable: (error: unknown) => boolean;
     readonly onWait?: WaitReporter;
     readonly signal?: AbortSignal;
@@ -31,7 +31,7 @@ export declare function keepTrying<T>(step: () => Promise<T>, options: KeepTryin
 /**
  * Is this failure one that asking again could fix?
  *
- * ⛔ A REFUSAL IS NOT A BLIP. The server saying no -- wrong key, no credits, not found -- is an
+ * A refusal is not a blip. The server saying no -- wrong key, no credits, not found -- is an
  *    answer, and repeating it spends the budget to hear it again later. Only the shapes that mean
  *    "nobody answered" or "not right now" come back here as true.
  */

@@ -10,9 +10,9 @@ export { placeOf } from "./drive-write.ts";
 /**
  * How long a file list may be reused before it is fetched again.
  *
- * ⛔ THERE IS A CACHE BECAUSE A SYNC IS THOUSANDS OF REQUESTS. Reading the list per request would
+ * There is a cache because a sync is thousands of requests. Reading the list per request would
  *    mean a server round trip and a decryption for each one, so a listing of a large drive would
- *    take minutes and cost the account's rate budget. ⚠ It also means a file uploaded from another
+ *    take minutes and cost the account's rate budget. It also means a file uploaded from another
  *    device can be up to this long in appearing here, which is the trade and is written in the
  *    tool's own words when it starts. Every write reads the list fresh, past this cache.
  */
@@ -24,7 +24,7 @@ export interface StoredFile {
 /**
  * Where a drive comes from, for whoever is running the gateway.
  *
- * ⛔ A HANDFUL OF FUNCTIONS AND NO CREDENTIAL. The command-line tool holds an open session; the SDK
+ * A handful of functions and no credential. The command-line tool holds an open session; the SDK
  *    holds a client whose key may be in a business's sealed store and is borrowed one call at a
  *    time. Nothing in this file may care which, so nothing in this file is handed a key --
  *    `withCode` borrows one for the length of a comparison and the caller decides what that costs.
@@ -35,7 +35,7 @@ export interface DriveAccount {
     /**
      * Borrow the account's code for the length of `use`.
      *
-     * ⚠ ASKED FOR ONE THING ONLY: opening the hash this drive recorded for a file already at the key,
+     * Asked for one thing only: opening the hash this drive recorded for a file already at the key,
      *   which is sealed under the account's own data key and cannot be compared without it.
      */
     withCode<T>(use: (code: string) => Promise<T>): Promise<T>;
@@ -70,7 +70,7 @@ export interface DriveSourceOptions {
     /**
      * Where the pieces of a multipart upload, and each upload's body, wait until they are stored.
      *
-     * ⛔ 0700, AND MADE WHEN IT IS FIRST NEEDED. Pieces are somebody's plaintext; leaving them in a
+     * 0700, and made when it is first needed. Pieces are somebody's plaintext; leaving them in a
      *    shared temporary directory under a predictable name would put them where any other account
      *    on the machine could read them, for as long as the upload takes and afterwards.
      */
@@ -84,7 +84,7 @@ export interface DriveSourceOptions {
      * The gateway's multipart staging, shared by every drive it builds. Absent: one of this drive's
      * own, under `stagingRoot`.
      *
-     * ⛔ SHARED, NOT CARRIED. An upload in pieces outlives the drive it began under — a gateway
+     * Shared, not carried. An upload in pieces outlives the drive it began under — a gateway
      *    re-asking whose a bucket is builds a new one — and the staging is where it lives meanwhile.
      *    What finishes it is the drive the bucket has when the finish arrives (`staging.ts`).
      */
@@ -114,7 +114,7 @@ export interface DriveSourceOptions {
     /**
      * Told the key when it already held exactly these bytes, so nothing was sent.
      *
-     * ⭐ NOT AN ERROR. An unchanged file costs nothing to re-offer, which is what stops a backup that
+     * Not an error. An unchanged file costs nothing to re-offer, which is what stops a backup that
      *    runs nightly paying for the nights nothing changed. The words a person reads are the
      *    caller's — this file has no terminal.
      */
@@ -126,7 +126,7 @@ export interface ObjectReader {
     /**
      * What goes in the one header the server reads: an API key, or a delegation token.
      *
-     * ⛔ NAMED FOR WHAT IT IS RATHER THAN FOR ONE OF THE TWO. A field called `apiKey` carrying a
+     * Named for what it is rather than for one of the two. A field called `apiKey` carrying a
      *    delegation token is how a reader comes to believe a delegated client cannot do something it
      *    can.
      */

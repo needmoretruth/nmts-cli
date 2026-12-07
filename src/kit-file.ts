@@ -1,6 +1,6 @@
 // The RECOVERY KIT — the one file that carries everything, NMTS key included.
 //
-// ⛔⛔ IT HOLDS THE NMTS KEY IN THE CLEAR, AND THAT IS THE FORMAT. It was decided deliberately
+// It holds the NMTS key in the clear, and that is the format. It was decided deliberately
 //    and against the earlier rule, by the owner, with the cost stated: whoever holds this file
 //    holds the account AND the wallet, because one code derives both. The two artefacts therefore
 //    mean two different things and every screen and every command must say which is which:
@@ -8,22 +8,22 @@
 //      · recovery KIT  — everything. One stolen file is a total loss.
 //    The warning is not a formality; it is what makes the choice an honest one to offer.
 //
-// ⛔ THERE IS NO SPECIFICATION FOR THIS FORMAT. Its only authorities are the two programs that
+// There is no specification for this format. Its only authorities are the two programs that
 //    already write and read it: `web/src/lib/auth/recovery-kit.ts` (writer) and
 //    `recovery/src/kitfile.rs` (reader). The shape below was read off BOTH.
-//    ⚠ WHERE THEY DIFFER: the reader requires only `format`, `version` and `account_id`, treats
+//    Where they differ: the reader requires only `format`, `version` and `account_id`, treats
 //      `account_code` and `recovery_list` as optional, and reads nothing else — no
 //      `generated_at`, no `account_fingerprint`, no `recovery_manifest_blob`, no `about`. The
 //      writer always emits all of them. That is not a contradiction, it is the reader being
 //      deliberately lenient (it sets no `deny_unknown_fields`), and it is why adding a field never
 //      moved the kit version. This writer emits the writer's full set.
 //
-// ⛔ THE MACHINE BLOCK IS DELIMITED BY FIXED ASCII, NEVER BY THE HEADING ABOVE IT. The headings are
+// The machine block is delimited by fixed ASCII, never by the heading above it. The headings are
 //    written in whatever language the person was using; a parser that looked for one would work in
 //    one language and fail in another — on the day somebody is recovering, which is the only day
 //    it matters.
 //
-// ⚠ THE HUMAN HALF IS ENGLISH ONLY, and the browser's is bilingual. The English sentences below
+// The human half is English only, and the browser's is bilingual. The English sentences below
 //   are the site's own, word for word (`RecoveryKit.*` in `web/src/messages/en.json`), so the two
 //   programs do not describe one artefact differently; the Korean half lives in message bundles
 //   this package does not import, and inventing a translation here would be worse than the gap.
@@ -34,7 +34,7 @@ import { createHash } from "node:crypto";
 import { artifactAbout, type ArtifactAbout } from "./artifact-about.ts";
 import { RECOVERY_TOOL_URL } from "./recovery-release.ts";
 
-/** Start of the machine block. ⛔ Fixed bytes, never translated. */
+/** Start of the machine block. Fixed bytes, never translated. */
 export const KIT_DATA_BEGIN = "--- BEGIN NMTS RECOVERY KIT DATA ---";
 /** End of the machine block. */
 export const KIT_DATA_END = "--- END NMTS RECOVERY KIT DATA ---";
@@ -45,7 +45,7 @@ export const KIT_FORMAT = "nmts-recovery-kit";
 /**
  * Kit version. 2 is the one that carries the recovery list; v1 carried only the code.
  *
- * ⛔ NOT RAISED FOR ANYTHING THIS TOOL ADDS. `MAX_KIT_VERSION` in the standalone program refuses a
+ * Not raised for anything this tool adds. `MAX_KIT_VERSION` in the standalone program refuses a
  *    higher number outright, so a bump breaks every published build in exchange for fields those
  *    builds are happy to ignore.
  */
@@ -54,11 +54,11 @@ export const KIT_VERSION = 2;
 /**
  * A short, human-checkable fingerprint of the PUBLIC account id.
  *
- * ⚠ RESTATED FROM `web/src/lib/auth/account-code.ts::accountIdFingerprint`, which this package
+ * Restated from `web/src/lib/auth/account-code.ts::accountIdFingerprint`, which this package
  *   cannot import. It has to produce the same string: a person comparing a kit written here with
  *   one written in a browser is checking two spellings of the same account.
  *
- * ⛔ IT FINGERPRINTS THE ACCOUNT ID, WHICH IS PUBLIC — never the NMTS key and never a key. It
+ * It fingerprints the account ID, which is public — never the NMTS key and never a key. It
  *    lets somebody confirm two files refer to one account without either of them exposing a secret.
  */
 export function accountIdFingerprint(accountId: string): string {
@@ -78,7 +78,7 @@ export interface RecoveryKitData {
   generated_at: string;
   account_id: string;
   account_fingerprint: string;
-  /** ⛔ The NMTS key, in the clear. This is the field that makes the file dangerous to hold. */
+  /** The NMTS key, in the clear. This is the field that makes the file dangerous to hold. */
   account_code: string;
   /** Storage-network address of the list, when there is one. Always null from this tool. */
   recovery_manifest_blob: string | null;
@@ -107,7 +107,7 @@ export function buildRecoveryKit(input: BuildKitInput): { filename: string; cont
     account_id: input.accountId,
     account_fingerprint: accountIdFingerprint(input.accountId),
     account_code: input.code,
-    // ⛔ ALWAYS NULL HERE. That field names a copy of the list on the storage network, and this
+    // Always null here. That field names a copy of the list on the storage network, and this
     //    tool writes no such copy — a value would be an address nothing was ever written to.
     recovery_manifest_blob: null,
     recovery_list: input.recoveryList,
@@ -118,7 +118,7 @@ export function buildRecoveryKit(input: BuildKitInput): { filename: string; cont
     `# NMTS Recovery Kit`,
     `Created: ${input.generatedAt}`,
     ``,
-    // ⛔ THE THEFT WARNING COMES FIRST, ABOVE THE CODE IT IS ABOUT. A caution printed underneath
+    // The theft warning comes first, above the code it is about. A caution printed underneath
     //    the thing it cautions about has already been disregarded by the time it is read.
     `⛔ Anyone who holds this file holds this account: every file in it, and the wallet that pays ` +
       `for storage. One NMTS key opens both.`,

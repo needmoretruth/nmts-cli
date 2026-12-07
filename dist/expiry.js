@@ -1,6 +1,6 @@
 // When bought storage runs out — the arithmetic, with no network in it.
 //
-// ⛔ A DAY COUNT IS A FLOOR, NOT A MEASUREMENT, UNLESS THE NETWORK SAID WHEN THIS EPOCH BEGAN.
+// A day count is a floor, not a measurement, unless the network said when this epoch began.
 //    The storage network always reports which epoch it is in and usually nothing about how far
 //    into it we are. Counting `(end - current)` whole epochs therefore assumes the current epoch
 //    has not started yet — on a network whose epoch is fourteen days that overstates the runway by
@@ -9,16 +9,16 @@
 //    `(end - current - 1)` epochs and `exact` is false, which is what makes the caller print
 //    "or more" instead of a flat number.
 //
-// ⛔ AND THE EPOCH COMPARISON DECIDES WHETHER A TERM HAS ENDED, never the day count. A lease that
+// And the epoch comparison decides whether a term has ended, never the day count. A lease that
 //    ends AT the current epoch has no epoch left to be read in, while an unanchored clock can
 //    still put a positive number of days beside it.
 //
-// ⛔ AN UNRECORDED PERIOD IS NOT A SHORT ONE. `expiry_epoch` is 0 for a file whose uploader could
+// An unrecorded period is not a short one. `expiry_epoch` is 0 for a file whose uploader could
 //    not read the epoch clock, and 0 sorts below every real deadline — so a listing that ranked by
 //    the number alone would put "we do not know" at the top of a list headed "about to be lost".
 //    `stageOf` answers `unrecorded` for those and the caller keeps them apart.
 //
-// ⛔ THE ARITHMETIC IS NOT WRITTEN HERE ANY MORE (2026-08-24). It used to be a second
+// The arithmetic is not written here any more (2026-08-24). It used to be a second
 //    implementation of the browser's, with only the four thresholds machine-compared — and a
 //    compared VALUE does not stop two programs computing different answers from it. The browser's
 //    copy lived in a file that also imports its wallet client, which cannot follow into a
@@ -30,13 +30,13 @@
 // PURE: no network, no SDK, no clock of its own — `nowMs` is always passed in. That is what lets
 // `node --test` drive the branches a real network only reaches during an epoch change.
 import { daysLeftUntilEpoch as sharedDaysLeftUntilEpoch, NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS, warningEpochs as sharedWarningEpochs, } from "./shared/lib/extend/epochs.js";
-// ⛔ Re-exported under the same names: a caller has no reason to know which of the two files a
+// Re-exported under the same names: a caller has no reason to know which of the two files a
 //    threshold came from, and making it know would be a second thing to keep in step.
 export { NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS };
 /**
  * A clock, or null when what the network answered cannot be counted with.
  *
- * ⛔ THE INVARIANT LIVES IN THE TYPE, so every function below can divide by `durationMs` without
+ * The invariant lives in the type, so every function below can divide by `durationMs` without
  *    asking again. A zero or a NaN out of a chain read would otherwise become an Infinity printed
  *    as a number of days, and there would be no single place to have caught it.
  */
@@ -67,7 +67,7 @@ export function warningEpochs(clock, days, floorEpochs) {
  */
 export function daysLeftUntilEpoch(clock, epoch, nowMs) {
     const left = sharedDaysLeftUntilEpoch(epoch, clock, nowMs);
-    // ⛔ THE SHARED FUNCTION ANSWERS `null` FOR A CLOCK IT CANNOT DIVIDE BY, and this one cannot
+    // The shared function answers `null` for a clock it cannot divide by, and this one cannot
     //    hand that back: every caller here is already past `epochClock`, which refuses such a clock
     //    at the boundary — that is the whole reason `EpochClock` is a type you cannot assemble by
     //    hand. So `null` here would mean the validator and the arithmetic disagree about what a
@@ -102,7 +102,7 @@ export function warningCutoffEpoch(clock) {
 /**
  * How long is left, said the way a person reads it.
  *
- * ⚠ "or more" is not hedging: it is the difference between a measurement and a floor, and dropping
+ * "or more" is not hedging: it is the difference between a measurement and a floor, and dropping
  *   it would turn a lower bound into a promise about a deletion date.
  */
 export function daysLeftInWords(left) {

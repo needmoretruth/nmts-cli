@@ -3,7 +3,7 @@ export declare function toBase64Url(bytes: Uint8Array): string;
 /**
  * Base64url back to bytes.
  *
- * ⚠ PLAIN BASE64 IS ACCEPTED TOO, and on purpose: `Buffer.from(text, "base64url")` accepted both,
+ * Plain BASE64 is accepted too, and on purpose: `Buffer.from(text, "base64url")` accepted both,
  *   and a record written by an older version of this tool has to keep opening.
  */
 export declare function fromBase64Url(text: string): Uint8Array;

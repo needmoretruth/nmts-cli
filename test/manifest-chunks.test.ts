@@ -1,13 +1,13 @@
 // The file list as an INDEX plus CHUNKS (NCF-3 §6.3) — reading one, and writing one.
 //
-// ⛔ THE PROPERTY THIS FORMAT EXISTS FOR IS TESTED WITH REAL SIZES. "An edit uploads one piece" is
+// The property this format exists for is tested with real sizes. "An edit uploads one piece" is
 //    only true while the packer keeps the pieces apart, and it keeps them apart by their PLAINTEXT
 //    SIZE: chunks that fall under half the bound are merged back into one. So the fixture below
 //    builds two chunks that are genuinely over half, and the assertion is a count of chunk writes.
 //    A fixture of three tiny chunks would merge into one and the test would pass for a tool that
 //    rewrites the whole list every time — which is the defect it is here to catch.
 //
-// ⛔ AND A CHUNK THAT DOES NOT MATCH ITS NAME IS A REFUSAL, never a shorter drive. That is §6.1's
+// And a chunk that does not match its name is a refusal, never a shorter drive. That is §6.1's
 //    rule carried into a list made of parts, and it is the one failure this format may not have.
 
 import { strict as assert } from "node:assert";
@@ -36,7 +36,7 @@ function item(id: string, name: string): ManifestEntry {
 /**
  * A run of entries big enough that the packer will not merge their chunk into its neighbour.
  *
- * ⚠ The bound is on the PLAINTEXT of a chunk, and merging happens under half of it — so 550
+ * The bound is on the PLAINTEXT of a chunk, and merging happens under half of it — so 550
  *   entries of about 3,960 bytes each (≈ 2.18 MB) sit above that line with room to spare and well
  *   under the 3.9 MB ceiling that would split them.
  */
@@ -82,10 +82,10 @@ test("a list in three chunks opens as one list, in the order the index names the
   });
 });
 
-// ⛔ A FRESH PROCESS READS A LIST A ZSTD WRITER LEFT. The index blob carries its own compression
+// A fresh process reads a list a zstd writer left. The index blob carries its own compression
 //    flag, and the codec used to be registered only before the chunks, after that blob was opened:
 //    `nmts ls` on a list the browser or the SDK had written answered "no zstd decoder" (2026-11-11).
-test("⛔ an index written with zstd opens in a process that has not registered the codec yet", async () => {
+test("an index written with zstd opens in a process that has not registered the codec yet", async () => {
   await withAccount(fake, "chunks-zstd-index", async (code) => {
     registerNodeZstd();
     await fake.serveChunked(code, [[item("z", "zebra.txt")]]);
@@ -111,7 +111,7 @@ test("a chunk read a second time comes from this machine, not from the server", 
   });
 });
 
-test("⛔ a chunk whose bytes are not the ones the index named is refused, never a shorter list", async () => {
+test("a chunk whose bytes are not the ones the index named is refused, never a shorter list", async () => {
   await withAccount(fake, "chunks-tamper", async (code) => {
     await fake.serveChunked(code, [[item("a", "a.txt")], [item("b", "b.txt")]]);
     const id = (await identityOf(code)).accountId;
@@ -180,7 +180,7 @@ test("the first save of a one-blob list converts it: chunks first, then an index
 
     await applyToList(input, () => ({ op: "rename", id: "a", name: "renamed.txt", at: 2 }));
 
-    // ⛔ THE ORDER IS THE POINT. An index naming a chunk the server does not hold would be a
+    // The order is the point. An index naming a chunk the server does not hold would be a
     //    version nobody could open afterwards.
     const chunkAt = fake.calls.findIndex((c) => c.startsWith("PUT /v1/manifest/chunks/"));
     const indexAt = fake.calls.findIndex((c) => c === "PUT /v1/manifest");
@@ -219,7 +219,7 @@ test("an index the server says names chunks it has not got is answered by writin
 
 test("a settings change rewrites the index and not one chunk", async () => {
   await withAccount(fake, "chunks-settings", async (code) => {
-    // ⚠ The bulky fixture, because two SMALL chunks would be merged into one by the packer and the
+    // The bulky fixture, because two SMALL chunks would be merged into one by the packer and the
     //   save would legitimately rewrite a chunk. What is asserted here is that a settings change
     //   touches no entry — not that the packer never reshapes a list that wants reshaping.
     await fake.serveChunked(code, [bulky("a"), bulky("b")]);

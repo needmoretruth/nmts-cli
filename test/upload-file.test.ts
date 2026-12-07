@@ -1,7 +1,7 @@
 // A file that does not fit in one part — planned, sealed piece by piece, bought piece by piece,
 // and committed once.
 //
-// ⛔ WHAT THESE TESTS ARE ACTUALLY FOR. Every part is its own purchase, so an interruption between
+// What these tests are actually for. Every part is its own purchase, so an interruption between
 //    parts is storage that is paid for and invisible. The tests below are about a second run
 //    finding each of those purchases instead of making them again — and about the file coming back
 //    out as the file, because a multi-part upload that reassembles wrong is money spent on bytes
@@ -75,7 +75,7 @@ test("a file larger than one part is bought part by part and committed once", as
     const committed: Record<string, unknown>[] = [];
     const { api, calls } = apiThat({
       async createItem(body) {
-        // ⚠ The override replaces the counting one, so it counts for itself. A test that asserted
+        // The override replaces the counting one, so it counts for itself. A test that asserted
         //   on a counter its own fake had stopped incrementing would pass on any number of commits.
         calls.createItem += 1;
         committed.push(body);
@@ -90,7 +90,7 @@ test("a file larger than one part is bought part by part and committed once", as
     assert.equal(result.parts, 3, "10,000 bytes in 4,000-byte parts is three parts");
     assert.equal(calls.reserve, 3, "one reservation per part");
     assert.equal(calls.uploaded, 3, "one certificate per part");
-    assert.equal(calls.createItem, 1, "⛔ ONE commit for the file, not one per part");
+    assert.equal(calls.createItem, 1, "ONE commit for the file, not one per part");
 
     const parts = committed[0]?.["parts"];
     assert.ok(Array.isArray(parts));
@@ -108,7 +108,7 @@ test("a file larger than one part is bought part by part and committed once", as
   }
 });
 
-test("⛔ every part is sealed under ONE file key, and the parts are the file", async () => {
+test("every part is sealed under ONE file key, and the parts are the file", async () => {
   // A part sealed under its own key would be a file that is paid for, present and unopenable.
   const dir = isolate();
   try {
@@ -128,7 +128,7 @@ test("⛔ every part is sealed under ONE file key, and the parts are the file", 
       new TextEncoder().encode(AAD.dekWrap),
       Buffer.from(result.entry.dekWrapped, "base64url"),
     );
-    // ⛔ READ THE WAY A READER READS. The last part is sealed from MORE bytes than it contributes —
+    // Read the way a reader reads. The last part is sealed from MORE bytes than it contributes —
     //    that is the padding that hides the file's true size — so the parts do not simply
     //    concatenate. `keepLengths` is the arithmetic that says how much of each one is the file,
     //    and using it here is what makes this test agree with the download path rather than with
@@ -183,7 +183,7 @@ test("a run that died after the first part does not buy that part again", async 
     assert.equal(
       second.calls.reserve,
       1,
-      "⛔ only the part that was never bought is bought — the other two were already paid for",
+      "only the part that was never bought is bought — the other two were already paid for",
     );
     assert.equal(second.calls.status, 2, "the two paid parts are asked about instead");
   } finally {
@@ -191,7 +191,7 @@ test("a run that died after the first part does not buy that part again", async 
   }
 });
 
-test("⛔ a resume writes the RECORDED key into the list, not a fresh one", async () => {
+test("a resume writes the RECORDED key into the list, not a fresh one", async () => {
   const dir = isolate();
   try {
     const bytes = bodyOf(6_000);
@@ -220,7 +220,7 @@ test("⛔ a resume writes the RECORDED key into the list, not a fresh one", asyn
   }
 });
 
-test("⛔ a different part size on a resume is refused, not silently obeyed", async () => {
+test("a different part size on a resume is refused, not silently obeyed", async () => {
   // The bytes on disk were sealed as part i of n and paid for as that. Splitting the file another
   // way would file storage under the wrong position — a file that downloads wrong, years later.
   const dir = isolate();
@@ -262,7 +262,7 @@ test("a file that is already committed asks the server for nothing at all", asyn
     assert.deepEqual(
       [again.calls.reserve, again.calls.status, again.calls.uploaded, again.calls.createItem],
       [0, 0, 0, 0],
-      "⛔ a committed file needs nothing from the server; the list is all that is missing",
+      "a committed file needs nothing from the server; the list is all that is missing",
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

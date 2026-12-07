@@ -1,12 +1,12 @@
 // `nmts wallet swap <SUI|WAL|USDC> <amount|max> [--to <coin>]` — turn one coin into another, from the
-// wallet this NMTS key derives, on the venue the person names. ⛔ SIGNS AND SPENDS.
+// wallet this NMTS key derives, on the venue the person names. Signs and spends.
 //
-// ⛔ THREE COINS, SIX DIRECTIONS. SUI, WAL and Circle's native USDC, any into either of the other two.
+// Three coins, six directions. Sui, WAL and Circle's native USDC, any into either of the other two.
 //    Without --to, SUI goes to WAL and WAL to SUI (the two-coin behaviour, kept); USDC must say --to.
 //    A coin may also be named by its full coin type, and then only the EXACT type counts — a coin
 //    whose symbol is "USDC" from another package is refused, never swapped.
 //
-// ⛔ THE ORDER IS THE SAFETY. ① the balances the trade touches are READ, and an unread one stops the
+// The order is the safety. ① the balances the trade touches are READ, and an unread one stops the
 //    run ② the amount and the slippage are judged by the browser's own rules (`shared/lib/wallet/
 //    swap-rules.ts`, copied byte-for-byte) ③ the venue's quote is read from the chain — on mainnet
 //    BOTH venues when none was named, printed side by side, and the run stops there: neither is a
@@ -17,7 +17,7 @@
 //    that is the end ⑨ the wallet agreement is held against the amount and the fee, scope `all`
 //    ⑩ only then the signature.
 //
-// ⛔ NOT ON THE MCP SURFACE. A model can ask a person to run this; it cannot run it through a tool call.
+// Not on the MCP surface. A model can ask a person to run this; it cannot run it through a tool call.
 
 import { request } from "../api.ts";
 import { currentMode } from "../autonomy.ts";
@@ -86,7 +86,7 @@ export interface WalletSwapOptions {
   /** `--wallet N`: which wallet swaps, this run only. Absent = the account's own number. */
   wallet?: string | undefined;
   now?: number;
-  /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+  /** Seams, not options — no flag reaches them. */
   readActiveWallet?: () => Promise<number>;
   readChain?: (network: Network) => SwapReads | Promise<SwapReads>;
   readPrices?: (server: string) => Promise<MarketPrices | null>;
@@ -103,7 +103,7 @@ export async function walletSwap(operands: readonly string[], options: WalletSwa
   }
 
   const resolved = await requireAccountCode();
-  // ⛔ WHICH WALLET SWAPS, FIRST — the coins that are read, the quote that is priced, the address
+  // Which wallet swaps, first — the coins that are read, the quote that is priced, the address
   //    the review names and the key that signs are all this one wallet's.
   const wallet = await payingWalletIndex(options);
   const address = await walletAddress(resolved.code, wallet);
@@ -350,7 +350,7 @@ export async function walletSwap(operands: readonly string[], options: WalletSwa
     suiMist: (coinIn === "SUI" ? amountInUnits : 0n) + (feeMist ?? 0n),
   };
   const grant = requireWalletGrant("exchange", spend, new Date(options.now ?? Date.now()));
-  // ⛔ The agreement's ceilings count SUI and WAL. A USDC spend cannot be held against them, so under
+  // The agreement's ceilings count SUI and WAL. A USDC spend cannot be held against them, so under
   //    an agreement that HAS a ceiling it is refused rather than signed uncounted.
   if (coinIn === "USDC" && (grant.capWalFrost !== null || grant.capSuiMist !== null)) {
     throw new NmtsError("The wallet agreement on this machine has a spending ceiling, and its ceilings count SUI and WAL only.", {

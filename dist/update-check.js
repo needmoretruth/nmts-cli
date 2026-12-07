@@ -1,25 +1,25 @@
 // Noticing that a newer `nmts` has been published, without getting in the way of the command.
 //
-// ⛔ WHY IT IS NOT A REQUEST PER RUN. An agent runs this tool in a loop; a network round trip
+// Why it is not a request per run. An agent runs this tool in a loop; a network round trip
 //    added to every invocation is paid thousands of times, and paid to a host that has nothing to
 //    do with the command being run. So the answer is written down and re-read, and a fresh one is
 //    asked for at most once a day.
 //
-// ⛔ WHY THE NOTICE IS ONE RUN BEHIND. What this run prints comes from the file; what it looks up
+// Why the notice is one run behind. What this run prints comes from the file; what it looks up
 //    goes into the file for the next run. The alternative is making every command wait on a host
 //    that may be slow or unreachable before it can print its own answer, which trades the thing
 //    somebody asked for against a thing they did not.
 //
-// ⛔ STDERR, ALWAYS. The answer to `nmts ls --json` is on stdout and something is parsing it. A
+// Stderr, always. The answer to `nmts ls --json` is on stdout and something is parsing it. A
 //    version notice is not part of any command's answer.
 //
-// ⛔ IT NEVER THROWS AND NEVER CHANGES AN EXIT CODE. A version check that can fail a command is a
+// It never throws and never changes an exit code. A version check that can fail a command is a
 //    version check that eventually breaks somebody's script for a reason unrelated to what they
-//    asked for. ⚠ That is a swallowed failure, which this repository generally treats as a defect
+//    asked for. That is a swallowed failure, which this repository generally treats as a defect
 //    — so it is not swallowed silently: the reason is written into the file and `nmts env` prints
 //    it. Quiet where it is implicit, loud where it was asked for, and never invisible.
 //
-// ⛔ AND IT CAN BE TURNED OFF. This is the only thing in the tool that talks to a host other than
+// And it can be turned off. This is the only thing in the tool that talks to a host other than
 //    the NMTS server and the storage network, so it says so in `nmts env` and in the help, and one
 //    environment variable stops it.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,7 +28,7 @@ import { configDir } from "./credentials.js";
 import { isRecord } from "./guards.js";
 import { BINARY_NAME } from "./product.js";
 import { checkingIsOff, isNewer, isVersion, LATEST_RELEASE_URL, newerVersionLine, versionFromLocation, } from "./update-source.js";
-// ⛔ The switch lives in `update-source.ts` and is re-exported rather than re-declared: the help
+// The switch lives in `update-source.ts` and is re-exported rather than re-declared: the help
 //    text needs its name, and importing this module to get it would make `nmts --help` load the
 //    file machinery to print one line.
 export { checkingIsOff, NO_CHECK_ENV_VAR } from "./update-source.js";
@@ -37,7 +37,7 @@ export const CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
 /**
  * How long one lookup may take.
  *
- * ⚠ Short on purpose. This runs after a command has already done its work, so every millisecond
+ * Short on purpose. This runs after a command has already done its work, so every millisecond
  *   here is a millisecond somebody waits for a process that has nothing left to say. A host that
  *   cannot answer in this long is treated as not having answered, and asked again tomorrow.
  */
@@ -52,7 +52,7 @@ export function readCheck() {
         parsed = JSON.parse(readFileSync(checkPath(), "utf8"));
     }
     catch {
-        // ⛔ Unreadable counts as "never checked", which asks again. The other direction would let a
+        // Unreadable counts as "never checked", which asks again. The other direction would let a
         //    corrupt file switch the check off for good.
         return null;
     }
@@ -63,7 +63,7 @@ export function readCheck() {
         return null;
     const record = { checkedAt };
     const latest = parsed["latest"];
-    // ⛔ The version is shape-checked coming OUT of the file as well as going in. This file sits in
+    // The version is shape-checked coming OUT of the file as well as going in. This file sits in
     //    a directory anything running as you can write, and what it holds ends up in a printed line.
     if (typeof latest === "string" && isVersion(latest))
         record.latest = latest;
@@ -96,7 +96,7 @@ export function dueForCheck(record, nowMs) {
 /**
  * Ask which release is newest.
  *
- * ⛔ THE REDIRECT IS THE ANSWER, so it is not followed. `releases/latest` replies with the address
+ * The redirect is the answer, so it is not followed. `releases/latest` replies with the address
  *    of the tagged page and an empty body; following it would download a page this has no use for.
  */
 export async function lookupLatest(url = LATEST_RELEASE_URL) {
@@ -148,7 +148,7 @@ export async function noteUpdate(options) {
         if ("version" in result)
             written.latest = result.version;
         else {
-            // ⛔ A FAILED ATTEMPT STILL COUNTS AS AN ATTEMPT. Without the stamp, a machine that cannot
+            // A failed attempt still counts as an attempt. Without the stamp, a machine that cannot
             //    reach the host would try again on every single command — turning an unreachable host
             //    into a request storm and a delay on every run.
             written.failed = result.failed;

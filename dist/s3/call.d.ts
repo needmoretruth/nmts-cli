@@ -19,7 +19,7 @@ export interface Call {
 /**
  * What a caller signed with a pair it may not use here.
  *
- * ⛔ THE SAME ANSWER WHETHER OR NOT THE BUCKET EXISTS, which is why the restriction is checked
+ * The same answer whether or not the bucket exists, which is why the restriction is checked
  *    before the resolver is asked. Answering `NoSuchBucket` for a name the caller may not touch
  *    would turn this gateway into a way of asking "does this business have a customer called…",
  *    one guess at a time.

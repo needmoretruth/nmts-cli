@@ -387,7 +387,7 @@ export function b64_encode(data) {
  * The ACCOUNT CODE of AI account number `index` (1-based) from the 32-byte `ai_account_root`
  * (NCF-3 §1.5), in the same display form `account_code_generate` returns.
  *
- * ⛔ It takes the ROOT rather than the parent's code for the same reason `wallet_seed_for` does:
+ * It takes the root rather than the parent's code for the same reason `wallet_seed_for` does:
  * the browser derives once at sign-in and keeps only the roots, so by the time somebody asks for
  * an AI account the account code is long gone from memory and re-running Argon2id would mean
  * asking them to type it again.
@@ -502,10 +502,10 @@ export function envelope_seal(key, aad, plaintext) {
  * `wallet_root` (NCF-3 §1.9) — the key that pays for NMTS Heavy on Filecoin when a person pays
  * from their own EVM wallet.
  *
- * ⛔ Like `wallet_seed_for`, this hands back key material. It is called in-process by the crypto
+ * Like `wallet_seed_for`, this hands back key material. It is called in-process by the crypto
  * worker and by the command-line tool; no page-facing RPC returns it.
  *
- * ⚠ The ADDRESS is deliberately not exported. Computing it needs the curve's point arithmetic,
+ * The ADDRESS is deliberately not exported. Computing it needs the curve's point arithmetic,
  * which added 63 KB to a package every visitor downloads (measured 2026-09-24: 539,169 → 602,131
  * bytes; the key alone is 545,370) for a value no browser screen shows. The command-line tool and
  * the recovery tool compute the address themselves.
@@ -617,33 +617,30 @@ export function header_plaintext_len(header) {
 /**
  * Derives the account keys from the 20 raw account-code bytes (NCF-3 §1).
  *
- * Returns one concatenated buffer (`KDF_DERIVE_LEN` = 320 bytes) the caller slices:
+ * Returns one concatenated buffer (`KDF_DERIVE_LEN` = 352 bytes) the caller slices:
  * ```text
- *   0.. 16  account_id         public — the server's lookup key
- *  16.. 48  auth_secret        secret — sent to the server over TLS at login
- *  48.. 80  data_key           secret — wraps every file DEK; NEVER leaves the worker
- *  80..112  file_list_key      secret — opens the sealed drive index, and nothing else
- * 112..144  share_kem_seed     secret — X-Wing seed for private sharing (NCF-3 §5.1)
- * 144..176  share_auth_secret  secret — proves this account SENT a share (NCF-3 §5.5)
- * 176..208  wallet_root        secret — parent of EVERY wallet, including the first
- * 208..224  share_address      public — the address a user hands out to be shared with
- * 224..256  share_sig_seed     secret — ML-DSA-44 seed; its key IS the identity root (§5.2a)
- * 256..288  ai_account_root    secret — parent of every AI-account code (§1.5, the product rule of 2026-09-06)
- * 288..320  share_id_root      secret — parent of share identities 1 and up (§5.9, 2026-09-23)
+ *   0.. 16  account_id         public, the server's lookup key
+ *  16.. 48  auth_secret        secret, sent to the server over TLS at login
+ *  48.. 80  data_key           secret, wraps every file DEK and never leaves the worker
+ *  80..112  file_list_key      secret, opens the sealed drive index and nothing else
+ * 112..176  zero               held NCF-3's share KEM seed and auth secret until 2026-12-05
+ * 176..208  wallet_root        secret, parent of every wallet, including the first
+ * 208..256  zero               held NCF-3's 16-byte address and share signing seed until 2026-12-05
+ * 256..288  ai_account_root    secret, parent of every AI-account code (§1.5)
+ * 288..320  share_id_root      secret, parent of every share identity, 0 included (NCF-4 §5.1)
+ * 320..352  share_address      public, code 0's 32-byte address (NCF-4 §5.2), what a user hands out first
  * ```
- * Every secret region above must be retained inside the crypto worker and never cross the
- * postMessage boundary.
+ * Every secret region above stays inside the crypto worker and never crosses the postMessage
+ * boundary.
  *
- * ⚠ **This layout only ever grows at the TAIL**: `ai_account_root` was appended on 2026-09-06 and
- * `share_id_root` on 2026-09-23 under that rule. `share_sig_seed` was appended in 2026-08-02
- * rather than filed beside the other two share secrets, where it would read better, because
- * inserting it there would shift `wallet_root` and `share_address` and every constant on the
- * JS side would be silently wrong about which 32 bytes it was holding. Readability loses to
- * that, every time.
+ * The layout only grows at the tail, and retired regions are zeroed rather than closed up:
+ * moving `wallet_root` or `share_id_root` would leave any reader with an older offset table
+ * holding the wrong 32 bytes with nothing to tell it so, while a zeroed region read by such a
+ * reader yields an address or key that matches nothing and fails loudly.
  *
- * `share_address` is included even though it is not an HKDF output: since NCF-3 it is the
- * FINGERPRINT of the share identity's root (§5.2), and computing it here means the browser never
- * has to decide for itself which key an address belongs to.
+ * `share_address` is included even though it is not an HKDF output: it is the fingerprint of
+ * code 0's identity root (one composite key generation, no signature), and computing it here
+ * means the browser never decides for itself which key an address belongs to.
  * @param {Uint8Array} code_bytes
  * @returns {Uint8Array}
  */
@@ -761,7 +758,7 @@ export function link_wrap_dek(link_secret, dek) {
  * wrong length — each with its own message, because the caller has to tell a person which one it
  * was and what to do instead.
  *
- * ⚠ It does NOT verify the signature. Checking it against the address in the message is the
+ * It does NOT verify the signature. Checking it against the address in the message is the
  * caller's step, with the Sui library.
  * @param {Uint8Array} serialized_signature
  * @returns {Uint8Array}
@@ -782,7 +779,7 @@ export function opener_locator(serialized_signature) {
  * The EXACT bytes a Sui wallet is asked to sign to open an NMTS account (NCF-3 §1.7). LF endings,
  * no trailing newline, ASCII.
  *
- * ⛔ Built HERE rather than in JavaScript, and that is why this export exists at all: the browser,
+ * Built HERE rather than in JavaScript, and that is why this export exists at all: the browser,
  * the command line and the recovery tool must ask for the same bytes, and one character of drift
  * between them is a slot that no longer opens. One implementation, one message.
  *
@@ -816,7 +813,7 @@ export function opener_message(address, account, app) {
  * message or altered bytes — telling those three apart would tell somebody holding a fetched slot
  * whether their guess was getting warmer.
  *
- * ⛔ What comes back IS the account. The caller hands it straight to the sign-in path and drops
+ * What comes back IS the account. The caller hands it straight to the sign-in path and drops
  * it; it is never sent anywhere and never logged.
  * @param {Uint8Array} serialized_signature
  * @param {Uint8Array} slot
@@ -981,8 +978,7 @@ export function sha256(data) {
 }
 
 /**
- * The 16-byte share ADDRESS of identity number `index`, from its signing seed alone — no
- * signature is made to answer it. At index 0 it is `kdf_derive`'s `share_address` (208..224).
+ * The 32-byte address of identity `index` from its 32-byte signing seed (two key generations, no signature).
  * @param {Uint8Array} share_sig_seed
  * @param {number} index
  * @returns {Uint8Array}
@@ -1000,8 +996,8 @@ export function share_address_at(share_sig_seed, index) {
 }
 
 /**
- * The display form of a share address (`kdf_derive` bytes 208..224):
- * `XXXXXXXXX-XXXXXXXXX-XXXXXXXXC` — Crockford Base32 with a trailing check symbol.
+ * The display form of a 32-byte share address (`kdf_derive` bytes 320..352): nine groups,
+ * `XXXXXX-XXXXXX-…-XXXXC`, Crockford Base32 with a trailing check symbol.
  * @param {Uint8Array} share_address
  * @returns {string}
  */
@@ -1027,17 +1023,8 @@ export function share_address_display(share_address) {
 }
 
 /**
- * The 16-byte share ADDRESS a published identity fingerprints to (NCF-3 §5.2).
- *
- * ⚠ **It parses the whole bundle first**, which means an identity whose self-signature does not
- * verify, whose version is unknown, or whose X25519 halves are degenerate has no address at all
- * as far as this function is concerned — it throws instead of returning one. Returning an address
- * for a bundle nothing vouches for would be handing the caller a value that looks checkable and
- * is not.
- *
- * Exposed so the browser can show a sender WHY a share was refused: the address it looked up and
- * the address the returned identity actually belongs to are different values, and saying so is
- * more useful than "failed".
+ * The 32-byte address a published identity fingerprints to, after parsing the whole bundle: an identity whose
+ * self-signature fails, whose version is unknown or whose keys are malformed has no address and throws.
  * @param {Uint8Array} recipient_public
  * @returns {Uint8Array}
  */
@@ -1054,8 +1041,8 @@ export function share_address_of(recipient_public) {
 }
 
 /**
- * Parses a user-entered share address (any spacing/case) back to its 16 bytes, verifying the
- * check symbol. A typo fails HERE, in the browser, before any lookup reaches the server.
+ * Parses a user-entered share address (any spacing or case) back to its 32 bytes, verifying the
+ * check symbol. A typo fails here, in the browser, before any lookup reaches the server.
  * @param {string} input
  * @returns {Uint8Array}
  */
@@ -1072,10 +1059,8 @@ export function share_address_parse(input) {
 }
 
 /**
- * The sender address an envelope CLAIMS, so the caller knows whose identity to fetch.
- *
- * ⚠ A claim, not a fact, until `share_unwrap_dek` succeeds — the address is bound into the
- * wrapping key, so an envelope that opens is one whose claim was true.
+ * The sender address an envelope claims, so the caller knows whose identity to fetch. A claim until the unwrap
+ * succeeds: the address is bound into the wrapping key.
  * @param {Uint8Array} envelope
  * @returns {Uint8Array}
  */
@@ -1092,15 +1077,7 @@ export function share_claimed_sender(envelope) {
 }
 
 /**
- * The three secret seeds of share identity number `index` (1-based) from the 32-byte
- * `share_id_root` at `kdf_derive` bytes 288..320: `kem(32) || auth(32) || sig(32)`, 96 bytes.
- *
- * ⛔ It takes the ROOT rather than the account code for the reason `wallet_seed_for` does: the
- * browser derives once at sign-in and keeps only the roots, and a person makes a new public code
- * whenever they like. Holding the root grants identities 1 and up and nothing else.
- *
- * Rejects `index` 0. All 96 bytes are secret and stay inside the crypto worker, like the
- * `kdf_derive` regions they sit beside.
+ * The 96 secret bytes of share identity `index` (any number, 0 included) from the 32-byte `share_id_root`.
  * @param {Uint8Array} share_id_root
  * @param {number} index
  * @returns {Uint8Array}
@@ -1118,118 +1095,30 @@ export function share_id_seeds(share_id_root, index) {
 }
 
 /**
- * The 4989-byte PUBLIC share identity, built from the three secrets at `kdf_derive` bytes
- * 112..176 and 224..256 (KEM seed, auth secret, signing seed).
- *
- * Layout: `version(1) || derivation_index(4) || pk_sig(1312) || key_epoch(4) || pk_kem(1216) ||
- * pk_auth(32) || self_sig(2420)`. This is the only part of the identity the server holds, the
- * address is the fingerprint of its ROOT, and the self-signature is what makes every key after
- * the root attributable to that address (NCF-3 §5.2a).
- *
- * ⚠ The bytes are the same on every device the account code is entered on — deterministic
- * signing, never hedged — which is what lets the server hold one bundle per account
- * first-writer-wins without rejecting the account's own second device.
- * @param {Uint8Array} share_kem_seed
- * @param {Uint8Array} share_auth_secret
- * @param {Uint8Array} share_sig_seed
- * @returns {Uint8Array}
- */
-export function share_public_key(share_kem_seed, share_auth_secret, share_sig_seed) {
-    const ptr0 = passArray8ToWasm0(share_kem_seed, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(share_auth_secret, wasm.__wbindgen_malloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(share_sig_seed, wasm.__wbindgen_malloc);
-    const len2 = WASM_VECTOR_LEN;
-    const ret = wasm.share_public_key(ptr0, len0, ptr1, len1, ptr2, len2);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v4;
-}
-
-/**
- * The 4989-byte PUBLIC share identity number `index`: the bundle `share_public_key` builds, with
- * `derivation_index = index`. At index 0 it is `share_public_key`, byte for byte.
- *
- * The number is inside the root, so each number has its own address; the self-signature covers
- * it, so a numbered bundle is verified by exactly the steps any bundle is.
- * @param {Uint8Array} share_kem_seed
- * @param {Uint8Array} share_auth_secret
- * @param {Uint8Array} share_sig_seed
+ * The 38,781-byte public share identity `index`. Makes the two-family signature (a third of a second natively, more
+ * in a browser), so callers build it once per number and keep it. Deterministic in every byte: a second device
+ * builds the same bundle, which lets the server hold one per code first-writer-wins.
+ * @param {Uint8Array} share_id_seeds
  * @param {number} index
  * @returns {Uint8Array}
  */
-export function share_public_key_at(share_kem_seed, share_auth_secret, share_sig_seed, index) {
-    const ptr0 = passArray8ToWasm0(share_kem_seed, wasm.__wbindgen_malloc);
+export function share_public_key_at(share_id_seeds, index) {
+    const ptr0 = passArray8ToWasm0(share_id_seeds, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(share_auth_secret, wasm.__wbindgen_malloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(share_sig_seed, wasm.__wbindgen_malloc);
-    const len2 = WASM_VECTOR_LEN;
-    const ret = wasm.share_public_key_at(ptr0, len0, ptr1, len1, ptr2, len2, index);
+    const ret = wasm.share_public_key_at(ptr0, len0, index);
     if (ret[3]) {
         throw takeFromExternrefTable0(ret[2]);
     }
-    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v4;
+    return v2;
 }
 
 /**
- * Unwraps a share envelope addressed to us, returning the 32-byte file DEK.
- *
- * An envelope meant for somebody else fails exactly like a tampered one — the recipient's key is
- * bound into the wrapping key, so there is nothing to tell the two cases apart. Since NCF-3 §5.3
- * the same is true of an envelope stored beside a substituted name, digest or item id: the row is
- * bound in too, and a rewritten row is indistinguishable from a forged envelope.
- * @param {Uint8Array} share_kem_seed
- * @param {Uint8Array} share_auth_secret
- * @param {Uint8Array} share_sig_seed
- * @param {Uint8Array} sender_public
- * @param {Uint8Array} envelope
- * @param {string} item_id
- * @param {Uint8Array} name_share_ct
- * @param {Uint8Array} content_hash_share_ct
- * @returns {Uint8Array}
- */
-export function share_unwrap_dek(share_kem_seed, share_auth_secret, share_sig_seed, sender_public, envelope, item_id, name_share_ct, content_hash_share_ct) {
-    const ptr0 = passArray8ToWasm0(share_kem_seed, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(share_auth_secret, wasm.__wbindgen_malloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(share_sig_seed, wasm.__wbindgen_malloc);
-    const len2 = WASM_VECTOR_LEN;
-    const ptr3 = passArray8ToWasm0(sender_public, wasm.__wbindgen_malloc);
-    const len3 = WASM_VECTOR_LEN;
-    const ptr4 = passArray8ToWasm0(envelope, wasm.__wbindgen_malloc);
-    const len4 = WASM_VECTOR_LEN;
-    const ptr5 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len5 = WASM_VECTOR_LEN;
-    const ptr6 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
-    const len6 = WASM_VECTOR_LEN;
-    const ptr7 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
-    const len7 = WASM_VECTOR_LEN;
-    const ret = wasm.share_unwrap_dek(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v9 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v9;
-}
-
-/**
- * `share_unwrap_dek` as identity number `index`, returning the 32-byte file DEK.
- *
- * An envelope does not name its recipient, so the caller picks the number — the inbox knows
- * which address a share was stored against. Opened as the wrong number it fails with the same
- * message as an envelope meant for somebody else, a forged sender or a rewritten row.
- * @param {Uint8Array} share_kem_seed
- * @param {Uint8Array} share_auth_secret
- * @param {Uint8Array} share_sig_seed
+ * Open an envelope as our identity `index`; `sender_public` is the identity the server gave for the envelope's
+ * claimed sender. Every failure (someone else's envelope, a wrong number, a forged sender, a rewritten row) is the
+ * same refusal. Returns the 32-byte DEK.
+ * @param {Uint8Array} own_seeds
  * @param {number} index
  * @param {Uint8Array} sender_public
  * @param {Uint8Array} envelope
@@ -1238,97 +1127,36 @@ export function share_unwrap_dek(share_kem_seed, share_auth_secret, share_sig_se
  * @param {Uint8Array} content_hash_share_ct
  * @returns {Uint8Array}
  */
-export function share_unwrap_dek_as(share_kem_seed, share_auth_secret, share_sig_seed, index, sender_public, envelope, item_id, name_share_ct, content_hash_share_ct) {
-    const ptr0 = passArray8ToWasm0(share_kem_seed, wasm.__wbindgen_malloc);
+export function share_unwrap_dek_as(own_seeds, index, sender_public, envelope, item_id, name_share_ct, content_hash_share_ct) {
+    const ptr0 = passArray8ToWasm0(own_seeds, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(share_auth_secret, wasm.__wbindgen_malloc);
+    const ptr1 = passArray8ToWasm0(sender_public, wasm.__wbindgen_malloc);
     const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(share_sig_seed, wasm.__wbindgen_malloc);
+    const ptr2 = passArray8ToWasm0(envelope, wasm.__wbindgen_malloc);
     const len2 = WASM_VECTOR_LEN;
-    const ptr3 = passArray8ToWasm0(sender_public, wasm.__wbindgen_malloc);
+    const ptr3 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len3 = WASM_VECTOR_LEN;
-    const ptr4 = passArray8ToWasm0(envelope, wasm.__wbindgen_malloc);
+    const ptr4 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
     const len4 = WASM_VECTOR_LEN;
-    const ptr5 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const ptr5 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
     const len5 = WASM_VECTOR_LEN;
-    const ptr6 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
-    const len6 = WASM_VECTOR_LEN;
-    const ptr7 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
-    const len7 = WASM_VECTOR_LEN;
-    const ret = wasm.share_unwrap_dek_as(ptr0, len0, ptr1, len1, ptr2, len2, index, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
+    const ret = wasm.share_unwrap_dek_as(ptr0, len0, index, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
     if (ret[3]) {
         throw takeFromExternrefTable0(ret[2]);
     }
-    var v9 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    var v7 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v9;
+    return v7;
 }
 
 /**
- * Wraps a file DEK for ONE recipient, given the public key the server returned AND the address
- * the sender was actually given.
+ * Wrap a file DEK for one recipient, sending as our identity `sender_index`.
  *
- * ⚠ **Both arguments are required on purpose.** The key is checked against the address before
- * anything is encrypted to it, so a server that substitutes its own key is refused here rather
- * than silently handed a readable DEK (NCF-3 §5.2, defect A1). There is deliberately no
- * two-argument form.
- *
- * ⚠ **The last three arguments are the row this envelope will be stored in** — the item id and
- * the already-sealed name and content digest — and they are required for the same kind of reason
- * (NCF-3 §5.3, defect A6). They are hashed into the wrapping key, so an envelope kept next to
- * different columns stops opening. **This therefore has to be called AFTER `share_seal_name` and
- * the re-sealed digest, not before.**
- *
- * Returns the 1240-byte share envelope (`sender_address(16) || kem_ciphertext(1120) || sealed
- * DEK(104)`). A fresh encapsulation is drawn per call, so wrapping the same DEK for the same
- * recipient twice produces unrelated bytes — the server cannot tell two shares went to the same
- * person.
- * @param {Uint8Array} sender_auth_secret
- * @param {Uint8Array} sender_sig_seed
- * @param {Uint8Array} recipient_public
- * @param {Uint8Array} recipient_address
- * @param {Uint8Array} dek
- * @param {string} item_id
- * @param {Uint8Array} name_share_ct
- * @param {Uint8Array} content_hash_share_ct
- * @returns {Uint8Array}
- */
-export function share_wrap_dek(sender_auth_secret, sender_sig_seed, recipient_public, recipient_address, dek, item_id, name_share_ct, content_hash_share_ct) {
-    const ptr0 = passArray8ToWasm0(sender_auth_secret, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(sender_sig_seed, wasm.__wbindgen_malloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(recipient_public, wasm.__wbindgen_malloc);
-    const len2 = WASM_VECTOR_LEN;
-    const ptr3 = passArray8ToWasm0(recipient_address, wasm.__wbindgen_malloc);
-    const len3 = WASM_VECTOR_LEN;
-    const ptr4 = passArray8ToWasm0(dek, wasm.__wbindgen_malloc);
-    const len4 = WASM_VECTOR_LEN;
-    const ptr5 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len5 = WASM_VECTOR_LEN;
-    const ptr6 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
-    const len6 = WASM_VECTOR_LEN;
-    const ptr7 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
-    const len7 = WASM_VECTOR_LEN;
-    const ret = wasm.share_wrap_dek(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v9 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v9;
-}
-
-/**
- * `share_wrap_dek` sending AS identity number `sender_index`: the two sender secrets are that
- * identity's, and the envelope's sender address is that identity's address.
- *
- * Every other argument and every check is `share_wrap_dek`'s — the recipient key is checked
- * against `recipient_address` before anything is encrypted to it, the last three arguments are
- * the row the envelope is bound to, and fresh randomness is drawn per call. Returns the 1240-byte
- * share envelope.
- * @param {Uint8Array} sender_auth_secret
- * @param {Uint8Array} sender_sig_seed
+ * `recipient_public` came from the server and `recipient_address` from the person the sender means: the bundle is
+ * refused unless its root fingerprints to that address and its self-signature verifies (NCF-4 §5.2). The last three
+ * arguments are the row the envelope will be stored in, hashed into the wrapping key (§5.3), so this runs after the
+ * name and digest are sealed. Fresh randomness per call. Returns the 1,801-byte envelope.
+ * @param {Uint8Array} sender_seeds
  * @param {number} sender_index
  * @param {Uint8Array} recipient_public
  * @param {Uint8Array} recipient_address
@@ -1338,30 +1166,28 @@ export function share_wrap_dek(sender_auth_secret, sender_sig_seed, recipient_pu
  * @param {Uint8Array} content_hash_share_ct
  * @returns {Uint8Array}
  */
-export function share_wrap_dek_as(sender_auth_secret, sender_sig_seed, sender_index, recipient_public, recipient_address, dek, item_id, name_share_ct, content_hash_share_ct) {
-    const ptr0 = passArray8ToWasm0(sender_auth_secret, wasm.__wbindgen_malloc);
+export function share_wrap_dek_as(sender_seeds, sender_index, recipient_public, recipient_address, dek, item_id, name_share_ct, content_hash_share_ct) {
+    const ptr0 = passArray8ToWasm0(sender_seeds, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(sender_sig_seed, wasm.__wbindgen_malloc);
+    const ptr1 = passArray8ToWasm0(recipient_public, wasm.__wbindgen_malloc);
     const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passArray8ToWasm0(recipient_public, wasm.__wbindgen_malloc);
+    const ptr2 = passArray8ToWasm0(recipient_address, wasm.__wbindgen_malloc);
     const len2 = WASM_VECTOR_LEN;
-    const ptr3 = passArray8ToWasm0(recipient_address, wasm.__wbindgen_malloc);
+    const ptr3 = passArray8ToWasm0(dek, wasm.__wbindgen_malloc);
     const len3 = WASM_VECTOR_LEN;
-    const ptr4 = passArray8ToWasm0(dek, wasm.__wbindgen_malloc);
+    const ptr4 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len4 = WASM_VECTOR_LEN;
-    const ptr5 = passStringToWasm0(item_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const ptr5 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
     const len5 = WASM_VECTOR_LEN;
-    const ptr6 = passArray8ToWasm0(name_share_ct, wasm.__wbindgen_malloc);
+    const ptr6 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
     const len6 = WASM_VECTOR_LEN;
-    const ptr7 = passArray8ToWasm0(content_hash_share_ct, wasm.__wbindgen_malloc);
-    const len7 = WASM_VECTOR_LEN;
-    const ret = wasm.share_wrap_dek_as(ptr0, len0, ptr1, len1, sender_index, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
+    const ret = wasm.share_wrap_dek_as(ptr0, len0, sender_index, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6);
     if (ret[3]) {
         throw takeFromExternrefTable0(ret[2]);
     }
-    var v9 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    var v8 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v9;
+    return v8;
 }
 
 /**
@@ -1449,7 +1275,7 @@ export function stream_encrypt_all(dek, plaintext) {
  * (NCF-3 §4.1, defect A4). `headers` is the parts' headers CONCATENATED in the order they
  * will be decrypted — `part_total × 72` bytes.
  *
- * ⚠ Order is the whole point: the check is "the i-th header says part i", not "every index
+ * Order is the whole point: the check is "the i-th header says part i", not "every index
  * appears once". Sorting the parts by their own claimed index before calling this would make
  * it pass on any permutation, which is exactly the attack it exists to catch. Pass them in
  * the order the download will actually consume, straight from the server's list.

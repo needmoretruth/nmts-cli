@@ -18,6 +18,7 @@ export declare const PUBLIC_CODE_EXTENSION = ".nmtscode";
 export declare const HANDOVER_NOTE: readonly [string, string];
 /** Size caps on the whole text, checked before it is parsed (§5.6, §5.7). */
 export declare const MAX_HANDOVER_FILE_BYTES: number;
+/** 64 KiB: an NCF-4 identity is 38,781 bytes, 51,708 characters of base64url. */
 export declare const MAX_PUBLIC_CODE_FILE_BYTES: number;
 /** Field bounds (§5.6). Together they keep a file under MAX_HANDOVER_FILE_BYTES. */
 export declare const MAX_NAME_SEALED_LEN: number;
@@ -27,9 +28,9 @@ export interface HandoverFile {
     network: HandoverNetwork;
     /** The item id, lowercase, exactly as bound into the envelope. */
     item: string;
-    /** The sender's published identity (4989 bytes). */
+    /** The sender's published identity (38,781 bytes, NCF-4 §5.2). */
     sender: string;
-    /** The share envelope (1240 bytes); its first 16 bytes are the sender's address. */
+    /** The share envelope (1,801 bytes, NCF-4 §5.3); its first 32 bytes are the sender's address. */
     envelope: string;
     /** The name document sealed under the file key. */
     name: string;
@@ -67,7 +68,7 @@ export interface HandoverPart {
 export interface PublicCodeFile {
     /** The public code in the form a person reads. */
     code: string;
-    /** The published identity (4989 bytes), base64url. */
+    /** The published identity (38,781 bytes, NCF-4 §5.2), base64url. */
     identity: string;
 }
 /**
@@ -123,7 +124,7 @@ export declare function encodePublicCodeFile(file: PublicCodeFile): string;
 /**
  * Read a public code file's text. Throws `HandoverFormatError`.
  *
- * ⚠ This checks the SHAPE only. Whether `identity` really fingerprints to `code` is the engine's
+ * This checks the SHAPE only. Whether `identity` really fingerprints to `code` is the engine's
  *   question, and a caller must ask it before sealing anything to the identity.
  */
 export declare function decodePublicCodeFile(text: string): PublicCodeFile;

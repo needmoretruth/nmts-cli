@@ -6,7 +6,7 @@
 //   a synced folder, a container image layer, or a disk pulled out of a laptop. A passphrase
 //   answers those, and only those.
 //
-// ⛔ WHAT IT DOES NOT DO, SAID FIRST. It does not protect the code from anything running AS YOU
+// What it does not do, said first. It does not protect the code from anything running AS YOU
 //    while you are using the tool: whatever supplies the passphrase can be read the same way the
 //    passphrase is. On a machine where an unattended agent runs, the passphrase has to come from
 //    somewhere the agent can reach, and at that point this is a lock whose key is taped beside it.
@@ -14,7 +14,7 @@
 //    which is the right answer for an unattended agent — but it is the reason nothing here claims
 //    the code is "safe".
 //
-// ⛔ NODE BUILT-INS ONLY. `scrypt` and AES-256-GCM are in `node:crypto`; a password-hashing
+// Node built-ins only. `scrypt` and AES-256-GCM are in `node:crypto`; a password-hashing
 //    dependency would put somebody else's code on the path the NMTS key travels, for a
 //    function the platform already ships. This is local storage, not the NMTS crypto format —
 //    NCF-3 governs what leaves this machine, and nothing here does.
@@ -32,13 +32,13 @@ import { NmtsError } from "./errors.ts";
  * scrypt's cost: N=2^16, r=8, p=2 — one of the sets OWASP's Password Storage Cheat Sheet gives as
  * equivalent to its headline N=2^17, r=8, p=1.
  *
- * ⛔ THE EQUIVALENT SET WAS CHOSEN FOR ITS MEMORY, NOT ITS SPEED. Work is proportional to N·r·p,
+ * The equivalent set was chosen for its memory, not its speed. Work is proportional to N·r·p,
  *    so these two cost the same processor time; peak memory is proportional to N·r, so this one
  *    needs 64 MiB where the other needs 128 MiB. This tool is meant to run inside containers, and
  *    a container with a 128 MiB limit would have the whole process killed — which arrives as a
  *    dead command with no message rather than as a wrong passphrase.
  *
- * ⚠ Measured on the machine this was written on: about a third of a second per unlock. It is paid
+ * Measured on the machine this was written on: about a third of a second per unlock. It is paid
  *   once per command that needs the code, and the tool says so during `login` rather than letting
  *   somebody discover it on their fiftieth upload. Both halves of the cost are the point — memory
  *   is what stops a GPU being better at this than a laptop.
@@ -48,14 +48,14 @@ const R = 8;
 const P = 2;
 
 /**
- * ⛔ SCRYPT'S OWN MEMORY CEILING HAS TO BE RAISED BY HAND. Node's default `maxmem` is 32 MiB and
+ * Scrypt's own memory ceiling has to be raised by hand. Node's default `maxmem` is 32 MiB and
  *    these parameters need `128 × N × r` = 64 MiB, so the call throws "Invalid scrypt param"
  *    without this — a failure that looks like a bug in the passphrase rather than a limit.
  */
 const MAXMEM = 96 * 1024 * 1024;
 
 /**
- * ⛔ A STORED FILE MAY NOT ASK FOR MORE THAN THIS VERSION ITSELF WRITES.
+ * A stored file may not ask for more than this version itself writes.
  *
  * The parameters travel in the file so an old file still opens after the cost is raised — but a
  * file is something an attacker can edit, and every one of the three is a lever on how long this
@@ -70,7 +70,7 @@ const MAXMEM = 96 * 1024 * 1024;
  *   · work    ∝ n·r·p    — capped at exactly ours, so the worst a hostile file can buy is the
  *                          same fraction of a second an honest one costs.
  *
- * ⚠ THE PRICE IS FORWARD COMPATIBILITY, AND IT IS PAID ON PURPOSE. A future version that raises
+ * The price is forward compatibility, and it is paid on purpose. A future version that raises
  *   the cost writes files this one refuses. That is what the `v` field is for: raising the cost
  *   is a code change AND a version bump, not a number somebody edits in a file.
  *
@@ -103,7 +103,7 @@ export interface LockedCode {
   ct: string;
 }
 
-/** Thrown when the passphrase does not open the file. ⛔ Never says how close it was. */
+/** Thrown when the passphrase does not open the file. Never says how close it was. */
 export class WrongPassphraseError extends NmtsError {
   constructor() {
     super("That passphrase does not open the stored NMTS key.", {
@@ -128,7 +128,7 @@ function aad(locked: Pick<LockedCode, "v" | "kdf" | "n" | "r" | "p">): Buffer {
 }
 
 /**
- * ⛔ CHECKED BEFORE ONE BYTE OF WORK IS DONE. Every branch here is reached in microseconds; the
+ * Checked before one byte of work is done. Every branch here is reached in microseconds; the
  *    tag that would reject a tampered file is checked at the END of the derivation, so a bound
  *    applied afterwards is not a bound at all.
  */
@@ -146,14 +146,14 @@ function refuseCost(locked: LockedCode): void {
   if (!whole(n) || !whole(r) || !whole(p)) refuse();
   // scrypt's own requirement, and the reason a non-power-of-two is refused rather than rounded.
   if ((n & (n - 1)) !== 0 || n < MIN_N) refuse();
-  // ⛔ SCRYPT'S OWN CONSTRAINT, CHECKED HERE SO THE REFUSAL IS OURS. RFC 7914 requires
+  // Scrypt's own constraint, checked here so the refusal is ours. RFC 7914 requires
   //    `N < 2^(128·r/8)`, so a file naming r=1 beside our n=2^16 is not merely expensive — it is
   //    invalid, and OpenSSL's own message for it ("Invalid scrypt param") says nothing a person
   //    could act on. Found by a test that expected r=1 to be a CHEAPER file and got a different
   //    error than the one it was written to see.
   if (n >= 2 ** (16 * r)) refuse();
   if (n * r > MAX_MEMORY_UNITS) refuse();
-  // ⛔ Multiplied in this order and compared against a constant this process can hold: the three
+  // Multiplied in this order and compared against a constant this process can hold: the three
   //    are already bounded above by the memory check and by each other, so no product here can
   //    leave the safe-integer range before it is compared.
   if (n * r * p > MAX_WORK_UNITS) refuse();
@@ -195,7 +195,7 @@ export function lockCode(code: string, passphrase: string): LockedCode {
 /**
  * Open a sealed code.
  *
- * ⛔ The tag is checked before a single byte is returned — that is what `final()` does for GCM, and
+ * The tag is checked before a single byte is returned — that is what `final()` does for GCM, and
  *    it is why a wrong passphrase cannot yield a plausible-looking wrong code.
  */
 export function unlockCode(locked: LockedCode, passphrase: string): string {
@@ -228,7 +228,7 @@ export function unlockCode(locked: LockedCode, passphrase: string): string {
   }
 }
 
-/** Shape check for something read off disk. ⛔ A parser, not an assertion: the file is input. */
+/** Shape check for something read off disk. A parser, not an assertion: the file is input. */
 export function isLockedCode(value: unknown): value is LockedCode {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
@@ -247,7 +247,7 @@ export function isLockedCode(value: unknown): value is LockedCode {
 /**
  * Are these two passphrases the same? Used only to catch a typo when one is being set.
  *
- * ⚠ Constant-time because it costs nothing to be. Neither value is secret to this process, but a
+ * Constant-time because it costs nothing to be. Neither value is secret to this process, but a
  *   comparison that short-circuits is a habit worth not having near a passphrase.
  */
 export function samePassphrase(a: string, b: string): boolean {

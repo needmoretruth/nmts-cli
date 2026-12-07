@@ -17,7 +17,7 @@ export interface OrderableRow {
 /**
  * One of the three keys, or the refusal that names all three.
  *
- * ⛔ IT IS CHECKED BEFORE ANYTHING IS FETCHED. A misspelled key is a wrong command line, not a
+ * It is checked before anything is fetched. A misspelled key is a wrong command line, not a
  *    failing account, and an agent that read "could not list your files" after typing `--sort
  *    largest` would go looking at the account. Exit 2 says the same thing every other bad option
  *    in this tool says.

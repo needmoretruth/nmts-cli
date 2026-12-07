@@ -1,6 +1,6 @@
 // The Filecoin storage companies NMTS Heavy may place a file with, per Filecoin chain.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package, so
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package, so
 //   its comments stay self-contained English and it imports nothing.
 //
 // WHY A FIXED LIST AND NOT "EVERY APPROVED COMPANY ON CHAIN". A browser may only talk to hosts its
@@ -13,7 +13,7 @@
 //   endorsed company, the second to a company run by a DIFFERENT operator, so that one operator
 //   failing never takes both copies. `operator` exists only to make that comparison.
 //
-// ⛔ THE SERVER KEEPS AN IDENTICAL TABLE. Both sides must agree on every row, or the server places a
+// The server keeps an identical table. Both sides must agree on every row, or the server places a
 //    copy with a company the browser is not allowed to read from. A test compares the two files.
 //
 // Recorded 2026-09-23 on Filecoin Calibration: approved providers 2, 4 and 9; endorsed 4 and 9;

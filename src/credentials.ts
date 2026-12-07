@@ -1,16 +1,16 @@
 // Where an NMTS key lives on this machine, and every rule about how it gets there.
 //
-// ⛔ NEVER FROM THE COMMAND LINE. On Linux any process can read /proc/<pid>/cmdline, so a secret
+// Never from the command line. On Linux any process can read /proc/<pid>/cmdline, so a secret
 //    passed as an argument is readable by anything running as the same user for as long as the
 //    process lives — and it lands in the shell history besides. NMTS's standalone recovery tool
 //    learned this the same way, in an adversarial review, and stopped passing its own token as an
 //    argument. So there is no --code flag here, and there never should be: the ways in are an
 //    environment variable and the terminal.
 //
-// ⛔ NEVER IN AN ERROR MESSAGE. Every failure below names the FILE, never the value. An error
+// Never in an error message. Every failure below names the FILE, never the value. An error
 //    string is the one place a secret escapes without anybody choosing to print it.
 //
-// ⚠ WHAT THE FILE MODE DOES AND DOES NOT DO. On Linux and macOS the file is created 0600, so
+// What the file mode does and does not do. On Linux and macOS the file is created 0600, so
 //    other users on the machine cannot read it. That is the whole of the protection: it is not
 //    encrypted, and it does not stop anything running as YOU — which includes every agent you run.
 //    On Windows Node ignores the mode argument entirely and the file inherits directory
@@ -30,7 +30,7 @@ export const API_KEY_ENV_VAR = "NMTS_API_KEY";
 /**
  * Opens a passphrase-locked stored code without a terminal.
  *
- * ⚠ A passphrase in an environment variable protects the FILE, not this run: anything that can
+ * A passphrase in an environment variable protects the FILE, not this run: anything that can
  *   read this variable can read the code the moment the tool decodes it. What it still buys is
  *   real — a copied home directory, a backup, an image layer and a stolen disk all yield nothing
  *   — and it is the only shape that works where no person is present to type.
@@ -40,7 +40,7 @@ export const PASSPHRASE_ENV_VAR = "NMTS_PASSPHRASE";
 /**
  * Names a FILE holding the NMTS key, rather than holding it directly.
  *
- * ⛔ THE ONLY SAFE WAY TO GIVE A CONTAINER A SECRET. See `readSecretFile`.
+ * The only safe way to give a container a secret. See `readSecretFile`.
  */
 export const CODE_FILE_ENV_VAR = "NMTS_ACCOUNT_CODE_FILE";
 
@@ -53,7 +53,7 @@ export type CredentialSource = "env" | "secret-file" | "file" | "file-locked";
 /**
  * An NMTS key that has been FOUND but not necessarily opened.
  *
- * ⛔ THE TWO CASES ARE SEPARATE TYPES so that no caller can read `.code` off a locked one. A
+ * The two cases are separate types so that no caller can read `.code` off a locked one. A
  *    single shape with a nullable field would compile everywhere and be wrong in exactly one
  *    place — the command that forgot to unlock and treated "no code" as "not signed in".
  */
@@ -74,7 +74,7 @@ export function credentialsPath(): string {
 /**
  * What is kept on disk. `apiKey` is absent until API keys exist and one has been supplied.
  *
- * ⛔ EXACTLY ONE OF `accountCode` AND `lockedCode`, and `isCredentials` enforces it. A file with
+ * Exactly one of `accountCode` and `lockedCode`, and `isCredentials` enforces it. A file with
  *    both would leave a reader to choose, and the wrong choice is the plain copy of a code
  *    somebody asked to have locked.
  */
@@ -82,7 +82,7 @@ export interface Credentials {
   /**
    * The NMTS key in the clear.
    *
-   * ⛔ ONLY WHEN THE PERSON CHOSE IT (`login --plain`, behind the `unsafe-code-storage` consent).
+   * Only when the person chose it (`login --plain`, behind the `unsafe-code-storage` consent).
    *    The default writes `lockedCode` instead.
    */
   accountCode?: string;
@@ -95,7 +95,7 @@ export interface Credentials {
   /**
    * Which storage network that server uses.
    *
-   * ⛔ Stored rather than inferred each run: the network decides WHERE the files are, and a later
+   * Stored rather than inferred each run: the network decides WHERE the files are, and a later
    *    run that guessed differently from the run that uploaded would look in the wrong place and
    *    report an empty account.
    */
@@ -110,7 +110,7 @@ export function modesAreEnforced(): boolean {
 /**
  * Can this machine actually keep a file private, where the NMTS key would go?
  *
- * ⛔ IT MEASURES RATHER THAN ASSUMES. "Not Windows" is not the same question: a container with a
+ * It measures rather than assumes. "Not Windows" is not the same question: a container with a
  *    bind mount from a Windows host, a network drive, an exFAT stick and several FUSE filesystems
  *    all accept `chmod` and then ignore it. The mode comes back as whatever the filesystem felt
  *    like, and the tool would have written the NMTS key into a file anybody can read while
@@ -132,7 +132,7 @@ export function codeStorageIsPrivate(): boolean {
     chmodSync(probe, 0o600);
     return (statSync(probe).mode & 0o077) === 0;
   } catch {
-    // ⛔ Could not tell counts as NOT private. The fail-safe direction for "I do not know" is to
+    // Could not tell counts as NOT private. The fail-safe direction for "I do not know" is to
     //    warn: a wrong warning costs one command, a wrong silence costs the account.
     return false;
   } finally {
@@ -158,7 +158,7 @@ export function writeCredentials(creds: Credentials): void {
 
   const target = credentialsPath();
   const scratch = join(dir, `.credentials.${process.pid}.${Date.now()}.tmp`);
-  // ⛔ THE SCRATCH FILE NEVER OUTLIVES A FAILURE. It holds exactly what the target would — the
+  // The scratch file never outlives a failure. It holds exactly what the target would — the
   //    NMTS key, in the clear when that is the shape being written — and `logout` removes
   //    only `credentials.json`, so one left behind by a full disk or a failed rename would sit
   //    there unreferenced and unnoticed. The rename is the last thing that happens; anything that
@@ -183,7 +183,7 @@ export function writeCredentials(creds: Credentials): void {
 
 /** Raised when the file exists but this machine is not keeping it private. */
 export class CredentialsTooOpenError extends Error {
-  // ⛔ Explicit fields, not constructor parameter properties: Node runs these files by ERASING the
+  // Explicit fields, not constructor parameter properties: Node runs these files by ERASING the
   //    types, and a parameter property is not erasable — it has to emit an assignment. `tsc`
   //    refuses it here too (`erasableSyntaxOnly`), so the rule is machine-held, not remembered.
   readonly path: string;
@@ -203,7 +203,7 @@ export class CredentialsTooOpenError extends Error {
 /**
  * Read credentials from disk, refusing a file other users can read.
  *
- * ⛔ The refusal is the point. A credentials file that went world-readable — copied with `cp -r`,
+ * The refusal is the point. A credentials file that went world-readable — copied with `cp -r`,
  *    restored from an archive, written by an older version — is a leak that nothing else in the
  *    system would ever mention. Reading it anyway and carrying on is how that stays quiet.
  */
@@ -221,7 +221,7 @@ export function readCredentialsFile(): Credentials | null {
     if (isNotFound(error)) return null;
     throw error;
   }
-  // ⛔ THE PARSER'S OWN MESSAGE NEVER ESCAPES. V8 quotes about thirty characters of the input in
+  // The parser's own message never escapes. V8 quotes about thirty characters of the input in
   //    `Unexpected token …`, and the input here is the file the NMTS key is in — an
   //    adversarial review printed nine symbols of a real code to stderr from a single lost quote.
   //    `errors.ts` prints an unknown error's message verbatim, so the only place to stop it is
@@ -239,10 +239,10 @@ export function readCredentialsFile(): Credentials | null {
 /**
  * The one refusal for a file this version cannot use, in the one wording.
  *
- * ⛔ IT NAMES THE PATH AND NOTHING ELSE. Not the contents, not the parser's complaint, not which
+ * It names the path and nothing else. Not the contents, not the parser's complaint, not which
  *    field was wrong — the file is the NMTS key's file, and every one of those quotes it.
  *
- * ⚠ AND IT IS AN `NmtsError` WITH A WAY OUT. It used to be a bare `Error`, which meant the
+ * And it is an `NmtsError` with a way out. It used to be a bare `Error`, which meant the
  *    generic exit code and no next step: `whoami`, `ls`, `get` and `put` all died at 1 saying
  *    only that the file was not understood, and the only command that could fix it — `logout` —
  *    was the one nobody was told to run.
@@ -271,7 +271,7 @@ function isCredentials(value: unknown): value is Credentials {
   const v = value as Record<string, unknown>;
   const plain = typeof v["accountCode"] === "string" && v["accountCode"].length > 0;
   const locked = isLockedCode(v["lockedCode"]);
-  // ⛔ Exactly one. Neither means there is no code to use; both means somebody merged two files.
+  // Exactly one. Neither means there is no code to use; both means somebody merged two files.
   if (plain === locked) return false;
   if (typeof v["server"] !== "string" || v["server"].length === 0) return false;
   if ("apiKey" in v && typeof v["apiKey"] !== "string") return false;
@@ -299,7 +299,7 @@ export function resolveAccountCode(): ResolvedCode | null {
 /**
  * Read a secret out of the file an environment variable NAMES.
  *
- * ⛔ THIS IS HOW A SECRET GETS INTO A CONTAINER. An environment variable holding the value itself
+ * This is how a secret gets into a container. An environment variable holding the value itself
  *    is readable by anybody who can inspect the container — `docker inspect` prints the whole
  *    environment, and so does the API behind it. A variable holding a PATH gives that reader a
  *    filename and nothing else, while the value rides in on a `--secret` mount, a tmpfs, or a
@@ -316,7 +316,7 @@ export function readSecretFile(variable: string): string | null {
   try {
     raw = readFileSync(path, "utf8");
   } catch (error) {
-    // ⛔ Named, not swallowed. A variable that points at nothing is a mistake somebody made on
+    // Named, not swallowed. A variable that points at nothing is a mistake somebody made on
     //    purpose — falling through to "not signed in" would send them looking at the wrong thing.
     throw new NmtsError(`${variable} names ${path}, which could not be read.`, {
       exitCode: 3,
@@ -333,7 +333,7 @@ export function readSecretFile(variable: string): string | null {
 /**
  * The API key this run should use, and where it came from.
  *
- * ⚠ SEPARATE FROM THE NMTS KEY ON PURPOSE, and the two can come from different places. The
+ * Separate from the NMTS key on purpose, and the two can come from different places. The
  *   code is what opens the files; the key is only what makes the server answer without a human
  *   check. Somebody may keep the code in the environment for one run while the key stays on the
  *   machine, or the other way round, and neither combination is unusual enough to refuse.

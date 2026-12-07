@@ -1,6 +1,6 @@
 // The listing order, on its own — no server, no crypto, no account.
 //
-// ⛔ THESE ARE THE RULE ITSELF, NOT A SAMPLE OF IT. The order this tool prints has to be the order
+// These are the rule itself, not a sample of it. The order this tool prints has to be the order
 //    the browser drive draws for the same account, and the only thing holding two transcriptions
 //    together is a set of cases that fail when they part. So every clause of the rule gets a case
 //    that can only pass one way: numeric name order, the tie-break, descending being the EXACT
@@ -41,8 +41,8 @@ test("a tie on size or date falls back to the name, so the order never wobbles",
   assert.deepEqual(names(orderRows(rows, "date", "asc")), ["a", "b", "c"]);
 });
 
-test("⛔ descending is the EXACT reverse of ascending — the tie-break turns round with it", () => {
-  // ⛔ EVERYTHING HERE TIES ON SIZE, so the order is decided entirely by the name tie-break — and
+test("descending is the EXACT reverse of ascending — the tie-break turns round with it", () => {
+  // Everything here ties on size, so the order is decided entirely by the name tie-break — and
   //    that is what makes this case discriminating. The obvious wrong implementation negates the
   //    PRIMARY key and leaves the tie-break running upwards, which hands back a · b · c for both
   //    directions. Reversing the finished list gives c · b · a, which is what the browser does.
@@ -54,7 +54,7 @@ test("⛔ descending is the EXACT reverse of ascending — the tie-break turns r
   assert.deepEqual(names(orderRows(rows, "date", "desc")), ["c", "b", "a"]);
 });
 
-test("⛔ folders are their own group above the files, under every key and both directions", () => {
+test("folders are their own group above the files, under every key and both directions", () => {
   const rows = [
     row({ name: "zebra.txt", size: 5 }),
     row({ name: "beta", kind: 0, size: 0 }),
@@ -94,7 +94,7 @@ test("the rows handed in are left alone — the caller's array keeps its own ord
   assert.deepEqual(names(rows), ["c", "a", "b"]);
 });
 
-test("⛔ a key this cannot sort by is a wrong command line: exit 2, and it names the three", () => {
+test("a key this cannot sort by is a wrong command line: exit 2, and it names the three", () => {
   for (const key of SORT_KEYS) assert.equal(parseSortKey(key), key);
   let failure: unknown = null;
   try {

@@ -20,7 +20,7 @@ export type CoinWord = {
     coinType: string;
 };
 export declare function coinWordOf(raw: string | undefined, what: string): CoinWord;
-/** The coin a word names on this network. ⛔ A full type must equal one of the three EXACT types. */
+/** The coin a word names on this network. A full type must equal one of the three EXACT types. */
 export declare function resolveCoin(word: CoinWord, network: Network): SwapCoin;
 /** An amount of one coin, exactly, in that coin's own decimals (USDC keeps 6, SUI and WAL 9). */
 export declare function amountOf(coin: SwapCoin, units: bigint): string;

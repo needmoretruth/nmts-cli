@@ -1,14 +1,14 @@
 // Signing with a wallet this tool holds no key to: what is asked of it, what is submitted, and what
 // is called a failure.
 //
-// ⛔ WHAT CAN BE PROVED HERE, AND WHAT CANNOT. No chain is reached and no wallet exists: the client
+// What can be proved here, and what cannot. No chain is reached and no wallet exists: the client
 //    and the wallet are both handed in, which is what lets this hold the three things that fail
 //    silently — that the wallet is asked to sign the bytes this tool built, that the signature IT
 //    answered with is what goes to the chain, and that a transaction which executed and FAILED is
 //    reported as a failure rather than as a digest. Whether a real wallet signs what a real node
 //    accepts cannot be known without spending SUI.
 //
-// ⚠ The transactions themselves are built by `upload-wallet-chain.ts` and `storage-control-chain.ts`
+// The transactions themselves are built by `upload-wallet-chain.ts` and `storage-control-chain.ts`
 //   — the same builders the key's own signers use — so what is held here is the half that is new:
 //   who is asked, and what is done with the answer.
 
@@ -109,7 +109,7 @@ test("the wallet is asked to sign the bytes this tool built, and its signature i
 
   assert.equal(payer.asked.length, 1, "one transaction asked the wallet for a different number of signatures");
   assert.deepEqual(payer.asked[0]?.bytes, BYTES, "the wallet was asked to sign something else");
-  // ⛔ THE WALLET IS TOLD WHICH CHAIN. A wallet connected to the other network refuses rather than
+  // The wallet is told which chain. A wallet connected to the other network refuses rather than
   //    signing a transaction for a chain the person is not on.
   assert.equal(payer.asked[0]?.chain, "sui:mainnet");
   assert.equal(client.sent.length, 1);
@@ -131,7 +131,7 @@ test("the bytes the wallet answers with are the bytes submitted, base64 or raw",
   assert.equal(payer.asked[0]?.chain, "sui:testnet");
 });
 
-test("⛔ a wallet that declines is WALLET_REFUSED, and nothing was submitted", async () => {
+test("a wallet that declines is WALLET_REFUSED, and nothing was submitted", async () => {
   const payer = payerThat({ fail: "User rejected the request" });
   const client = clientThat();
   const failure = await signAndSubmit(client, payer, {
@@ -143,7 +143,7 @@ test("⛔ a wallet that declines is WALLET_REFUSED, and nothing was submitted", 
     () => null,
     (error: unknown) => error,
   );
-  // ⛔ A PERSON WHO SAID NO IS NOT A BROKEN WALLET, and a caller that cannot tell them apart shows
+  // A person who said no is not a broken wallet, and a caller that cannot tell them apart shows
   //    the wrong sentence to somebody who did exactly what they meant to.
   assert.ok(failure instanceof NmtsError, "a wallet's refusal came back as something else");
   assert.match(failure.message, /^WALLET_REFUSED: /);
@@ -153,7 +153,7 @@ test("⛔ a wallet that declines is WALLET_REFUSED, and nothing was submitted", 
   assert.deepEqual([client.sent.length, client.waited.length], [0, 0], "a refused signature reached the chain");
 });
 
-test("⛔ a transaction that executed and FAILED is a refusal, not a digest", async () => {
+test("a transaction that executed and FAILED is a refusal, not a digest", async () => {
   const client = clientThat({ failure: "InsufficientCoinBalance" });
   const failure = await signAndSubmit(client, payerThat(), {
     network: "mainnet",
@@ -169,7 +169,7 @@ test("⛔ a transaction that executed and FAILED is a refusal, not a digest", as
   assert.equal(failure.nextStep, "The transaction fee was spent.");
 });
 
-test("⛔ a submission whose reply was lost is looked up, not signed again", async () => {
+test("a submission whose reply was lost is looked up, not signed again", async () => {
   // The first send reaches the chain and the reply never comes back. Re-signing would pay twice for
   // a registration; the digest is a hash of the bytes, so the same transaction can be asked about.
   const client = clientThat({ throwOnFirstSubmit: "fetch failed", knowsDigest: true });

@@ -1,12 +1,12 @@
 // The address `nmts verify` tells a person to open — and what it refuses to tell them.
 //
-// ⛔ THIS IS THE ONE PLACE THE TOOL SENDS A HUMAN BEING SOMEWHERE. Everything else it prints is
+// This is the one place the tool sends a human being somewhere. Everything else it prints is
 //    about files on this machine. The address arrives over the wire, from whatever server
 //    `--server` names, so a stale config or an agent pointed at the wrong host would otherwise
 //    have somebody typing a single-use code into a stranger's page — and the person reading the
 //    line has no way to tell that page apart from ours.
 //
-// ⛔ ITS OWN FILE, ITS OWN SERVER. The rest of the `verify` tests drive a fake that answers the
+// Its own file, its own server. The rest of the `verify` tests drive a fake that answers the
 //    real shapes and share one mutable plan between them; this pair needs the fake to answer a
 //    WRONG shape, which is the one thing that harness must never do by accident.
 import { strict as assert } from "node:assert";
@@ -17,6 +17,7 @@ import { after, test } from "node:test";
 import { verify } from "../src/commands/verify.ts";
 import { API_KEY_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 const CODE = ["NMTS", "AB3CD", "EF4GH", "JK5MN"].join("-");
@@ -45,7 +46,7 @@ const server: Server = createServer((req, res) => {
   }
   send(200, { verified: false, round_key: null, verified_until: null });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const base = `http://127.0.0.1:${address.port}`;
@@ -74,7 +75,7 @@ async function withSandbox(name: string, body: () => Promise<void>): Promise<voi
 test("an address a browser cannot trust is refused, and no code is printed", async () => {
   await withSandbox("verify-hostile-url", async () => {
     verifyUrl = "http://evil.example/verify";
-    // ⚠ A SHORT WINDOW ON PURPOSE. With the check removed this command WAITS until the code dies,
+    // A short window on purpose. With the check removed this command WAITS until the code dies,
     //   so leaving the ten-minute default would make the red look like a hang — and a red nobody
     //   waits for is a red nobody reads.
     ttlMs = 300;
@@ -115,7 +116,7 @@ test("a loopback address over plain http is allowed, because that is the develop
 });
 
 test("an https address is passed through unchanged", async () => {
-  // ⚠ THE OTHER DIRECTION. A check that also refuses the real address kills the whole feature.
+  // The other direction. A check that also refuses the real address kills the whole feature.
   await withSandbox("verify-https-url", async () => {
     const lines: string[] = [];
     await verify({

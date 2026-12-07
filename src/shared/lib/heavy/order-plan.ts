@@ -1,6 +1,6 @@
 // The sizes an NMTS Heavy part may have, and how an upload's parts become one order's slots.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 
 import type { HeavyPay, HeavyPrice, HeavySlotRequest } from "../api/types-heavy.ts";
@@ -130,7 +130,7 @@ export interface HeavyOrderRequestBody {
  *
  * Exposed so a screen can open the order early — a wallet order's answer carries the price to show
  * — and then run the upload under the SAME idempotency key, which reaches the same order again.
- * ⚠ A different body under the same key is refused (`idempotency_conflict`): if the person changes
+ * A different body under the same key is refused (`idempotency_conflict`): if the person changes
  * the term, make a new key.
  */
 export function heavyOrderRequest(

@@ -1,11 +1,11 @@
 // `nmts login` taking an API key: the ways in, what is checked before anything is written, and
 // what never comes out.
 //
-// ⛔ THE SERVER IS REAL AND IT IS STRICT ABOUT THE ADDRESS. It answers one route and one method
+// The server is real and it is strict about the address. It answers one route and one method
 //    and 404s everything else, so a tool that asked somewhere else would fail here rather than
 //    pass against a fake that answers anything — the mistake `check:cli-routes` exists because of.
 //
-// ⛔ AND THE REQUESTS ARE COUNTED, NOT JUST THEIR ANSWERS. Half of what this change had to get
+// And the requests are counted, not just their answers. Half of what this change had to get
 //    right is what does NOT go on the wire: an NMTS key pasted where a key goes, a truncated
 //    key, a second key offered to a machine that already has one. "It refused" is not the
 //    assertion — "it refused having sent nothing" is, and only the call log can say that.
@@ -28,9 +28,10 @@ import {
 } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
 import { generateCode } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 /**
- * ⛔ ASSEMBLED RATHER THAN WRITTEN OUT, so nothing in this file reads as a credential to a scanner
+ * Assembled rather than written out, so nothing in this file reads as a credential to a scanner
  *    or to a person who finds it. Neither of these was ever issued by anything.
  */
 const HANDLE_A = "Abcdefghijkl";
@@ -40,7 +41,7 @@ const SECRET_B = "b".repeat(43);
 const KEY_A = ["nmts", "ak1", HANDLE_A].join("_") + "_" + SECRET_A;
 const KEY_B = ["nmts", "ak1", HANDLE_B].join("_") + "_" + SECRET_B;
 
-/** ⚠ Not a secret: it seals a throwaway code the engine made for this run and nothing else. */
+/** Not a secret: it seals a throwaway code the engine made for this run and nothing else. */
 const PASS = "correct horse battery staple";
 
 /** What the fake server answers next, and everything it was asked. */
@@ -65,7 +66,7 @@ const server: Server = createServer((req, res) => {
   }
   send(answer.status, answer.body);
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -83,7 +84,7 @@ function refusal(status: number, code: string, message: string): { status: numbe
 /**
  * Every variable this command reads, cleared.
  *
- * ⛔ CLEARED RATHER THAN ASSUMED ABSENT. One of these left over from the machine running the
+ * Cleared rather than assumed absent. One of these left over from the machine running the
  *    tests — a developer with a real key exported — would make a test that proves "nothing was
  *    sent" pass or fail for a reason that has nothing to do with the code.
  */
@@ -154,7 +155,7 @@ async function loginFails(code: string, extra: Injected = {}): Promise<NmtsError
 /**
  * The stored file, read as what the parser actually proved it is.
  *
- * ⛔ COPIED FIELD BY FIELD RATHER THAN ASSERTED INTO A SHAPE. `JSON.parse` returns whatever was in
+ * Copied field by field rather than asserted into a shape. `JSON.parse` returns whatever was in
  *    the file, and a test that told the compiler otherwise would be testing its own claim.
  */
 function stored(path: string): Record<string, unknown> {
@@ -169,12 +170,12 @@ function asked(): string[] {
   return calls.map((c) => `${c.method} ${c.path}`);
 }
 
-test("⛔ a key in the environment is checked with the server, then written down at mode 600", async () => {
+test("a key in the environment is checked with the server, then written down at mode 600", async () => {
   await withSandbox("login-key-env", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     const r = await runLogin(s.code);
     assert.equal(r.exit, 0);
-    // ⛔ THE WIRE, NOT THE MESSAGE. One request, to the one route a key reaches without holding
+    // The wire, not the message. One request, to the one route a key reaches without holding
     //    any permission, carrying the key where a bearer token goes and nowhere else.
     assert.deepEqual(asked(), ["GET /v1/agent/verify"]);
     assert.equal(calls[0]?.auth, `Bearer ${KEY_A}`);
@@ -185,7 +186,7 @@ test("⛔ a key in the environment is checked with the server, then written down
   });
 });
 
-test("⛔ nothing it prints carries the secret half of the key", async () => {
+test("nothing it prints carries the secret half of the key", async () => {
   await withSandbox("login-key-quiet", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     const r = await runLogin(s.code);
@@ -198,7 +199,7 @@ test("⛔ nothing it prints carries the secret half of the key", async () => {
   });
 });
 
-test("⛔ a key the server refuses is not stored, and the passphrase was never asked for", async () => {
+test("a key the server refuses is not stored, and the passphrase was never asked for", async () => {
   await withSandbox("login-key-refused", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     answer = refusal(401, "API_KEY_REVOKED", "that key was revoked");
@@ -212,14 +213,14 @@ test("⛔ a key the server refuses is not stored, and the passphrase was never a
     assert.equal(failure.exitCode, 3, failure.message);
     assert.match(failure.message, /did not accept that key/);
     assert.ok(!existsSync(s.path), "a key the server refused was written down anyway");
-    // ⛔ THE ORDER IS THE POINT. A check that ran after the passphrase would make somebody type
+    // The order is the point. A check that ran after the passphrase would make somebody type
     //    one twice for a run that was always going to be refused.
     assert.equal(passphrasesAsked, 0, "it asked for a passphrase before checking the key");
     assert.ok(!`${failure.message} ${failure.nextStep ?? ""}`.includes(SECRET_A), "the refusal quoted the key");
   });
 });
 
-test("⛔ an NMTS key pasted where the key goes never reaches the server", async () => {
+test("an NMTS key pasted where the key goes never reaches the server", async () => {
   await withSandbox("login-key-is-code", async (s) => {
     // The likeliest wrong paste there is, and the one that must not travel: sending it would put
     // the NMTS key on the wire, which is the thing this product says never happens.
@@ -235,7 +236,7 @@ test("⛔ an NMTS key pasted where the key goes never reaches the server", async
   });
 });
 
-test("⛔ a truncated key is refused before anything is sent, and says what arrived", async () => {
+test("a truncated key is refused before anything is sent, and says what arrived", async () => {
   await withSandbox("login-key-truncated", async (s) => {
     const failure = await loginFails(s.code, { readApiKey: () => Promise.resolve(KEY_A.slice(0, 60)) });
     assert.equal(failure.exitCode, 2, failure.message);
@@ -248,7 +249,7 @@ test("⛔ a truncated key is refused before anything is sent, and says what arri
   });
 });
 
-test("⛔ a key already stored is not replaced by a run that did not say so", async () => {
+test("a key already stored is not replaced by a run that did not say so", async () => {
   await withSandbox("login-key-no-swap", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     await runLogin(s.code);
@@ -268,13 +269,13 @@ test("⛔ a key already stored is not replaced by a run that did not say so", as
   });
 });
 
-test("⛔ …and it IS replaced when the question is answered with the word", async () => {
+test("…and it IS replaced when the question is answered with the word", async () => {
   await withSandbox("login-key-swap", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     await runLogin(s.code);
 
     process.env[API_KEY_ENV_VAR] = KEY_B;
-    // ⛔ DISCRIMINATING: anything that is not the word leaves the stored key alone. A confirmation
+    // DISCRIMINATING: anything that is not the word leaves the stored key alone. A confirmation
     //    that accepted "yes", "y" or a stray newline would be one somebody passes without reading.
     calls = [];
     await runLogin(s.code, { confirmKeyReplace: () => Promise.resolve("yes") });
@@ -309,7 +310,7 @@ test("a file named by NMTS_API_KEY_FILE is a way in, and a trailing newline does
   await withSandbox("login-key-file", async (s) => {
     mkdirSync(s.dir, { recursive: true, mode: 0o700 });
     const keyFile = join(s.dir, "key");
-    // ⚠ Written the way `echo > file` writes it. Refusing a key over the newline that puts there
+    // Written the way `echo > file` writes it. Refusing a key over the newline that puts there
     //   would be a puzzle with no clue in it.
     writeFileSync(keyFile, `${KEY_A}\n`, { mode: 0o600 });
     process.env[API_KEY_FILE_ENV_VAR] = keyFile;
@@ -333,7 +334,7 @@ test("it says when nobody has passed the account's human check lately, and stays
     process.env[API_KEY_ENV_VAR] = KEY_A;
     answer = standing(true);
     const warm = await runLogin(s.code);
-    // ⛔ The other half of the same claim: a tool that printed the warning either way would be
+    // The other half of the same claim: a tool that printed the warning either way would be
     //    telling everybody to fetch a person for nothing.
     assert.ok(
       !warm.lines.join("\n").includes("Nothing has checked lately"),
@@ -342,7 +343,7 @@ test("it says when nobody has passed the account's human check lately, and stays
   });
 });
 
-test("⛔ with no key anywhere it stays offline, stores the code, and says how to get one", async () => {
+test("with no key anywhere it stays offline, stores the code, and says how to get one", async () => {
   await withSandbox("login-key-none", async (s) => {
     // An empty answer is somebody pressing Enter at the prompt: not now, and not an error.
     const r = await runLogin(s.code, { readApiKey: () => Promise.resolve("") });
@@ -357,7 +358,7 @@ test("⛔ with no key anywhere it stays offline, stores the code, and says how t
   });
 });
 
-test("⛔ a 200 that does not answer the question is not proof that a key works", async () => {
+test("a 200 that does not answer the question is not proof that a key works", async () => {
   await withSandbox("login-key-strange-answer", async (s) => {
     process.env[API_KEY_ENV_VAR] = KEY_A;
     // Something in front of a server — a proxy, a portal, a stub — answering 200 with JSON to

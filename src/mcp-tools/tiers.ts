@@ -1,9 +1,9 @@
 // Every MCP tool carries the tier of the act it performs, and the same gate the command line runs.
 //
-// ⛔ ONE TABLE, HELD AGAINST THE SURFACE BY A TEST. A tool with no row here is a tool nobody
+// One table, held against the surface by a test. A tool with no row here is a tool nobody
 //    decided about, so the test compares this table with the tools actually served, both ways.
 //
-// ⛔ THE GATE RUNS BEFORE THE TOOL, IN THE TRANSPORT'S WRAPPER, so a tool cannot forget it. What
+// The gate runs before the tool, in the transport's wrapper, so a tool cannot forget it. What
 //    it does is what `gate.ts` does for a command: a locked act is refused until a person runs
 //    `nmts unlock <key>` at a terminal; an act that needs the person's yes in this mode is put in
 //    front of them over MCP elicitation, and refused when the client has no way to ask.
@@ -46,7 +46,7 @@ export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
   nmts_wallet_storage: { act: "wallet", readOnly: true },
   nmts_devices: { act: "devices", readOnly: true },
   nmts_public_code: { act: "public-code", readOnly: true },
-  // ⛔ A REPLACEMENT IS A REVOKE, and is asked as one — the act follows the arguments.
+  // A replacement is a revoke, and is asked as one — the act follows the arguments.
   nmts_public_code_new: {
     act: (args) => (typeof args["replace"] === "number" ? "public-code.revoke" : "public-code.new"),
     question: (args) =>
@@ -144,7 +144,7 @@ export const SAID_NO = "Refused: the person did not confirm it. Nothing was sent
 /**
  * Run the tier gate for one tool call. Returns the refusal to hand back, or `null` to go ahead.
  *
- * ⛔ THE MODE AND THE ASKER ARE ARGUMENTS, NOT THINGS THIS READS, so every branch is tested for
+ * The mode and the asker are arguments, not things this reads, so every branch is tested for
  *    the answer it gives rather than for the machine the test runs on.
  */
 export async function passTool(

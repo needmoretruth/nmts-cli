@@ -1,14 +1,14 @@
 // The defects an adversarial review found in the five list-editing commands, each with a test that
 // FAILS when the fix is removed (2026-08-23).
 //
-// ⛔ WHY THIS FILE EXISTS AT ALL. The suite had 228 green tests and not one of them could fail for
+// Why this file exists at all. The suite had 228 passing tests and not one of them could fail for
 //    any of the four serious defects found that day. Two reasons, and both are in this harness:
 //      · the fake server accepted every write, so the compare-and-swap retry — where two of the
 //        defects lived — was never entered;
 //      · every fixture was one flat folder, so "trashed by inheritance" never arose.
-//    A test that cannot go red is a comment with a runtime cost.
+//    A test that cannot fail is a comment with a runtime cost.
 //
-// ⛔ EVERY ASSERTION READS THE SEALED LIST THE TOOL ACTUALLY SENT, or the server calls it actually
+// Every assertion reads the sealed list the tool actually sent, or the server calls it actually
 //    made. What the command printed is the one thing that cannot be trusted here — three of the
 //    four defects printed a cheerful, wrong sentence and exited 0.
 
@@ -26,6 +26,7 @@ import { NmtsError } from "../src/errors.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, openFileList, sealFileList } from "./helpers.ts";
 import { chunkFake } from "./fake-chunks.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 
@@ -34,7 +35,7 @@ let written: string[] = [];
 let calls: string[] = [];
 /** A sealed list another device writes the instant the tool tries to. One shot. */
 let steal: string | null = null;
-// ⛔ The chunk routes answer here too. Without them a chunk write would fall into the index write
+// The chunk routes answer here too. Without them a chunk write would fall into the index write
 //    below — its address begins with the same prefix — and every save would race itself.
 const chunks = chunkFake();
 
@@ -75,7 +76,7 @@ const server: Server = createServer((req, res) => {
   if (url.startsWith("/v1/items/")) return json(204, {});
   return json(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -126,7 +127,7 @@ async function serve(code: string, entries: ManifestEntry[]): Promise<void> {
 /**
  * A sealed list for the OTHER device to win with.
  *
- * ⚠ It has to name the version it was built on, exactly as a real device's would — the fork check
+ * It has to name the version it was built on, exactly as a real device's would — the fork check
  *   refuses a list that does not, and a fixture that skipped it would be testing a shape the tool
  *   will never meet.
  */
@@ -165,7 +166,7 @@ const tree = (): ManifestEntry[] => [
   entry({ id: "b", name: "b.jpg", parentId: "F" }),
 ];
 
-test("⛔ a file under a trashed folder is not listed as live — the server has stopped serving it", async () => {
+test("a file under a trashed folder is not listed as live — the server has stopped serving it", async () => {
   await withSandbox("inherit-ls", async (code) => {
     await serve(code, tree());
     assert.equal(await rm(["/photos"], opts(collect())), 0);
@@ -185,12 +186,12 @@ test("⛔ a file under a trashed folder is not listed as live — the server has
   });
 });
 
-test("⛔ a file under a trashed folder cannot be addressed, fetched, or moved", async () => {
+test("a file under a trashed folder cannot be addressed, fetched, or moved", async () => {
   await withSandbox("inherit-address", async (code) => {
     await serve(code, tree());
     assert.equal(await rm(["/photos"], opts(collect())), 0);
 
-    // ⚠ MADE ONE AT A TIME, not all three up front. A rejected promise nobody is awaiting yet is
+    // Made one at a time, not all three up front. A rejected promise nobody is awaiting yet is
     //   an unhandled rejection, and the test runner fails the test for it — so an array of started
     //   calls turns "all three refuse" into a race between how fast each one refuses and how fast
     //   the loop gets round to it.
@@ -205,7 +206,7 @@ test("⛔ a file under a trashed folder cannot be addressed, fetched, or moved",
   });
 });
 
-test("⛔ restoring a folder does not un-delete a file the person trashed on its own", async () => {
+test("restoring a folder does not un-delete a file the person trashed on its own", async () => {
   await withSandbox("inherit-restore", async (code) => {
     await serve(code, [
       folder({ id: "F", name: "photos", deletedAt: 9 }),
@@ -226,7 +227,7 @@ test("⛔ restoring a folder does not un-delete a file the person trashed on its
 
 // ── the compare-and-swap retry ────────────────────────────────────────────────────────────────
 
-test("⛔ a rename that loses the race refuses instead of making two things share one path", async () => {
+test("a rename that loses the race refuses instead of making two things share one path", async () => {
   await withSandbox("cas-rename", async (code) => {
     await serve(code, [folder({ id: "A", name: "A" }), folder({ id: "n", name: "n", parentId: "A" })]);
     // While the tool is writing, another device puts an "m" in the same folder.
@@ -243,7 +244,7 @@ test("⛔ a rename that loses the race refuses instead of making two things shar
   });
 });
 
-test("⛔ a move that loses the race refuses instead of making two things share one path", async () => {
+test("a move that loses the race refuses instead of making two things share one path", async () => {
   await withSandbox("cas-mv", async (code) => {
     await serve(code, [
       folder({ id: "S", name: "src" }),
@@ -264,7 +265,7 @@ test("⛔ a move that loses the race refuses instead of making two things share 
   });
 });
 
-test("⛔ mkdir that loses the race adopts the folder that won, rather than making a second", async () => {
+test("mkdir that loses the race adopts the folder that won, rather than making a second", async () => {
   await withSandbox("cas-mkdir", async (code) => {
     await serve(code, []);
     await otherDeviceWrites(code, [folder({ id: "won", name: "shared" })]);
@@ -276,7 +277,7 @@ test("⛔ mkdir that loses the race adopts the folder that won, rather than maki
   });
 });
 
-test("⛔ a trashed folder of the same name does not turn mkdir into a renaming machine", async () => {
+test("a trashed folder of the same name does not turn mkdir into a renaming machine", async () => {
   await withSandbox("mkdir-trashed-name", async (code) => {
     await serve(code, [folder({ id: "old", name: "photos", deletedAt: 4 })]);
 
@@ -295,12 +296,12 @@ test("⛔ a trashed folder of the same name does not turn mkdir into a renaming 
 
 // ── names ─────────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ everything after `--` is a name, so a file called `-h` can be addressed", async () => {
+test("everything after `--` is a name, so a file called `-h` can be addressed", async () => {
   await withSandbox("end-of-options", async (code) => {
     await serve(code, [entry({ id: "h", name: "-h" })]);
     // Straight through the argument parser, the way a shell hands it over.
     const { run } = await import("../src/main.ts");
-    // ⚠ `--server` comes BEFORE the `--`. That is the whole point of the token: everything after
+    // `--server` comes BEFORE the `--`. That is the whole point of the token: everything after
     //   it is a name, so an option written there would be taken as one — which is exactly what a
     //   shell does too.
     // `--yes`: the trash is a low act and mode default asks for it (`risk.ts`).
@@ -310,7 +311,7 @@ test("⛔ everything after `--` is a name, so a file called `-h` can be addresse
   });
 });
 
-test("⛔ one visible name is one name, whichever way unicode spells it", async () => {
+test("one visible name is one name, whichever way unicode spells it", async () => {
   await withSandbox("nfc", async (code) => {
     // The stored name is decomposed (e + combining acute); the caller types the composed form.
     await serve(code, [folder({ id: "c", name: "café" })]);
@@ -319,7 +320,7 @@ test("⛔ one visible name is one name, whichever way unicode spells it", async 
   });
 });
 
-test("⛔ making a second entry with the same visible name is refused, not numbered", async () => {
+test("making a second entry with the same visible name is refused, not numbered", async () => {
   await withSandbox("nfc-collide", async (code) => {
     await serve(code, [folder({ id: "c", name: "café" }), folder({ id: "d", name: "tea" })]);
     const failure = await refusal(rename("tea", "café", opts(collect())));
@@ -328,7 +329,7 @@ test("⛔ making a second entry with the same visible name is refused, not numbe
   });
 });
 
-test("⛔ an entry whose parent vanished does not take a healthy file hostage", async () => {
+test("an entry whose parent vanished does not take a healthy file hostage", async () => {
   await withSandbox("detached", async (code) => {
     await serve(code, [
       entry({ id: "ok", name: "a.txt" }),
@@ -354,7 +355,7 @@ test("⛔ an entry whose parent vanished does not take a healthy file hostage", 
 
 // ── a video's preview picture follows it ─────────────────────────────
 
-test("⛔ a video's preview picture goes to the trash with it and comes back with it", async () => {
+test("a video's preview picture goes to the trash with it and comes back with it", async () => {
   await withSandbox("preview-follows", async (code) => {
     await serve(code, [
       entry({ id: "clip", name: "trip.mp4" }),

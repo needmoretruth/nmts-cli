@@ -54,13 +54,13 @@ function put(target: string, headers: Record<string, string>, body: Buffer, eage
   });
 }
 
-test("⛔ the server has no limit on a whole request, and keeps Node's limit on headers", () => {
+test("the server has no limit on a whole request, and keeps Node's limit on headers", () => {
   assert.equal(gateway.requestTimeout, 0);
   assert.equal(gateway.headersTimeout, 60_000);
   assert.deepEqual(GATEWAY_SERVER_OPTIONS, { requestTimeout: 0, headersTimeout: 60_000 });
 });
 
-test("⛔ Expect: 100-continue with a signature that does not hold is refused before the body is sent", async () => {
+test("Expect: 100-continue with a signature that does not hold is refused before the body is sent", async () => {
   const body = Buffer.alloc(4 * 1024 * 1024, 1);
   const signed = sign("PUT", "/b/big.bin", HOST, { ...CREDENTIAL, secretAccessKey: "not-the-secret-000000000000" }, new Date(), body);
   const heard = await put("/b/big.bin", { ...signed.headers, "content-length": String(body.length), expect: "100-continue" }, body);
@@ -72,7 +72,7 @@ test("⛔ Expect: 100-continue with a signature that does not hold is refused be
   assert.equal(drive.textAt("big.bin"), undefined);
 });
 
-test("⛔ Expect: 100-continue for a bucket the pair may not touch is refused before the body is sent", async () => {
+test("Expect: 100-continue for a bucket the pair may not touch is refused before the body is sent", async () => {
   const held = { ...CREDENTIAL, buckets: ["elsewhere"] };
   const only = createGateway({ credentials: [held], bucketOf: () => source });
   const host = await listening(only);
@@ -111,7 +111,7 @@ test("Expect: 100-continue with a good signature is continued and stored", async
   assert.equal(drive.textAt("continued.txt"), "sent after the go-ahead");
 });
 
-test("⛔ a refusal answered while the body is still arriving closes the connection instead of draining it", async () => {
+test("a refusal answered while the body is still arriving closes the connection instead of draining it", async () => {
   const body = Buffer.alloc(8 * 1024 * 1024, 2);
   const signed = sign("PUT", "/b/unread.bin", HOST, { ...CREDENTIAL, secretAccessKey: "not-the-secret-000000000000" }, new Date(), body);
   const heard = await put("/b/unread.bin", { ...signed.headers, "content-length": String(body.length) }, body, true);
@@ -119,7 +119,7 @@ test("⛔ a refusal answered while the body is still arriving closes the connect
   assert.equal(heard.headers.connection, "close");
 });
 
-test("⛔ a gateway given two pairs with one id refuses to be made", () => {
+test("a gateway given two pairs with one id refuses to be made", () => {
   const twin = { accessKeyId: CREDENTIAL.accessKeyId, secretAccessKey: "a-different-secret-for-the-same-id-0000" };
   for (const make of [gatewayHandler, createGateway]) {
     assert.throws(
@@ -167,7 +167,7 @@ function trickle(port: number, length: number, pieces: readonly Buffer[], gapMs:
   });
 }
 
-test("⛔ a body that stops arriving is cut after the idle limit", async () => {
+test("a body that stops arriving is cut after the idle limit", async () => {
   const server = await idleServer(300, 0);
   try {
     const started = Date.now();
@@ -189,7 +189,7 @@ test("a body that keeps arriving is not cut, however long it takes in all", asyn
   }
 });
 
-test("⛔ once the body is in, a long wait for the answer is not cut", async () => {
+test("once the body is in, a long wait for the answer is not cut", async () => {
   const server = await idleServer(300, 1_200);
   try {
     assert.equal(await trickle(server.port, 3, [Buffer.from("abc")], 0), "200 read 3");

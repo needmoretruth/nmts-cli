@@ -39,7 +39,7 @@ export declare function sharesToWire(shares: readonly ShareReceipt[]): WireShare
  */
 export declare function sharesFromWire(raw: unknown): ShareReceipt[] | undefined;
 /**
- * Every entry key this build reads. ⛔ A key added to `WireEntry` and not here would ALSO be
+ * Every entry key this build reads. A key added to `WireEntry` and not here would ALSO be
  * carried, and a mark this build clears would come back from the carried copy on the next save —
  * the codec test pins the two lists together.
  */

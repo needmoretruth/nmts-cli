@@ -1,16 +1,16 @@
 // Talking to the support routes, and reading what they answer.
 //
-// ⛔ SPLIT OUT OF THE COMMAND, AND THE LENGTH GATE IS THE HONEST REASON — but the line it was cut
+// Split out of the command, and the length gate is the honest reason — but the line it was cut
 //    on means something: everything here is about the SERVER (its addresses, its limits, its
 //    refusals and the shapes it sends back), and everything left in `commands/support.ts` is
 //    about the person (what they are shown, what they are asked, what is printed).
 //
-// ⛔ THE SERVER'S LIMITS ARE MIRRORED, NOT GUESSED. A message too long is refused here rather than
+// The server's limits are mirrored, not guessed. A message too long is refused here rather than
 //    after a round trip, so the words somebody typed are still in their terminal when they are
-//    told. ⚠ A mirror goes stale: the server is the authority, and its 400 is passed through with
+//    told. A mirror goes stale: the server is the authority, and its 400 is passed through with
 //    the categories named beside it.
 //
-// ⛔ NOTHING HERE OPENS THE NMTS KEY. The API key is the whole credential these four routes
+// Nothing here opens the NMTS key. The API key is the whole credential these four routes
 //    need, so this resolves that and the server address and nothing else.
 import { request, ServerError } from "./api.js";
 import { readCredentialsFile } from "./credentials.js";
@@ -39,10 +39,10 @@ export async function call(wire, path, init) {
 /**
  * The refusals this command has something to add to.
  *
- * ⛔ 409 KEEPS THE SERVER'S OWN SENTENCE. It means this exact message was already sent, and the
+ * 409 keeps the server's own sentence. It means this exact message was already sent, and the
  *    server is the half that knows why; a second wording here would be a guess at its reason.
  *
- * ⛔ A VALIDATION REFUSAL IS 400 AND NAMES ITS FIELD ("category: unknown", "message: too long").
+ * A Validation refusal is 400 and names its field ("category: unknown", "message: too long").
  *    It is a command-line mistake, so it gets the command-line exit code rather than the generic
  *    one — and the category list is added only to the refusal that is about a category, because a
  *    list of categories under "message: too long" would be an answer to a question nobody asked.
@@ -67,7 +67,7 @@ function translate(error) {
                 : {}),
         });
     }
-    // ⚠ The reports this rail lists are the ones FILED FROM IT. A ticket written in the browser, and
+    // The reports this rail lists are the ones FILED FROM IT. A ticket written in the browser, and
     //   any other account's, are both 404 here — so the refusal points at the list rather than
     //   suggesting the code was mistyped.
     if (error.status === 404) {
@@ -152,7 +152,7 @@ export function requireCategory(given) {
 /**
  * The narrowing, checked against the category it was given with.
  *
- * ⚠ It is optional everywhere, and stays optional here: somebody who does not know which one
+ * It is optional everywhere, and stays optional here: somebody who does not know which one
  *   applies must be able to send anyway.
  */
 export function checkSub(category, given) {

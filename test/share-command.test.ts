@@ -1,6 +1,6 @@
 // The share commands against a server that answers the real addresses.
 //
-// ⛔ THE ONE PROPERTY WORTH A WHOLE HARNESS: a received file is trimmed to the length the SENDER
+// The one property worth a whole harness: a received file is trimmed to the length the SENDER
 //    sealed, not to the length the server reports. The server's number is bytes-on-the-network,
 //    and it is larger — by the sealing overhead, and again by however much the sender rounded the
 //    stored size up to hide the true one. Taking it would write padding into the end of the file,
@@ -22,7 +22,9 @@ import { AAD, loadCrypto } from "../src/crypto.ts";
 import { sealPart } from "../src/seal.ts";
 import { sealShare, shareKeysOf } from "../src/share.ts";
 import { KEY } from "./fake-drive.ts";
+import { receivedAnswer } from "./fake-public-codes.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const REAL = new TextEncoder().encode("the actual contents of the shared file");
 const PADDED_TO = 128; // sealed from more than the file holds — what padding looks like on the wire
@@ -34,34 +36,28 @@ async function* one(bytes: Uint8Array): AsyncIterable<Uint8Array> {
 }
 
 /** Serves the api routes AND the aggregator blob read, so one origin is enough for a test. */
-function serve(state: { received: unknown; parts: unknown; sealed: Uint8Array; calls: string[] }) {
-  return new Promise<{ base: string; close(): void }>((done) => {
-    const server: Server = createServer((req, res) => {
-      const path = req.url ?? "";
-      state.calls.push(`${req.method} ${path}`);
-      const send = (body: unknown): void => {
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify(body));
-      };
-      if (path.startsWith("/v1/shares/received")) return send(state.received);
-      if (path.includes("/parts")) return send(state.parts);
-      if (path.startsWith("/v1/blobs/")) {
-        res.writeHead(200, { "content-type": "application/octet-stream" });
-        return res.end(Buffer.from(state.sealed));
-      }
-      if (req.method === "DELETE") {
-        res.writeHead(204);
-        return res.end();
-      }
-      res.writeHead(404);
-      res.end("{}");
-    });
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address !== null ? address.port : 0;
-      done({ base: `http://127.0.0.1:${port}`, close: () => server.close() });
-    });
+function serve(state: { received: { shares: Record<string, unknown>[] }; parts: unknown; sealed: Uint8Array; calls: string[] }) {
+  const server: Server = createServer((req, res) => {
+    const path = req.url ?? "";
+    state.calls.push(`${req.method} ${path}`);
+    const send = (body: unknown): void => {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+    if (path.startsWith("/v1/shares/received")) return send(receivedAnswer(state.received.shares));
+    if (path.includes("/parts")) return send(state.parts);
+    if (path.startsWith("/v1/blobs/")) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      return res.end(Buffer.from(state.sealed));
+    }
+    if (req.method === "DELETE") {
+      res.writeHead(204);
+      return res.end();
+    }
+    res.writeHead(404);
+    res.end("{}");
   });
+  return listenLocal(server).then((base) => ({ base, close: () => server.close() }));
 }
 
 async function sandbox(name: string, body: (recipientCode: string) => Promise<void>): Promise<void> {
@@ -101,7 +97,7 @@ async function shareFrom(recipientCode: string, name = "shared.txt") {
   const dek = crypt.generate_dek();
   const digest = new Uint8Array(createHash("sha256").update(REAL).digest());
 
-  // ⛔ Sealed from a PADDED buffer: the stored stream declares 128 bytes and the file has fewer.
+  // Sealed from a PADDED buffer: the stored stream declares 128 bytes and the file has fewer.
   const padded = new Uint8Array(PADDED_TO);
   padded.set(REAL, 0);
   const sealed = await sealPart(crypt, dek, one(padded), { index: 0, total: 1, plaintextLen: PADDED_TO });
@@ -119,7 +115,7 @@ async function shareFrom(recipientCode: string, name = "shared.txt") {
   const row = {
     id: SHARE_ID,
     item_id: ITEM_ID,
-    // ⚠ What the server reports: the SEALED total, bigger than the file twice over.
+    // What the server reports: the SEALED total, bigger than the file twice over.
     size: sealed.length,
     sender_public_key: Buffer.from(sender.identity).toString("base64url"),
     created_at: "2026-08-24T00:00:00Z",
@@ -137,7 +133,7 @@ async function shareFrom(recipientCode: string, name = "shared.txt") {
   return { row, parts, sealed, senderDisplay: sender.display };
 }
 
-test("⛔ a received file is trimmed to the length the SENDER sealed, not the server's", async () => {
+test("a received file is trimmed to the length the SENDER sealed, not the server's", async () => {
   await sandbox("share-receive", async (code) => {
     const made = await shareFrom(code);
     const state = { received: { shares: [made.row], total: 1 }, parts: made.parts, sealed: made.sealed, calls: [] as string[] };
@@ -162,7 +158,7 @@ test("⛔ a received file is trimmed to the length the SENDER sealed, not the se
   });
 });
 
-test("⛔ without --out a received file lands in the current directory, whatever name the sender sealed", async () => {
+test("without --out a received file lands in the current directory, whatever name the sender sealed", async () => {
   await sandbox("share-receive-names", async (code) => {
     const here = join(testConfigDir("share-receive-names"), "here");
     mkdirSync(here, { recursive: true });
@@ -235,7 +231,7 @@ test("withdrawing a share asks the server to delete it", async () => {
       const lines: string[] = [];
       assert.equal(await unshare(SHARE_ID, { write: (l) => lines.push(l) }), 0);
       assert.ok(state.calls.includes(`DELETE /v1/shares/${SHARE_ID}`), state.calls.join(" · "));
-      // ⛔ The wording may never suggest a copy can be recalled. Read the way a person reads it —
+      // The wording may never suggest a copy can be recalled. Read the way a person reads it —
       //    across the line wrapping — because that is where the sentence actually is.
       const said = lines.join(" ").replace(/\s+/g, " ");
       assert.match(said, /any copy they already took is still theirs/);

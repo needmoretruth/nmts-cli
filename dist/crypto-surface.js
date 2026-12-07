@@ -1,13 +1,13 @@
 // What the NMTS crypto engine must provide, declared once so a missing piece is named at load
 // time rather than deep inside a derivation.
 //
-// ⛔ SPLIT OUT OF `crypto.ts` RATHER THAN REWRITTEN. Every line below was in that file and is
+// Split out of `crypto.ts` rather than rewritten. Every line below was in that file and is
 //    unchanged; it moved because that file crossed the length gate, and this is where the seam
 //    already was: this half is the ENGINE'S SURFACE — the shape the WebAssembly must have — and
 //    what is left there is finding it on disk and loading it. Nothing here reaches the filesystem
 //    and nothing here derives anything.
 //
-// ⛔ NO TYPE ASSERTION, and that is the reason this is a runtime check and not only a type. A
+// No type assertion, and that is the reason this is a runtime check and not only a type. A
 //    dynamically imported module is `unknown`; an `as` would turn a renamed export into
 //    "undefined is not a function" halfway through deriving somebody's keys.
 const REQUIRED = [
@@ -18,11 +18,8 @@ const REQUIRED = [
     "kdf_derive",
     "share_address_display",
     "share_address_parse",
-    "share_public_key",
     "share_address_of",
     "share_claimed_sender",
-    "share_wrap_dek",
-    "share_unwrap_dek",
     "envelope_open",
     "stream_decrypt_all",
     "generate_dek",
@@ -43,8 +40,8 @@ const REQUIRED = [
     // "this function is missing" said at load time is a different day's problem from
     // `undefined is not a function` in the middle of deriving somebody's second account.
     "derive_ai_account_code",
-    // Numbered sharing identities (NCF-3 §5.9). Required for the same reason: an engine without them
-    // cannot make, show or open with any public code but the first.
+    // Sharing identities (NCF-4 §5). Required for the same reason: an engine without them cannot make, show or open
+    // with any public code.
     "share_id_seeds", "share_public_key_at", "share_address_at", "share_wrap_dek_as", "share_unwrap_dek_as",
     // The EVM wallets (NCF-3 §1.9), required for the same reason: `put --tier heavy --pay evm` and
     // `heavy wallet` cannot run on a build without it.

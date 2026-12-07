@@ -1,12 +1,12 @@
 // The account's own two doors, answered for a test: minting a key from the NMTS key, and the
 // signed-in device list.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-docs.ts` HAS ONE: `check:size` measures `fake-drive.ts` and
+// Its own file for the reason `fake-docs.ts` has one: `check:size` measures `fake-drive.ts` and
 //    it is within a few lines of the ceiling. The seam is not arbitrary — everything here is about
 //    the ACCOUNT's own credentials and sessions, and nothing here touches the drive's file list,
 //    its item rows or its storage.
 //
-// ⚠ NOTHING HERE ANSWERS A ROUTE THE SERVER DOES NOT HAVE. Both addresses below are ones
+// Nothing here answers a route the server does not have. Both addresses below are ones
 //   `api/src/routes` registers; a fake that answered anything would prove only that the tool
 //   agrees with the test.
 
@@ -72,7 +72,7 @@ export interface AccountState {
 /**
  * An account that owes acceptance of the pair that took effect on 2026-09-10.
  *
- * ⛔ IT CARRIES THE WHOLE SHAPE, not only the part most of these tests read. The tool narrows this
+ * It carries the whole shape, not only the part most of these tests read. The tool narrows this
  *    answer in one place (`commands/balance.ts`) and REFUSES one it cannot read, so a stub with
  *    three members missing made every other reader of this route fail for a reason that had nothing
  *    to do with what it asked for.
@@ -144,7 +144,7 @@ export function resetAccount(): void {
 /**
  * Turn the recovery-list switch on in the answer above, leaving the rest of it as it is.
  *
- * ⚠ A WHOLE ANSWER, NOT A PATCH ON THE SHARED ONE: `DEFAULT_SUMMARY` is handed out by reference, so
+ * A whole answer, not a patch on the shared one: `DEFAULT_SUMMARY` is handed out by reference, so
  *   a test that edited it in place would leave the switch on for every test after it.
  */
 export function setNetworkCopy(on: boolean): void {
@@ -154,7 +154,7 @@ export function setNetworkCopy(on: boolean): void {
 /**
  * Answer one of the account's two doors, or say this was not one of them.
  *
- * ⚠ IT IS HANDED THE WHOLE REQUEST, not just the method and the url, because the mint door is a
+ * It is handed the whole request, not just the method and the url, because the mint door is a
  *   POST with a body and what the tool put in that body is most of what these tests are about —
  *   and because the bearer it does or does not send is the other half.
  */

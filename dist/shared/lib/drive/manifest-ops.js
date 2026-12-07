@@ -160,7 +160,7 @@ function withShares(e, shares, at) {
  * The account settings' own vocabulary — the padding rule, one settings edit, and how an edit
  * lands — comes back out of `manifest-settings-patch.ts`, beside the fields it names.
  *
- * ⛔ RE-EXPORTED RATHER THAN MOVED AWAY. Every caller in both packages spells it `manifest-ops`,
+ * Re-exported rather than moved away. Every caller in both packages spells it `manifest-ops`,
  *    and a settings patch IS one of this file's intents as far as they are concerned. It moved
  *    because the settings write path had grown into the file's ceiling (`check:size`), and
  *    splitting it puts each rule beside the field it is about.
@@ -202,7 +202,7 @@ function upsert(entries, entry) {
     return next;
 }
 function patchOne(entries, id, patch) {
-    // ⚠ FOUND BY VALUE, NOT BY INDEX. `entries[at]` after a `findIndex` is provably present and the
+    // Found by value, not by index. `entries[at]` after a `findIndex` is provably present and the
     //    compiler cannot know it — which is fine here and NOT fine in the copy of this file that
     //    ships inside the `nmts` command, where `noUncheckedIndexedAccess` is on. Reaching for the
     //    element itself needs no assertion in either build.

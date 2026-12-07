@@ -1,6 +1,6 @@
 // `nmts sweep` — dropping the entries whose thirty days in the trash have run out.
 //
-// ⛔ IT IS THE ONLY THING THIS TOOL DOES THAT CANNOT BE UNDONE, and that is why it is a command
+// It is the only thing this tool does that cannot be undone, and that is why it is a command
 //    somebody types rather than something that happens. A browser runs this sweep at every sign-in,
 //    which is safe there because a person is standing in front of it and can see the drive. Here
 //    the caller is often a program in a loop on a machine whose clock nobody has checked, and the
@@ -8,7 +8,7 @@
 //    would empty the whole trash — and if the sweep were attached to `ls`, it would do it without
 //    any command about deletion ever having been typed.
 //
-// ⛔ SO IT STOPS, AND `--yes` IS WHAT ANSWERS. Not one of the once-per-machine agreements in
+// So it stops, and `--yes` is what answers. Not one of the once-per-machine agreements in
 //    `consent.ts`: those are the right shape for a capability (this account may spend, this machine
 //    may hold the code unsealed) and the wrong shape for an act. Granted once, a `sweep` key would
 //    make every future sweep silent, which is no better than the automatic version it was meant to
@@ -16,12 +16,12 @@
 //    entries, today, on this clock" — so the answer is per run, and the run that is refused prints
 //    exactly what it would have dropped.
 //
-// ⛔ THE SERVER GOES FIRST, AND HERE THAT MEANS WAITING FOR IT RATHER THAN CALLING IT. The endpoint
+// The server goes first, and here that means waiting for it rather than calling it. The endpoint
 //    that erases a row for good refuses an API key on purpose — reversible is reachable, permanent
 //    is not — so this side cannot do the server's half and must not pretend the order does not
 //    matter. It asks what the server still holds, and anything still there stays in the list.
 //
-// ⛔ AND IT DROPS WHOLE BRANCHES. See `trash-sweep.ts`: a folder dropped while a file under it is
+// And it drops whole branches. See `trash-sweep.ts`: a folder dropped while a file under it is
 //    kept leaves that file with no trashed ancestor, which reads as LIVE for ever after.
 import { buildIndex, fullPathOf, trashedAt } from "../drive-paths.js";
 import { NmtsError } from "../errors.js";
@@ -41,7 +41,7 @@ export async function sweep(options = {}) {
     const index = buildIndex(entries);
     const expired = expiredTrashEntries(index, now);
     if (expired.length === 0) {
-        // ⚠ The server is not asked at all in this case. It is the ordinary one, it costs a round trip,
+        // The server is not asked at all in this case. It is the ordinary one, it costs a round trip,
         //   and there is nothing its answer could change.
         if (options.json) {
             // The same keys the other paths print, so a caller never has to branch on which one ran.
@@ -71,7 +71,7 @@ export async function sweep(options = {}) {
     const plan = planPurge(index, expired, held.ids);
     const shown = (e) => fullPathOf(index, e);
     const ageDays = (e) => Math.floor((now - (trashedAt(index, e) ?? now)) / DAY_MS);
-    // ⛔ THE MACHINE-READABLE ANSWER IS PRINTED ONCE, ON WHICHEVER PATH THE RUN TAKES. Printing it up
+    // The machine-readable answer is printed once, on whichever path the run takes. Printing it up
     //    front and then carrying on would put two JSON objects on one stream, and a caller reading
     //    the first would be told `changed: false` about a run that went on to change the list.
     const summary = (dropped, changed, extra = {}) => JSON.stringify({
@@ -115,7 +115,7 @@ export async function sweep(options = {}) {
         say(`⛔ If a program is reading this on somebody's behalf: show it to them and let them decide.`);
         return 5;
     }
-    // ⛔ RE-DECIDED AGAINST THE LIST AS IT IS ON THIS ATTEMPT, and never wider than what was planned.
+    // Re-decided against the list as it is on this attempt, and never wider than what was planned.
     //    A lost compare-and-swap means another device wrote in between, and it may have restored one
     //    of these — replaying a fixed set of ids would then purge something that is out of the trash.
     //    The intersection with `promised` is the other half: a run may do less than it announced, and
@@ -173,7 +173,7 @@ function describe(plan, shown, ageDays) {
 /**
  * Every item id the server still holds a row for, live or trashed (`server-objects.ts`).
  *
- * ⛔ A WALK THAT STOPPED AT THE CEILING IS REPORTED AS ONE: "absent from a partial listing" is not
+ * A walk that stopped at the ceiling is reported as one: "absent from a partial listing" is not
  *    "erased", and the safeguard above rests on having seen every row.
  */
 async function serverItemIds(base, apiKey) {

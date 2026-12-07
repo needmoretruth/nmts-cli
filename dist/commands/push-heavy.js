@@ -1,10 +1,10 @@
 // `nmts push <directory> --tier heavy` — a whole directory into NMTS Heavy, keeping its shape.
 //
-// ⛔ ONE ORDER FOR THE DIRECTORY, not one per file: fifty small files are one order and — when the
+// One order for the directory, not one per file: fifty small files are one order and — when the
 //    wallet pays — one signature. An order holds at most 256 parts, so a larger tree is sent as
 //    several orders one after another, each committed before the next begins.
 //
-// ⛔ WHAT IS ALREADY THERE IS SKIPPED, as on Standard, which is what makes running it again safe.
+// What is already there is skipped, as on Standard, which is what makes running it again safe.
 //    And it stops at the first failure, saying what is already uploaded — the rule `push.ts` gives.
 import { parseAsked } from "../collision.js";
 import { loadCrypto } from "../crypto.js";
@@ -103,7 +103,7 @@ export async function pushHeavy(target, options) {
     }
     catch (error) {
         progress.done();
-        // ⛔ WHAT IS UPLOADED IS REAL AND PAID FOR — the same words `push.ts` uses, for the same reason.
+        // What is uploaded is real and paid for — the same words `push.ts` uses, for the same reason.
         const because = error instanceof Error ? error.message : String(error);
         throw new NmtsError(because, {
             exitCode: error instanceof NmtsError ? error.exitCode : 1,

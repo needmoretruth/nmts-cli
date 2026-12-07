@@ -7,7 +7,7 @@ export interface WalletStorageOptions {
     network?: string | undefined;
     json?: boolean;
     write?: (line: string) => void;
-    /** ⚠ A SEAM, NOT AN OPTION — no flag reaches it. Rejects when the chain could not be read. */
+    /** A seam, not an Option — no flag reaches it. Rejects when the chain could not be read. */
     readStorage?: (network: Network, address: string) => Promise<StorageRead>;
 }
 export declare function walletStorage(options?: WalletStorageOptions): Promise<number>;

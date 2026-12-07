@@ -1,6 +1,6 @@
 // `nmts public-code list, new, revoke`, against the public-code doors kept by `fake-public-codes.ts`.
 //
-// ⛔ THE CODES THE FAKE HOLDS ARE THE ONES THIS KEY DERIVES, number by number, because the command
+// The codes the fake holds are the ones this key derives, number by number, because the command
 //    checks each one against its own derivation — a fake that held anything else would be testing
 //    the mismatch refusal every time.
 
@@ -21,13 +21,14 @@ import { shareKeysAt } from "../src/share-codes.ts";
 import { publicCodesState as state, resetPublicCodes, servePublicCodes, type FakeCode } from "./fake-public-codes.ts";
 import { KEY } from "./fake-rows.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const server: Server = createServer((req, res) => {
   if (servePublicCodes(req.method ?? "GET", req.url ?? "", req, res)) return;
   res.writeHead(404, { "content-type": "application/json" });
   res.end(JSON.stringify({ error: { code: "NOT_FOUND", message: "no such route" } }));
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await listenLocal(server);
 const port = server.address();
 if (port === null || typeof port !== "object") throw new Error("no port");
 const BASE = `http://127.0.0.1:${port.port}`;
@@ -96,7 +97,7 @@ test("list: live codes first with the default marked, revoked after, and the two
   });
 });
 
-test("⛔ list stops when the server holds a code this key does not derive at that number", async () => {
+test("list stops when the server holds a code this key does not derive at that number", async () => {
   await sandbox("pc-list-mismatch", async (code) => {
     state.codes = [await row(code, 0), { ...(await row(code, 1)), address: (await at(code, 0)).raw }];
     await assert.rejects(listCodes({ write: () => {} }), /already publishes a different public code/);
@@ -128,7 +129,7 @@ test("new stops, and says why, when the server wants a number it also refuses as
   });
 });
 
-test("⛔ new --replace asks the revoke question, and revokes in the same request only on a yes", async () => {
+test("new --replace asks the revoke question, and revokes in the same request only on a yes", async () => {
   await sandbox("pc-replace", async (code, lines) => {
     state.codes = [await row(code, 0), await row(code, 1), await row(code, 2)];
     const c0 = await at(code, 0);

@@ -1,7 +1,7 @@
 // `nmts get` against a real local server that plays both parts: the NMTS API and a storage-network
 // aggregator. No fetch mocking — what is being tested is the wire and the crypto.
 //
-// ⛔ EVERY FAILURE CASE ALSO ASSERTS THAT NOTHING WAS WRITTEN. A file on disk is a claim that it is
+// Every failure case also asserts that nothing was written. A file on disk is a claim that it is
 //    the file; a half-right one makes that claim silently, which is the whole reason `get` refuses.
 
 import { strict as assert } from "node:assert";
@@ -16,6 +16,7 @@ import { NmtsError } from "../src/errors.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, sealFile, sealFileList, type SealedFile , grantConsents} from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const ITEM_ID = "11111111-2222-3333-4444-555555555555";
 
@@ -41,7 +42,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -65,7 +66,7 @@ async function withSandbox(name: string, body: (dir: string) => Promise<void>): 
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   process.env["NMTS_CONFIG_DIR"] = dir;
-  // ⛔ These suites hand the code in through the environment, which asks once. The agreement is
+  // These suites hand the code in through the environment, which asks once. The agreement is
   //    tested in consent.test.ts and cli.test.ts; here it would only stop the test at exit 5.
   grantConsents(dir, "plain-env", "spend");
   process.env[AGGREGATOR_ENV_VAR] = BASE;
@@ -156,7 +157,7 @@ test("a file split across parts, with the last one padded, comes back at its rea
   });
 });
 
-test("⛔ bytes that are not the ones this account sealed are refused, and nothing is written", async () => {
+test("bytes that are not the ones this account sealed are refused, and nothing is written", async () => {
   await withSandbox("get-tampered", async (dir) => {
     const code = await generateCode();
     process.env[CODE_ENV_VAR] = code;
@@ -177,7 +178,7 @@ test("⛔ bytes that are not the ones this account sealed are refused, and nothi
   });
 });
 
-test("⛔ a whole file that does not match its recorded hash is refused, and nothing is written", async () => {
+test("a whole file that does not match its recorded hash is refused, and nothing is written", async () => {
   await withSandbox("get-hash", async (dir) => {
     const code = await generateCode();
     process.env[CODE_ENV_VAR] = code;
@@ -198,7 +199,7 @@ test("⛔ a whole file that does not match its recorded hash is refused, and not
   });
 });
 
-test("⛔ parts that do not add up to the file the list describes are refused", async () => {
+test("parts that do not add up to the file the list describes are refused", async () => {
   await withSandbox("get-short", async (dir) => {
     const code = await generateCode();
     process.env[CODE_ENV_VAR] = code;
@@ -215,7 +216,7 @@ test("⛔ parts that do not add up to the file the list describes are refused", 
   });
 });
 
-test("⛔ a part on a storage network this version cannot read is refused before it is fetched", async () => {
+test("a part on a storage network this version cannot read is refused before it is fetched", async () => {
   await withSandbox("get-network", async (dir) => {
     const code = await generateCode();
     process.env[CODE_ENV_VAR] = code;
@@ -234,7 +235,7 @@ test("⛔ a part on a storage network this version cannot read is refused before
   });
 });
 
-test("⛔ it will not replace a file that is already there unless told to", async () => {
+test("it will not replace a file that is already there unless told to", async () => {
   await withSandbox("get-clobber", async (dir) => {
     const code = await generateCode();
     process.env[CODE_ENV_VAR] = code;

@@ -6,12 +6,12 @@
 // anyone who fetches it. Padding is what takes that away: seal from a rounded-up length, and the
 // number on the wire is the rounded one.
 //
-// ⛔ ONLY THE FINAL PART OF A FILE MAY BE PADDED. A reader recovers each part's real length from
+// Only the final part of a file may be padded. A reader recovers each part's real length from
 //    the file's own size and the lengths the stored streams declare, and that answer is unique only
 //    because every earlier part is exactly full. Padding one of them would not be caught here — it
 //    would be caught years later, by a download that wrote padding into the middle of a file.
 //
-// ⛔ TWO PROGRAMS MUST ROUND THE SAME WAY. This is copied verbatim into other programs; a file
+// Two programs must round the same way. This is copied verbatim into other programs; a file
 //    uploaded by one and one uploaded by the other must not be tellable apart by the shape of their
 //    lengths, or the padding has replaced one fingerprint with another.
 //
@@ -78,13 +78,13 @@ export function freeCeiling(len, unitBytes, shape) {
 /**
  * The plaintext length to seal a final part from. Never smaller than `len`.
  *
- * ⛔ FINAL PART ONLY — see the module note.
+ * Final part only — see the module note.
  */
 export function paddedPlaintextLen(len, rule, options) {
     if (!Number.isSafeInteger(len) || len < 0) {
         throw new RangeError(`padded length needs a non-negative safe integer, got ${len}`);
     }
-    // ⛔ `none` RETURNS THE LENGTH ITSELF, THE FREE FLOOR INCLUDED. Filling out bytes already paid
+    // `none` returns the length itself, the free floor included. Filling out bytes already paid
     //    for costs nothing, but it still rounds — and a person who asked to store their exact size
     //    and got the next billing boundary instead was told one thing and given another.
     if (rule === "none")

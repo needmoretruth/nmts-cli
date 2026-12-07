@@ -1,7 +1,7 @@
 // The Discord line at the end of a failure (owner 2026-11-07 · E2: "if something goes wrong or an
 // upload fails, send them to the Discord server to ask").
 //
-// ⛔ THESE RUN THE PROGRAM. The line is written by `main` after the command has failed, so only the
+// These run the program. The line is written by `main` after the command has failed, so only the
 //    real process shows whether it is there, where it is, and that stdout did not get it.
 
 import { strict as assert } from "node:assert";
@@ -15,6 +15,7 @@ import { after, before, test } from "node:test";
 import { testConfigDir } from "../src/credentials.ts";
 import { STUCK_LINE } from "../src/exit.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
@@ -48,7 +49,7 @@ before(async () => {
     res.writeHead(404);
     res.end();
   });
-  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  await listenLocal(server);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 after(() => server.close());

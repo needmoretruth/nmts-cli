@@ -1,4 +1,4 @@
-// Reading a drive out of the decrypted list — folder children, paths, search, totals. ⚠ PUBLISHED —
+// Reading a drive out of the decrypted list — folder children, paths, search, totals. PUBLISHED —
 // copied byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // Everything here happens ON THE DEVICE with ZERO network calls, which is the point of the whole
@@ -21,7 +21,7 @@
 // A VIDEO'S PREVIEW PICTURE IS NOT SHOWN AS A FILE. It is an ordinary
 //   file whose entry names its video (`thumbOf`), and every view here skips it while that video is
 //   in the list. Once the video is gone it is shown like any file, so a picture someone paid for
-//   can always be seen and deleted. ⚠ Walks that ACT on files (`descendantsOf`, `byId`) keep it.
+//   can always be seen and deleted. Walks that ACT on files (`descendantsOf`, `byId`) keep it.
 import type { ManifestEntry } from "./manifest-codec.ts";
 
 /** Folder items use kind 0, files kind 1 — the same numbers the items API uses. */
@@ -102,7 +102,7 @@ export function isLive(index: ManifestIndex, entry: ManifestEntry): boolean {
  * files all sit inside folders, and counting entries of any kind offers a download to a drive of
  * empty folders — one that can only answer "there is nothing to download".
  *
- * ⚠ Trashed files are excluded on purpose. They are still stored and still paid for, but export
+ * Trashed files are excluded on purpose. They are still stored and still paid for, but export
  * writes the live drive, so a drive whose every file is in the trash has nothing to export.
  */
 export function hasLiveFile(index: ManifestIndex): boolean {
@@ -304,7 +304,7 @@ export interface DriveTotals {
 
 /**
  * Whole-drive counts. Exact, because the list is complete by construction.
- * ⚠ A hidden preview picture is not counted: the totals describe what the lists show.
+ * A hidden preview picture is not counted: the totals describe what the lists show.
  */
 export function totalsOf(index: ManifestIndex): DriveTotals {
   const totals: DriveTotals = {

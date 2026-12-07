@@ -102,19 +102,19 @@ export interface ParsedArgs {
     /**
      * `login`/`create`/`openers add`: the file holding the wallet's `suiprivkey1…` line.
      *
-     * ⛔ A PATH AND NEVER THE KEY. A secret on a command line is readable by any process on the
+     * A path and never the key. A secret on a command line is readable by any process on the
      *    machine and is recorded by the shell — the rule this file opens with. The file is read,
      *    used to sign one message, and never copied or printed.
      */
     suiKeyFile?: string;
-    /** `wallet storage extend`: the file holding the user's delegation token. ⛔ A path, never the token. */
+    /** `wallet storage extend`: the file holding the user's delegation token. A path, never the token. */
     delegationFile?: string;
     /** `login`/`create`/`openers add`: which of that wallet's NMTS accounts. Whole, from 1. */
     account?: string;
     /**
      * `login`/`create`/`openers add`: a product scope for the wallet's signature.
      *
-     * ⚠ WITHOUT IT ONE WALLET OPENS THE SAME ACCOUNT EVERYWHERE, which is usually what somebody
+     * Without it one wallet opens the same account everywhere, which is usually what somebody
      *   wants and is also the price: every product that gets this signature opens the same files.
      */
     app?: string;
@@ -123,11 +123,11 @@ export interface ParsedArgs {
      * `wallet swap`/`wallet storage split|merge|transfer`/`wallet hall --name`, which act on that
      * same wallet without paying anybody.
      *
-     * ⛔ IT DOES NOT SAVE. Which wallet pays is the account's own setting (`nmts wallet use N`), read
+     * It does not save. Which wallet pays is the account's own setting (`nmts wallet use N`), read
      *    from the sealed file list so every device agrees; a flag that quietly rewrote it would make
      *    one hurried command change where the money comes from for every later one, everywhere.
      *
-     * ⚠ AND ON `login`/`create` IT CARRIES NO NUMBER: the bare `--wallet` says the NMTS key comes
+     * And on `login`/`create` it carries no number: the bare `--wallet` says the NMTS key comes
      *   from a wallet's signature rather than from a person typing it. Absent is "no wallet was
      *   named"; `""` is the bare form.
      */
@@ -137,7 +137,7 @@ export interface ParsedArgs {
     /**
      * `create`: the version of the Terms of Service a PERSON read and accepts for the new account.
      *
-     * ⛔ IT IS A VALUE AND NOT A FLAG, so that what was accepted is on the command line rather than
+     * It is a value and not a flag, so that what was accepted is on the command line rather than
      *    implied by it. A tool that could accept "whatever is current" would be agreeing on behalf
      *    of somebody who never saw a version number.
      */
@@ -146,8 +146,8 @@ export interface ParsedArgs {
     acceptPrivacy?: string;
     /** `losses`: ask the chain about ONE listed storage object now, instead of listing. */
     recheck?: string;
-    /** `losses`: take ONE line off this account's own drive, instead of listing. ⛔ A VALUE AND NOT
-     *  A FLAG, so the line put down is named on the command line: a person reads one and puts it down. */
+    /** `losses`: take ONE line off this account's own drive, instead of listing. A value and not
+     *  a flag, so the line put down is named on the command line: a person reads one and puts it down. */
     dismiss?: string;
     /** `shares`: who ONE file was shared with, instead of what was shared with this account. */
     sent?: string;
@@ -164,7 +164,7 @@ export interface ParsedArgs {
     /**
      * `label`: the label to rename. The NEW name follows as the operand.
      *
-     * ⛔ ONE VALUE, NOT TWO, because the table above gives every option exactly one — and a second
+     * One value, not two, because the table above gives every option exactly one — and a second
      *    spelling of "how many values does this take" is how an option ends up parsed one way and
      *    tested another. What a person types is still `label --rename <old> <new>`: the new name is
      *    read from the operands, which is where `label <name> <files>` already reads a name from.
@@ -178,21 +178,21 @@ export interface ParsedArgs {
     messageFile?: string;
     /**
      * `support send`: attach the run log, and how many runs of it.
-     * ⛔ THE EMPTY STRING IS "GIVEN WITH NO NUMBER", which is different from absent. A boolean
+     * The empty string is "given with no number", which is different from absent. A boolean
      *    beside a count would be two fields answering one question, and the pair can disagree.
      */
     attachLog?: string;
     /**
      * `support`: values that must not travel, replaced wherever they appear.
      *
-     * ⛔ THE ONLY REPEATABLE OPTION, and it is repeatable because what it names is one value at a
+     * The only Repeatable Option, and it is repeatable because what it names is one value at a
      *    time. A comma-separated list would make a comma impossible to omit.
      */
     omit?: string[];
     /**
      * `whoami`: print the NMTS key itself.
      *
-     * ⛔ A FLAG AND NOT A VALUE — it names no secret, it asks for the one this machine already
+     * A flag and not a value — it names no secret, it asks for the one this machine already
      *    holds. The option table is checked for names that look like credentials; this one carries
      *    nothing and says what it does.
      */
@@ -215,7 +215,7 @@ export interface ParsedArgs {
     /**
      * `notices`/`terms`/`privacy`: keep the document as a file instead of printing it.
      *
-     * ⛔ A FLAG, AND THE NOTICE'S ID IS STILL THE OPERAND. `notices --save <id>` reads exactly like
+     * A flag, and the notice's ID is still the operand. `notices --save <id>` reads exactly like
      *    `notices <id>`, which is the point: one way to name a notice, whichever of the two things
      *    is being done with it. The file's NAME is never an option — it is the server's, so that a
      *    copy kept here and a copy kept from the browser are the same file.
@@ -225,7 +225,7 @@ export interface ParsedArgs {
      * `put`/`push`/`extend --pay wallet`: send the standing gift to the address THIS SERVER names,
      * even when it is not the one built into this tool (`standing-tip.ts` `TIP_ADDRESS`).
      *
-     * ⛔ FOR A SERVER YOU RUN YOURSELF AND NOTHING ELSE. Off by default: a server that can choose
+     * For a server you run yourself and nothing else. Off by default: a server that can choose
      *    where a standing gift goes collects every one this machine sends.
      */
     trustServerTipAddress: boolean;

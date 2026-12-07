@@ -1,6 +1,6 @@
 // `nmts credits transfer` against a server answering on this machine.
 //
-// ⛔ THE ONE THAT MATTERS MOST is that each of the four refusals arrives with ITS OWN next step.
+// The one that matters most is that each of the four refusals arrives with ITS OWN next step.
 //    The server split them apart because they are cleared by four different acts — name an
 //    account of your own · name a different one · send less · send some — and a tool that handed
 //    a program one sentence for all four would send it to do the wrong one, or to retry the only
@@ -8,7 +8,7 @@
 //    the one table `check:advice` holds against the server's own codes, and this measures that it
 //    actually reaches the caller.
 //
-// ⛔ AND THAT A COMMAND LINE NOBODY COULD HAVE MEANT COSTS NO REQUEST. A missing `--to` and an
+// And that a command line nobody could have meant costs no request. A missing `--to` and an
 //    amount that is not a whole number above zero are fixed here, not asked about — and the
 //    assertion that the server was never called is what makes that a fact rather than an
 //    intention.
@@ -24,6 +24,7 @@ import { API_KEY_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
 import { NETWORK_ENV_VAR } from "../src/network.ts";
 import { SERVER_ENV_VAR } from "../src/server.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 const THEM = "Zm9vYmFyLWFjY291bnQtaWQ";
@@ -57,7 +58,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await listenLocal(server);
 const port = server.address();
 if (port === null || typeof port !== "object") throw new Error("no port");
 const BASE = `http://127.0.0.1:${port.port}`;
@@ -113,7 +114,7 @@ test("a move sends the amount and the recipient, and prints both balances back",
     const sent = asked.find((a) => a.path.startsWith("/v1/credits/transfer"));
     assert.deepEqual(sent?.body, { to: THEM, credits: 5 }, "the request body is not what was typed");
     assert.match(said, /Sent 5 credits/);
-    // ⛔ BOTH SIDES, because the point of moving credits is where they ended up: a run that
+    // Both sides, because the point of moving credits is where they ended up: a run that
     //    printed only the sender's total would need a second command to answer the question it
     //    was run to answer.
     assert.match(said, /this account {3}80 credits/);
@@ -143,7 +144,7 @@ test("--json carries the server's own three numbers and the recipient this run n
   });
 });
 
-test("⛔ a command line nobody could have meant is refused before the server is asked anything", async () => {
+test("a command line nobody could have meant is refused before the server is asked anything", async () => {
   await sandbox("credits-operands", async () => {
     for (const bad of [undefined, "", "0", "-1", "1.5", "five", "1e3000"]) {
       const failure = await refusal(bad);
@@ -177,7 +178,7 @@ test("a lapsed human check is named as a person's act, not as a credential probl
     const failure = await refusal("5");
     assert.ok(failure instanceof NmtsError, "a lapsed check was not refused");
     assert.equal(failure.exitCode, 4);
-    // ⛔ THE COMMAND, NOT THE CREDENTIAL. An agent told "refused" starts making new keys, which is
+    // The command, not the credential. An agent told "refused" starts making new keys, which is
     //    the one remedy that cannot help.
     assert.match(failure.nextStep ?? "", /nmts verify/);
     assert.equal(
@@ -205,11 +206,11 @@ test("each of the four refusals arrives with its own next step", async () => {
       assert.equal(failure.status, status);
       const step = failure.nextStep ?? "";
       assert.match(step, advice, `${code} carried the wrong advice: ${step}`);
-      // ⛔ FOUR SENTENCES AND NOT ONE. A remedy shared between two of these is a remedy that is
+      // Four sentences and not one. A remedy shared between two of these is a remedy that is
       //    wrong for at least one of them.
       assert.ok(!seen.has(step), `${code} repeats another refusal's advice word for word`);
       seen.add(step);
-      // ⚠ None of them tells a program to try again: three are decided by the request itself and
+      // None of them tells a program to try again: three are decided by the request itself and
       //   the fourth by how many credits the account holds.
       assert.doesNotMatch(step, /try again|retry/i);
     });
@@ -239,7 +240,7 @@ test("an answer this version cannot read says the move happened anyway", async (
     answer = { status: 200, body: { moved: 5 } };
     const failure = await refusal("5");
     assert.ok(failure instanceof NmtsError);
-    // ⛔ NOT "it failed". The server answered 200: the credits moved, and telling somebody
+    // NOT "it failed". The server answered 200: the credits moved, and telling somebody
     //    otherwise would have them send a second time.
     assert.match(failure.message, /moved the credits/);
     assert.match(failure.nextStep ?? "", /balance/);

@@ -4,7 +4,7 @@ export declare const EXTEND_READ_TIMEOUT_MS = 20000;
 /**
  * A Walrus-aware client for one network.
  *
- * ⛔ THE NETWORK NAME REACHES THE SDK AS WELL AS THE URL, exactly as it does for an upload. A
+ * The network name reaches the SDK as well as the URL, exactly as it does for an upload. A
  *    mirror pointed at the wrong chain would otherwise be discovered as a refusal from the storage
  *    contract — after a transaction had been signed.
  */
@@ -15,7 +15,7 @@ declare function build(network: string): import("@mysten/sui/client").ClientWith
 /**
  * One blob's lease, read from the Blob object itself.
  *
- * ⛔ NARROWED FROM `unknown`. The node renders the Move struct as JSON (gRPC and GraphQL alike —
+ * Narrowed from `unknown`. The node renders the Move struct as JSON (gRPC and GraphQL alike —
  *    measured on mainnet 2026-10-21: `size` a string, `storage.end_epoch` a number), and nothing about
  *    that rendering is promised by a type the compiler could check, so every field is read with a test.
  */
@@ -23,7 +23,7 @@ export declare function readBlobLease(client: ReturnType<typeof build>, objectId
 /**
  * The reads one `nmts extend` run needs, bound to one network.
  *
- * ⚠ THE WINDOW IS `null` RATHER THAN A GUESS when the network cannot be read, exactly as it is for
+ * The window is `null` rather than a guess when the network cannot be read, exactly as it is for
  *   `nmts expiring`: the caller stops. An unread clock and a file in no danger look identical from
  *   outside and are the opposite of each other.
  */

@@ -2,23 +2,16 @@ import { type CryptoGlue } from "./crypto.ts";
 /**
  * This account's sharing secrets, and the identity other people encrypt to.
  *
- * ⛔ THE CALLER WIPES IT. Three of these are secrets sliced out of the account's derivation, and
+ * The caller wipes it. Three of these are secrets sliced out of the account's derivation, and
  *    they open every share this account has ever received. `wipe()` on every path out, including
  *    failures.
  */
 export interface ShareKeys {
-    /**
-     * Which of this key's numbered public codes these are (NCF-3 §5.9). 0 is the code every account
-     * has had from the start; `share-codes.ts` derives the others.
-     */
+    /** Which of this key's numbered public codes these are (NCF-4 §5.1); every number comes from `shareIdRoot`. */
     index: number;
-    /** Key-agreement seed. */
-    kemSeed: Uint8Array;
-    /** Proves this account SENT a share. */
-    authSecret: Uint8Array;
-    /** Signs the published identity. */
-    sigSeed: Uint8Array;
-    /** This account's 16-byte public code, in its wire form. */
+    /** The code's three secrets, `kem(32) || auth(32) || sig(32)`: key agreement, proof of sending, the signing seed. */
+    seeds: Uint8Array;
+    /** This account's 32-byte public code, in its wire form. */
     address: Uint8Array;
     /** The published identity bundle other people encrypt to. */
     identity: Uint8Array;
@@ -30,6 +23,8 @@ export interface ShareKeys {
 export declare function shareKeysOf(crypt: CryptoGlue, code: string): ShareKeys;
 /** Code 0's keys out of one run of the key's derivation. The caller wipes `derived`. */
 export declare function shareKeysFromDerived(crypt: CryptoGlue, derived: Uint8Array): ShareKeys;
+/** Code `index`'s keys from an already-sliced `shareIdRoot`. The caller wipes the root, and the keys. */
+export declare function shareKeysFromRoot(crypt: CryptoGlue, root: Uint8Array, index: number): ShareKeys;
 /** The three sealed fields a share carries, base64url, exactly as they go to the server. */
 export interface SharePayload {
     dek_share_ct: string;
@@ -64,12 +59,27 @@ export declare function sealShare(crypt: CryptoGlue, input: {
      */
     nameDocument?: string;
 }): SharePayload;
+/**
+ * `GET /v1/shares/received`, read: each row with its sender's identity filled in from `senders`.
+ *
+ * The server lists every distinct sender identity once (38,781 bytes each) and a row says which
+ *    one by its place in that list; before 2026-12-05 every row carried its own copy. A row whose
+ *    place is missing or out of range keeps no identity and later reads as one that will not open.
+ */
+export declare function receivedPage(answer: unknown): {
+    rows: ReceivedRow[];
+    total: number;
+};
 /** One row of what somebody shared with this account, as the server describes it. */
 export interface ReceivedRow {
     id: string;
     item_id: string;
     /** Bytes on the storage network — NOT the file's length. The sealed document has that. */
     size: number;
+    /**
+     * The sender's published identity, looked up by [`receivedPage`] from the row's place in the
+     * answer's `senders` list. The server sends each identity once however many rows came from it.
+     */
     sender_public_key?: string;
     /** Which of this account's public codes it was sent to. Absent from an older server: code 0. */
     to_index?: number;
@@ -109,7 +119,7 @@ export interface OpenedShare {
 /**
  * Open one received share.
  *
- * ⛔ A ROW THAT WILL NOT OPEN IS STILL RETURNED. Dropping it would tell the account it was sent
+ * A row that will not open is still returned. Dropping it would tell the account it was sent
  *    less than it was, and the honest answer to "this one will not open" is to say so on its own
  *    line — not to leave a gap somebody has no way to notice.
  */
@@ -125,16 +135,15 @@ export interface ShareSealed {
 /**
  * Open one envelope with one of this account's codes. Throws when it will not open.
  *
- * ⚠ THE RECIPIENT'S NUMBER IS PART OF WHAT OPENS IT, so the keys must be the code it was sent to:
- *   code 0 through the engine's first form, any other through its numbered one.
+ * The recipient's number is part of what opens it, so the keys must be the code it was sent to.
  */
 export declare function unwrapWith(crypt: CryptoGlue, keys: ShareKeys, s: ShareSealed): Uint8Array;
 /** The digest a recipient checks the downloaded bytes against. */
 export declare function openSharedDigest(crypt: CryptoGlue, dek: Uint8Array, digestCt: string): Uint8Array | null;
 /**
- * Turn what a person typed into the 16 bytes behind a public code.
+ * Turn what a person typed into the 32 bytes behind a public code.
  *
- * ⛔ A TYPO FAILS HERE, NOT AS A LOOKUP. Sending a mistyped address to the server would ask it a
+ * A typo fails here, not as a lookup. Sending a mistyped address to the server would ask it a
  *    question about somebody who might exist, and the answer is not ours to collect.
  */
 export declare function addressFromTyped(crypt: CryptoGlue, typed: string): Uint8Array;

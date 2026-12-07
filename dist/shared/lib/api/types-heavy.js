@@ -1,6 +1,6 @@
 // The wire shapes of NMTS Heavy's order routes, and the refusals they answer with.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package, so it
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package, so it
 //   imports nothing and its comments stay self-contained English.
 //
 // WHAT AN ORDER IS. One upload (one file or fifty) opens ONE order. The order has a slot per sealed
@@ -10,7 +10,7 @@
 // after every slot is stored). The finished parts are then committed to a file like any other part,
 // naming the order and slot that paid for them.
 //
-// ⛔ IDS ARE DECIMAL STRINGS, NOT NUMBERS. Data-set and piece ids are uint256 on chain and can exceed
+// IDS are decimal strings, not numbers. Data-set and piece ids are uint256 on chain and can exceed
 //    what a JSON number carries exactly, so every id travels as a string and is never parsed.
 /**
  * Every refusal the order routes can answer, by the name the contract gives it.

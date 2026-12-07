@@ -1,7 +1,7 @@
 // Which upload a record belongs to — the same file put again, a record from an earlier version,
 // and two runs of one file at once.
 //
-// ⛔ THE FAKE SERVER KEEPS THE SERVER'S TWO IDEMPOTENCY RULES, and that is what these tests are for.
+// The fake server keeps the server's two idempotency rules, and that is what these tests are for.
 //    A reservation key that already names a blob refuses a different blob (409
 //    `SPONSORED_IDEM_MISMATCH`) and replays the same one; a commit key that already made an item
 //    answers that item. A fake that accepted any key twice could not see the defect: the same file
@@ -101,7 +101,7 @@ async function fileInput(api: UploadApi, bytes: Uint8Array, partSize: number): P
 
 const BYTES = new Uint8Array(3000).map((_, i) => (i * 31) % 251);
 
-test("⛔ the same bytes put in the same place again, after the first upload finished, are a new upload", async () => {
+test("the same bytes put in the same place again, after the first upload finished, are a new upload", async () => {
   const dir = isolate();
   try {
     const server = serverThat();
@@ -171,7 +171,7 @@ function legacyRecord(): Reservation {
   };
 }
 
-test("⛔ a record an earlier version wrote keeps that version's keys, for the reservation and the commit", async () => {
+test("a record an earlier version wrote keeps that version's keys, for the reservation and the commit", async () => {
   const dir = isolate();
   try {
     await writeReservation("k-old", legacyRecord(), SEALED);
@@ -186,7 +186,7 @@ test("⛔ a record an earlier version wrote keeps that version's keys, for the r
   }
 });
 
-test("⛔ a committed record from ANOTHER upload of the file is not this upload's item", async () => {
+test("a committed record from ANOTHER upload of the file is not this upload's item", async () => {
   const dir = isolate();
   try {
     await writeItemRecord("k-stale", { attempt: 0, runId: "run-0", itemId: "item-old" });
@@ -200,7 +200,7 @@ test("⛔ a committed record from ANOTHER upload of the file is not this upload'
   }
 });
 
-test("⛔ a part another sealing of the file wrote down is refused, not resumed", async () => {
+test("a part another sealing of the file wrote down is refused, not resumed", async () => {
   const dir = isolate();
   try {
     await writeReservation("k-other", { ...legacyRecord(), runId: "run-9", dekWrapped: "b3RoZXI", ledgerId: 5 }, SEALED);
@@ -214,7 +214,7 @@ test("⛔ a part another sealing of the file wrote down is refused, not resumed"
   }
 });
 
-test("⛔ two runs of the same file in one process: the second waits, and neither buys twice", async () => {
+test("two runs of the same file in one process: the second waits, and neither buys twice", async () => {
   const dir = isolate();
   try {
     const server = serverThat();
@@ -228,7 +228,7 @@ test("⛔ two runs of the same file in one process: the second waits, and neithe
   }
 });
 
-test("⛔ a part record overwritten by another process before the commit stops the commit", async () => {
+test("a part record overwritten by another process before the commit stops the commit", async () => {
   const dir = isolate();
   try {
     const server = serverThat();

@@ -1,10 +1,10 @@
 // Finding and loading the engine on a machine with a disk.
 //
-// ⛔ NOTHING IS RE-IMPLEMENTED HERE. The bytes that derive an account's keys are the same
+// Nothing is re-implemented here. The bytes that derive an account's keys are the same
 //    WebAssembly the browser runs, built from the same Rust crate — this file only finds the build
 //    and hands it to the shape check every load passes.
 //
-// ⛔ SEPARATE FROM `host-node.ts` SO THAT REGISTERING A HOST COSTS NOTHING. `nmts --help` puts the
+// Separate from `host-node.ts` so that registering a host costs nothing. `nmts --help` puts the
 //    host in place and never derives anything; loading this file, and the four `node:` modules it
 //    needs, on every run would be a fixed cost an agent pays thousands of times.
 
@@ -19,7 +19,7 @@ import { NmtsError } from "./errors.ts";
 /**
  * Where the engine's WebAssembly sits, in the three places an installation can put it.
  *
- * ⛔ FOUND RATHER THAN CONFIGURED. The package carries it in `vendor/`, a checkout runs from
+ * Found rather than configured. The package carries it in `vendor/`, a checkout runs from
  *    `src/` with the same folder one level further up, and the repository's own web tree holds a
  *    build of the same crate. A path in a setting would be a fourth answer nobody keeps right.
  */
@@ -44,7 +44,7 @@ let engine: CryptoGlue | null = null;
 /**
  * Load the engine once per process.
  *
- * ⛔ NO TYPE ASSERTION. A dynamically imported module is `unknown`, and staying honest about that
+ * No type assertion. A dynamically imported module is `unknown`, and staying honest about that
  *    matters here more than anywhere: a rebuild that renamed an export would otherwise become
  *    "undefined is not a function" deep inside a derivation.
  */

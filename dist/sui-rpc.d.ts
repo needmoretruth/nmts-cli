@@ -3,10 +3,8 @@ import { type DeeperHistory } from "./shared/lib/wallet/address-history.ts";
 /**
  * A Sui client for `network` that asks the network's hosts in order.
  *
- * ⚠ One failover per client on purpose: the host that answered becomes the one asked first, and
- *   sharing that state across clients would let one command's bad luck redirect every other. The
- *   flip side is that a recovered first host is not noticed until the process restarts — that is
- *   the price of not probing a node nobody asked us to talk to.
+ * One failover per client on purpose: a host that failed is paused for this client only, so one
+ *   command's bad luck does not redirect every other; a paused host comes back when its pause ends.
  *
  * `format: "binary"` — protobuf bytes as they are; every host in the tables answers binary
  * (measured 2026-10-21), and the default text form base64s every message.

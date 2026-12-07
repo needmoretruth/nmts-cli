@@ -1,7 +1,7 @@
 // The bench the body decoder's tests share: one pair, one clock, one object's bytes, and a request
 // with no socket behind it.
 //
-// ⚠ The request is an `IncomingMessage` with nothing behind it, fed by hand, so the body can be
+// The request is an `IncomingMessage` with nothing behind it, fed by hand, so the body can be
 //   split at any byte and cut off at any point. `s3-body-clients-*.test.ts` send real clients'
 //   requests over a real socket.
 

@@ -16,7 +16,7 @@ import type { SignTransfer } from "../src/wallet-sign.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
 
 /**
- * ⚠ THESE TESTS CANNOT REACH THE SEALED FILE LIST (there is no server). The default reads the paying
+ * These tests cannot reach the sealed file list (there is no server). The default reads the paying
  *   wallet's number out of that list (`wallet-pay-index.ts`), so here it is pinned to the first
  *   wallet — what is measured is the order of review, consent and signature, not the number.
  */
@@ -98,7 +98,7 @@ const FACTS: ReadonlyArray<[string, RegExp]> = [
   ["no record — the id is the only proof", /no record[\s\S]*only proof/i],
 ];
 
-test("⛔ without --yes the facts are printed and nothing is signed; a closed card closes the tool too", async () => {
+test("without --yes the facts are printed and nothing is signed; a closed card closes the tool too", async () => {
   await withAccount("wallet-donate-review", async () => {
     const out = collect();
     const sign = refuseToSign();
@@ -155,7 +155,7 @@ test("a gift that went is thanked in both languages, and told where a name can b
       0,
     );
     const text = out.lines.join("\n");
-    // ⛔ BOTH LINES, WHOLE. They are the owner's own words in the owner's own languages; a test
+    // Both lines, whole. They are the owner's own words in the owner's own languages; a test
     //    that matched a fragment would pass while half a sentence was missing.
     assert.ok(text.includes(THANKS_EN), "the English thanks is missing");
     assert.ok(text.includes(THANKS_KO), "the Korean thanks is missing");

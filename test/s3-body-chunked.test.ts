@@ -2,7 +2,7 @@
 // signature and trailer held to -- or the refusal an S3 client expects, with its status and code.
 // Plain bodies are in `s3-body.test.ts`.
 //
-// ⛔ THE CHUNK SIGNATURES ARE HELD TO THE AWS DOCUMENTATION, NOT ONLY TO OUR OWN SIGNER. The two
+// The chunk signatures are held to the aws documentation, not only to our own signer. The two
 //    documented examples (a chunk-signed upload, and the same with a signed trailing checksum) are
 //    written out below byte for byte with the signatures AWS published. If the chain, the string
 //    each chunk signs or the trailer's canonical form were wrong, those uploads would be refused,
@@ -101,7 +101,7 @@ test("the AWS documentation's chunk-signed upload decodes, signature by signatur
   assert.equal(outcome.size, 66_560);
 });
 
-test("⛔ any one of the documented chunk signatures changed is refused", async () => {
+test("any one of the documented chunk signatures changed is refused", async () => {
   for (let i = 0; i < 3; i++) {
     const signatures: [string, string, string] = [...DOC_SIGNATURES];
     const original = signatures[i] ?? "";
@@ -173,7 +173,7 @@ test("a chunk-signed body decodes at any chunk size, split at any byte", async (
   accepted(await decode(empty), Buffer.alloc(0));
 });
 
-test("⛔ a chunk-signed body with a changed byte, a changed signature or chunks swapped is refused", async () => {
+test("a chunk-signed body with a changed byte, a changed signature or chunks swapped is refused", async () => {
   const signed = streaming({ mode: "signed", chunkSize: 4096 });
   const body = signed.body ?? Buffer.alloc(0);
 
@@ -193,7 +193,7 @@ test("⛔ a chunk-signed body with a changed byte, a changed signature or chunks
   refused(await decode(signed, { body: swapped }), 403, "SignatureDoesNotMatch", false);
 });
 
-test("⛔ x-amz-decoded-content-length is required on a framed body and held to it", async () => {
+test("x-amz-decoded-content-length is required on a framed body and held to it", async () => {
   const signed = streaming({ mode: "signed", chunkSize: 4096 });
   refused(await decode(signed, { headers: { "x-amz-decoded-content-length": undefined } }), 411, "MissingContentLength", true);
   const tooLong = streaming({ mode: "signed", chunkSize: 4096, headers: { "x-amz-decoded-content-length": String(DATA.length + 1) } });
@@ -202,7 +202,7 @@ test("⛔ x-amz-decoded-content-length is required on a framed body and held to 
   refused(await decode(tooShort), 400, "IncompleteBody", false);
 });
 
-test("⛔ framing that is not aws-chunked is refused, and a body cut before its last chunk is incomplete", async () => {
+test("framing that is not aws-chunked is refused, and a body cut before its last chunk is incomplete", async () => {
   const signed = streaming({ mode: "signed", chunkSize: 4096 });
   const body = signed.body ?? Buffer.alloc(0);
   const text = body.toString("latin1");
@@ -233,7 +233,7 @@ test("a chunk-signed body with a signed trailing checksum decodes, and a wrong c
   refused(await decode(wrong), 400, "BadDigest", false);
 });
 
-test("⛔ a signed trailer that was changed, or that lost its signature, is refused", async () => {
+test("a signed trailer that was changed, or that lost its signature, is refused", async () => {
   const signed = streaming({
     mode: "signed-trailer",
     chunkSize: 5000,
@@ -256,7 +256,7 @@ test("an unsigned body with a trailing checksum decodes for every algorithm S3 n
   }
 });
 
-test("⛔ an unsigned trailing checksum that does not match the bytes is BadDigest", async () => {
+test("an unsigned trailing checksum that does not match the bytes is BadDigest", async () => {
   for (const algorithm of ALGORITHMS) {
     const trailer = { name: `x-amz-checksum-${algorithm}`, value: checksumOf(algorithm, DATA) };
     const signed = streaming({ mode: "unsigned-trailer", chunkSize: 8192, trailer });
@@ -267,7 +267,7 @@ test("⛔ an unsigned trailing checksum that does not match the bytes is BadDige
   }
 });
 
-test("⛔ a trailer that was promised and not sent, or sent and not promised, is refused", async () => {
+test("a trailer that was promised and not sent, or sent and not promised, is refused", async () => {
   const trailer = { name: "x-amz-checksum-crc32", value: checksumOf("crc32", DATA) };
   const signed = streaming({ mode: "unsigned-trailer", chunkSize: 8192, trailer });
   const text = (signed.body ?? Buffer.alloc(0)).toString("latin1");
@@ -299,7 +299,7 @@ test("an unsigned framed body that ends right after its last chunk is whole", as
   accepted(await decode(signed, { body: bare }), DATA);
 });
 
-test("⛔ a refusal halfway through ends the stream early and rejects verified", async () => {
+test("a refusal halfway through ends the stream early and rejects verified", async () => {
   const signed = streaming({ mode: "signed", chunkSize: 1024 });
   const body = Buffer.from(signed.body ?? Buffer.alloc(0));
   body[3000] = (body[3000] ?? 0) ^ 1;

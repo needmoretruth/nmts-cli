@@ -1,6 +1,6 @@
 // The two places this tool can put a downloaded file: a real file, and its own stdout.
 //
-// ⛔ THE SHAPE IS `download-sink.ts`'S AND THE PROMISE IS KEPT HERE. A sink is the thing that
+// The shape is `download-sink.ts`'s and the Promise is kept here. A sink is the thing that
 //    decides what "delivered" means, and these two decide it with a rename and with a hold — both
 //    of which need Node. A browser's sink is the caller's, written against the same interface.
 import { randomBytes } from "node:crypto";
@@ -20,19 +20,19 @@ function alreadyThere(destination) {
  * Write to a file, through a temporary name beside it, renamed into place only when the whole
  * file has been proved.
  *
- * ⛔ THE TEMPORARY FILE IS IN THE SAME DIRECTORY AS THE DESTINATION, not in a system temporary
+ * The temporary file is in the same directory as the destination, not in a system temporary
  *    directory, and that is the whole mechanism: `rename` is atomic only within one filesystem,
  *    and only an atomic rename guarantees that a reader either sees nothing under the real name or
  *    sees the finished file. A temporary directory can be — and on the machines this runs on
  *    usually is — a different filesystem, where the same call becomes copy-then-delete and a
  *    reader can catch the copy half done.
  *
- * ⛔ IT IS CREATED 0600 AND THE RENAME KEEPS THAT. The file is somebody's plaintext; it must not
+ * It is created 0600 and the rename keeps that. The file is somebody's plaintext; it must not
  *    be readable by other accounts on the machine for the seconds it takes to download, any more
  *    than it may be afterwards.
  */
 export function fileSink(destination, options) {
-    // ⛔ Asked BEFORE the download rather than at the end, which is where the old code found out.
+    // Asked BEFORE the download rather than at the end, which is where the old code found out.
     //    Fetching a file to discover it had nowhere to go spent somebody's time and the storage
     //    network's bandwidth for a refusal that was knowable up front.
     if (!options.force && existsSync(destination))
@@ -41,14 +41,14 @@ export function fileSink(destination, options) {
     let stream = null;
     let failure = null;
     let renamed = false;
-    // ⚠ Created on the first write rather than up front: a download that fails before it produces a
+    // Created on the first write rather than up front: a download that fails before it produces a
     //   byte — a wrong key, a part on a network this build cannot read — then leaves no file at all,
     //   not even one that appears and disappears.
     const opened = () => {
         if (stream !== null)
             return stream;
         const fresh = createWriteStream(temporary, { flags: "wx", mode: 0o600 });
-        // ⛔ An 'error' with no listener is thrown out of the event loop and kills the process, which
+        // An 'error' with no listener is thrown out of the event loop and kills the process, which
         //    would turn "the disk is full" into a crash with no next step. Kept, and reported by the
         //    next call that can report it.
         fresh.on("error", (error) => {
@@ -62,7 +62,7 @@ export function fileSink(destination, options) {
         if (open === null)
             return;
         stream = null;
-        // ⚠ Waits for 'close', not 'finish': a stream that failed to open never finishes, and waiting
+        // Waits for 'close', not 'finish': a stream that failed to open never finishes, and waiting
         //   for the wrong event there is a hang rather than an error.
         await new Promise((resolve) => {
             if (open.closed) {
@@ -116,7 +116,7 @@ export function fileSink(destination, options) {
                     nextStep: "Nothing was left under that name. The download itself was fine. The disk is the problem.",
                 });
             }
-            // ⛔ Asked a second time, as late as possible. The first check was before the download; a
+            // Asked a second time, as late as possible. The first check was before the download; a
             //    file that appeared in the meantime is somebody else's, and rename would silently
             //    replace it. The window is now the width of one system call rather than a download.
             if (!options.force && existsSync(destination)) {
@@ -133,7 +133,7 @@ export function fileSink(destination, options) {
 /**
  * How much plaintext `--out -` will hold before it hands anything over. One part's worth.
  *
- * ⛔ NOT AN ARBITRARY NUMBER: it is the upload path's default part size, which is the most memory
+ * Not an arbitrary number: it is the upload path's default part size, which is the most memory
  *    this tool has ever asked for. Keeping the stdout ceiling there means the whole tool's bound
  *    is one part plus one chunk whichever direction the bytes are going.
  */
@@ -141,7 +141,7 @@ export const STDOUT_HOLD_LIMIT = 64 * 2 ** 20;
 /**
  * Hand the whole file to whatever is reading stdout — after it has been proved, not during.
  *
- * ⛔ THERE IS NO RENAME ON A PIPE, so the trick the file path uses is not available: a byte handed
+ * There is no rename on a pipe, so the trick the file path uses is not available: a byte handed
  *    to a reader cannot be taken back, and a reader that has already consumed half a file cannot
  *    be told afterwards that the half was wrong. An exit code does not fix that — `nmts get x
  *    --out - > y` leaves the truncated bytes in `y` whatever the exit code says, and an agent
@@ -149,12 +149,12 @@ export const STDOUT_HOLD_LIMIT = 64 * 2 ** 20;
  *    rather than the original size: the file is held, checked, and only then handed over, exactly
  *    as before streaming existed.
  *
- * ⛔ WHICH MEANS IT HAS TO REFUSE SOMEWHERE, AND IT REFUSES OUT LOUD AND EARLY. Above the ceiling
+ * Which means it has to refuse somewhere, and it refuses out loud and early. Above the ceiling
  *    the answer is a refusal naming `--out <name>`, which streams and is checked before the file
  *    appears — not a silent trade of the guarantee for the size, and not the out-of-memory crash
  *    that this used to be. `put` already refuses this way rather than discovering a limit halfway.
  *
- * ⚠ Every protection this branch already had is still here and still applies to the whole file:
+ * Every protection this branch already had is still here and still applies to the whole file:
  *   bytes a terminal would act on are refused (`readableOnATerminal`), a reader that closed the
  *   pipe first is an ordinary end and not a failure, and any other write failure throws.
  */
@@ -178,7 +178,7 @@ export function stdoutSink(to, limit = STDOUT_HOLD_LIMIT) {
                 throw tooLarge(size);
         },
         write: async (bytes) => {
-            // ⚠ Copied, because the caller zeroes what it handed over as soon as this resolves.
+            // Copied, because the caller zeroes what it handed over as soon as this resolves.
             total += bytes.length;
             if (total > limit) {
                 forget();
@@ -194,7 +194,7 @@ export function stdoutSink(to, limit = STDOUT_HOLD_LIMIT) {
                 at += run.length;
             }
             forget();
-            // ⚠ NOT zeroed afterwards, deliberately: `ByteDestination` promises only that the bytes have
+            // NOT zeroed afterwards, deliberately: `ByteDestination` promises only that the bytes have
             //   been handed over, and a destination is entitled to keep the array it was given — the
             //   tests use one that does. Wiping it here would hand a reader a buffer of zeroes.
             return await handOver(whole, to);

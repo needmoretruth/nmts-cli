@@ -1,21 +1,21 @@
 // What an NMTS key says about itself, computed on this machine and nowhere else.
 //
-// ⛔ EVERY VALUE HERE IS DERIVED LOCALLY. None of it is asked of a server, and none of it needs
+// Every value here is derived locally. None of it is asked of a server, and none of it needs
 //    one: that is the property the whole product rests on, and it is why `whoami` can answer
 //    before this tool can even sign in.
 //
-// ⛔ `authSecret` AND `dataKey` ARE NOT EXPOSED. The derivation produces them, this module does
+// `authSecret` and `dataKey` are not exposed. The derivation produces them, this module does
 //    not hand them out, and nothing that prints goes near them. `identityOf` returns only the two
 //    values that are already public: the account id the server knows you by, and the code other
 //    people use to share with you.
 //
-// ⚠ TWO OTHER MODULES DERIVE `authSecret`, AND THEY ARE NAMED HERE SO THIS PARAGRAPH STAYS TRUE.
+// Two other modules derive `authSecret`, and they are named here so this paragraph stays true.
 //   `registration.ts` builds it for the single call that CREATES an account, because the server
 //   has to be given it once to store a verifier of it. `account-proof.ts` builds it for the three
 //   recovery routes that ask a key to prove the NMTS key as well — the same value a sign-in
 //   sends, and its own header says why sending it is safe and what it can still do if it is
 //   stolen. Neither returns it to anything else, and nothing here changed: this module still does
-//   not hand it out. ⚠ `dataKey` is a different matter and is NOT returned by anything, here or
+//   not hand it out. `dataKey` is a different matter and is NOT returned by anything, here or
 //   there — the few commands that need it cut it from their own derivation and wipe it in the
 //   same function.
 
@@ -36,7 +36,7 @@ export interface AccountIdentity {
  * Check that a string is a real NMTS key — or its 15-word recovery phrase — and return the key in
  * its display form, so what gets stored is the key whichever spelling was typed.
  *
- * ⛔ This is the engine's own parser, which verifies the trailing check symbol. A typo therefore
+ * This is the engine's own parser, which verifies the trailing check symbol. A typo therefore
  *    fails HERE, offline, instead of becoming a sign-in failure the person cannot tell apart from
  *    a wrong password, a network problem or a suspended account. The engine's own message is not
  *    repeated: it can contain the input.
@@ -55,7 +55,7 @@ export async function assertUsableCode(code: string): Promise<string> {
 export async function identityOf(code: string): Promise<AccountIdentity> {
   const glue = await loadCrypto();
   const bytes = parseKeyOrPhrase(glue, code);
-  // ⛔ WIPED, like every other derivation in this tool. This buffer is not an account id — it is
+  // WIPED, like every other derivation in this tool. This buffer is not an account id — it is
   //    EVERY KEY IN THE ACCOUNT: the sign-in secret, the key that opens the files, the key that
   //    opens the file list, and the wallet root. This one call site was leaving all of it live for
   //    as long as the process ran, and `put` calls it on the path that then spends money and holds

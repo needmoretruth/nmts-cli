@@ -1,17 +1,17 @@
 // Fetching files out of the account, and putting files into it.
 //
-// ⛔ TWO OF THESE SPEND AND THEIR DESCRIPTIONS SAY SO FIRST. A model reads the description before
+// Two of these spend and their descriptions say so first. A model reads the description before
 //    it decides; burying the cost after the parameters is how a tool gets called to "see what
 //    happens". Both take a dry_run that prices without spending, and the transport now refuses a
 //    dry_run that is not a real boolean — before that check, `"true"` read as false and the paid
 //    branch ran.
 //
-// ⛔ EVERY DESTINATION IS DERIVED FROM THE DIRECTORY THE PERSON CHOSE. No tool here takes a path on
+// Every destination is derived from the directory the person chose. No tool here takes a path on
 //    this disk. `nmts_get` keeps only the last segment of the account path; `nmts_pull` builds its
 //    tree under that directory and refuses a stored name that would climb out; `nmts_receive` uses
 //    the sender's name the same way. The only path a model may choose is one INSIDE the account.
 //
-// ⛔ AND ONE THAT CHANGES SOMETHING WITHOUT SPENDING ANYTHING IS HERE RATHER THAN IN `reads.ts`.
+// And one that changes something without spending anything is here rather than in `reads.ts`.
 //    `nmts_loss_recheck` asks the chain about one storage object now, and a chain that serves it
 //    takes the line off server-side — so it writes. `reads.ts` states that none of its tools
 //    write, and that sentence is what makes the whole read surface safe to call in a loop; a tool

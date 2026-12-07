@@ -9,13 +9,13 @@ export interface ServerObject {
 /** Every row, and whether the walk reached the end of the listing. */
 export interface ServerObjects {
     rows: ServerObject[];
-    /** False when the walk stopped at `MAX_OBJECT_PAGES`. ⛔ A cut walk is never "that was all". */
+    /** False when the walk stopped at `MAX_OBJECT_PAGES`. A cut walk is never "that was all". */
     complete: boolean;
 }
 /**
  * Every row the server holds for the account `token` speaks for.
  *
- * ⛔ A ROW THIS CANNOT READ IS A REFUSAL. Skipping one would shrink the set of things the server is
+ * A row this cannot read is a refusal. Skipping one would shrink the set of things the server is
  *    known to hold, which each caller then acts on as if it were whole.
  */
 export declare function serverObjects(base: string, token: string): Promise<ServerObjects>;

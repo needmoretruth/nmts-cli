@@ -1,12 +1,12 @@
 // What `nmts create` does about the two documents a server is enforcing.
 //
-// ⛔ THE CLAIM UNDER TEST IS A NEGATIVE ONE: the tool reads the versions in force and still does
+// The claim under test is a negative one: the tool reads the versions in force and still does
 //    not send them unless a person named the same pair. A test that only checked the happy path
 //    would pass just as well against a tool that filled them in for itself, which is the one
 //    behaviour the server's own rule forbids — a machine cannot consent, and a credential that
 //    could accept would produce exactly the unrecorded acceptance the record exists to prevent.
 //
-// ⚠ SEPARATE FROM `create.test.ts` because it is a separate claim, and because one file holding
+// Separate from `create.test.ts` because it is a separate claim, and because one file holding
 //   both would be past the length gate. Its fake server is small on purpose: nothing here needs
 //   the account to come back, only what the request carried.
 
@@ -18,6 +18,7 @@ import { after, test } from "node:test";
 import { create } from "../src/commands/create.ts";
 import { API_KEY_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 /** Shaped like the real pair: what the server calls the documents it is enforcing today. */
@@ -70,7 +71,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 base = `http://127.0.0.1:${address.port}`;
@@ -104,7 +105,7 @@ async function refusalFrom(options: Parameters<typeof create>[0]): Promise<NmtsE
   return failed;
 }
 
-test("⛔ nobody having accepted stops the run, and the tool does not accept for them", async () => {
+test("nobody having accepted stops the run, and the tool does not accept for them", async () => {
   await withSandbox("create-terms-none", async () => {
     const failed = await refusalFrom({ server: base, network: "testnet", write: () => {} });
     // 5 is this tool's code for "waiting on the person's agreement".
@@ -121,7 +122,7 @@ test("⛔ nobody having accepted stops the run, and the tool does not accept for
   });
 });
 
-test("⛔ naming the wrong documents is refused, and nothing is created", async () => {
+test("naming the wrong documents is refused, and nothing is created", async () => {
   await withSandbox("create-terms-stale", async () => {
     const failed = await refusalFrom({
       server: base,
@@ -136,7 +137,7 @@ test("⛔ naming the wrong documents is refused, and nothing is created", async 
   });
 });
 
-test("⛔ naming both versions sends exactly those, and no others", async () => {
+test("naming both versions sends exactly those, and no others", async () => {
   await withSandbox("create-terms-accepted", async () => {
     const code = await create({
       server: base,
@@ -151,12 +152,12 @@ test("⛔ naming both versions sends exactly those, and no others", async () => 
   });
 });
 
-test("⛔ where no documents are in force, no acceptance is sent at all", async () => {
+test("where no documents are in force, no acceptance is sent at all", async () => {
   await withSandbox("create-terms-off", async () => {
     inForce = null;
     assert.equal(await create({ server: base, network: "testnet", write: () => {} }), 0);
     assert.ok(received !== null, "nothing was created");
-    // ⛔ ABSENT, NOT EMPTY. An empty pair is a claim that something was accepted; the server would
+    // Absent, not empty. An empty pair is a claim that something was accepted; the server would
     //    ignore it today, and a record of consent to nothing is the thing being avoided.
     assert.ok(!("terms_version" in received), "an acceptance was sent where there is nothing to accept");
     assert.ok(!("privacy_version" in received), "an acceptance was sent where there is nothing to accept");

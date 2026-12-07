@@ -1,10 +1,10 @@
 // Turning the run log into the text that travels with a report.
 //
-// ⛔ IT IS FOR A PERSON TO READ, NOT FOR A MACHINE TO PARSE. The log on disk is JSON because it is
+// It is for a person to read, not for a machine to parse. The log on disk is JSON because it is
 //    appended to and trimmed; what goes into a report is a transcript, because the thing that
 //    makes a report useful is somebody being able to see the sequence at a glance.
 //
-// ⛔ THE CAP DROPS WHOLE RUNS, OLDEST FIRST. Cutting the text at a byte offset would end the
+// The cap drops whole runs, oldest first. Cutting the text at a byte offset would end the
 //    attachment in the middle of the one run that matters — the newest one, which is the one the
 //    report is about — and a half line is worse than an honest count of what was left out.
 
@@ -71,7 +71,7 @@ export function buildLogAttachment(
     if (block === undefined) continue;
     // Every run but the first costs a blank line between it and the one before.
     const cost = bytes(block) + (kept.length === 0 ? 0 : 2);
-    // ⛔ ROOM FOR THE NOTICE IS HELD BACK WHILE OLDER RUNS REMAIN, not added afterwards. An
+    // Room for the notice is held back while older runs remain, not added afterwards. An
     //    attachment that filled the cap and then said "3 runs left out" would be over it, and the
     //    server would refuse the whole message rather than the sentence.
     const reserve = i === 0 ? 0 : NOTICE_RESERVE;

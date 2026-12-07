@@ -8,12 +8,12 @@ import { DriveEditError } from "./errors.ts";
 /**
  * Make a folder path, and every folder above it that is missing, for an account already opened.
  *
- * ⛔ THE RULES BELOW ARE THE ONES A SECOND COPY WOULD GET SUBTLY WRONG: a folder that is already
+ * The rules below are the ones a second copy would get subtly wrong: a folder that is already
  *    there IS the folder asked for (never a numbered one), the decision is taken inside each
  *    attempt so a lost race cannot make two, and what was made before a failure is named rather
  *    than silently kept.
  *
- * ⚠ MISSING PARENTS ARE CREATED, and that is a decision rather than a convenience. A folder costs
+ * Missing parents are created, and that is a decision rather than a convenience. A folder costs
  *   nothing, holds nothing and can be moved to the trash, so the failure mode of creating one too
  *   many is a tidy-up; the failure mode of refusing is a caller that has to discover the tree one
  *   call at a time. Every folder made is named in the result, so it is never a surprise.
@@ -26,7 +26,7 @@ export async function ensureFolderPath(
   let parentId: string | null = null;
   let walked = "";
   for (const name of wanted.split("/")) {
-    // ⚠ A name that is only spaces is refused too. `mkdir` used to accept it, and then `rm` and
+    // A name that is only spaces is refused too. `mkdir` used to accept it, and then `rm` and
     //   `restore` rejected the very path `ls` printed for it as "no path given" — a code-2 message
     //   blaming the caller for an argument they had supplied (2026-08-23).
     if (name.trim() === "" || name === "." || name === "..") {
@@ -42,7 +42,7 @@ export async function ensureFolderPath(
     const fresh = globalThis.crypto.randomUUID();
     let landedOn: string = fresh;
 
-    // ⛔ ONE WRITE PER FOLDER, and the check that decides whether to write happens INSIDE the
+    // One write per folder, and the check that decides whether to write happens INSIDE the
     //    attempt. Two things went wrong when it sat outside (2026-08-23):
     //      · running `mkdir` twice at the same moment made `shared` AND `shared (2)`, because the
     //        loser of the compare-and-swap re-applied a decision taken against the older list;
@@ -77,7 +77,7 @@ export async function ensureFolderPath(
         entry: { id: fresh, parentId: under, kind: KIND_FOLDER, name, size: 0, createdAt: at, updatedAt: at },
       };
     }).catch((error: unknown) => {
-      // ⛔ WHAT SURVIVED IS NAMED. A run that stops half way leaves real folders behind, and the
+      // What survived is named. A run that stops half way leaves real folders behind, and the
       //    message that says so was attached only to the "that is a file" refusal.
       if (error instanceof NmtsError || made.length === 0) throw error;
       const because = error instanceof Error ? error.message : "the server refused";

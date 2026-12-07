@@ -1,12 +1,12 @@
 // Which agent is running this tool, measured rather than assumed.
 //
-// ⛔ WHY IT MATTERS AND IS NOT COSMETIC. Three of the five hosts below CLEAR THE ENVIRONMENT before
+// Why it matters and is not cosmetic. Three of the five hosts below CLEAR THE ENVIRONMENT before
 //    they start an MCP server and put back only a fixed allow-list. `NMTS_ACCOUNT_CODE`,
 //    `NMTS_ACCOUNT_CODE_FILE` and the passphrase variable are not on any of those lists, so under
 //    Codex, Hermes and OpenClaw they DO NOT ARRIVE — however carefully the person exported them.
 //    That is a fact worth saying before the first upload rather than after it.
 //
-// ⛔ TWO DIFFERENT QUESTIONS, AND THEY HAVE DIFFERENT ANSWERS.
+// Two different questions, and they have different answers.
 //      · An environment marker says "one of my ancestors is this host". It is inherited by every
 //        descendant, so an agent that starts a shell that starts another agent leaves both markers
 //        standing. It never proves who started US.
@@ -15,11 +15,11 @@
 //        travels over the protocol rather than in the environment.
 //    So the two are reported separately and never merged into one confident answer.
 //
-// ⛔ NOTHING HERE IS A SECURITY BOUNDARY. Every marker below can be set by anything, and one of
+// Nothing here is a security boundary. Every marker below can be set by anything, and one of
 //    them (Codex's `CODEX_PERMISSION_PROFILE`) says so in its own source comment. This tells an
 //    agent what to expect; it never decides what is allowed.
 //
-// ⚠ MEASURED 2026-08-31 against Claude Code 2.1.251, Codex 0.151.0, opencode 1.18.25,
+// MEASURED 2026-08-31 against Claude Code 2.1.251, Codex 0.151.0, opencode 1.18.25,
 //   Hermes 0.20.6 and OpenClaw 2026.8.1 — each from that project's own source or documentation.
 //   A host that changes its markers will simply stop being recognised, which is the safe direction:
 //   an unrecognised host reports nothing rather than reporting the wrong name.
@@ -43,7 +43,7 @@ export interface HostSighting {
   id: HostId;
   /**
    * `parent` — this host is on the other end of the pipe. `ancestor` — this host is somewhere above
-   * us, possibly several processes up. ⛔ Never collapse the two: the second is what an inherited
+   * us, possibly several processes up. Never collapse the two: the second is what an inherited
    * environment variable can honestly claim, and treating it as the first is how a tool running
    * inside two agents names the wrong one.
    */
@@ -57,12 +57,12 @@ export interface HostSighting {
 /**
  * Does this host wash the environment when it starts an MCP server?
  *
- * ⛔ MEASURED FROM EACH PROJECT'S SOURCE, not from behaviour we hope for:
+ * Measured from each project's source, not from behaviour we hope for:
  *      · Codex `env_clear()` then an eleven-name allow-list (`rmcp-client/src/utils.rs`).
  *      · Hermes an eight-name `_SAFE_ENV_KEYS` (`tools/mcp_tool.py`), documented as deliberate.
  *      · OpenClaw the MCP SDK's own six-name default (`agents/mcp-stdio-transport.ts`).
  *      · Claude Code and opencode pass the parent environment through.
- *    ⚠ The two that pass it through do so BY CHOICE — the SDK default they build on is the same
+ *    The two that pass it through do so BY CHOICE — the SDK default they build on is the same
  *      six names. This says what they do today, and nothing about what they promise.
  */
 export const WASHES_ENVIRONMENT: Readonly<Record<HostId, boolean>> = {
@@ -89,7 +89,7 @@ function claudeVersionFrom(aiAgent: string | undefined): string | null {
 /**
  * Every host whose marker is in this environment.
  *
- * ⛔ A LIST, NOT AN ANSWER. Markers accumulate: an agent inside an agent leaves both, and that was
+ * A list, not an answer. Markers accumulate: an agent inside an agent leaves both, and that was
  *    seen while measuring (`OPENCODE=1` and `CLAUDECODE=1` arrived together). Returning the first
  *    match would name whichever host this function happens to test first.
  */
@@ -101,7 +101,7 @@ export function hostsInEnvironment(
     out.push({ id, relation: "ancestor", by, version });
 
   if (env["CLAUDECODE"] === "1") seen("claude-code", "CLAUDECODE=1", claudeVersionFrom(env["AI_AGENT"]));
-  // ⛔ `CODEX_SANDBOX` is NOT here: Codex sets it only when a sandbox is in use, so its absence
+  // `CODEX_SANDBOX` is NOT here: Codex sets it only when a sandbox is in use, so its absence
   //    means nothing at all. These two are set for every child of the shell tool.
   if ((env["CODEX_THREAD_ID"] ?? "") !== "") seen("codex", "CODEX_THREAD_ID");
   else if ((env["CODEX_SESSION_ID"] ?? "") !== "") seen("codex", "CODEX_SESSION_ID");
@@ -111,7 +111,7 @@ export function hostsInEnvironment(
   if (env["OPENCLAW_CLI"] === "1") seen("openclaw", "OPENCLAW_CLI=1");
   else if ((env["OPENCLAW_SHELL"] ?? "") !== "") seen("openclaw", "OPENCLAW_SHELL");
 
-  // ⛔ `AI_AGENT` on its own is deliberately not read. Claude Code and Hermes both write it with
+  // `AI_AGENT` on its own is deliberately not read. Claude Code and Hermes both write it with
   //    `${AI_AGENT:-…}`, so it holds the OUTERMOST host's name and answers a question nobody asked.
   return out;
 }
@@ -125,7 +125,7 @@ export interface ClientInfo {
 /**
  * Who is on the other end of this MCP pipe.
  *
- * ⛔ `mcp` IS NOT A HOST. It is the Python MCP SDK's default name, so every client built on that
+ * `mcp` is not a host. It is the Python MCP SDK's default name, so every client built on that
  *    SDK that does not set its own arrives calling itself that — Hermes among them. Reading it as
  *    a host name would put a confident wrong name on the screen, which is worse than an empty one.
  */
@@ -141,7 +141,7 @@ export function hostFromClientInfo(info: ClientInfo | undefined): HostSighting |
   // the version a person would recognise and is left out rather than shown as one.
   if (name === "codex-mcp-client") return at("codex", false);
   if (name === "opencode") return at("opencode", true);
-  // ⛔ Pinned to "0.0.0" in OpenClaw's main path, so the field is present and meaningless.
+  // Pinned to "0.0.0" in OpenClaw's main path, so the field is present and meaningless.
   if (name.startsWith("openclaw-")) return at("openclaw", false);
   return null;
 }
@@ -149,7 +149,7 @@ export function hostFromClientInfo(info: ClientInfo | undefined): HostSighting |
 /**
  * Hermes, and only on Linux.
  *
- * ⛔ IT IS THE ONLY HOST WITH NO MARKER OF ITS OWN IN EITHER OTHER PLACE. It washes the environment
+ * It is the only host with no marker of its own in either other place. It washes the environment
  *    and it never sets `clientInfo`, so what is left is the shape of the process that started us:
  *    on POSIX it inserts a watchdog written in Python between itself and the server. Windows gets
  *    no wrapper and therefore no signal — `null` there is "not measurable", not "not Hermes".

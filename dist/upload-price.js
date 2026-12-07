@@ -1,6 +1,6 @@
 // What an upload will cost, and how the file is cut up to pay for it.
 //
-// ⛔ SPLIT OUT OF `put.ts` SO THAT FILE STAYS READABLE IN ONE SITTING. Everything here is
+// Split out of `put.ts` so that file stays readable in one sitting. Everything here is
 //    arithmetic over numbers — no network, no crypto and no disk at all — which is what lets
 //    `--dry-run` answer without reading a very large file, and what lets a test drive the price
 //    without an account. Measuring a file on this machine is Node's, and is in
@@ -13,7 +13,7 @@ import { largestSealedPartBytes, MAX_PART_SIZE_BYTES, partFitsRelay, RELAY_BODY_
 /**
  * Storage term, in storage-network epochs.
  *
- * ⛔ NOT CHOOSABLE HERE, and that is a property of credits rather than of this tool: one credit is
+ * Not choosable here, and that is a property of credits rather than of this tool: one credit is
  *    defined as one mebibyte for exactly this term. Offering a duration picker would be offering
  *    to spend a multiple of a unit the credit surface does not speak in. A browser's own-wallet
  *    upload has a picker because it is paying in WAL, which does divide.
@@ -34,7 +34,7 @@ export function creditsFor(sealedBytes, epochs = UPLOAD_EPOCHS) {
 /**
  * How much of the file goes into one part.
  *
- * ⛔ THE SAME NUMBER ON A RESUME OR NOTHING MATCHES. The parts already written down were sealed
+ * The same number on a resume or nothing matches. The parts already written down were sealed
  *    and paid for at one size; a second run that split the file differently would be asking to
  *    push different bytes under reservations that bought the first ones. `buyAndPushPart` refuses
  *    that rather than doing it, and this is where the number comes from.
@@ -55,7 +55,7 @@ export function partSizeFor(chosen) {
 /**
  * Stop when a part this size could seal to more than the storage network's relay carries.
  *
- * ⛔ BEFORE ANY PRICE, RESERVATION OR SIGNATURE. The relay refuses a body over 1 GiB, and it does so
+ * Before any price, reservation or signature. The relay refuses a body over 1 GiB, and it does so
  *    after the bytes are sent, when the storage is already bought (measured 2026-11-11: a 1 GiB part
  *    sealed to 1,073,745,992 bytes and the testnet relay answered 413 with the register paid).
  *    `planFor` calls this too, so every rail that cuts a file (the price, the quote, the SDK and the
@@ -73,7 +73,7 @@ export function refuseOversizedPart(partSize) {
 /**
  * A byte count, plainly or with a unit.
  *
- * ⛔ EXACT NUMBERS ARE ALWAYS ACCEPTED. The units are a convenience on top, never instead: a person
+ * Exact numbers are always accepted. The units are a convenience on top, never instead: a person
  *    who knows exactly what their machine can hold has to be able to say exactly that.
  */
 function parseSize(text) {
@@ -90,7 +90,7 @@ function parseSize(text) {
 /**
  * Where the cuts fall — and for an EMPTY file, one part that carries nothing.
  *
- * ⛔ AN EMPTY FILE IS A FILE, NOT A MISTAKE. S3 clients make them routinely, and NCF-3 seals zero
+ * An empty file is a file, not a mistake. S3 clients make them routinely, and NCF-3 seals zero
  *    bytes as one empty final chunk: 88 sealed bytes, which the server reserves and commits and every
  *    reader opens like any other part. `planParts` is a byte-for-byte copy shared with the browser
  *    and refuses a zero length, so the one extra case is said here, in the one place both the price
@@ -103,7 +103,7 @@ export function planFor(size, partSize) {
 /**
  * The plan, and what it will cost — one function so the price and the sealing cannot disagree.
  *
- * ⛔ ONLY THE LAST PART IS ROUNDED UP. The earlier ones are exactly the part size, which is what
+ * Only the last part is rounded up. The earlier ones are exactly the part size, which is what
  *    lets a reader work out where the padding is. Quoting any other way would price a file
  *    differently from how it is actually stored.
  */

@@ -2,16 +2,16 @@
 // certify transactions, the live reads that price an upload, and the two facts read back after
 // the register signature.
 //
-// ⛔ ONE BUILDER FOR THE FEE AND THE SIGNATURE. `registerTransaction` is what the dry run measures
+// One builder for the fee and the signature. `registerTransaction` is what the dry run measures
 //    and what `wallet-sign.ts` signs — the same rule `wallet-send-chain.ts` keeps. Two builders
 //    would let the review price one transaction and the wallet approve another.
 //
-// ⛔ THE TIP IS IN THE REGISTER TRANSACTION, exactly as the SDK's own flow orders it: the auth
+// The tip is in the register transaction, exactly as the SDK's own flow orders it: the auth
 //    payload and the transfer to the relay first, then the registration. On the credit rail the
 //    treasury pays that tip inside its own transaction; here the person does, and the relay checks
 //    it in the transaction named when the bytes arrive (`walrus-write.ts`).
 //
-// ⛔ THE ENCODED SIZE IS THE CHAIN'S ARITHMETIC, NOT A COPY. Registration checks
+// The encoded size is the chain's arithmetic, not a copy. Registration checks
 //    `encoded_size <= storage_size` with `walrus::encoding::encoded_blob_length`, and the SDK keeps
 //    its own copy unexported. Cutting a held resource to fit needs that exact number, so it is
 //    asked of the chain itself, in a simulation that costs nothing — a copy kept here would be
@@ -48,12 +48,12 @@ import { chainReader } from "./wallet-chain.ts";
 /**
  * The most this tool will pay an upload relay as a tip, in MIST, per network.
  *
- * ⚠ A SECOND COPY of the browser's `RELAY_TIP_MAX_MIST`, for the same reason `WAL_COIN_TYPES` is:
+ * A second copy of the browser's `RELAY_TIP_MAX_MIST`, for the same reason `WAL_COIN_TYPES` is:
  *   this package imports nothing from that tree. It is a CEILING, not the charge — the relay's own
  *   tip configuration sets the amount, which the review prints — and a relay asking for more than
  *   this is refused by the SDK before anything is signed.
  */
-//   ⛔ Raised in D51 (2026-11-10) with the browser's, for Studio Mirai's relay: 3,000,000 MIST plus 60
+//   Raised in D51 (2026-11-10) with the browser's, for Studio Mirai's relay: 3,000,000 MIST plus 60
 //   per encoded KiB, about 0.022 SUI for a 64 MiB part and 0.289 SUI for a 1 GiB one.
 export const RELAY_TIP_CEILING_MIST: Readonly<Record<Network, number>> = {
   testnet: 50_000_000,
@@ -93,10 +93,10 @@ export function payingClient(network: Network, relayUrl: string): PayingClient {
 /**
  * The register transaction of ONE part — the tip, then either a purchase or a held resource.
  *
- * ⛔ SENDER FIRST. `coinWithBalance` and the SDK's own coin selection pick WAL and SUI from the
+ * Sender first. `coinWithBalance` and the SDK's own coin selection pick WAL and SUI from the
  *    sender's address when the fragments resolve; without it the build fails late.
  *
- * ⛔ EVERY PRICE IS READ HERE, ON FRESH STATE — the held resource's write cost included. It used to
+ * Every price is read here, on fresh state — the held resource's write cost included. It used to
  *    arrive from the review's quote, and the register transaction pays EXACTLY what it is given:
  *    a price vote landing between the review and the signature (a long seal, a resumed upload) made
  *    the chain abort the registration in `destroy_zero` or `split` instead of charging the new price.
@@ -178,7 +178,7 @@ export function certifyTransaction(
 /**
  * The blob object a register transaction created, and when its storage ends.
  *
- * ⛔ THE OBJECT IS FOUND BY ITS TYPE, not by position: the transaction also creates the leftover
+ * The object is found by its type, not by position: the transaction also creates the leftover
  *    resource on a cut, and on a purchase the storage object is created and consumed inside it.
  */
 export async function createdBlob(
@@ -248,7 +248,7 @@ export function walletUploadReads(network: Network, relayUrl: string): WalletUpl
     },
     readWallet: (address: string) => readBalances(chainReader(network, address), walCoinType(network)),
     async estimateRegisterGas({ sender, sealedLen, epochs, storage }): Promise<bigint | null> {
-      // ⛔ THE SAME BUILDER THE SIGNATURE USES, with a placeholder blob: the gas of `register_blob`
+      // The same builder the signature uses, with a placeholder blob: the gas of `register_blob`
       //    does not depend on which id is registered, and the real id exists only after sealing.
       try {
         const tx = await registerTransaction(client, network, { sender, epochs, storage, part: placeholderPart(sealedLen) });

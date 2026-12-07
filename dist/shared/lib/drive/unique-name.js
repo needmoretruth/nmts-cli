@@ -1,5 +1,5 @@
 // Give an uploaded file a name that is not already in use in its destination folder —
-// `report.pdf` → `report (2).pdf`. ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line
+// `report.pdf` → `report (2).pdf`. PUBLISHED — copied byte-for-byte into the `nmts` command-line
 // package; keep comments self-contained English.
 //
 // WHY THIS INSTEAD OF OVERWRITING: the alternative on the table was

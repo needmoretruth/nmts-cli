@@ -1,14 +1,14 @@
 // Before an operator's wallet signs a transaction somebody else's device built: is it only the
 // Walrus work the operator agreed to pay for, inside the limits it set?
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap B · plan 2026-11-10 §1.3). A business that takes its
+// WHY (spec 2026-09-20 Deponejo · gap B · plan 2026-11-10 §1.3). A business that takes its
 //    customers' money however it likes can let its own wallet pay their storage: the device calls
 //    `put(file, { pay: { signer } })` and that signer forwards each transaction to the business's
 //    server, which signs as the sender. Without a check the server signs whatever bytes arrive —
 //    including a transaction that sends the business's coins to the person who built it. Sui's own
 //    gas sponsorship was rejected: it pays only the gas, and WAL can come only from the sender.
 //
-// ⛔ AN ALLOW LIST, READ OFF THE BYTES, NEVER A DENY LIST. What passes is exactly: the sender and the
+// An allow list, read off the bytes, never a deny list. What passes is exactly: the sender and the
 //    gas owner are the operator; every Move call is `system::reserve_space`, `register_blob`,
 //    `certify_blob` or `extend_blob` of the network's Walrus package on the network's own system
 //    object, or the coin plumbing the Sui SDK writes for a payment (`coin::redeem_funds`,
@@ -18,13 +18,13 @@
 //    code and a sentence a log can hold. A new kind of command is refused until somebody decides it
 //    here, in the open.
 //
-// ⛔ EVERY COIN THAT LEAVES IS A COIN OF A KNOWN AMOUNT. The WAL a Walrus call may take is bounded by
+// Every coin that leaves is a coin of a known amount. The WAL a Walrus call may take is bounded by
 //    the coins it is handed: each must be cut by `SplitCoins` to an amount written in the bytes (or
 //    drawn from the address balance by a reservation of a written amount), and not grown by a merge
 //    since. A whole coin, the gas coin, or a coin of unknown amount handed to any call is refused —
 //    so even a lying node that named a wrong package could not take more than the policy's WAL.
 //
-// ⚠ PURE: no network and no key. The chain facts it needs — the package, the relays' tip addresses,
+// PURE: no network and no key. The chain facts it needs — the package, the relays' tip addresses,
 //   the encoded length of a size, the size of a blob being extended — are handed in
 //   (`sponsor-facts.ts` reads them; a test hands in a table).
 import { bcs } from "@mysten/sui/bcs";
@@ -142,7 +142,7 @@ async function judge(raw, policy, facts) {
             });
         }
         else if (command.MergeCoins !== undefined) {
-            // ⛔ A MERGED-INTO COIN NO LONGER HAS THE AMOUNT IT WAS CUT TO: anything could have joined it.
+            // A merged-into coin no longer has the amount it was cut to: anything could have joined it.
             const key = keyOf(command.MergeCoins.destination);
             const coin = key === null ? undefined : coins.get(key);
             if (key !== null && coin !== undefined)
@@ -190,7 +190,7 @@ async function judge(raw, policy, facts) {
             if (pkg !== walrus || call.module !== "system" || !WALRUS_CALLS.has(call.function)) {
                 throw new Refused("SPONSOR_CALL", `${name} is not a Walrus reservation, registration, certification or extension`);
             }
-            // ⛔ THE NETWORK'S OWN SYSTEM OBJECT, which is what proves the network named is the network signed for.
+            // The network's own system object, which is what proves the network named is the network signed for.
             const self = args[0]?.Input === undefined ? undefined : inputs[args[0].Input]?.Object?.SharedObject;
             if (self === undefined || normalizeSuiAddress(self.objectId) !== system) {
                 throw new Refused("SPONSOR_NETWORK", `${call.function} is not called on the ${policy.network} Walrus system object`);

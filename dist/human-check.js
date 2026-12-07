@@ -1,6 +1,6 @@
 // Has a person been behind this account lately, and the one sentence to say when they have not.
 //
-// ⛔ WHY THIS IS ASKED BEFORE THE REQUEST IT GUARDS, RATHER THAN LEARNED FROM ITS REFUSAL. The
+// Why this is asked before the request it guards, rather than learned from its refusal. The
 //    server decides scope FIRST and the person's check second (`api/src/auth/api_key_auth.rs`),
 //    on purpose: *"a key that does not hold the bit learns nothing about whether the account
 //    behind it is verified"*. That is right for the server and it means the refusal a caller
@@ -8,11 +8,11 @@
 //    reading "the key was not given permission for this" goes and makes another key, which cannot
 //    help, instead of asking somebody to spend thirty seconds at a browser.
 //
-// ⛔ SO THIS IS A MESSAGE, NOT A DEFENCE. Nothing here decides anything: the server refuses or
+// So this is a message, not a defence. Nothing here decides anything: the server refuses or
 //    does not, whatever this says. What it buys is that the caller is told the one thing it can
 //    act on, in the one wording, before it has been sent looking at its credentials.
 //
-// ⚠ AND IT COSTS ONE READ. `GET /v1/agent/verify` is reachable by ANY key, holds no scope
+// And it costs one read. `GET /v1/agent/verify` is reachable by ANY key, holds no scope
 //   requirement, and answers a single boolean — it is the cheapest question in this API and the
 //   only one that can be asked before knowing whether the key is allowed to do anything at all.
 import { request } from "./api.js";
@@ -22,7 +22,7 @@ import { BINARY_NAME } from "./product.js";
 /**
  * Ask the server whether a person's check is live for the account this key belongs to.
  *
- * ⛔ THE ADDRESS IS WRITTEN OUT AT THE CALL rather than held in a constant, for the reason
+ * The address is written out at the call rather than held in a constant, for the reason
  *    `commands/verify.ts` gives: the gate that checks this tool's addresses against the server's
  *    own routes reads the literal in the call, and a constant would make it stop looking here.
  */
@@ -40,7 +40,7 @@ export async function humanCheck(server, apiKey) {
 /**
  * The one refusal for "a person has to do something first".
  *
- * ⛔ IT NAMES THE COMMAND AND SAYS WHO HAS TO RUN IT. `verify` prints a short code and waits; the
+ * It names the command and says who has to run it. `verify` prints a short code and waits; the
  *    typing is a person's, at a browser, and no amount of retrying here replaces it. Saying only
  *    "refused" would send an agent round the loop of credentials it already has.
  */

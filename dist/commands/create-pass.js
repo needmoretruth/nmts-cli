@@ -1,26 +1,26 @@
 // `nmts create` with a one-time pass: an agent makes its own account, with no browser.
 //
-// ⛔ WHY THIS PATH EXISTS (D19g ⑥ · owner 2026-10-01). The other two paths both end at a person:
+// Why this path exists (D19g ⑥ · owner 2026-10-01). The other two paths both end at a person:
 //    the key path needs an account a person verified, and the link path prints an address a person
 //    finishes in a browser. Here the person has ALREADY done their part — they solved the human
 //    check on nmts.me/ai and handed the pass to their agent inside a prompt — so this run makes the
 //    NMTS key, makes the account with the pass, keeps the key on this machine, makes an API key,
 //    and is done.
 //
-// ⛔ THE PASS COMES FROM THE ENVIRONMENT AND NEVER FROM ARGV. `args.ts` holds that no secret is an
+// The pass comes from the environment and never from argv. `args.ts` holds that no secret is an
 //    option (any process can read another's command line, and the shell records it), and a pass is
 //    a live account-making ticket for an hour. `NMTS_AGENT_PASS` is the one way in.
 //
-// ⛔ THE KEY IS WRITTEN BEFORE THE ACCOUNT IS ASKED FOR — `create.ts`'s rule. A full disk or a
+// The key is written before the account is asked for — `create.ts`'s rule. A full disk or a
 //    folder that cannot be written must fail while there is nothing to lose. A refusal the server
 //    ANSWERED means nothing exists, so the file goes again; a request that died on the way back
 //    leaves the question open, so the file is KEPT and the doubt is said out loud.
 //
-// ⛔ IT NEVER REPLACES A KEY THIS MACHINE ALREADY KEEPS. That file may hold the only copy of
+// It never replaces a key this machine already keeps. That file may hold the only copy of
 //    somebody's account; this run refuses before it spends the pass, and names the folder setting
 //    that keeps the new account apart.
 //
-// ⚠ HOW THE KEY IS KEPT. Sealed under `NMTS_PASSPHRASE` when that is set, the shape `login` uses by
+// How the key is kept. Sealed under `NMTS_PASSPHRASE` when that is set, the shape `login` uses by
 //   default. Without it, in the clear at mode 600 — the same exposure `create --out` has always had
 //   for a new key, with no agreement asked, because an unattended agent has nowhere to type a
 //   passphrase and a key that is not kept is an account that is lost. Where this filesystem cannot
@@ -38,7 +38,7 @@ import { newAccountCode, registrationProofOf } from "../registration.js";
 /** read · write · spend — the whole account is the agent's, and so are its credits. */
 const KEY_SCOPES = 7;
 /**
- * Days asked for. ⚠ The server clamps a request at its own ceiling and answers the date it gave
+ * Days asked for. The server clamps a request at its own ceiling and answers the date it gave
  * (`api_keys.rs` · `IssueReq::lifetime_days`), so asking for a year is how to get the longest key
  * the server allows without a second copy of its number here.
  */
@@ -84,7 +84,7 @@ export async function createWithPass(options) {
     }
     const createdAt = field(isRecord(answer) ? answer["account"] : null, "created_at");
     // ── The API key, from the code alone ─────────────────────────────────────────────────────
-    // ⚠ A FAILURE HERE DOES NOT UNDO ANYTHING. The account exists and its key is kept; what is
+    // A failure here does not undo anything. The account exists and its key is kept; what is
     //   missing is one credential that `nmts key new` makes at any time from the same key.
     let issued = null;
     let keyError = null;
@@ -97,7 +97,7 @@ export async function createWithPass(options) {
                 scopes: KEY_SCOPES,
                 lifetime_days: KEY_DAYS,
             },
-            // ⛔ NOT REPEATED ON A TIMEOUT — `key.ts` says why: a retry can spend the second live key.
+            // Not repeated on a timeout — `key.ts` says why: a retry can spend the second live key.
             retryBudgetMs: 0,
         });
         const key = field(reply, "key");
@@ -114,7 +114,7 @@ export async function createWithPass(options) {
     if (issued !== null)
         writeCredentials({ ...kept, apiKey: issued.key });
     if (options.json === true) {
-        // ⛔ NO SECRET IN IT: not the NMTS key, not the API key, not the pass.
+        // No secret in it: not the NMTS key, not the API key, not the pass.
         say(JSON.stringify({
             account_id: proof.accountId,
             created_at: createdAt,
@@ -197,7 +197,7 @@ function explain(error) {
 /**
  * The server never answered, so nobody here knows whether the account exists.
  *
- * ⛔ THE FILE IS KEPT AND THE DOUBT IS SAID OUT LOUD — `create.ts`'s `uncertain`, for this path.
+ * The file is kept and the doubt is said out loud — `create.ts`'s `uncertain`, for this path.
  */
 function uncertain(cause) {
     return new NmtsError(`The server did not answer, so whether the account was created is not known here.`, {

@@ -94,7 +94,7 @@ export type ManifestIntent =
 /**
  * Drop receipts the server's listing has confirmed gone.
  *
- * ⛔ ONLY REVOKED RECEIPTS ARE DROPPED. An active receipt whose row is missing is the entire
+ * Only revoked receipts are dropped. An active receipt whose row is missing is the entire
  * point of keeping receipts — pruning it would erase the warning instead of showing it — and
  * the restriction is also what makes this intent safe to replay onto a list where the address
  * was just re-shared.
@@ -118,7 +118,7 @@ export declare function applyIntent(entries: readonly ManifestEntry[], intent: M
  * The account settings' own vocabulary — the padding rule, one settings edit, and how an edit
  * lands — comes back out of `manifest-settings-patch.ts`, beside the fields it names.
  *
- * ⛔ RE-EXPORTED RATHER THAN MOVED AWAY. Every caller in both packages spells it `manifest-ops`,
+ * Re-exported rather than moved away. Every caller in both packages spells it `manifest-ops`,
  *    and a settings patch IS one of this file's intents as far as they are concerned. It moved
  *    because the settings write path had grown into the file's ceiling (`check:size`), and
  *    splitting it puts each rule beside the field it is about.

@@ -8,12 +8,12 @@ import { isUnder } from "./tree.js";
 /**
  * Move things into a folder. An empty destination is the top of the drive.
  *
- * ⛔ ONE WRITE FOR THE WHOLE RUN, however many things are named. The list is rewritten whole on
+ * One write for the whole run, however many things are named. The list is rewritten whole on
  *    every save, so a second thing costs nothing extra — while a second WRITE is a second chance
  *    to lose the compare-and-swap, and losing it half way through a run leaves some things moved
  *    and some not, which is a state the caller cannot tell apart from the one it asked for.
  *
- * ⛔ AND THE NAME CHECK RUNS AGAINST WHAT THIS RUN HAS ALREADY MOVED, not against the list as it
+ * And the name check runs against what this run has already moved, not against the list as it
  *    was read. Two files called `notes.txt` in two folders, moved into one folder by one call,
  *    would otherwise both be written — two entries at one path, which nothing can address
  *    afterwards: every lookup answers "names 2 things in this account". So the loop folds each
@@ -24,7 +24,7 @@ export async function moveEntries(input, paths, destination) {
     let moved = [];
     let already = [];
     let parentId = null;
-    // ⛔ EVERY GUARD RUNS INSIDE THE ATTEMPT, INCLUDING WHICH ENTRY EACH PATH NAMES. A lost
+    // Every guard runs inside the attempt, including which entry each path names. A lost
     //    compare-and-swap re-applies the intent to a list that changed underneath — and when the
     //    winner had just taken this name, the loser landed on top of it and produced two entries at
     //    one path. Meanwhile the caller was told the move had been made.
@@ -63,7 +63,7 @@ export async function moveEntries(input, paths, destination) {
         parentId = into;
         return intents;
     });
-    // ⚠ Read off the list AS WRITTEN, not off the intents: an id another device took out of the list
+    // Read off the list AS WRITTEN, not off the intents: an id another device took out of the list
     //   meanwhile has no path any more, and claiming one would name a place nothing is at.
     const after = buildIndex(result.entries);
     return {
@@ -81,7 +81,7 @@ export async function moveEntries(input, paths, destination) {
 /**
  * Give one thing a new name. The path stays the same otherwise.
  *
- * ⛔ REFUSED RATHER THAN NUMBERED, AND THE REFUSAL IS RE-DECIDED ON EVERY ATTEMPT. An upload picks
+ * Refused rather than numbered, and the refusal is re-decided on every attempt. An upload picks
  *    `report (2).pdf` because nobody was watching; a rename is somebody choosing a name on purpose,
  *    and silently giving them a different one is how two files end up looking like a mistake nobody
  *    made. Checking once, before the write, was not enough: when another device took the name in

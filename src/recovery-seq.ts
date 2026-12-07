@@ -1,22 +1,22 @@
 // Which recovery list this machine wrote last, so the next one gets a higher number.
 //
-// ⛔ WHY IT IS STILL REMEMBERED HERE. The account's recorded number is said by
+// Why it is still remembered here. The account's recorded number is said by
 //    `GET /v1/account/recovery-network-copy` (spec 2026-09-20 unit B), and `recovery.ts` asks it
 //    first. A server older than that door answers 404 or 405, and a record the server refused or
 //    never received still has to push the next number past it. So the two are put together: the
 //    next list carries the higher of the two, plus one.
 //
-// ⛔ WHAT A MISSING SERVER NUMBER COSTS, SAID PLAINLY. A list written from a browser moves the
+// What a missing server number costs, said plainly. A list written from a browser moves the
 //    server's number without moving this one. Against an older server the next run here then
 //    offers a number the server has already passed, the server refuses it — that is what its `seq`
 //    guard is for — and the refusal is reported rather than worked around. The attempt is recorded
 //    either way, so a second run offers a higher number and the two converge instead of looping.
 //
-// ⛔ IT GOES THROUGH THE HOST'S STATE, so the same counter runs in a page. On Node a key without a
+// It goes through the host's state, so the same counter runs in a page. On Node a key without a
 //    slash is one file directly under the config directory — the same `recovery-seq-<id>.json`,
 //    with the same text, that this module wrote with `node:fs` before (`host-node.ts::placeOf`).
 //
-// ⛔ IT IS NOT A SECRET AND IT IS STILL WRITTEN 0600. It holds an account id and a counter. The
+// It is not a secret and it is still written 0600. It holds an account id and a counter. The
 //    mode matches every other file this tool keeps beside it: one mode is easier to keep right
 //    than two.
 
@@ -28,7 +28,7 @@ import { host } from "./host.ts";
 /**
  * The state key one account's counter lives under.
  *
- * ⛔ AN ACCOUNT ID BECOMES PART OF A FILE NAME HERE, so it is CHECKED rather than trusted. Every id
+ * An account ID becomes part of a file name here, so it is CHECKED rather than trusted. Every id
  *    this tool has comes from its own derivation and is base64url, but a value that reaches a path
  *    unchecked is how `..` becomes a write somewhere else, and the check costs one line.
  */
@@ -60,7 +60,7 @@ export async function lastOfferedSeq(accountId: string): Promise<number> {
 /**
  * Write down a sequence this machine OFFERED — whether or not the server took it.
  *
- * ⛔ OFFERED, NOT ACCEPTED, AND THAT IS THE POINT. Recording only the accepted ones would make a
+ * Offered, not accepted, and that is the point. Recording only the accepted ones would make a
  *    refused number the number the next run offers again, and every run after it: the same
  *    refusal for ever. Recording the attempt is what makes a second run get past it.
  */

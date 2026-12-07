@@ -116,7 +116,7 @@ test("the review names every file; nothing is signed without --yes and the unloc
   });
 });
 
-test("⛔ a token file that is missing, or a token without storage_spend, is refused before anything is signed", async () => {
+test("a token file that is missing, or a token without storage_spend, is refused before anything is signed", async () => {
   await withBusiness("storage-extend-for-scope", ["files_read"], async (tokenFile, operator) => {
     const chain = serveUser(operator);
     const sign = refuseToSign("it signed for a token that cannot record");

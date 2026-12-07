@@ -2,7 +2,7 @@
 // the server's records destroyed and the entries taken out of the sealed list — decided, done and
 // handed back rather than printed.
 //
-// ⛔ ONE IMPLEMENTATION, TWO CALLERS, WHICH IS THE WHOLE REASON THIS FILE EXISTS — the argument
+// One implementation, two callers, which is the whole reason this file exists — the argument
 //    `drive-edit.ts` makes one verb family over. `commands/erase.ts` is a terminal's shape: it
 //    prints the list, asks for the typed sentence and answers an exit code. The SDK is somebody
 //    else's program and needs the same act with none of those. A second implementation of "what
@@ -10,23 +10,23 @@
 //    be got right, and the copy nobody re-reads is the one that quietly disagrees — about the one
 //    verb in this package that nothing can undo.
 //
-// ⛔ NOTHING HERE WRITES TO A STREAM, PICKS AN EXIT CODE OR ASKS ANYBODY ANYTHING. The confirmation
+// Nothing here writes to a stream, picks an exit code or asks anybody anything. The confirmation
 //    is the caller's: a terminal types a sentence, a program passes one. This file is reached only
 //    after somebody decided, and it destroys what it is given.
 //
-// ⛔ THE SERVER GOES FIRST AND THE LIST LAST, which is the order the trash keeps and for the same
+// The server goes first and the list last, which is the order the trash keeps and for the same
 //    reason: a row erased before its list entry leaves a file the person can see and never open.
 //    A release that FAILS stops the run before a single row is touched — nothing is erased behind
 //    one. A release the server REFUSES ("that storage was bought by the wallet, not by credits")
 //    is an answer rather than a failure: it is reported on that file and the erase goes on.
 //
-// ⛔ THE PROOF IS THE CALLER'S TO BUILD AND IS NOT DERIVED HERE. Both doors ask for the account
+// The proof is the caller's to build and is not derived here. Both doors ask for the account
 //    code's own proof, and WHETHER this run may make one is a policy question with two different
 //    answers — the command line asks for an agreement first (`account-proof.ts`), a library caller
 //    has already made that decision by calling. So it arrives as a value. Nothing here reaches for
 //    `node:`: the SDK's browser entry bundles what this exports.
 //
-// ⚠ THE PIECES IT BORROWS COME FROM `drive-edit/` DIRECTLY, the way that folder's own files borrow
+// The pieces it borrows come from `drive-edit/` directly, the way that folder's own files borrow
 //   from each other. This is a sibling of that family rather than an outside caller.
 
 import { request, ServerError } from "./api.ts";
@@ -51,7 +51,7 @@ export interface EraseInput extends ListEditInput {
    * The account code's own proof for this one run, base64url — what the two permanent doors ask
    * for beside the credential (`x-nmts-account-proof`).
    *
-   * ⛔ BUILT BY THE CALLER AND KEPT BY NOBODY. It is not the NMTS key and opens no file; what it
+   * Built by the caller and kept by nobody. It is not the NMTS key and opens no file; what it
    *    proves is possession of the code, which is exactly the question these two doors ask.
    */
   accountProof: string;
@@ -76,7 +76,7 @@ export interface ErasePlan {
    * The ids leaving the sealed list — the files above, the folders that were named, and every
    * folder under one of them.
    *
-   * ⚠ WIDER THAN `files` ON PURPOSE. A folder has no server row of its own, so nothing is erased
+   * Wider than `files` on purpose. A folder has no server row of its own, so nothing is erased
    *   for it; its entry still has to go, or the list keeps a folder whose contents are gone — and
    *   a sub-folder left behind is the worse half of that, because its parent went too.
    */
@@ -92,7 +92,7 @@ export interface StorageRelease {
   /**
    * Credits the release actually cost, and where they came from.
    *
-   * ⛔ TWO FIELDS, NOT ONE, because "it cost nothing" and "it cost nothing OUT OF THE BALANCE" are
+   * Two fields, not one, because "it cost nothing" and "it cost nothing OUT OF THE BALANCE" are
    *    different answers and only one of them is true. A release paid out of the file's own
    *    deposit charges the balance nothing; a file with no deposit pays twice the fee from the
    *    balance, and somebody watching their credits needs to be able to tell which happened.
@@ -118,7 +118,7 @@ export interface EraseOutcome {
 /**
  * Work out what erasing these paths would destroy, without destroying anything.
  *
- * ⛔ ITS OWN STEP BECAUSE ONE CALLER HAS TO SHOW THE LIST BEFORE IT ASKS. `nmts erase` prints every
+ * Its own step because one caller has to show the list before it asks. `nmts erase` prints every
  *    file it is about to destroy and then waits for a typed sentence; folding this into the act
  *    would leave the terminal with nothing to print, and reading the list twice would leave the
  *    two reads free to disagree about what is in it.
@@ -131,7 +131,7 @@ export async function planErase(input: ListEditInput, paths: readonly string[]):
     batchTargets(entries, paths, { includeTrashed: true, nothingHappened: "Nothing was erased." }),
   );
   const files = withPreviews(entries, targets.flatMap((t) => (t.kind === KIND_FILE ? [t] : filesUnder(entries, t.id))));
-  // ⛔ AND THE FOLDERS UNDER A NAMED FOLDER, which `targets + files` left behind. A sub-folder
+  // And the folders under a named folder, which `targets + files` left behind. A sub-folder
   //    holding no file was in neither set, so it stayed in the sealed list with its parent gone —
   //    a folder the drive still showed, sitting under nothing, that no command could reach
   //    (2026-09-20). What is erased on the server is unchanged: folders have no row there.
@@ -149,7 +149,7 @@ export async function planErase(input: ListEditInput, paths: readonly string[]):
 }
 
 /**
- * Destroy what the plan names. ⛔ Irreversible, and nothing below asks whether the caller meant it.
+ * Destroy what the plan names. Irreversible, and nothing below asks whether the caller meant it.
  */
 export async function eraseFiles(
   input: EraseInput,
@@ -169,7 +169,7 @@ export async function eraseFiles(
         });
         releases.push({ path, refused: null, ...counts(reply), ...fee(reply) });
       } catch (error) {
-        // ⛔ THE ONE REFUSAL THAT STOPS THE RUN. A file with no deposit pays twice the chain fee
+        // The one refusal that stops the run. A file with no deposit pays twice the chain fee
         //    out of the balance, and a balance that cannot cover it means the release did not
         //    happen — erasing behind it would destroy the account's key to bytes that are still
         //    being served and still being paid for. Nothing is erased, and the two numbers say
@@ -186,7 +186,7 @@ export async function eraseFiles(
             },
           );
         }
-        // ⚠ "Not ours to destroy" is an answer, not a failure: the storage was bought by the
+        // "Not ours to destroy" is an answer, not a failure: the storage was bought by the
         //   wallet, and the erase goes on. A refusal of the KEY or the proof, and anything the
         //   server could not do, stops the run before a row is touched.
         if (error instanceof ServerError && error.status !== 401 && error.status !== 403 && error.status < 500) {
@@ -211,7 +211,7 @@ export async function eraseFiles(
       : 0;
   }
 
-  // ⛔ THE LIST GOES LAST, and re-decided against the list as it is on this attempt: only the
+  // The list goes last, and re-decided against the list as it is on this attempt: only the
   //    ids this run erased leave it, whatever another device wrote in between.
   const ids = new Set(plan.going);
   const result = await applyToList(input, (current) => {
@@ -225,7 +225,7 @@ export async function eraseFiles(
 /**
  * Resolve these paths and destroy what they name, in one call.
  *
- * ⚠ FOR A CALLER THAT HAS ALREADY DECIDED. Anything that shows a person what is about to go should
+ * For a caller that has already decided. Anything that shows a person what is about to go should
  *   use `planErase` first, so what it shows is what it then destroys.
  */
 export async function erasePaths(

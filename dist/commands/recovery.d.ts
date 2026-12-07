@@ -8,7 +8,7 @@ export interface RecoveryOptions {
     /**
      * Where the program is published.
      *
-     * ⚠ Overridable so a test can drive the whole download against a server on this machine. There
+     * Overridable so a test can drive the whole download against a server on this machine. There
      *   is no command-line option for it: this is not somewhere a person should be talked into
      *   pointing an executable download.
      */
@@ -16,7 +16,7 @@ export interface RecoveryOptions {
     /**
      * What machine to fetch for.
      *
-     * ⚠ Overridable so the refusal a machine with no published executable gets can be tested on a
+     * Overridable so the refusal a machine with no published executable gets can be tested on a
      *   machine that has one. Defaults to what this process is running on.
      */
     platform?: string;

@@ -1,34 +1,34 @@
 // Paying with a wallet this tool holds no key to: the caller signs, this file submits and judges.
 //
-// ⛔ WHY IT IS NOT IN `wallet-sign.ts`. That file is the one place a key is derived from the NMTS
+// Why it is not in `wallet-sign.ts`. That file is the one place a key is derived from the NMTS
 //    key, and every signature in it is made by a keypair it builds itself. Here the key is somebody
 //    else's — a browser extension, a hardware wallet, a remote signer — and nothing below ever
 //    holds one. The TRANSACTIONS ARE THE SAME BUILDERS those signers use, so a wallet-paid upload
 //    buys exactly the same thing whoever signs it; what differs is who is asked.
 //
-// ⛔ THE NMTS KEY ARRIVES HERE AND IS NOT READ. The seams carry `code` and `wallet` because the
+// The NMTS key arrives here and is not read. The seams carry `code` and `wallet` because the
 //    keypair signers need them; every function below names only the fields it uses, so a reader can
 //    see that the account's key plays no part in a transaction somebody else's wallet signs.
 //
-// ⛔ THE SENDER IS THE PAYER'S ADDRESS, AND IT IS THE ADDRESS THE PRICE WAS MEASURED AGAINST. An
+// The sender is the payer's address, and it is the address the price was measured against. An
 //    upload and an extension take `payer` before they read a balance (`upload-wallet-put.ts`,
 //    `storage-control/extend.ts`), so the quote, both balances, the measured fee and the sentence
 //    that says where to send coins all name this wallet. A signer used without that payer would
 //    price one wallet and sign with another — which is why neither is reachable without the other.
 //
-// ⛔ ONE SIGNATURE IS SUBMITTED ONCE, HOWEVER OFTEN THE LINE DROPS. A transaction's digest is a hash
+// One signature is submitted once, however often the line drops. A transaction's digest is a hash
 //    of its bytes, so the same bytes are the same transaction: a submission whose reply was lost is
 //    looked up by that digest before anything is sent again. Re-signing instead would pay twice for
 //    a registration and be refused as "already certified" for a certification.
 //
-// ⛔ A DIGEST IS NOT A SUCCESS. A transaction that executed and FAILED has one, and its fee is
+// A digest is not a success. A transaction that executed and FAILED has one, and its fee is
 //    spent; the effects are read and a failure is said as one, exactly as the keypair signers do.
 //
-// ⛔ EVERY TRANSACTION IS ONE CALL TO THE CALLER'S FUNCTION. Nothing here batches signatures,
+// Every transaction is one call to the caller's function. Nothing here batches signatures,
 //    approves one silently or keeps a record of what was spent: a wallet outside this process
 //    decides each time, and a part of a file is a signature of its own.
 //
-// ⚠ WHAT IS SUBMITTED IS WHAT THE WALLET ANSWERED WITH. The wallet standard has a wallet hand back
+// What is submitted is what the wallet answered with. The wallet standard has a wallet hand back
 //   the bytes it signed, and some wallets adjust a transaction before signing one (a sponsor, a gas
 //   station); the signature is over those bytes, so those are the bytes that go to the chain. The
 //   effects read afterwards are what judge the result.
@@ -56,7 +56,7 @@ export interface SignedTransaction {
 /**
  * The wallet that pays, from outside this tool.
  *
- * ⚠ THE SHAPE IS THE WALLET STANDARD'S, so a page hands over what `useDAppKit().signTransaction()` gives it
+ * The shape is the wallet standard's, so a page hands over what `useDAppKit().signTransaction()` gives it
  *   and a server hands over whatever signs for the person whose storage this is.
  */
 export interface ExternalPayer {
@@ -75,7 +75,7 @@ export type SubmittedTransaction = Executed;
 /**
  * Just the three calls a submitted transaction needs, in the SDK's core API.
  *
- * ⚠ NARROW ON PURPOSE: a test hands in a client that answers from a table, and every real client
+ * Narrow on purpose: a test hands in a client that answers from a table, and every real client
  *   fits it. Asking the node the plain question is also why the wallet is only ever asked to SIGN —
  *   a wallet's own "sign and execute" would answer a digest and leave the judging to nobody.
  */
@@ -111,7 +111,7 @@ function chainOf(network: string): string {
 /**
  * One transaction, from bytes to a judged result: ask the wallet, submit it once, read the effects.
  *
- * ⛔ THE ONLY THING THAT CAN THROW BEFORE A SIGNATURE EXISTS IS THE WALLET SAYING NO, and it is
+ * The only thing that can throw before a signature exists is the wallet saying no, and it is
  *    named `WALLET_REFUSED` rather than passed on as whatever the wallet threw: a person who
  *    declined is not a broken wallet, and a caller that cannot tell them apart shows the wrong
  *    sentence to somebody who did exactly what they meant to.
@@ -126,7 +126,7 @@ export async function signAndSubmit(
     /**
      * How long a dropped line is waited out, and how the waiting is done.
      *
-     * ⚠ A SEAM, NOT AN OPTION, and `retryable` is not part of it: what may be repeated is decided
+     * A seam, not an Option, and `retryable` is not part of it: what may be repeated is decided
      *   here. `sleep`, `now` and `random` are injected so a test runs a flapping link in
      *   milliseconds rather than in minutes, and `onWait` is how a caller says it is waiting.
      */
@@ -164,7 +164,7 @@ export async function signAndSubmit(
     { ...input.retry, retryable: isTransient },
   );
   const result = readAnswer(answer);
-  // ⛔ SUCCESS IS ALREADY DECIDED BY THE EFFECTS BELOW. This wait is for what happens NEXT — the
+  // Success is already decided by the effects below. This wait is for what happens NEXT — the
   //    relay being told the digest, the blob object being read back — because a node that has not
   //    indexed the transaction yet answers those as if nothing had happened. A wait that times out
   //    changes nothing about what was signed, so it is not a failure of this transaction.
@@ -183,7 +183,7 @@ export async function signAndSubmit(
  * part's blob (which buys the storage or binds a held resource, and pays the relay's tip) and
  * certifying it (gas only).
  *
- * ⛔ THE BUILDERS ARE `upload-wallet-chain.ts`'s OWN — the same ones the measured fee came from and
+ * The builders are `upload-wallet-chain.ts`'s OWN — the same ones the measured fee came from and
  *    the same ones the keypair signers use. What is registered, bought and tipped is therefore the
  *    same transaction whichever wallet signs it.
  */
@@ -241,7 +241,7 @@ export function externalBlobSigners(payer: ExternalPayer): {
  * Extending every blob under one file by `epochs`, in ONE transaction signed by a wallet outside
  * this tool. The ids are de-duplicated: naming a blob twice pays for the same epochs twice.
  *
- * ⚠ The transaction is the shape `extend-chain.ts` measured the fee of — sender, de-duplicated ids,
+ * The transaction is the shape `extend-chain.ts` measured the fee of — sender, de-duplicated ids,
  *   one fragment per blob — so what is approved is what was priced.
  */
 export function externalExtendSigner(payer: ExternalPayer): SignExtension {
@@ -280,7 +280,7 @@ export function externalExtendSigner(payer: ExternalPayer): SignExtension {
 /**
  * Cutting, joining or handing over a storage resource, signed by a wallet outside this tool.
  *
- * ⛔ THE RESOURCE MUST BE THAT WALLET'S. The review reads the resources at the address it was given
+ * The resource must be that wallet's. The review reads the resources at the address it was given
  *    and this signs as the same address, so a resource held somewhere else is refused by the chain
  *    rather than half-done here.
  */

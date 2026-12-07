@@ -7,7 +7,7 @@ export declare const SUPPORT_LONG: readonly string[];
 /**
  * The short text, printed once above every preview.
  *
- * ⛔ TWO LINES AND NOT THE LONG ONE. The long text belongs where somebody is deciding whether to
+ * Two lines and not the long one. The long text belongs where somebody is deciding whether to
  *    write at all; on the send itself it would be four paragraphs between a person and the thing
  *    they came to do, and text nobody reads protects nobody (owner, 2026-09-03).
  */
@@ -22,13 +22,13 @@ export interface SupportCategory {
 /**
  * What the command line offers.
  *
- * ⛔ A COPY OF THE SERVER'S TABLE (`api/src/domain/support.rs`, `CATEGORIES`) AND NOT ALL OF IT.
+ * A copy of the server's table (`api/src/domain/support.rs`, `CATEGORIES`) and not all of it.
  *    The two the server also knows are deliberately not here: `board` is the channel the terms
  *    name for contesting a moderation decision and carries statutory clocks that belong on a
  *    screen where a person reads what they are starting, and `other` is what the server files a
  *    ticket as when none was named — offering it would make "I did not choose" a choice.
  *
- * ⚠ A category the server drops is a 400 naming the field, and the refusal names these. One the
+ * A category the server drops is a 400 naming the field, and the refusal names these. One the
  *   server ADDS is simply not offered here until somebody adds it, which is the safe direction.
  */
 export declare const SUPPORT_CATEGORIES: readonly SupportCategory[];

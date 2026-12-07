@@ -20,7 +20,7 @@ test("a terminal gets a rewriting line, to a tenth of a percent", () => {
   assert.match(lines[1] ?? "", /12\.3%/, "a tenth of a percent is shown, not a whole one");
 });
 
-test("⛔ a pipe gets plain lines, not a thousand carriage returns", () => {
+test("a pipe gets plain lines, not a thousand carriage returns", () => {
   // An agent capturing stdout would otherwise have to strip control characters before it could
   // find the answer.
   const { sink, lines } = capture(false);

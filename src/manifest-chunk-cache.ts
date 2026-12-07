@@ -1,21 +1,21 @@
 // This machine's copies of the file list's chunks, kept by name (NCF-3 §6.3).
 //
-// ⛔ A CHUNK IS NAMED BY THE HASH OF ITS OWN BYTES, so a copy under that name can never be stale:
+// A chunk is named by the hash of its own bytes, so a copy under that name can never be stale:
 //    when the bytes change the name changes, and the index names the new one. That is the whole
 //    reason this exists — a reload fetches only what the index newly names, and an edit that
 //    rewrote one chunk costs one download instead of the whole list.
 //
-// ⛔ AND IT IS STILL CHECKED ON THE WAY OUT. The reader re-hashes what it reads from here before
+// And it is still checked on the way out. The reader re-hashes what it reads from here before
 //    opening it (`manifest-chunk-flow.ts`). A store on this machine is not a trusted one: whoever
 //    holds the machine can edit it, and the index is the only thing that says which bytes belong
 //    to which version.
 //
-// ⛔ WHAT IS STORED IS SEALED. These are the account's names, folders and file keys, sealed with
+// What is stored is sealed. These are the account's names, folders and file keys, sealed with
 //    the NMTS key — the same bytes the server holds and cannot read. Where they land, and how
 //    private that place is, is the host's business: on this machine it is a 0600 file in a 0700
 //    directory, beside the kept copy of the index and for the same reason.
 //
-// ⚠ NOTHING HERE THROWS. A cache that cannot be read or written is a slower command, never a
+// Nothing here throws. A cache that cannot be read or written is a slower command, never a
 //   broken one: every function answers "no copy" and the network path behind it does the work.
 
 import { fromUtf8, utf8 } from "./bytes.ts";
@@ -25,7 +25,7 @@ import { host } from "./host.ts";
 const NAME = /^[A-Za-z0-9_-]{43}$/;
 
 /**
- * ⛔ AN ACCOUNT ID BECOMES PART OF A KEY HERE, so it is CHECKED rather than trusted — the same
+ * An account ID becomes part of a key here, so it is CHECKED rather than trusted — the same
  *    check `manifest.ts` makes on the kept list, and for the same reason: a value that reaches a
  *    key unchecked is how `..` becomes a write somewhere else on a host that spells keys as paths.
  */
@@ -70,7 +70,7 @@ export async function writeCachedChunk(accountId: string, hash: string, ct: stri
 /**
  * Drop every copy this account holds that the given list does not name.
  *
- * ⛔ THIS IS THE BOUND ON THE CACHE, and it is a set rather than a size or an age. A chunk the
+ * This is the bound on the cache, and it is a set rather than a size or an age. A chunk the
  *    current list does not name is a version of the list nobody will ask for again — no timer can
  *    say that, and a size limit would evict a chunk the list still needs while keeping one it
  *    abandoned. Called after every complete read and every successful write, which is exactly when

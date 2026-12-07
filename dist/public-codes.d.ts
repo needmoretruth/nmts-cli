@@ -2,7 +2,7 @@ import type { CryptoGlue } from "./crypto.ts";
 /** One code as `GET /v1/account/public-codes` lists it. */
 export interface PublicCodeRow {
     index: number;
-    /** The 16-byte address, base64url, as the wire carries it. */
+    /** The 32-byte address, base64url, as the wire carries it. */
     address: string;
     createdAt: string;
     /** When it was revoked, or null while it is live. */
@@ -37,7 +37,7 @@ export declare function nextCodeIndex(list: PublicCodeList): number;
 /**
  * Where a request goes and what it carries.
  *
- * ⛔ `accountProof` IS FOR A DELEGATION TOKEN. A token is its business's permission, so the three
+ * `accountProof` is for a delegation token. A token is its business's permission, so the three
  *    code doors also ask it for the code's proof — the key holder's own act, sent from wherever the
  *    key is straight to the server. An API key or a session needs none and sends none.
  */
@@ -52,14 +52,14 @@ export interface PublishedCode {
     index: number;
     /** The grouped form a person reads and types. */
     code: string;
-    /** The 16 bytes, base64url. */
+    /** The 32 bytes, base64url. */
     address: string;
 }
 /**
  * Publish this key's code at `from` (default: the next number), revoking `replace` in the same
  * request when it is given. Walks past numbers the server says were revoked, up to `PUBLISH_TRIES`.
  *
- * ⛔ THE IDENTITY IS DERIVED HERE AND NOWHERE ELSE. There is no form of this that takes an identity
+ * The identity is derived here and nowhere else. There is no form of this that takes an identity
  *    from a caller: what goes to the server is what this key makes at that number.
  */
 export declare function publishCode(crypt: CryptoGlue, code: string, door: CodeDoor, from: number, replace?: number): Promise<PublishedCode>;
@@ -77,7 +77,7 @@ export type RevokedBuckets = Map<string, Promise<Uint8Array[]>>;
  * Whether the code at `address` is on the server's revoked list — or null when the list could not
  * be read (offline, rate-limited, an older server), which is "unknown", not "live".
  *
- * ⛔ ASKED BY BUCKET, NEVER BY CODE. The server keeps SHA-256 of each revoked address; this fetches
+ * Asked by bucket, never by code. The server keeps SHA-256 of each revoked address; this fetches
  *    every mark whose hex starts with the same digit as this address's mark (one of sixteen) and
  *    compares here. A question about one code would tell the server who is dealing with whom — the
  *    thing a handover exists not to tell it. Needs no credential.

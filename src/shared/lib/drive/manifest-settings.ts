@@ -1,10 +1,10 @@
 // The account-level settings that ride inside the sealed file list, and how they travel.
 //
-// ⛔ THEY ARE IN THE SEALED LIST BECAUSE THE SERVER MUST NOT LEARN THEM. Each one would otherwise
+// They are in the sealed list because the server must not learn them. Each one would otherwise
 //    be a small per-account fingerprint a server could keep, and each follows the account rather
 //    than the device, so two machines behave the same way for one person.
 //
-// ⛔ A SETTING IS NOT SAVED BECAUSE IT IS DECLARED — it is saved because both functions below name
+// A setting is not saved because it is declared — it is saved because both functions below name
 //    it. One shipped declared, written by its own screen and read by the uploader, and carried by
 //    NEITHER direction: every save dropped it silently, on every device, and the test standing
 //    beside it listed the fields it checked and so could only check what somebody remembered to
@@ -32,7 +32,7 @@ export interface AccountSettings {
    * (it would be a per-account fingerprint the server could hold on to), and it
    * follows the account rather than the device, so a phone and a laptop pad the same way.
    *
-   * ⚠ It applies to what is uploaded NEXT. Bytes already on the storage network cannot be
+   * It applies to what is uploaded NEXT. Bytes already on the storage network cannot be
    * re-padded, and the screen says so.
    */
   paddingMode?: "pow2" | "none";
@@ -67,7 +67,7 @@ export interface AccountSettings {
    * WHICH WALLET PAYS — the index the NMTS key derives it at (NCF-3 §1.3, `walletSeed(N)`). Absent
    * = 0, the wallet every account has had since the beginning.
    *
-   * ⛔ HERE, IN THE SEALED LIST, AND NOT BESIDE THE derived/imported SWITCH. That switch is about
+   * Here, in the sealed list, and not beside the derived/imported SWITCH. That switch is about
    * this DEVICE (which key this browser opens), so it lives in device storage; the number is about
    * the ACCOUNT — it decides which address the storage is paid from, and a phone and a laptop that
    * disagreed about it would spend from two different balances for one person.
@@ -80,7 +80,7 @@ export interface AccountSettings {
    * HOW MANY WALLETS THIS ACCOUNT HAS MADE — the list the wallets screen draws, 1 to 1000. Absent
    * = 1, the one wallet an account starts with.
    *
-   * ⚠ IT IS A COUNT, NOT A SET. Numbers come from the key, so a wallet cannot be deleted and the
+   * It is a count, not a set. Numbers come from the key, so a wallet cannot be deleted and the
    * list is always 0…count-1; "making the next wallet" is this number going up by one, and a scan
    * that finds a funded wallet further out pulls it up to that number + 1.
    */
@@ -97,7 +97,7 @@ export const TEXT_SCALE_DEFAULT_PCT = 100;
 /**
  * The index range a wallet number is written in: whole, 0 to just under 2^31.
  *
- * ⛔ THE CEILING IS THE WIRE'S, NOT THE FORMAT'S. `walletSeed(N)` is defined for every N the
+ * The ceiling is the wire's, not the format's. `walletSeed(N)` is defined for every N the
  * engine can be handed; what is bounded here is what this build will WRITE and read back, so a
  * number some other build miswrote cannot come back as something no screen can draw.
  */
@@ -133,7 +133,7 @@ export function activeWalletOf(settings: AccountSettings | null | undefined): nu
 /**
  * How many wallets this account's list holds.
  *
- * ⛔ THE INVARIANT LIVES HERE: the paying wallet is always IN the list. A stored count that does
+ * The invariant lives here: the paying wallet is always IN the list. A stored count that does
  * not reach the active number is raised to hold it — never the other way round, because lowering
  * it would hide a wallet somebody is paying from, and a wallet cannot be deleted anyway.
  */
@@ -151,7 +151,7 @@ export interface WireSettings {
   /**
    * paddingMode, present only for the non-default rule.
    *
-   * ⛔ ADDED 2026-08-24 AFTER MEASURING THAT IT WAS MISSING. The setting existed on
+   * Added 2026-08-24 after measuring that it was missing. The setting existed on
    * `AccountSettings`, the screen wrote it and the uploader read it — but neither direction of
    * this codec carried it, so every save dropped it and every reload went back to the default.
    * Somebody who chose to pay about 39% more storage to round their file sizes more coarsely got
@@ -162,7 +162,7 @@ export interface WireSettings {
   /**
    * depositDefault, present only when it is NOT the full deposit.
    *
-   * ⚠ `0` is written and read here, unlike every optional field beside it: a person who wants no
+   * `0` is written and read here, unlike every optional field beside it: a person who wants no
    * deposit held has chosen something, and dropping a 0 would silently give them the full 64.
    */
   dd?: number;
@@ -175,7 +175,7 @@ export interface WireSettings {
   /**
    * walletCount, present only when the account has made more than one.
    *
-   * ⚠ A count above the ceiling is DROPPED on both sides, and nothing is lost by that: the read
+   * A count above the ceiling is DROPPED on both sides, and nothing is lost by that: the read
    * below raises the count to hold `aw` again, so the paying wallet stays in the list either way.
    */
   wc?: number;
@@ -187,7 +187,7 @@ export const TIP_TENTHS_MAX = 1000;
 /**
  * The deposit range this format carries: whole credits, 0 to 64.
  *
- * ⚠ The SERVER's own ceiling rides on the account view (`deposit_max`) and is what the payment
+ * The SERVER's own ceiling rides on the account view (`deposit_max`) and is what the payment
  * screen holds the chosen figure inside. This pair is the format's bound, so a value written by
  * some other build is read back only when it is one this build can also write.
  */
@@ -290,7 +290,7 @@ export function settingsFromWire(w: unknown): AccountSettings | undefined {
   // every account already has.
   if (usableWalletIndex(aw) && aw !== ACTIVE_WALLET_DEFAULT) s.activeWallet = aw;
   if (usableWalletCount(wc) && wc !== WALLET_COUNT_DEFAULT) s.walletCount = wc;
-  // ⛔ AND THE INVARIANT IS RESTORED HERE, UPWARDS ONLY (`walletCountOf`). A list whose count does
+  // And the invariant is restored here, upwards only (`walletCountOf`). A list whose count does
   // not reach the paying wallet would draw a screen the paying wallet is missing from.
   const counted = walletCountOf(s);
   if (counted !== WALLET_COUNT_DEFAULT) s.walletCount = counted;

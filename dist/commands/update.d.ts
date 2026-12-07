@@ -11,7 +11,7 @@ export interface UpdateOptions {
     /**
      * The file this module was loaded from — the basis for "was this copy installed".
      *
-     * ⚠ Injected rather than read straight from `import.meta` so both answers can be tested on one
+     * Injected rather than read straight from `import.meta` so both answers can be tested on one
      *   machine. Nothing on a command line reaches it.
      */
     moduleFile?: string;
@@ -32,7 +32,7 @@ export interface InstallOutcome {
  * The test is the one thing that is actually true of every such copy and of nothing else: it
  * lives in a directory named for the package, inside a `node_modules`.
  *
- * ⛔ BOTH SEPARATORS, AND THAT IS NOT DEFENSIVENESS. Windows accepts either, and Node hands out
+ * Both separators, and that is not defensiveness. Windows accepts either, and Node hands out
  *    either: a path that came through a file URL arrives as `D:/a/…` while `import.meta.filename`
  *    gives `D:\a\…`. Splitting on the platform's own separator found nothing in the first shape,
  *    so an installed copy on Windows was told it was not installed and `update` refused to run —

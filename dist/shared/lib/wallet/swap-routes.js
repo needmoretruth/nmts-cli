@@ -1,6 +1,6 @@
 // Which pools an in-app swap trades through: the three pools among SUI, WAL and USDC, the hop a
 // direction takes, the routes each venue quotes, and how one route is chosen over another.
-// ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
+// PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
 // self-contained English.
 //
 // CONTRACT: every function is pure — no I/O, no network. Pool ADDRESSES are not here (they are

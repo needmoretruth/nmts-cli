@@ -24,7 +24,7 @@ export interface OpenedHandover {
     size: number;
     /** The sender's public code, readable form — set only because the envelope opened. */
     sender: string;
-    /** The same code, 16 bytes — what a revoked-list lookup takes. */
+    /** The same code, 32 bytes: what a revoked-list lookup takes. */
     senderAddress: Uint8Array;
     parts: HandoverPart[];
     /** Earliest end epoch recorded when the file was made (exclusive); 0 when unknown. A hint. */

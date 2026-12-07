@@ -1,12 +1,12 @@
 // `nmts put --pay wallet` — the upload whose storage the person's own wallet buys.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. Everything this path can get wrong costs money nobody can
+// What these are written to catch. Everything this path can get wrong costs money nobody can
 //    get back: a review that arrives after the signature, a shortfall found after the agreement, a
 //    `--dry-run` that reaches a signer, a part signed that was not the part planned, and a commit
 //    that lets the server believe the treasury paid. The chain and both signatures are seams; the
 //    signers below record what they were asked, or fail the test by being called at all.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built, signed or executed here. The order, the
+// What they do not prove. No transaction is built, signed or executed here. The order, the
 //   arithmetic and the shapes handed to the signer and to the server are what is held; whether
 //   the chain accepts them cannot be known without spending WAL.
 
@@ -38,7 +38,7 @@ const opts = (out: { write: (line: string) => void }, extra: Record<string, unkn
 
 // ── the review, before anything is signed ─────────────────────────────────────────────────────
 
-test("⛔ --dry-run prints the whole review — price, tip, fee, balances, epochs and days — and reaches no signer", async () => {
+test("--dry-run prints the whole review — price, tip, fee, balances, epochs and days — and reaches no signer", async () => {
   await withWalletAgreed(drive, "put-wallet-dry", async (code) => {
     await drive.serve(code, []);
     const out = collect();
@@ -54,7 +54,7 @@ test("⛔ --dry-run prints the whole review — price, tip, fee, balances, epoch
     assert.match(text, /Chain fee about 0\.003 SUI per register signature/);
     assert.match(text, /holds 10000000 WAL and 1 SUI/);
     assert.match(text, /not from credits/);
-    // ⛔ AND IT SAYS NOTHING ABOUT THE RECOVERY LIST, because this account never asked for a copy.
+    // And it says nothing about the recovery list, because this account never asked for a copy.
     //    The sentence was printed to everybody before the switch could be read — see the test
     //    below, which is the case where it is news.
     assert.doesNotMatch(text, /recovery list/);
@@ -99,8 +99,8 @@ test("an account that asks for the recovery list's network copy is told when thi
 
 // ── the wallet against the price, before the agreement ────────────────────────────────────────
 
-test("⛔ a wallet short of WAL is refused with both numbers, before the agreement and before any signature", async () => {
-  // ⛔ NO `wallet` GRANT IN THIS SANDBOX — exit 4, not 5, proves the shortfall came first.
+test("a wallet short of WAL is refused with both numbers, before the agreement and before any signature", async () => {
+  // No `wallet` grant in this sandbox — exit 4, not 5, proves the shortfall came first.
   await withSandbox(drive, "put-wallet-short", async (code) => {
     await drive.serve(code, []);
     const sign = refuseToSign("a short wallet reached a signer");
@@ -108,13 +108,13 @@ test("⛔ a wallet short of WAL is refused with both numbers, before the agreeme
     assert.equal(failure.exitCode, 4);
     assert.match(failure.message, /holds 0\.000000001 WAL and this upload costs [0-9.]+ WAL/);
     assert.match(String(failure.nextStep), /Nothing was signed and nothing was sent\. Send WAL to 0x[0-9a-f]+/);
-    // ⛔ AND A CODE A PROGRAM CAN BRANCH ON, beside the sentence a person reads.
+    // And a code a program can branch on, beside the sentence a person reads.
     assert.equal(Reflect.get(failure, "code"), "WALLET_SHORT");
     assert.equal(sign.calls, 0);
   });
 });
 
-test("⛔ a part size the upload relay cannot carry is refused before any price or signature", async () => {
+test("a part size the upload relay cannot carry is refused before any price or signature", async () => {
   // The relay refuses a body over 1 GiB after the register is paid (measured 413, 2026-11-11).
   await withWalletAgreed(drive, "put-wallet-relay-cap", async (code) => {
     await drive.serve(code, []);
@@ -131,7 +131,7 @@ test("⛔ a part size the upload relay cannot carry is refused before any price 
   });
 });
 
-test("⛔ an unread balance is said, not treated as zero — the run goes on to the agreement", async () => {
+test("an unread balance is said, not treated as zero — the run goes on to the agreement", async () => {
   await withSandbox(drive, "put-wallet-unread", async (code) => {
     await drive.serve(code, []);
     const out = collect();
@@ -144,7 +144,7 @@ test("⛔ an unread balance is said, not treated as zero — the run goes on to 
   });
 });
 
-test("⛔ without a wallet agreement the review is printed and then it stops, unsigned", async () => {
+test("without a wallet agreement the review is printed and then it stops, unsigned", async () => {
   await withSandbox(drive, "put-wallet-no-grant", async (code) => {
     await drive.serve(code, []);
     const out = collect();
@@ -159,7 +159,7 @@ test("⛔ without a wallet agreement the review is printed and then it stops, un
 
 // ── what is signed, and what the server is told ───────────────────────────────────────────────
 
-test("⛔ the signed shapes are the planned parts, and the commit says the storage is the person's", async () => {
+test("the signed shapes are the planned parts, and the commit says the storage is the person's", async () => {
   await withWalletAgreed(drive, "put-wallet-signs", async (code) => {
     await drive.serve(code, []);
     const sign = recordingSigners();
@@ -187,7 +187,7 @@ test("⛔ the signed shapes are the planned parts, and the commit says the stora
       assert.ok(asked.part.blobId.startsWith("blob-"), "the blob id is not the encoder's");
     }
     assert.deepEqual(sign.certified, ["0xblob-1", "0xblob-2", "0xblob-3"]);
-    // ⛔ THE COMMIT: no reservation named, the person's ownership, the blob object and the end epoch.
+    // The commit: no reservation named, the person's ownership, the blob object and the end epoch.
     assert.equal(bodies.length, 1);
     const parts = bodies[0]?.parts ?? [];
     assert.equal(parts.length, 3);
@@ -238,7 +238,7 @@ const HELD: StorageResource[] = [
   { objectId: "0xbig", startEpoch: 1195, endEpoch: 1230, sizeBytes: 1024 ** 3 },
 ];
 
-test("⛔ --storage fit cuts the smallest usable resource that fits and says what stays free", async () => {
+test("--storage fit cuts the smallest usable resource that fits and says what stays free", async () => {
   await withWalletAgreed(drive, "put-wallet-fit", async (code) => {
     await drive.serve(code, []);
     const sign = recordingSigners();
@@ -343,7 +343,7 @@ test("the standing share of what the upload paid goes to the developer, after th
   });
 });
 
-test("⛔ an account that set no share has nothing sent for it", async () => {
+test("an account that set no share has nothing sent for it", async () => {
   await withWalletAgreed(drive, "put-wallet-no-tip", async (code) => {
     await drive.serve(code, []);
     const out = collect();
@@ -380,7 +380,7 @@ test("a term the network will not sell is refused with the ceiling", async () =>
   });
 });
 
-test("⛔ --epochs and --storage without --pay wallet are refused, and an unknown payer is refused", async () => {
+test("--epochs and --storage without --pay wallet are refused, and an unknown payer is refused", async () => {
   await withSandbox(drive, "put-wallet-flags", async () => {
     for (const [extra, why] of [
       [{ pay: undefined, epochs: "4" }, /--epochs only applies with --pay wallet/],

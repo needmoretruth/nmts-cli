@@ -1,7 +1,7 @@
 // `nmts links` → `links revoke-all`, against a local server that plays the file list and the link
 // doors (`fake-links.ts`). No fetch mocking: the wire and the crypto are what is tested.
 //
-// ⛔ THE PROPERTIES WORTH THE HARNESS: every live link across the account's files is listed whole,
+// The properties worth the harness: every live link across the account's files is listed whole,
 //    each beside the path this machine read from the sealed file list (the server names files by id
 //    only); `revoke-all` is one request and reports how many it cut; asking again cuts none.
 
@@ -17,6 +17,7 @@ import { NmtsError } from "../src/errors.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { linkState, resetLinks, serveLinks } from "./fake-links.ts";
 import { generateCode, grantConsents, sealFile, sealFileList } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 let manifestBody: unknown = { state: "absent" };
 const calls: string[] = [];
@@ -33,7 +34,7 @@ const server: Server = createServer((req, res) => {
   res.writeHead(404, { "content-type": "application/json" });
   res.end(JSON.stringify({ error: { code: "NOT_FOUND", message: "no such route" } }));
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;

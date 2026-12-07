@@ -15,7 +15,7 @@ export interface StorageExtendOptions {
     /** `--wallet N`: which of this key's wallets pays, this run only. */
     wallet?: string | undefined;
     now?: number;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+    /** Seams, not options — no flag reaches them. */
     readActiveWallet?: () => Promise<number>;
     readChain?: ((network: string) => Promise<ExtendReads> | ExtendReads) | undefined;
     sign?: SignExtension | undefined;

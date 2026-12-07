@@ -5,7 +5,7 @@ export interface EraseInput extends ListEditInput {
      * The account code's own proof for this one run, base64url — what the two permanent doors ask
      * for beside the credential (`x-nmts-account-proof`).
      *
-     * ⛔ BUILT BY THE CALLER AND KEPT BY NOBODY. It is not the NMTS key and opens no file; what it
+     * Built by the caller and kept by nobody. It is not the NMTS key and opens no file; what it
      *    proves is possession of the code, which is exactly the question these two doors ask.
      */
     accountProof: string;
@@ -27,7 +27,7 @@ export interface ErasePlan {
      * The ids leaving the sealed list — the files above, the folders that were named, and every
      * folder under one of them.
      *
-     * ⚠ WIDER THAN `files` ON PURPOSE. A folder has no server row of its own, so nothing is erased
+     * Wider than `files` on purpose. A folder has no server row of its own, so nothing is erased
      *   for it; its entry still has to go, or the list keeps a folder whose contents are gone — and
      *   a sub-folder left behind is the worse half of that, because its parent went too.
      */
@@ -42,7 +42,7 @@ export interface StorageRelease {
     /**
      * Credits the release actually cost, and where they came from.
      *
-     * ⛔ TWO FIELDS, NOT ONE, because "it cost nothing" and "it cost nothing OUT OF THE BALANCE" are
+     * Two fields, not one, because "it cost nothing" and "it cost nothing OUT OF THE BALANCE" are
      *    different answers and only one of them is true. A release paid out of the file's own
      *    deposit charges the balance nothing; a file with no deposit pays twice the fee from the
      *    balance, and somebody watching their credits needs to be able to tell which happened.
@@ -66,20 +66,20 @@ export interface EraseOutcome {
 /**
  * Work out what erasing these paths would destroy, without destroying anything.
  *
- * ⛔ ITS OWN STEP BECAUSE ONE CALLER HAS TO SHOW THE LIST BEFORE IT ASKS. `nmts erase` prints every
+ * Its own step because one caller has to show the list before it asks. `nmts erase` prints every
  *    file it is about to destroy and then waits for a typed sentence; folding this into the act
  *    would leave the terminal with nothing to print, and reading the list twice would leave the
  *    two reads free to disagree about what is in it.
  */
 export declare function planErase(input: ListEditInput, paths: readonly string[]): Promise<ErasePlan>;
 /**
- * Destroy what the plan names. ⛔ Irreversible, and nothing below asks whether the caller meant it.
+ * Destroy what the plan names. Irreversible, and nothing below asks whether the caller meant it.
  */
 export declare function eraseFiles(input: EraseInput, plan: ErasePlan, options?: EraseOptions): Promise<EraseOutcome>;
 /**
  * Resolve these paths and destroy what they name, in one call.
  *
- * ⚠ FOR A CALLER THAT HAS ALREADY DECIDED. Anything that shows a person what is about to go should
+ * For a caller that has already decided. Anything that shows a person what is about to go should
  *   use `planErase` first, so what it shows is what it then destroys.
  */
 export declare function erasePaths(input: EraseInput, paths: readonly string[], options?: EraseOptions): Promise<EraseOutcome>;

@@ -12,7 +12,7 @@ import type { Staging } from "./staging.ts";
 /**
  * What a client said about an object it is writing, beyond its bytes.
  *
- * ⚠ HANDED ON, NOT KEPT. The file list holds a name, a size and two times; this is what the client
+ * Handed on, not kept. The file list holds a name, a size and two times; this is what the client
  *   sent, passed to whoever stores the file so that it can act on it (a storage class, say). A GET
  *   later answers a type guessed from the key's extension, not this one.
  */
@@ -58,7 +58,7 @@ export interface DriveSource {
   /**
    * Fetch, decrypt and deliver one file into the sink.
    *
-   * ⛔ INJECTED RATHER THAN IMPORTED so this server can be driven by a real S3 client in a test
+   * Injected rather than imported so this server can be driven by a real S3 client in a test
    *    without an account, a network and somebody's credits. A gateway whose only test is an
    *    end-to-end one is a gateway whose refusals are never tested at all.
    */
@@ -66,7 +66,7 @@ export interface DriveSource {
   /**
    * How to change the drive, when this machine has agreed to spending.
    *
-   * ⛔ ABSENT MEANS READ ONLY, AND THAT IS A REFUSAL RATHER THAN A GAP. Uploading spends credits,
+   * Absent means read only, and that is a refusal rather than a gap. Uploading spends credits,
    *    which is one of the three things this tool asks a person about once per machine, and a
    *    gateway cannot ask: its stdin is not a terminal and the caller is a program. So the
    *    agreement has to exist beforehand, and where it does not, every write says so.
@@ -78,7 +78,7 @@ export interface DriveWriter {
   /**
    * Store a request body at this key.
    *
-   * ⛔ NOTHING IS STORED UNTIL `body.verified` RESOLVES. The bytes may be spooled as they arrive,
+   * Nothing is stored until `body.verified` resolves. The bytes may be spooled as they arrive,
    *    but a digest, a chunk signature or a checksum is only known once the last byte is in, and a
    *    body that fails one must not become somebody's file.
    */
@@ -94,7 +94,7 @@ export interface DriveWriter {
   /**
    * Staging for uploads that arrive in pieces. Absent means this gateway refuses them.
    *
-   * ⚠ Separate from `put` because the pieces have to land somewhere before they are one file, and
+   * Separate from `put` because the pieces have to land somewhere before they are one file, and
    *   where that is belongs to whoever is running this rather than to the protocol.
    */
   readonly multipart?: Staging;
@@ -106,7 +106,7 @@ export interface GatewayOptions {
   /**
    * Every pair that may sign a request here, each optionally held to named buckets.
    *
-   * ⛔ A LIST RATHER THAN ONE PAIR BECAUSE A BUCKET IS AN ACCOUNT. `nmts s3` makes one pair for one
+   * A list rather than one pair because a bucket is an account. `nmts s3` makes one pair for one
    *    drive; a business serving many of its users' accounts hands each of them a pair of their
    *    own, and the restriction on the pair is what stops one customer reading another's bucket.
    */
@@ -114,7 +114,7 @@ export interface GatewayOptions {
   /**
    * Which drive answers to this bucket name, or null when none does.
    *
-   * ⛔ THE GATEWAY DOES NOT KNOW WHAT A BUCKET IS. It was one name and one drive for as long as the
+   * The gateway does not know what a bucket is. It was one name and one drive for as long as the
    *    only caller was the command-line tool; asked by a business's server it is a lookup that
    *    server does, and one it may do differently per name. What must not change is that a name
    *    this resolver refuses looks exactly like a name the caller may not touch (see below).
@@ -123,7 +123,7 @@ export interface GatewayOptions {
   /**
    * The names `ListBuckets` answers with, before the signing pair's own restriction is applied.
    *
-   * ⚠ ABSENT IS A REAL ANSWER RATHER THAN A GAP. A gateway in front of a business's own lookup
+   * Absent is a real answer rather than a gap. A gateway in front of a business's own lookup
    *   cannot enumerate its customers, so what it can honestly name is what the presented pair is
    *   held to — and an unrestricted pair on such a gateway is told nothing, which is true.
    */
@@ -139,7 +139,7 @@ export interface GatewayOptions {
   /**
    * Called with one line whenever a request is answered, so a person can watch what a tool does.
    *
-   * ⛔ THE LINE NAMES THE OPERATION AND THE STATUS, NEVER A KEY OR A PREFIX. A key is a file's
+   * The line names the operation and the status, never a key or a prefix. A key is a file's
    *    path, and a path is a file name — the thing this product keeps from the server it stores on.
    */
   readonly log?: (line: string) => void;

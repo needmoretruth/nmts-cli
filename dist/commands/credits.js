@@ -1,22 +1,22 @@
 // `nmts credits transfer --to <account-id> <credits>` — move credits to another account of the
 // same family.
 //
-// ⛔ THE FAMILY IS THE WHOLE RANGE, AND THIS COMMAND CANNOT WIDEN IT. A family is the account a
+// The family is the whole range, and this command cannot widen it. A family is the account a
 //    person made and every account under it; the server refuses anything else and answers an
 //    account that does not exist exactly the same way, so nothing here can be used to find out
 //    which account identifiers are real. There is no price, no fee and no third party — this is
 //    not a market, and it does not reopen what "credits cannot be transferred" was written for.
 //
-// ⛔ WHY IT EXISTS. The free trial, the human check and the ceilings belong to the whole family:
+// Why it exists. The free trial, the human check and the ceilings belong to the whole family:
 //    one week's place for the tree, not one each. Without a way to move credits that place lands
 //    on ONE account and the account that needs it cannot be given it.
 //
-// ⛔ IT ASKS ABOUT THE PERSON'S CHECK FIRST, for the reason `commands/trial.ts` sets out at
+// It asks about the person's check first, for the reason `commands/trial.ts` sets out at
 //    length: the server decides scope before it looks at the check, so a caller can be told "the
 //    key was not given permission" when what is actually missing is a person — which sends an
 //    agent off making another key, the one remedy that cannot help.
 //
-// ⚠ NOTHING IS RETRIED HERE. Every refusal this can meet is decided by the request itself (name
+// Nothing is retried here. Every refusal this can meet is decided by the request itself (name
 //   another account, send less, send some), and `api.ts` already carries the advice for each.
 import { request } from "../api.js";
 import { readCredentialsFile } from "../credentials.js";
@@ -37,7 +37,7 @@ export async function credits(action, amount, options = {}) {
                 `to another account of your own. \`${BINARY_NAME} balance\` is what reads them.`,
         });
     }
-    // ⛔ BOTH OPERANDS ARE CHECKED BEFORE THE NETWORK. A missing recipient and an amount nobody
+    // Both operands are checked before the network. A missing recipient and an amount nobody
     //    could have meant are command lines to fix, not questions to ask the server — and an amount
     //    clamped into range here would move a number nobody typed.
     const to = (options.to ?? "").trim();
@@ -73,7 +73,7 @@ export async function credits(action, amount, options = {}) {
 function plural(n) {
     return `${n} ${n === 1 ? "credit" : "credits"}`;
 }
-/** The amount, refused in this command's own words. ⚠ Whole and above zero: the server has its own
+/** The amount, refused in this command's own words. Whole and above zero: the server has its own
  *  code for a transfer of nothing, and this end can say so without spending a request on it. */
 function parseAmount(raw) {
     const n = raw === undefined ? Number.NaN : Number(raw);

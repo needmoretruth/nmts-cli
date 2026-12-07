@@ -1,6 +1,6 @@
 // The `wallet` agreement with a SCOPE, an EXPIRY and, if the person wants one, a SPENDING CEILING.
 //
-// ⛔ WHY THE PLAIN "ONCE PER MACHINE, FOREVER" GRANT WAS NOT ENOUGH HERE. Every other agreement in
+// Why the plain "once per machine, forever" grant was not enough here. Every other agreement in
 //    this tool is about a capability whose cost is bounded by something else — credits by the
 //    server's ceilings, a share by the file it names. A wallet has no such bound: whatever is in it
 //    can leave in one signature, and an agent in `mode auto` that could grant an open-ended wallet
@@ -13,11 +13,11 @@
 //      · optionally a ceiling per coin. What this tool signs under the grant is added up here,
 //        and a signature that would pass the ceiling is refused BEFORE it is made.
 //
-// ⛔ AN OLDER RECORD WITHOUT AN EXPIRY COUNTS AS NO GRANT. Versions before this one wrote the wallet
+// An older record without an expiry counts as no grant. Versions before this one wrote the wallet
 //    agreement as a bare date. Reading that as "agreed to everything, forever" would be the exact
 //    grant this file exists to make impossible, so it is asked for again — with the new words.
 //
-// ⚠ THE LEDGER IS THIS MACHINE'S. It counts what THIS tool signed under THIS grant. The wallet can
+// The ledger is this machine's. It counts what THIS tool signed under THIS grant. The wallet can
 //   be spent from elsewhere with the same NMTS key, and nothing here can see that.
 import { NmtsError } from "./errors.js";
 import { readConsentRecords, writeConsentRecords } from "./consent.js";
@@ -143,7 +143,7 @@ const GRANT_COMMAND = `${BINARY_NAME} unlock wallet --days 7`;
 /**
  * Stop unless an active grant covers this signature and its amount, and say what would.
  *
- * ⛔ THE MESSAGE IS THE PRODUCT HERE, as with every other agreement: what happens, what can go
+ * The message is the product here, as with every other agreement: what happens, what can go
  *    wrong, what is not covered, and the one command that agrees — and, new for this key, the
  *    three things the grant carries.
  */

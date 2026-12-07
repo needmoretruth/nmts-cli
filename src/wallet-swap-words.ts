@@ -43,7 +43,7 @@ export function coinWordOf(raw: string | undefined, what: string): CoinWord {
   throw new NmtsError(`Say which coin ${what}: SUI, WAL or USDC.`, { exitCode: 2, nextStep: USAGE });
 }
 
-/** The coin a word names on this network. ⛔ A full type must equal one of the three EXACT types. */
+/** The coin a word names on this network. A full type must equal one of the three EXACT types. */
 export function resolveCoin(word: CoinWord, network: Network): SwapCoin {
   if ("coin" in word) return word.coin;
   const coin = swapCoinOfType(word.coinType, swapCoinTypes(network));

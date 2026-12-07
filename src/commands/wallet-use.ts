@@ -1,14 +1,14 @@
 // `nmts wallet use <number>` — which of this key's wallets pays for storage from now on.
 //
-// ⛔ IT WRITES THE ACCOUNT'S CHOICE, NOT THIS MACHINE'S. The number lives inside the sealed file
+// It writes the account's choice, not this machine's. The number lives inside the sealed file
 //    list (`activeWallet`), where the server cannot read it and where a phone, a laptop and this
 //    tool all find the same answer. That is the whole point: money leaving from one address on one
 //    device and another address on another is how a balance goes missing without anything failing.
 //
-// ⛔ THE LIST IS WHERE THE SETTING LIVES, so an account with no list has nowhere to put it — the
+// The list is where the setting lives, so an account with no list has nowhere to put it — the
 //    same refusal `nmts padding` gives, for the same reason, and the same way out: upload once.
 //
-// ⛔ NOTHING IS DELETED AND NOTHING IS CREATED. Every number a key can derive already exists
+// Nothing is deleted and nothing is created. Every number a key can derive already exists
 //    (NCF-3 §1.3); this says which of them the next payment comes out of, and takes the count up
 //    with it so every screen lists the wallet it just named.
 
@@ -35,7 +35,7 @@ export async function walletUse(said: string | undefined, options: WalletUseOpti
       nextStep: `\`${BINARY_NAME} wallet list\` shows this key's wallets and which one pays now.`,
     });
   }
-  // ⛔ BEFORE THE NETWORK. A misspelled number is a command line to fix, not a question to ask the
+  // Before the network. A misspelled number is a command line to fix, not a question to ask the
   //    server, and a run that opened a session first would refuse for the wrong reason.
   const index = walletIndexOf(said);
 

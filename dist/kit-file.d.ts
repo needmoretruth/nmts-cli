@@ -1,5 +1,5 @@
 import { type ArtifactAbout } from "./artifact-about.ts";
-/** Start of the machine block. ⛔ Fixed bytes, never translated. */
+/** Start of the machine block. Fixed bytes, never translated. */
 export declare const KIT_DATA_BEGIN = "--- BEGIN NMTS RECOVERY KIT DATA ---";
 /** End of the machine block. */
 export declare const KIT_DATA_END = "--- END NMTS RECOVERY KIT DATA ---";
@@ -8,7 +8,7 @@ export declare const KIT_FORMAT = "nmts-recovery-kit";
 /**
  * Kit version. 2 is the one that carries the recovery list; v1 carried only the code.
  *
- * ⛔ NOT RAISED FOR ANYTHING THIS TOOL ADDS. `MAX_KIT_VERSION` in the standalone program refuses a
+ * Not raised for anything this tool adds. `MAX_KIT_VERSION` in the standalone program refuses a
  *    higher number outright, so a bump breaks every published build in exchange for fields those
  *    builds are happy to ignore.
  */
@@ -16,11 +16,11 @@ export declare const KIT_VERSION = 2;
 /**
  * A short, human-checkable fingerprint of the PUBLIC account id.
  *
- * ⚠ RESTATED FROM `web/src/lib/auth/account-code.ts::accountIdFingerprint`, which this package
+ * Restated from `web/src/lib/auth/account-code.ts::accountIdFingerprint`, which this package
  *   cannot import. It has to produce the same string: a person comparing a kit written here with
  *   one written in a browser is checking two spellings of the same account.
  *
- * ⛔ IT FINGERPRINTS THE ACCOUNT ID, WHICH IS PUBLIC — never the NMTS key and never a key. It
+ * It fingerprints the account ID, which is public — never the NMTS key and never a key. It
  *    lets somebody confirm two files refer to one account without either of them exposing a secret.
  */
 export declare function accountIdFingerprint(accountId: string): string;
@@ -31,7 +31,7 @@ export interface RecoveryKitData {
     generated_at: string;
     account_id: string;
     account_fingerprint: string;
-    /** ⛔ The NMTS key, in the clear. This is the field that makes the file dangerous to hold. */
+    /** The NMTS key, in the clear. This is the field that makes the file dangerous to hold. */
     account_code: string;
     /** Storage-network address of the list, when there is one. Always null from this tool. */
     recovery_manifest_blob: string | null;

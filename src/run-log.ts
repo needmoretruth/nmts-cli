@@ -1,25 +1,25 @@
 // What this tool did, written down so that a report can carry it.
 //
-// ⛔ WHY IT EXISTS. The most useful thing in any report is the sequence: the command that was run,
+// Why it exists. The most useful thing in any report is the sequence: the command that was run,
 //    what the server answered, and the sentence it failed with. Asking a person — or an agent — to
 //    reconstruct that from memory produces "it did not work", and asking them to paste a terminal
 //    produces whatever else was on the screen. So the tool keeps its own record, and `nmts support
 //    send --attach-log` is the only thing that reads it.
 //
-// ⛔ IT IS REDACTED ON THE WAY TO THE DISK, NOT ON THE WAY OUT OF IT. A file that held the real
+// It is redacted on the way to the disk, not on the way out of it. A file that held the real
 //    values and was cleaned when it was attached would still be a file full of secrets sitting in
 //    a home directory, and a home directory ends up in a backup, a synced folder and a container
 //    image. `redact.ts` runs before every write here. The attachment runs it again, which costs
 //    nothing and covers a line written by an older version of this tool.
 //
-// ⛔ WHAT IS NEVER IN IT: file contents, the NMTS key, the API key, a passphrase. Not because
+// What is never in it: file contents, the NMTS key, the API key, a passphrase. Not because
 //    they are filtered — because nothing here is ever handed them. What is written is the command
 //    name, the argument tokens, the addresses called, the status numbers, and error sentences.
 //
-// ⛔ WRITING IT MUST NEVER MAKE A COMMAND FAIL. A full disk, a read-only home directory and a
+// Writing it must never make a command fail. A full disk, a read-only home directory and a
 //    config directory owned by somebody else are all ordinary, and none of them is a reason for
 //    `nmts get` to report a failure it did not have. Every write is inside a `try` that swallows.
-//    ⚠ There is no debug switch in this tool to say so through, so it is silent — which is why
+//    There is no debug switch in this tool to say so through, so it is silent — which is why
 //      this paragraph is here rather than a line of output.
 
 import { OPTIONS_TAKING_A_VALUE } from "./args.ts";
@@ -68,7 +68,7 @@ export const NO_RUN_LOG_ENV_VAR = "NMTS_NO_RUN_LOG";
 /**
  * How much of the log is kept.
  *
- * ⛔ A CAP AND NOT A ROTATION SCHEDULE. This file grows by a few hundred bytes per command and is
+ * A cap and not a rotation schedule. This file grows by a few hundred bytes per command and is
  *    read by one command that sends at most 32 KiB of it, so "the newest quarter of a megabyte" is
  *    both more than anybody attaches and small enough that nobody notices it.
  */
@@ -77,7 +77,7 @@ export const MAX_LOG_BYTES = 256 * 1024;
 /**
  * How many events one run records.
  *
- * ⚠ THE NEWEST ARE KEPT. A run that made two thousand requests failed at the end of them, and the
+ * The newest are kept. A run that made two thousand requests failed at the end of them, and the
  *   last twenty are the ones that say why.
  */
 const MAX_EVENTS = 100;
@@ -88,11 +88,11 @@ export const MAX_ATTACHED_RUNS = 20;
 /**
  * Options whose VALUE must never be written down, and what stands in for it.
  *
- * ⛔ `--code`, `--passphrase` AND `--api-key` DO NOT EXIST TODAY, and they are here anyway. The
+ * `--code`, `--passphrase` and `--api-key` do not exist today, and they are here anyway. The
  *    rule in `args.ts` is that no option carries a secret; this table is what makes the log safe
  *    on the day somebody argues for an exception to it.
  *
- * ⛔ `--to` IS WHOM. A handover exists so that nobody but the two people knows who gave a file to
+ * `--to` is whom. A handover exists so that nobody but the two people knows who gave a file to
  *    whom; a record on this disk — and a support attachment made from it — must not say it either.
  */
 const HIDDEN_VALUES: Readonly<Record<string, string>> = {
@@ -108,7 +108,7 @@ const HIDDEN_VALUES: Readonly<Record<string, string>> = {
 /**
  * What this run has seen so far.
  *
- * ⛔ MODULE STATE, AND IT HAS TO BE. What is being collected is one process's own history, and the
+ * Module state, and it has to be. What is being collected is one process's own history, and the
  *    two places that report into it — the request path and the entry point — have no object in
  *    common and should not be given one just for this.
  */
@@ -128,11 +128,11 @@ function remember(event: RunEvent): void {
 /**
  * One request came back. Called from `api.ts`, which is the only place that knows.
  *
- * ⚠ The path is recorded as it was requested, query string and all. Anything secret in it is a
+ * The path is recorded as it was requested, query string and all. Anything secret in it is a
  *   label by the time it lands: `redact` runs over the whole record before it is written.
  */
 export function noteRequest(method: string, requested: string, status: number, error?: string): void {
-  // ⛔ A recipient lookup names whom a file is about to go to; the address is not written down.
+  // A recipient lookup names whom a file is about to go to; the address is not written down.
   const path = requested.replace(/^\/v1\/share-recipients\/[^/?]+/, "/v1/share-recipients/[recipient]");
   remember(error === undefined ? { kind: "http", method, path, status } : { kind: "http", method, path, status, error });
 }
@@ -150,7 +150,7 @@ export function forgetRun(): void {
 /**
  * Which word was the command.
  *
- * ⚠ A HEURISTIC, AND IT IS ALLOWED TO BE. This is a record, not a second parser: the real one runs
+ * A heuristic, and it is allowed to be. This is a record, not a second parser: the real one runs
  *   inside `run()` and has already thrown by the time a failed command line reaches here. What it
  *   must not do is pick up the VALUE of an option as the command, which is why it skips them.
  */
@@ -172,7 +172,7 @@ export function commandOf(argv: readonly string[]): string {
 /**
  * The argument tokens, with the values that must not be written replaced by their labels.
  *
- * ⛔ BOTH SPELLINGS. `--message x` and `--message=x` are the same option, and a table that covered
+ * Both spellings. `--message x` and `--message=x` are the same option, and a table that covered
  *    one of them would write the other into the file.
  */
 export function safeArgs(argv: readonly string[]): string[] {
@@ -206,10 +206,10 @@ export function safeArgs(argv: readonly string[]): string[] {
 /**
  * Add one line, trimming the oldest away when the record has grown past its cap.
  *
- * ⛔ WHOLE LINES. Cutting at a byte offset leaves a half-written JSON object at the top, and a
+ * Whole lines. Cutting at a byte offset leaves a half-written JSON object at the top, and a
  *    reader that meets one has to decide whether the record is corrupt or merely trimmed.
  *
- * ⚠ READ, ADD, WRITE, rather than an append. A host's state is bytes under a key — the only shape
+ * Read, add, write, rather than an append. A host's state is bytes under a key — the only shape
  *   a browser's store and a file both have — and the record is a quarter of a megabyte at most,
  *   which is what makes rewriting it affordable at the end of a run.
  */
@@ -285,7 +285,7 @@ function isEvent(value: unknown): value is RunEvent {
 /**
  * Read a line back, refusing what this version cannot understand.
  *
- * ⛔ NARROWED, NOT ASSERTED. The file is written by whichever version of this tool ran last, and
+ * Narrowed, not asserted. The file is written by whichever version of this tool ran last, and
  *    the one after it may write a field this one has never heard of. A line that does not parse is
  *    dropped rather than half-read into an attachment.
  */

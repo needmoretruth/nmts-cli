@@ -1,24 +1,24 @@
 // The Node host: the five things `host.ts` names, done the way this tool has always done them.
 //
-// ⛔ THIS FILE IS WHERE THE `node:` IMPORTS WENT. They used to be spread over a dozen modules, and
+// This file is where the `node:` imports went. They used to be spread over a dozen modules, and
 //    that is what stopped the package running anywhere else. Nothing moved in behaviour: the
 //    engine is found on disk the same way, the state is the same files under the same names, and
 //    an installation made by an earlier version is read without noticing the change.
 //
-// ⛔ THE FILE NAMES ARE A COMPATIBILITY PROMISE, not a mapping somebody is free to tidy. A kept
+// The file names are a compatibility Promise, not a mapping somebody is free to tidy. A kept
 //    file list, a chunk of one and an unfinished upload all sit in a home directory that this
 //    version did not create. `placeOf` is the whole of that promise, and it is a table so a reader
 //    can check it against a real `~/.nmts` in one glance.
 //
-// ⛔ EVERY WRITE IS ASIDE-AND-RENAME, 0600, under a 0700 directory. A rename within one directory
+// Every write is aside-and-rename, 0600, under a 0700 directory. A rename within one directory
 //    is atomic, so a reader meets the old bytes or the new ones and never half of either — which
 //    matters most for the one record that says an upload was already paid for.
 //
-// ⚠ NOTHING HERE THROWS ON A FAILED WRITE. Every caller in the package treats missing state as
+// Nothing here throws on a failed write. Every caller in the package treats missing state as
 //   "do the work again", so a full disk, a read-only home directory or a directory owned by
 //   somebody else costs a slower command rather than a failed one.
 //
-// ⛔ THE ENGINE AND THE ZSTD ENCODER ARE LOADED WHEN THEY ARE ASKED FOR, not when the host is made.
+// The engine and the zstd encoder are loaded when they are asked for, not when the host is made.
 //    `nmts --help` registers a host and uses none of it, and an agent runs this tool in a loop —
 //    `check:cli-startup` measures exactly this and refuses a build that widened it.
 import { chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -153,7 +153,7 @@ export function statePath(key) {
 /**
  * Every `NMTS_*` variable this process is holding.
  *
- * ⛔ THE ONE PLACE THE WHOLE ENVIRONMENT IS READ. `redact.ts` needs the values to label them out of
+ * The one place the whole environment is read. `redact.ts` needs the values to label them out of
  *    a report, and a browser has none — so it is a host call rather than a `process.env` walk in a
  *    module that has to run in both.
  */
@@ -173,7 +173,7 @@ export function nodeHost() {
         state: nodeState(),
         env: (name) => process.env[name],
         envEntries: nodeEnvEntries,
-        // ⛔ STDERR, NOT STDOUT. Progress is not the answer, and a caller redirecting the answer to a
+        // Stderr, not stdout. Progress is not the answer, and a caller redirecting the answer to a
         //    file must not find it interleaved with percentages.
         log: (line) => void process.stderr.write(line),
         zstd: { register: async () => (await import("./zstd-node.js")).registerNodeZstd() },
@@ -183,7 +183,7 @@ export function nodeHost() {
  * Put this machine in the register: what the two Node doors — `index.ts` and the command's own
  * entry point — call before anything that loads the engine, keeps state or reads the environment.
  *
- * ⛔ THE COMMAND LOADS THIS FILE LATE, not at the top of `main.ts`. The chain below reaches the
+ * The command loads this file late, not at the top of `main.ts`. The chain below reaches the
  *    credentials module, and a fixed cost at the head of `nmts --help` is one an agent running
  *    this tool in a loop pays thousands of times (`check:cli-startup`).
  */

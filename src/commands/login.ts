@@ -1,19 +1,19 @@
 // `nmts login` — keep an NMTS key on this machine, in one of three shapes.
 //
-// ⚠ IT DOES NOT CHECK THE CODE WITH THE SERVER, AND IT SAYS SO. The code never goes to the server
+// It does not check the code with the server, and it says so. The code never goes to the server
 //    at all — it is what opens the files, and nothing on the far end has ever seen it — so there
 //    is nobody to ask whether it is the right one. Its own check symbol is verified here, offline,
 //    and that is the whole of what can be known: a code for an account that does not exist is
 //    stored and looks fine until a command needs the server.
 //
-// ⛔ THE API KEY IS THE OTHER HALF OF SETTING THIS TOOL UP, AND IT IS CHECKED. It is a credential
+// The API key is the other half of setting this tool up, and it is checked. It is a credential
 //    the SERVER issued, so the server can be asked about it — and it is, before it is written
 //    down, against the one route a key reaches without holding any permission. Until this command
 //    took one, a key could only arrive in an environment variable that vanishes with the terminal
 //    or by somebody editing the credentials file by hand. Where a key comes from and what is done
 //    to it lives in `api-key.ts`; what a person is told about it lives here.
 //
-// ⛔⭐ THE DEFAULT IS SEALED (owner, 2026-08-23: *support storing it, but by default only with
+// The default is sealed (owner, 2026-08-23: *support storing it, but by default only with
 //    encryption or the like; if they agree to a disclaimer and unlock it, allow plain storage
 //    too*). So there are three shapes and the person picks, rather than the tool deciding for
 //    them and being wrong on somebody's laptop:
@@ -22,7 +22,7 @@
 //      nmts login --plain    in the clear at mode 600.   Asks once: `unsafe-code-storage`.
 //      nmts login --env      stores nothing; prints the variable to set. Asks once: `plain-env`.
 //
-// ⚠ AND WHAT A PERSON DOES OUTSIDE THIS TOOL IS THEIRS. Writing the code into a note, a password
+// And what a person does outside this tool is theirs. Writing the code into a note, a password
 //   manager or a repository is not something this can see, and it is not something it should try
 //   to stop. What it can do is make the shape it writes ITSELF a decision.
 
@@ -76,7 +76,7 @@ export interface LoginOptions {
 export async function login(options: LoginOptions = {}): Promise<number> {
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
   const server = resolveServer(options.server);
-  // ⛔ Settled BEFORE the notice and before anything is written: if the network cannot be decided,
+  // Settled BEFORE the notice and before anything is written: if the network cannot be decided,
   //    nothing about this account should be stored at all.
   const network = resolveNetwork(server, options.network);
   const existing = readCredentialsFile();
@@ -90,13 +90,13 @@ export async function login(options: LoginOptions = {}): Promise<number> {
 
   if (existing === null) say(firstRunNotice());
 
-  // ⛔ ONE HOLD OVER EVERY QUESTION THIS COMMAND ASKS. Between two prompts the terminal is back in
+  // One hold over every question this command asks. Between two prompts the terminal is back in
   //    line mode, where it echoes what is typed and swallows lines the next prompt never sees —
   //    and this command asks up to three things with a check in the middle.
   const exit = await holdTerminal(async () => {
     const typed = await readTheCode(options, server);
 
-    // ⛔ CHECKED BEFORE IT IS WRITTEN. The engine verifies the code's own check symbol offline, so
+    // Checked before it is written. The engine verifies the code's own check symbol offline, so
     //    a mistyped code fails here as "that is not a code" instead of being stored and coming
     //    back later as a sign-in failure indistinguishable from a wrong password or a suspended
     //    account.
@@ -104,7 +104,7 @@ export async function login(options: LoginOptions = {}): Promise<number> {
 
     if (options.env === true) return printEnvForm(code, say);
 
-    // ⛔ THE KEY IS SETTLED BEFORE THE PASSPHRASE IS ASKED FOR, for the reason the code is checked
+    // The key is settled before the passphrase is asked for, for the reason the code is checked
     //    before it: everything that can refuse this run should refuse it before somebody has typed
     //    a passphrase twice. It comes after the `--env` branch because that branch writes nothing
     //    at all — there is nowhere for a key to go, and asking for one would be a question whose
@@ -125,7 +125,7 @@ export async function login(options: LoginOptions = {}): Promise<number> {
     return exit;
   });
 
-  // ⛔ AFTER THE HOLD, AND ONLY WHEN THE SIGN-IN WORKED. Inside the hold the terminal is in raw
+  // After the hold, and only when the sign-in worked. Inside the hold the terminal is in raw
   //    mode and a line prompt never sees a line; before the end, this would be a question about a
   //    setup that then failed. Why it is asked at all is in `setup-questions.ts`.
   if (exit === 0) await askAboutCollisions(say);
@@ -135,17 +135,17 @@ export async function login(options: LoginOptions = {}): Promise<number> {
 /**
  * Where `login` gets the code to store.
  *
- * ⛔⭐ THE ENVIRONMENT PATH ASKS HERE TOO, AND AN ADVERSARIAL REVIEW IS WHY. This function used to
+ * The environment path asks here too, and an adversarial review is why. This function used to
  *    read `NMTS_ACCOUNT_CODE` directly, so `login` was the one command that used a plain
  *    environment variable without the agreement every other command demands — and the code it
  *    took that way came back out as a sealed store, which needs no agreement at all. Two commands
  *    and the recorded decision was gone, while the documentation said it could not be.
  *
- * ⚠ ORDER: a file first, because that is the shape this tool recommends and it asks for nothing;
+ * ORDER: a file first, because that is the shape this tool recommends and it asks for nothing;
  *   then the environment, which asks once; then the terminal.
  */
 async function readTheCode(options: LoginOptions, server: string): Promise<string> {
-  // ⛔ A WALLET ANSWERS THE CODE INSTEAD OF A PERSON TYPING IT, and nothing else about this command
+  // A wallet answers the code instead of a person typing it, and nothing else about this command
   //    changes: what comes back is the account's own NMTS key, stored in whichever of the three
   //    shapes this run asked for. The sentences a wallet's refusal carries are `openers.ts`'s.
   if (options.wallet !== undefined) {
@@ -207,7 +207,7 @@ async function storeSealed(
 /**
  * In the clear, behind the disclaimer.
  *
- * ⛔ THE AGREEMENT IS DEMANDED BEFORE THE CODE IS WRITTEN. ⚠ Not before anything at all happens:
+ * The agreement is demanded before the code is written. Not before anything at all happens:
  *    `codeStorageIsPrivate()` runs first and creates the config directory 0700 while measuring
  *    whether a file there can be kept private — that measurement is what the refusal's text has
  *    to be right about, so it cannot come after it.
@@ -242,18 +242,18 @@ function storePlain(
 /**
  * Write nothing; print what to set.
  *
- * ⛔ THIS PRINTS THE NMTS KEY, which every other part of this tool refuses to do. It is the
+ * This prints the NMTS key, which every other part of this tool refuses to do. It is the
  *    one command whose entire purpose is to hand it back, it says so, and it is behind an
  *    agreement that names how an environment variable leaks.
  */
 function printEnvForm(code: string, say: (line: string) => void): number {
   requireConsent("plain-env");
-  // ⛔ SINGLE QUOTES AND NO INTERPOLATION. A shell cannot be persuaded to run part of a
+  // Single quotes and no interpolation. A shell cannot be persuaded to run part of a
   //    single-quoted string, and a code containing a single quote — the one character that would
   //    break it — cannot exist: the alphabet is Crockford base32, and `'` is refused by the parser
   //    that already accepted this code.
   //
-  // ⛔ AND THE WHITESPACE COMES OUT FIRST. The parser treats EVERY whitespace character as an
+  // And the whitespace comes out first. The parser treats EVERY whitespace character as an
   //    ignorable separator, so a perfectly valid code can arrive with newlines in it — and this
   //    printed it as eight lines while calling it one, the first of which was an unterminated
   //    string. What is printed has to be a line somebody can paste.
@@ -272,7 +272,7 @@ function printEnvForm(code: string, say: (line: string) => void): number {
 /**
  * What is known about the code once it is stored — which depends on whether a key was checked.
  *
- * ⛔⭐ THE SECOND HALF WENT FALSE THE DAY THIS COMMAND STARTED CHECKING A KEY. "Whether the account
+ * The second half went false the day this command started checking a key. "Whether the account
  *    exists has not been checked" was exactly right while nothing here spoke to the server; after a
  *    key is accepted, an account demonstrably exists. What is STILL unknown is a different thing
  *    and a sharper one — whether the code and the key belong to the SAME account — and it cannot
@@ -298,7 +298,7 @@ function sayCheckSymbol(say: (line: string) => void, keyWasAccepted: boolean): v
 /**
  * What was decided about the API key, said after where the code went.
  *
- * ⛔ THE HANDLE AND NOTHING ELSE. The half printed here is the one the account screen lists; the
+ * The handle and nothing else. The half printed here is the one the account screen lists; the
  *    secret half is not shown in a confirmation, in an error, or under --json anywhere else in
  *    this tool. Whoever ran this command already has the key, so there is nothing to gain by
  *    echoing it — and a confirmation lands in scrollback, in a screen share, and in whatever an

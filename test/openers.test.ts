@@ -1,11 +1,11 @@
 // Wallet sign-in: attaching a wallet, opening an account with it, and every way a signature is
 // refused.
 //
-// ⛔ THE SIGNATURES ARE REAL ONES FROM THE CHAIN LIBRARY'S OWN KEYPAIRS, all three schemes an
+// The signatures are real ones from the chain library's own keypairs, all three schemes an
 //    opener may use. A fake signer would prove that this code agrees with itself; what has to hold
 //    is that the bytes a wallet actually produces open a slot the engine actually sealed.
 //
-// ⛔ AND THE SERVER IS THE FAKE ONE WITH THE REAL REFUSALS: the three account doors turn away a
+// And the server is the fake one with the real refusals: the three account doors turn away a
 //    credential that arrives without the account code's proof, exactly as the live ones do, so a
 //    call that forgot it fails here.
 
@@ -64,7 +64,7 @@ function wallet(keypair: Signer): { opener: WalletOpener; given: string[] } {
  * One HEDGED signature from a wallet that signs deterministically by default: the same key, the
  * same message, fresh entropy in the nonce — valid, and different every time.
  *
- * ⚠ IT IS THE CHAIN LIBRARY'S OWN PIPELINE with one flag changed, and the test below the equality
+ * It is the chain library's own pipeline with one flag changed, and the test below the equality
  *   rule proves that: built without the flag it reproduces `signPersonalMessage` byte for byte.
  */
 function hedged(keypair: Secp256k1Keypair, message: Uint8Array, entropy = true): string {
@@ -78,7 +78,7 @@ function hedged(keypair: Secp256k1Keypair, message: Uint8Array, entropy = true):
 /**
  * Whether `needle` can be reached from `value` by walking own properties, arrays, maps and sets.
  *
- * ⚠ WHAT IT CANNOT SEE: a `#private` field or a closure variable, neither of which any reflection
+ * What it cannot see: a `#private` field or a closure variable, neither of which any reflection
  *   reaches. It is the proof for the plain objects these functions answer with, which is what a
  *   caller holds afterwards.
  */
@@ -108,11 +108,11 @@ for (const [name, make] of [
       const { opener } = wallet(make());
       const attached = await addWallet(access, code, opener);
 
-      // ⛔ THE SERVER ASKS FOR THE CODE'S OWN PROOF ON THIS DOOR AND REFUSES WITHOUT IT.
+      // The server asks for the code's own proof on this door and refuses without it.
       assert.ok(openerState.calls.at(-1)?.proof, "the attach travelled without the account proof");
       assert.equal(openerState.slots.get(attached.locator)?.slot.length, 62, "the slot is not 62 bytes");
 
-      // ⛔ AND THE SIGN-IN CARRIES NO CREDENTIAL AT ALL: the slot is what says which account it is.
+      // And the sign-in carries no credential at all: the slot is what says which account it is.
       const opened = await signInWithWallet(drive.base, opener);
       assert.equal(opened.accountCode, code, "the wallet opened a different NMTS key");
       assert.equal(opened.locator, attached.locator);
@@ -133,7 +133,7 @@ test("a wallet that already opens this account is told so, and nothing is sent",
       return true;
     });
     assert.equal(openerState.slots.size, 1, "a refused attach stored a second slot");
-    // ⛔ IT IS ANSWERED BEFORE THE DOOR IS KNOCKED ON: one PUT for the attach that worked, and the
+    // It is answered before the door is knocked on: one PUT for the attach that worked, and the
     //    refused one never became the server's flat "not found".
     assert.equal(openerState.calls.filter((one) => one.method === "PUT").length, 1);
   });
@@ -155,7 +155,7 @@ test("a wallet that opens ANOTHER account is refused, and another number attache
     });
     assert.equal(openerState.slots.size, 1, "a refused attach stored a slot");
 
-    // ⛔ AND THE WAY OUT WORKS: the number is inside the signed bytes, so number 2 is a different
+    // And the way out works: the number is inside the signed bytes, so number 2 is a different
     //    name and a free one.
     const second = await addWallet(otherAccess, other, { ...opener, account: 2 });
     assert.notEqual(second.locator, first.locator);
@@ -168,7 +168,7 @@ test("the same wallet, signing differently the second time, is refused and store
     const access = await reach(code);
     const first = new Ed25519Keypair();
     const second = new Ed25519Keypair();
-    // ⚠ BOTH SIGNATURES ARE VALID FOR THEIR OWN KEY, and the second is a different wallet's — which
+    // Both signatures are valid for their own key, and the second is a different wallet's — which
     //   is what a hedging signer looks like from here: two good answers to one question.
     let asked = 0;
     const opener: WalletOpener = {
@@ -189,11 +189,11 @@ test("the same wallet, signing differently the second time, is refused and store
   });
 });
 
-test("⛔ a HEDGING wallet — two valid signatures over one message — is refused by name", async () => {
+test("a HEDGING wallet — two valid signatures over one message — is refused by name", async () => {
   await withSandbox(drive, "cli-openers-hedging", async (code) => {
     const access = await reach(code);
     const keypair = new Secp256k1Keypair();
-    // ⛔ THE FAILURE THIS EXISTS FOR, AND IT IS NOT HYPOTHETICAL. Both answers below are this
+    // The failure this exists for, and it is not hypothetical. Both answers below are this
     //    wallet's own, both verify against its address, and they are different bytes — which is
     //    what ECDSA with added entropy produces, what several signing services do, and what the
     //    CFRG now calls the default for every environment. A slot sealed under the first could
@@ -209,7 +209,7 @@ test("⛔ a HEDGING wallet — two valid signatures over one message — is refu
 });
 
 test("the hedged signer is the chain library's own signature with one flag changed", async () => {
-  // ⛔ WITHOUT THIS, THE TEST ABOVE COULD BE PASSING ON A SIGNATURE NO WALLET WOULD EVER MAKE. Built
+  // Without this, the test above could be passing on a signature no wallet would ever make. Built
   //    with the entropy off, this pipeline has to reproduce `signPersonalMessage` exactly.
   const keypair = new Secp256k1Keypair();
   const message = new TextEncoder().encode("NMTS wallet sign-in");
@@ -313,12 +313,12 @@ test("listing, exporting and removing go through the account's own proof", async
     await removeWallet(access, attached.locator);
     assert.ok(openerState.calls.at(-1)?.proof, "the removal travelled without the account proof");
     assert.equal(openerState.slots.size, 0);
-    // ⛔ AND THE WALLET NO LONGER OPENS THE ACCOUNT, which is the only thing removal promises.
+    // And the wallet no longer opens the account, which is the only thing removal promises.
     await assert.rejects(signInWithWallet(drive.base, opener), /NO_OPENER_FOR_WALLET/);
   });
 });
 
-test("⛔ nothing these functions answer with can reach the signature", async () => {
+test("nothing these functions answer with can reach the signature", async () => {
   await withSandbox(drive, "cli-openers-no-signature", async (code) => {
     const access = await reach(code);
     const { opener, given } = wallet(new Ed25519Keypair());
@@ -327,7 +327,7 @@ test("⛔ nothing these functions answer with can reach the signature", async ()
     const listed = await listOpeners(access);
     assert.ok(given.length >= 3, "the wallet was never asked to sign");
     for (const signature of given) {
-      // ⚠ Both spellings: the base64 the wallet answered, and the raw bytes it decodes to — a field
+      // Both spellings: the base64 the wallet answered, and the raw bytes it decodes to — a field
       //   holding either would be the account for as long as the slot exists.
       const raw = Buffer.from(signature, "base64").toString("base64");
       for (const [what, value] of [["attach", attached], ["sign-in", opened], ["list", listed]] as const) {

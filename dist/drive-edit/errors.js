@@ -1,12 +1,12 @@
 // What the drive's own edits refuse with: a word a program branches on, and the one rule that
 // decides whether a new name is a name at all.
 //
-// ⛔ AND EVERY REFUSAL THIS FILE MAKES CARRIES A CODE. A terminal reads the sentence; a program
+// And every refusal this file makes carries a code. A terminal reads the sentence; a program
 //    reads `error.code` and branches on it. That is why `DriveEditError` EXTENDS the tool's own
 //    error rather than replacing it: the exit code and the next step are still there, `renderError`
 //    prints exactly what it printed before, and `error instanceof NmtsError` is still true.
 //
-// ⚠ THE ARGUMENT-SHAPE REFUSALS ARE NOT HERE. "`nmts rename` needs what to rename" is about a
+// The argument-shape refusals are not here. "`nmts rename` needs what to rename" is about a
 //   command line, and a library caller has no command line to be told about. What IS here is every
 //   refusal about the LIST, because that one is the same question whoever asked it.
 import { NmtsError } from "../errors.js";
@@ -22,7 +22,7 @@ export class DriveEditError extends NmtsError {
 /**
  * Run a path lookup, and label whatever it refused as `NOT_FOUND`.
  *
- * ⛔ THE SENTENCE, THE EXIT CODE AND THE NEXT STEP ARE CARRIED THROUGH UNTOUCHED. `drive-paths.ts`
+ * The sentence, the exit code and the next step are carried through untouched. `drive-paths.ts`
  *    words three different failures — nothing there, it is in the trash, it names two things — and
  *    each of them is better than anything this file could say about them. What is added is the one
  *    thing it cannot carry: a code, so a program does not have to read English to know a path did
@@ -45,7 +45,7 @@ export function resolving(body) {
 /**
  * A new name is a name and not a path.
  *
- * ⛔ REFUSED RATHER THAN SPLIT. A name with a `/` in it is somebody asking for a move while typing
+ * Refused rather than split. A name with a `/` in it is somebody asking for a move while typing
  *    a rename, and quietly doing the move would put the file somewhere they did not look.
  */
 export function requireNewName(name) {

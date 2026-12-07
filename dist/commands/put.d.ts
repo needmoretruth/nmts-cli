@@ -27,7 +27,7 @@ export interface PutOptions extends HeavyFlags {
     /**
      * Who pays for the storage: `credits` (absent) or `wallet`.
      *
-     * ⛔ A VALUE, NOT A FLAG, so that a command line says which money it spends. Everything about the
+     * A value, not a flag, so that a command line says which money it spends. Everything about the
      *    wallet path — the epochs, the review, the agreement, the signatures — is in `put-wallet.ts`.
      */
     pay?: string | undefined;
@@ -64,7 +64,7 @@ export { payerOf, refuseWalletOnlyOptions };
 /**
  * The folder id `--to` names, or null for the root. Refuses rather than guessing.
  *
- * ⛔ IT IS THE SAME LOOKUP EVERY OTHER COMMAND USES. This had its own walk and its own
+ * It is the same lookup every other command uses. This had its own walk and its own
  *    `e.deletedAt` test, which meant it would happily accept a folder whose PARENT was in the
  *    trash and put a paid-for upload somewhere the drive does not show (2026-08-23).
  */

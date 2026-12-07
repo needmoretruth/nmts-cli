@@ -1,9 +1,9 @@
 // `nmts wallet storage buy --size <n> [--epochs <n>]` — buying a storage resource with no file.
-// ⛔ IT SIGNS AND SPENDS WAL. The order, the price, the dry run and the signature are
+// It signs and spends WAL. The order, the price, the dry run and the signature are
 // `storage-control/buy.ts`, which the SDK calls as well; this file is the terminal over it: the
 // words typed, the review read, `--yes`, and the wallet unlock held against what the review measured.
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap B2). A resource bought here is cut and handed on with the
+// WHY (spec 2026-09-20 Deponejo · gap B2). A resource bought here is cut and handed on with the
 //    three commands beside it (`split`, `merge`, `transfer`), in the same place and under the same
 //    unlock scope — buying is a change to the wallet's storage like those, only one that costs WAL.
 
@@ -36,7 +36,7 @@ export interface StorageBuyOptions {
   /** `--wallet N`: which wallet pays and receives it, this run only. */
   wallet?: string | undefined;
   now?: number;
-  /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+  /** Seams, not options — no flag reaches them. */
   readActiveWallet?: () => Promise<number>;
   buyReads?: BuySeams["reads"];
   signStorage?: SignStorageOp;
@@ -56,7 +56,7 @@ export async function walletStorageBuy(options: StorageBuyOptions = {}): Promise
   const server = resolveServer(options.server ?? stored?.server);
   const network = resolveNetwork(server, options.network ?? stored?.network);
   const command = `${BINARY_NAME} wallet storage buy --size ${options.size}${options.epochs === undefined ? "" : ` --epochs ${options.epochs}`}`;
-  // ⛔ WITHOUT `--yes` THE RUN STOPS AT THE REVIEW, exactly as `--dry-run` does.
+  // Without `--yes` the run stops at the review, exactly as `--dry-run` does.
   const stopAtReview = options.dryRun === true || options.yes !== true;
   const outcome = await buyStorage(
     { network, code: resolved.code, wallet, address },
@@ -68,7 +68,7 @@ export async function walletStorageBuy(options: StorageBuyOptions = {}): Promise
       onReview: (review) => {
         if (!options.json) describe(say, review, wallet);
       },
-      // The unlock, held against the price and the fee. ⛔ Throwing here signs nothing.
+      // The unlock, held against the price and the fee. Throwing here signs nothing.
       agree: (review) => {
         requireWalletGrant("reshape", spendOf(review), new Date(options.now ?? Date.now()));
       },

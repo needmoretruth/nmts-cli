@@ -42,7 +42,7 @@ export interface ManifestItem {
     /**
      * When the file was created and last changed, RFC3339.
      *
-     * ⚠ THE ONLY VALUES IN AN ITEM THAT NOTHING CHECKS. Everything else is either sealed under the
+     * The only values in an item that nothing checks. Everything else is either sealed under the
      *   account key or constrained arithmetically by something that is; these two are simply what
      *   the storage layer said. A reader may STAMP them onto restored files and must not order,
      *   compare or decide anything with them.
@@ -70,7 +70,7 @@ export interface ManifestItemInput {
 /** Where the bytes this document points at actually live. */
 export interface StorageDescription {
     network: string;
-    /** ⭐ WHICH chain issued the blob ids — the field that stops a reader guessing between two. */
+    /** WHICH chain issued the blob ids — the field that stops a reader guessing between two. */
     chain: string;
     /** Read endpoints this build was using. HINTS, read after a reader's own defaults. */
     aggregators: readonly string[];
@@ -79,7 +79,7 @@ export interface StorageDescription {
 /**
  * What the document says about ITSELF, sealed with it.
  *
- * ⚠ `totals` IS NOT AN INTEGRITY CHECK and a reader must not treat a disagreement as tampering.
+ * `totals` is not an integrity check and a reader must not treat a disagreement as tampering.
  *   The document is one authenticated envelope. It is for a RE-IMPLEMENTATION, which drops records
  *   it does not recognise and otherwise has no way to notice it read 400 of 412 files.
  */
@@ -119,7 +119,7 @@ export interface BuildRecoveryListDocInput {
 /**
  * Thrown when the input cannot produce a document a recovery tool could use.
  *
- * ⛔ IT IS AN `NmtsError`, NOT A BARE `Error`. Anything that reaches the top of this program as a
+ * It is an `NmtsError`, not a bare `Error`. Anything that reaches the top of this program as a
  *    bare error prints its message with no next step and exits with the generic code — and the
  *    generic code is the one an agent retries. A discrepancy here is never worth retrying: the
  *    server has to change, or the account does. Exit 4 is "the command exists and could not do
@@ -131,7 +131,7 @@ export declare class RecoveryListProblem extends NmtsError {
 /**
  * The lowest `v` a document holding these items may honestly declare.
  *
- * ⛔ A WRITER STAMPS THIS, NOT THE NEWEST NUMBER IT KNOWS. People already hold copies of the
+ * A writer stamps this, not the newest number it knows. People already hold copies of the
  *    standalone recovery program, and a build only knows the forms that existed when it was made.
  *    Every version number in this format is a CEILING in every published build: a document
  *    declaring a number higher than a build knows is REFUSED, unread. So stamping `4` for no

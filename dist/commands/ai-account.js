@@ -1,20 +1,20 @@
 // `nmts ai-account list|create|delete` — the accounts a person makes for an AI to work in, from a
 // terminal.
 //
-// ⛔ WHY THEY EXIST AT ALL. Handing an AI this account's NMTS key hands it everything: the files,
+// Why they exist at all. Handing an AI this account's NMTS key hands it everything: the files,
 //    the wallet, the right to erase. An AI account is an ORDINARY account with its own key, its own
 //    wallet and its own empty drive, made under this one — so what is handed over is an account
 //    that holds nothing, and files reach it by being shared with it.
 //
-// ⛔ THE NMTS KEY PROVES IT, AND AN API KEY NEVER CAN. The three doors are closed to keys on
+// The NMTS key proves it, and an API key never can. The three doors are closed to keys on
 //    purpose (`domain::agent_routes`): an AI that could make AI accounts is an account factory, and
 //    revoking its key would mean nothing once it had made three more. What travels is the derived
 //    proof — the same value a sign-in sends (`account-proof.ts`) — never the key.
 //
-// ⛔ AND THERE IS NO MCP TOOL FOR ANY OF IT, for the reason `key new` has none: the credential that
+// And there is no MCP tool for any of it, for the reason `key new` has none: the credential that
 //    mints credentials has to be the one a person holds.
 //
-// ⛔ THE NEW ACCOUNT'S KEY IS MADE HERE AND NEVER SENT. It is derived from this account's key and
+// The new account's key is made here and never sent. It is derived from this account's key and
 //    the place (NCF-3 §1.5), so the same place always gives the same account back — a key that was
 //    lost can be derived again, and an erased place can be re-used. What the server is told is the
 //    same pair a sign-in sends, exactly as the browser tells it.
@@ -65,7 +65,7 @@ async function caller(options) {
     const stored = readCredentialsFile();
     const server = resolveServer(options.server ?? stored?.server);
     const identity = await identityOf(held.code);
-    // ⛔ BUILT FOR THIS ONE RUN AND KEPT BY NOBODY, and it asks for the agreement that covers sending
+    // Built for this one run and kept by nobody, and it asks for the agreement that covers sending
     //    it when the key came from an environment variable.
     const authSecret = await accountProofFor({ code: held.code, source: held.source });
     return { server, accountId: identity.accountId, authSecret, code: held.code };
@@ -79,7 +79,7 @@ async function listFor(who) {
 /**
  * `nmts ai-account <verb>`.
  *
- * ⛔ THE BARE WORD LISTS, AND THAT IS THE SAFE HALF ON PURPOSE. A command whose bare form created
+ * The bare word lists, and that is the safe half on purpose. A command whose bare form created
  *    something would make `ai-account` a thing somebody runs to find out what it does.
  */
 export async function aiAccount(verb, args) {
@@ -148,7 +148,7 @@ function placeFor(asked, taken) {
 /**
  * Make one.
  *
- * ⛔ THE KEY IS PRINTED ONCE AND IS NOT STORED ANYWHERE. It is what the AI is given; this machine
+ * The key is printed once and is not stored anywhere. It is what the AI is given; this machine
  *    goes on being the account it already was. It can be derived again from this account's key and
  *    the place, which is the one thing that makes printing it here safe to have missed.
  */
@@ -156,7 +156,7 @@ export async function create(asked, options = {}) {
     const say = options.write ?? ((line) => process.stdout.write(`${line}\n`));
     const who = await caller(options);
     const place = placeFor(asked, await listFor(who));
-    // ⛔ DERIVED HERE AND SENT NOWHERE. What the server is told is the pair below, which is what a
+    // Derived here and sent nowhere. What the server is told is the pair below, which is what a
     //    sign-in sends for any account; the key itself never leaves this process.
     const glue = await loadCrypto();
     const derived = glue.kdf_derive(glue.account_code_parse(who.code));
@@ -180,7 +180,7 @@ export async function create(asked, options = {}) {
                 child_auth_secret: childSecret,
                 child_index: place,
             },
-            // ⛔ NOT REPEATED ON A TIMEOUT. A request that reached the server and died on the way back has
+            // Not repeated on a timeout. A request that reached the server and died on the way back has
             //    already spent a place and one of the day's creations; a retry would spend another.
             retryBudgetMs: 0,
         });
@@ -197,7 +197,7 @@ export async function create(asked, options = {}) {
         throw error;
     }
     if (options.json === true) {
-        // ⛔ THE KEY IS IN THE JSON, because there is nowhere else it could go and a caller that asked
+        // The key is in the JSON, because there is nowhere else it could go and a caller that asked
         //    for a machine-readable answer is the caller that has to hand it to something.
         say(JSON.stringify({ account_id: childIdentity.accountId, child_index: place, account_code: childCode }));
         return 0;
@@ -218,7 +218,7 @@ export async function create(asked, options = {}) {
 /**
  * Erase one.
  *
- * ⛔ IT IS THE SAME ERASURE THE ACCOUNT ITSELF WOULD RUN — the row, the files, the keys, the shares
+ * It is the same erasure the account itself would run — the row, the files, the keys, the shares
  *    in both directions — and nothing undoes it. The typed sentence is `delete-account`'s, because
  *    it is the same act aimed at a different account.
  */

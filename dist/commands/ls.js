@@ -1,19 +1,19 @@
 // `nmts ls` — what is in the account, read from the sealed file list.
 //
-// ⚠ IT ANSWERS FROM THE LIST, NOT FROM THE FILES. Names, sizes and folders live in one sealed
+// It answers from the list, not from the files. Names, sizes and folders live in one sealed
 //   blob that only this account's key opens; the server holds it and cannot read it. So this
 //   command proves what the list says, and proves nothing about whether the bytes behind each
 //   entry are still fetchable — that is what `get` will be for.
 //
-// ⛔ TRASHED ENTRIES ARE HIDDEN BY DEFAULT AND SAID TO BE HIDDEN. A count that silently omits
+// Trashed entries are hidden by default and said to be hidden. A count that silently omits
 //    things is how somebody concludes a file is gone. `--all` shows them, marked.
 //
-// ⛔ AND THAT RULE GOVERNS THE TWO NEW WAYS OF SHOWING LESS. `--find` prints a subset and says how
+// And that rule governs the two new ways of showing less. `--find` prints a subset and says how
 //    many files it left out and that folders holding no match are gone from the table; `--sort`
 //    changes the order and never the membership. A narrowed listing that looks exactly like a full
 //    one is the same defect as a silent trash filter, arrived at from a different direction.
 //
-// ⛔ A WRONG OPTION IS REFUSED BEFORE THE ACCOUNT IS TOUCHED. `--sort largest` is a wrong command
+// A wrong Option is refused before the account is touched. `--sort largest` is a wrong command
 //    line, not a failing account, so it costs no round trip and reads as exit 2 — otherwise an
 //    agent that mistyped a key goes off investigating the account instead of its own arguments.
 import { CODE_ENV_VAR } from "../credentials.js";
@@ -31,7 +31,7 @@ import { tierLabel, tiersOf } from "../list-tier.js";
 /**
  * How much of a trashed entry's thirty days is left, in the words beside its row.
  *
- * ⛔ A TRASHED ROW HAS TO SAY WHEN. "[trash]" on its own tells somebody the file is recoverable and
+ * A trashed row has to say when. "[trash]" on its own tells somebody the file is recoverable and
  *    not for how long, so the row that is about to lose its key looks exactly like the one thrown
  *    away this morning — and the entry, once dropped, takes with it this account's copy of the key
  *    that opens the file.
@@ -45,13 +45,13 @@ function trashWindow(trashedAtMs, nowMs) {
 /**
  * The order this command has printed since it existed: whole paths, ascending.
  *
- * ⛔ IT IS STILL THE DEFAULT, and `--sort` is what asks for the browser's order instead. A path
+ * It is still the default, and `--sort` is what asks for the browser's order instead. A path
  *    order is the only one that draws the tree — every file sits under the folder that holds it —
  *    and that is what somebody reading a flat listing of a whole drive is reading it for. Changing
  *    the default would also silently rewrite what every script that already parses this output
  *    sees.
  *
- * ⚠ `--desc` reverses it exactly, the same way it reverses the other three keys.
+ * `--desc` reverses it exactly, the same way it reverses the other three keys.
  */
 function byPath(rows, dir) {
     const sorted = [...rows].sort((a, b) => a.path.localeCompare(b.path));
@@ -64,7 +64,7 @@ export async function ls(options = {}) {
     const now = options.now ?? Date.now();
     const dir = options.desc === true ? "desc" : "asc";
     const sort = options.sort === undefined ? null : parseSortKey(options.sort);
-    // ⛔ AN EMPTY QUERY IS REFUSED RATHER THAN IGNORED. `--find "$THING"` with nothing in `THING` is
+    // An empty query is refused rather than ignored. `--find "$THING"` with nothing in `THING` is
     //    a script that lost its variable, and both quiet answers are wrong: listing everything hands
     //    back a drive that was never asked for, and listing nothing reports an empty account.
     const needle = options.find === undefined ? null : needleOf(options.find);
@@ -74,7 +74,7 @@ export async function ls(options = {}) {
             nextStep: `Nothing was listed. Give it part of a file's name, as in \`--find report\`.`,
         });
     }
-    // ⛔ THE REFUSALS ARE ONE TEXT, so they are resolved in one place. This command used to carry its
+    // The refusals are one text, so they are resolved in one place. This command used to carry its
     //    own copy of the "no API key" wording — the sentence a new user is most likely to see — and
     //    it had already drifted from the other three (2026-08-23).
     const session = await openSession({ server: options.server, network: options.network });
@@ -87,7 +87,7 @@ export async function ls(options = {}) {
         say(`This account has no file list yet. Nothing has been uploaded from any device.`);
         return 0;
     }
-    // ⛔ "IN THE TRASH" IS INHERITED. Trashing a folder marks the folder and nothing under it, so a
+    // "In the trash" is inherited. Trashing a folder marks the folder and nothing under it, so a
     //    filter on `e.deletedAt` alone leaves every file inside it listed as live — while the server,
     //    which was told to drop those rows, refuses their bytes. That is the one state this tool is
     //    built to avoid, and it shipped: `hiddenTrashed` said 1 while two unreachable files were
@@ -113,7 +113,7 @@ export async function ls(options = {}) {
         createdAt: e.createdAt,
         updatedAt: e.updatedAt,
         trashed: !isLive(index, e),
-        // ⚠ When the thirty days run out. Present only for the trash, and only where the tool can
+        // When the thirty days run out. Present only for the trash, and only where the tool can
         //   say it: an entry trashed by inheritance carries its ancestor's instant, not its own.
         trashedAt: trashedAt(index, e),
         marks: marksOf(e),
@@ -182,7 +182,7 @@ export async function ls(options = {}) {
                     ? `, ${hidden} in the trash, hidden (--all shows them)`
                     : `, ${hidden} in the trash, not searched (--all searches those too)`
                 : ``));
-        // ⛔ THE TABLE SAYS WHAT IT LEFT OUT. Under a query the rows above are not the drive, and the
+        // The table says what it left out. Under a query the rows above are not the drive, and the
         //    two ways that misleads are both quiet ones: files that did not match are simply absent,
         //    and so is every folder holding none of them — including a folder whose own name contains
         //    the text, because the query is matched against file names only.
@@ -198,7 +198,7 @@ export async function ls(options = {}) {
             say(`  above are the ones that hold a match, and folders holding none are not listed.`);
         }
     }
-    // ⛔ Said out loud rather than left as a footnote: on a first run there was nothing on this
+    // Said out loud rather than left as a footnote: on a first run there was nothing on this
     //    machine to compare the version against, so a rolled-back list would have looked normal.
     if (list.firstTimeOnThisMachine) {
         say(``);

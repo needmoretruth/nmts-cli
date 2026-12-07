@@ -11,14 +11,14 @@ export declare const CONSENTS: {
     /**
      * Writing the NMTS key down UNSEALED — in the clear, in this tool's own file.
      *
-     * ⛔ THE DEFAULT IS THE SEALED FORM, and this key is what unlocks the other one (owner,
+     * The default is the sealed form, and this key is what unlocks the other one (owner,
      *    2026-08-23: support storing it, but only behind encryption unless somebody agrees to a
      *    disclaimer). It covers both the ordinary case, where mode 600 is the only protection and
      *    every program running as you can read it, and the worse one, where the filesystem cannot
      *    keep the mode either — a Windows share, some container mounts, a network drive. `login`
      *    prints which of the two this machine is before it asks.
      *
-     * ⚠ IT WAS NARROWER UNTIL 2026-08-23, covering only the filesystem case. Nothing had shipped
+     * It was narrower until 2026-08-23, covering only the filesystem case. Nothing had shipped
      *   under the old meaning — the tool is not published — so no grant anywhere means less than
      *   the words above. If it ever does, this needs a new key rather than a wider one: a grant
      *   means what it said on the day it was given.
@@ -31,7 +31,7 @@ export declare const CONSENTS: {
     /**
      * Reading the code out of a plain environment variable, or printing one to be set.
      *
-     * ⛔ IT IS A DIFFERENT PLACE, NOT A SMALLER VERSION OF THE FILE (owner, 2026-08-23: an agent
+     * It is a different place, not a smaller version of the file (owner, 2026-08-23: an agent
      *    must be able to choose this, with the person's agreement). An environment variable leaks
      *    through channels a file does not: `docker inspect` prints the whole environment of a
      *    container, `/proc/<pid>/environ` is readable by the same user for as long as the process
@@ -53,7 +53,7 @@ export declare const CONSENTS: {
     /**
      * Handing a file to another account.
      *
-     * ⛔ IT IS HERE BECAUSE THE UNDO DOES NOT UNDO IT. Every other irreversible thing in this tool
+     * It is here because the undo does not undo it. Every other irreversible thing in this tool
      *    costs money or moves the NMTS key; this one gives somebody else a copy of a file, and
      *    taking the share back afterwards stops future downloads and reaches nothing already
      *    fetched. That gap is not a flaw to be fixed later — it is what handing somebody a file
@@ -65,7 +65,7 @@ export declare const CONSENTS: {
         readonly limit: string;
     };
     /**
-     * ⛔ THIS ONE IS NOT A BARE DATE. `wallet-grant.ts` writes it with a scope, an expiry of at most
+     * This one is not a bare date. `wallet-grant.ts` writes it with a scope, an expiry of at most
      *    30 days and optional ceilings, and `requireWalletGrant` is what asks for it — the plain
      *    `requireConsent("wallet")` would read an older bare-date record as "everything, forever".
      */
@@ -113,7 +113,7 @@ export declare const CONSENTS: {
 };
 export type ConsentKey = keyof typeof CONSENTS;
 /**
- * ⛔ DERIVED FROM THE TABLE, so a key added above cannot be missing from the checks below.
+ * Derived from the table, so a key added above cannot be missing from the checks below.
  *    Written as `Object.keys` of the table rather than a hand-kept array: a hand-kept one goes
  *    stale silently, and the failure is a capability nobody is ever asked about.
  */
@@ -133,7 +133,7 @@ export declare function revoke(key: ConsentKey): void;
 /**
  * Stop unless this has been agreed to, and say exactly what agreeing would mean.
  *
- * ⛔ THE MESSAGE IS THE PRODUCT HERE. It is the only thing standing between somebody and a
+ * The message is the product here. It is the only thing standing between somebody and a
  *    decision they cannot take back, so it says what happens, what can go wrong, what is not
  *    covered, and the one command that agrees — in that order, every time.
  */

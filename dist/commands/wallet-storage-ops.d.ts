@@ -16,10 +16,10 @@ export interface StorageOpsOptions {
     /** `--wallet N`: whose resources these are, this run only. Absent = the account's own number. */
     wallet?: string | undefined;
     now?: number;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+    /** Seams, not options — no flag reaches them. */
     readActiveWallet?: () => Promise<number>;
     storageReads?: (network: Network) => StorageOpsReads;
-    /** ⛔ SEPARATE FROM THE READS so a test can prove the review stops before this. */
+    /** Separate from the reads so a test can prove the review stops before this. */
     signStorage?: SignStorageOp;
 }
 export declare function walletStorageOps(op: StorageOp, rest: readonly string[], options?: StorageOpsOptions): Promise<number>;

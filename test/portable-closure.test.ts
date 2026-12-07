@@ -1,19 +1,19 @@
 // The promise `portable.ts` makes, held by a machine.
 //
-// ⛔ WHAT IT WALKS IS THE BUILD, NOT THE SOURCE. TypeScript erases a type-only import, so a source
+// What it walks is the build, not the source. TypeScript erases a type-only import, so a source
 //    file that imports a TYPE from a module full of `node:fs` does not drag that module into the
 //    program at all. Reading the sources would fail on modules the browser never loads; reading
 //    `dist/` is reading what a bundler will read.
 //
-// ⛔ AND IT WALKS THE CLOSURE, NOT THE ENTRY. A module one import further in is just as fatal to a
+// And it walks the closure, not the entry. A module one import further in is just as fatal to a
 //    page as one named directly, and it is the one nobody thinks to check.
 //
-// ⛔ IT PARSES RATHER THAN GREPS. `process.` and `Buffer.` appear in the prose of these files often
+// It parses rather than greps. `process.` and `Buffer.` appear in the prose of these files often
 //    and legitimately — "the rest of the process.", "`Buffer.from` copies" — and a check that
 //    failed on a sentence would teach people to write worse sentences. The compiler's own parser
 //    says which of them is code.
 //
-// ⚠ IT NEEDS `npm run compile` FIRST. A missing build is a failure here rather than a skip: a
+// It needs `npm run compile` first. A missing build is a failure here rather than a skip: a
 //   check that quietly passes when it did not run is worse than no check.
 
 import { strict as assert } from "node:assert";
@@ -89,7 +89,7 @@ test("nothing the portable entry reaches needs Node", () => {
     const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
     for (const next of importsOf(source, file, found)) queue.push(next);
   }
-  // ⛔ The closure has to be a real one. A resolver that quietly found nothing would make this
+  // The closure has to be a real one. A resolver that quietly found nothing would make this
   //    test pass by walking one file.
   assert.ok(seen.size > 20, `only ${seen.size} files were walked, so nothing was judged`);
   assert.deepEqual(

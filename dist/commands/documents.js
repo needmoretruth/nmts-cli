@@ -1,19 +1,19 @@
 // `nmts notices`, `nmts terms`, `nmts privacy` — the three documents a person is owed, read from
 // the terminal instead of from a browser.
 //
-// ⛔ WHY A COMMAND-LINE TOOL NEEDS THEM. The notice board is where an interruption, an incident,
+// Why a command-line tool needs them. The notice board is where an interruption, an incident,
 //    and the seven-day warning before a new version of the Terms takes effect are posted, and the
 //    Terms and the Privacy Policy are the documents an account is held to. Until now all three
 //    lived only on screens. An account driven from a terminal — which is most of what this tool
 //    is for — could be governed by a document it had no way to read, and told about a change it
 //    had no way to see. That is the whole reason these exist.
 //
-// ⛔ THEY ASK FOR NOTHING AND CARRY NOTHING. No NMTS key, no API key, no session: these are
+// They ask for nothing and carry nothing. No NMTS key, no API key, no session: these are
 //    public documents and the routes serving them are public. Nothing here opens a session, so
 //    reading the terms cannot fail because a credential is stale, and reading them says nothing
 //    to the server about who read them.
 //
-// ⛔ THE BYTES ARE THE BROWSER'S BYTES. `--save` writes what the server sends under the name the
+// The bytes are the browser's bytes. `--save` writes what the server sends under the name the
 //    server's own `Content-Disposition` gives it — the same name and the same bytes the browser's
 //    download button produces. A copy kept from here and a copy kept from a screen are the same
 //    file, which is what makes either one worth keeping.
@@ -30,7 +30,7 @@ const LEGAL_IDS = { terms: "terms", privacy: "privacy", board: "board-terms" };
 /**
  * The three verbs, dispatched from one module.
  *
- * ⛔ ONE ENTRY POINT BECAUSE THEY ARE ONE SUBJECT — the documents this service publishes — and
+ * One entry point because they are one subject — the documents this service publishes — and
  *    because every command in `main.ts` is loaded only when it is the command being run. Three
  *    entries there would be three imports to keep in step for one file.
  */
@@ -88,7 +88,7 @@ async function listNotices(base, options, say) {
 /**
  * The rows of the feed, read as the route declares them.
  *
- * ⛔ THE TITLE IS TAKEN FROM THE ENGLISH SIDE and the row is skipped when there is no id or date,
+ * The title is taken from the English side and the row is skipped when there is no id or date,
  *    rather than printed with a blank where one should be. A line missing the id is a line nobody
  *    can act on, and printing it invites a person to ask this tool for a notice by a name it will
  *    refuse.
@@ -120,7 +120,7 @@ async function noticeBody(base, id) {
         return await request(base, `/api/notices/${encodeURIComponent(id)}`, { as: "text" });
     }
     catch (error) {
-        // ⛔ ONLY A 404 BECOMES THIS REFUSAL. A network failure or a proxy's error page is a different
+        // Only a 404 becomes this refusal. A network failure or a proxy's error page is a different
         //    problem with a different remedy, and telling somebody to check the id when the server was
         //    unreachable sends them looking in the wrong place.
         if (error instanceof HttpError && error.status === 404) {
@@ -156,7 +156,7 @@ export async function legal(which, options = {}) {
 /**
  * Which language to ask for.
  *
- * ⛔ IT REFUSES RATHER THAN FALLING BACK. The route treats anything that is not `ko` as English,
+ * It refuses rather than falling back. The route treats anything that is not `ko` as English,
  *    so a typo would silently hand somebody the wrong document while looking like it worked — and
  *    the two versions of a legal document are not interchangeable to whoever is reading one.
  */
@@ -174,7 +174,7 @@ function languageOf(lang) {
 /**
  * Write a document out under the name the server gave it, never over something already there.
  *
- * ⛔ IT DOES NOT REPLACE, AND THERE IS NO --force. These files carry a version and a date in their
+ * It does not replace, and there is no --force. These files carry a version and a date in their
  *    names, so two documents never want the same one: a name already taken means the same document
  *    is already kept, and quietly rewriting it would destroy a copy somebody kept on purpose — the
  *    copy that says what they were told and when.

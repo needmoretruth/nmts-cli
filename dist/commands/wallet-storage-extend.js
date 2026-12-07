@@ -1,16 +1,16 @@
 // `nmts wallet storage extend [<item-id>...] --delegation-file <file>` — a business extending a
 // user's files from ITS OWN wallet, with the user's delegation token and no key of the user's.
 //
-// ⛔ IT SIGNS AND SPENDS WAL. The order, the skips and the per-file transactions are
+// It signs and spends WAL. The order, the skips and the per-file transactions are
 //    `storage-control/extend-for.ts`, which the SDK's `extendFor` calls as well; this file is the
 //    terminal over it: the review a person reads, `--yes`, and the wallet unlock held against the
 //    total the review measured.
 //
-// ⛔ WHOSE MONEY. The key this tool is signed in with is the BUSINESS's; its wallet holds the storage
+// Whose money. The key this tool is signed in with is the BUSINESS's; its wallet holds the storage
 //    a sponsored upload left there and pays. The user is a token in a file, which lists the user's
 //    files and records each new date. A blob the business's wallet does not hold is skipped, named.
 //
-// ⚠ A TOKEN IS A FILE, NEVER AN OPTION'S VALUE: a command line is readable by every process on the
+// A token is a file, never an Option's value: a command line is readable by every process on the
 //   machine and recorded by the shell (`args.ts`).
 import { readFileSync } from "node:fs";
 import { requireAccountCode } from "../code-access.js";
@@ -41,7 +41,7 @@ export async function walletStorageExtend(items, options = {}) {
         now,
         sign: ({ objectIds, epochs }) => sign({ network, code: resolved.code, wallet, objectIds, epochs }),
     });
-    // ⛔ THE REVIEW FIRST, ALWAYS: what would be bought, what is left and why, before any signature.
+    // The review first, always: what would be bought, what is left and why, before any signature.
     const review = await run(true);
     const due = review.files.filter((f) => f.outcome === "priced").length;
     if (!options.json)
@@ -65,7 +65,7 @@ export async function walletStorageExtend(items, options = {}) {
             nextStep: `Read the review above, then run the same command with --yes.`,
         });
     }
-    // The unlock, held against the total the review measured. ⛔ Throwing here signs nothing.
+    // The unlock, held against the total the review measured. Throwing here signs nothing.
     requireWalletGrant("extend", spendOf(review), new Date(now));
     const done = await run(false);
     recordWalletSpend(spendOf(done));
@@ -99,7 +99,7 @@ function readToken(file) {
         text = readFileSync(file, "utf8");
     }
     catch (error) {
-        // ⚠ The reason is the system's, about a path; never the file's content.
+        // The reason is the system's, about a path; never the file's content.
         throw new NmtsError(`The delegation token file could not be read: ${file}.`, {
             exitCode: 2,
             nextStep: `${error instanceof Error && "code" in error ? String(error.code) : "unreadable"}. Nothing was signed.`,

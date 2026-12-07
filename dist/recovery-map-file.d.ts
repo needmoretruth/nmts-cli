@@ -4,7 +4,7 @@ export declare const MAP_FILE_FORMAT = "nmts-recovery-map";
 /**
  * Wrapper version — the SHELL's version, independent of the NRM version inside.
  *
- * ⛔ NOT RAISED FOR ANYTHING THIS TOOL ADDS. `MAX_WRAPPER_VERSION` in the standalone program is a
+ * Not raised for anything this tool adds. `MAX_WRAPPER_VERSION` in the standalone program is a
  *    CEILING: a shell numbered higher than a build knows is refused outright, unread. So a bump is
  *    a wall in front of every reader already in somebody's hands, never a courtesy.
  */
@@ -38,7 +38,7 @@ export interface BuildMapFileInput {
     /**
      * NRM version of the document actually sealed.
      *
-     * ⛔ NOT A CONSTANT. From NRM-3 on the number a document declares depends on what is IN it, so a
+     * Not a constant. From NRM-3 on the number a document declares depends on what is IN it, so a
      *    wrapper stating the newest version this build knows would mislabel every ordinary file —
      *    and a recovery program refuses a document claiming a version it does not know without
      *    reading a byte of it.

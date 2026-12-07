@@ -1,6 +1,6 @@
 // `nmts shares --sent <path>` — the other direction of the share list, against a real local server.
 //
-// ⛔ THE PATH IS RESOLVED TO AN ITEM ID BEFORE THE SERVER IS ASKED, and the fake filters on that
+// The path is resolved to an item ID before the server is asked, and the fake filters on that
 //    id exactly as the route does. A test that let the harness answer whatever it held could not
 //    fail for a tool that asked about the wrong file, and asking about the wrong file is the one
 //    way this command can mislead somebody deciding whether to withdraw a share.
@@ -51,7 +51,7 @@ test("each recipient is one line: the address, the day it started, and the id un
   });
 });
 
-test("⛔ it asks about the file it was given, not about whatever the account has sent", async () => {
+test("it asks about the file it was given, not about whatever the account has sent", async () => {
   await withSandbox(drive, "sent-other-file", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt" }), entry({ id: "b", name: "b.txt" })]);
     drive.sentShares = [row({ id: "sh-1", item_id: "b" })];

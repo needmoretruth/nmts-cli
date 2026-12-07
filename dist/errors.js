@@ -1,21 +1,21 @@
 // How this tool fails.
 //
-// ⛔ AN AGENT READS THESE. Every message here is written for a reader that will act on it without
+// An agent reads these. Every message here is written for a reader that will act on it without
 //    asking a person: it says what happened, and it says the one thing to do next. "Unauthorized"
 //    tells an agent nothing it can use; "your API key was revoked — issue a new one at
 //    nmts.me/account" tells it whether to retry, ask, or stop.
 //
-// ⛔ NOTHING SECRET IS EVER INTERPOLATED. Not the NMTS key, not the API key, not a session
+// Nothing secret is ever interpolated. Not the NMTS key, not the API key, not a session
 //    token. An error string is the one place a secret escapes without anybody choosing to print
 //    it, and agents copy error strings into logs and prompts by default.
 //
-// ⛔⭐ THAT RULE COVERS WHAT THIS TOOL WRITES — AND `renderError` PRINTS WHAT IT DID NOT. An
+// That rule covers what this tool writes — and `renderError` prints what it did not. An
 //    unknown error's `message` goes out verbatim, which is right (a swallowed cause is a debug
 //    session nobody can start) and is also a hole: an adversarial review made `JSON.parse` fail on
 //    the credentials file, and V8's own message quotes about thirty characters of the input —
 //    nine symbols of a real NMTS key reached stderr. The fix is not here. It is that anything
 //    reading a file the code is in must catch its own parser and throw a message of its own
-//    (`credentials.ts`, `unusable`). ▶ Any NEW code that parses a secret-bearing file owes the
+//    (`credentials.ts`, `unusable`). Any NEW code that parses a secret-bearing file owes the
 //    same, and this paragraph is the reason why.
 /** A failure this tool understood, with an exit code and something the caller can do. */
 export class NmtsError extends Error {
@@ -53,7 +53,7 @@ export class NotBuiltYetError extends NmtsError {
 export function renderError(error, binary) {
     if (error instanceof NmtsError) {
         const lines = [`${binary}: ${error.message}`];
-        // ⛔ EVERY line of the next step is indented, not just the first. A multi-line explanation
+        // EVERY line of the next step is indented, not just the first. A multi-line explanation
         //    whose second line runs flush to the margin reads as a separate message, and the one
         //    place that matters is a warning somebody is deciding on.
         if (error.nextStep) {

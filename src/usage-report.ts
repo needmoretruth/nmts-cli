@@ -1,18 +1,18 @@
 // What an account is holding, worked out from the decrypted list and nothing else.
 //
-// ⛔ EVERY NUMBER IS EXACT, NOT ESTIMATED. The sealed list IS the drive — it is what every device
+// Every number is exact, not estimated. The sealed list IS the drive — it is what every device
 //    reads to know what exists — so counting it is counting the account. Nothing here samples,
 //    rounds or asks the server: the server holds sizes and times, and the names and the tree it
 //    cannot read at all, so "how many folders do I have" has no server-side answer to fetch.
 //
-// ⛔ THE TRASH IS COUNTED SEPARATELY AND KEPT OUT OF THE TOTAL. The two figures answer different
+// The trash is counted separately and kept out of the total. The two figures answer different
 //    questions: the total is what the drive holds, and the trash figure is what is still stored
 //    and still paid for while being no longer in the drive. Folding them together would tell
 //    somebody who just deleted 4 GB that nothing changed; leaving the trash out silently would
 //    tell them the 4 GB is gone when the storage is still bought. It is the same split the account
 //    screen in a browser shows, and for the same reason.
 //
-// ⚠ IT COUNTS PLAINTEXT BYTES — what the files hold. What the storage network holds for the
+// It counts plaintext bytes — what the files hold. What the storage network holds for the
 //   account is larger: sealing adds bytes to every file, and storage is bought in fixed units.
 //   This is not a bill, and nothing here should be printed as one.
 

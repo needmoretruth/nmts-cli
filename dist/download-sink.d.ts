@@ -9,7 +9,7 @@ export interface PlaintextSink {
     /**
      * The file's real length, from the sealed list, BEFORE a single stored part is fetched.
      *
-     * ⛔ A destination that cannot take a file this size refuses HERE, where nothing has been read
+     * A destination that cannot take a file this size refuses HERE, where nothing has been read
      *    from the network and nothing has been written. Discovering it half way through means the
      *    refusal costs a download that was never going to be delivered.
      */
@@ -29,7 +29,7 @@ export interface PlaintextSink {
      * A destination that keeps only SOME of the file — an HTTP range — says which bytes, inclusive.
      * Absent (or null) is the whole file, which is every sink but one.
      *
-     * ⚠ WITH `skip`, AND ONLY WITH IT, a reader may leave out whole stored parts that end before
+     * With `skip`, and only with it, a reader may leave out whole stored parts that end before
      *   `start`, and stop reading once `end` is written: a late range then costs the parts it falls
      *   in rather than every part before it. A sink that names a window must still cut what it is
      *   given, because a reader is free to hand it everything.

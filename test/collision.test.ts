@@ -1,6 +1,6 @@
 // What happens to a name that is already in use, and who is allowed to say "overwrite".
 //
-// ⛔ What is pinned here is the rule the owner gave: an agent picks rename unless a mode is on.
+// What is pinned here is the rule the owner gave: an agent picks rename unless a mode is on.
 //    Not that the file parses -- that the destructive answer needs something to have been turned
 //    on deliberately, and that a person's own setting is not second-guessed.
 import { strict as assert } from "node:assert";
@@ -28,7 +28,7 @@ test("a person's stored answer stands, whatever autonomy is set to", async () =>
   assert.deepEqual(await decide(undefined, "overwrite", "auto-low"), { choice: "overwrite", by: "setting" });
 });
 
-test("⛔ an agent asking to overwrite with no mode on gets a rename, and it is said", async () => {
+test("an agent asking to overwrite with no mode on gets a rename, and it is said", async () => {
   const decision = await decide("overwrite", "rename", "default");
   assert.equal(decision.choice, "rename");
   assert.equal(decision.by, "agent-refused");
@@ -42,7 +42,7 @@ test("with a mode on, an agent may ask for an overwrite", async () => {
   });
 });
 
-test("⛔ a mode never turns a rename into an overwrite — the override is one way", async () => {
+test("a mode never turns a rename into an overwrite — the override is one way", async () => {
   assert.equal((await decide("rename", "overwrite", "skip-permissions")).choice, "rename");
 });
 
@@ -59,7 +59,7 @@ test("a program's own choice is its answer, whatever the modes and the machine s
   });
 });
 
-test("⛔ what a command line can say is a bare word, and a bare word is still held to the modes", async () => {
+test("what a command line can say is a bare word, and a bare word is still held to the modes", async () => {
   // Nothing that reads `--on-collision` or a tool call can make a program's choice: it parses to a
   // word, and that word, with no mode on, renames.
   const typed = parseAsked("overwrite");
@@ -67,13 +67,13 @@ test("⛔ what a command line can say is a bare word, and a bare word is still h
   assert.deepEqual(await decide(typed, "rename", "default"), { choice: "rename", by: "agent-refused" });
 });
 
-test("⛔ a program's choice that is neither word destroys nothing", async () => {
+test("a program's choice that is neither word destroys nothing", async () => {
   // What untyped code can hand in: `JSON.parse` answers whatever the text says, whatever the type.
   const asked: ProgramChoice = JSON.parse('{"choice":"overwite","by":"program"}');
   assert.deepEqual(await decide(asked, "overwrite", "skip-permissions"), { choice: "rename", by: "program" });
 });
 
-test("⛔ null from untyped code means nothing was asked, and a word that is neither never overwrites", async () => {
+test("null from untyped code means nothing was asked, and a word that is neither never overwrites", async () => {
   // `typeof null` is "object": read as a program's choice, null threw on `.choice`.
   const nothing: ProgramChoice | undefined = JSON.parse("null");
   assert.deepEqual(await decide(nothing, "rename", "skip-permissions"), { choice: "rename", by: "setting" });
@@ -83,11 +83,11 @@ test("⛔ null from untyped code means nothing was asked, and a word that is nei
   assert.deepEqual(await decide(junk, "rename", "skip-permissions"), { choice: "rename", by: "asked-for" });
 });
 
-test("⛔ each choice says what it does in one line, and neither claims a permanence this tool has not got", () => {
+test("each choice says what it does in one line, and neither claims a permanence this tool has not got", () => {
   for (const line of Object.values(COLLISION_MEANS)) {
     assert.ok(line.length > 0 && line.length < 120, `not one line: ${line}`);
   }
-  // ⛔ THIS ASSERTION USED TO DEMAND THE OPPOSITE, and the sentence it demanded was false. The
+  // This assertion used to demand the opposite, and the sentence it demanded was false. The
   //    endpoint that destroys a stored row for good is closed to an API key on purpose
   //    (`api` domain/agent_routes.rs — `POST /v1/items/erase` is Reach::Never), so the strongest
   //    thing this tool can do to the displaced file is trash it, which `nmts restore` undoes for
@@ -109,7 +109,7 @@ test("`--on-collision` is read strictly — an unknown word is refused, not roun
   }
 });
 
-test("⛔ only the exact number means overwrite — everything else is the safe answer", () => {
+test("only the exact number means overwrite — everything else is the safe answer", () => {
   // A closed pipe, a stray space, a habit of typing y: none of these mean "delete my files".
   assert.equal(readAnswer("2"), "overwrite");
   assert.equal(readAnswer(" 2 "), "overwrite");

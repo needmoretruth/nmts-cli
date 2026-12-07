@@ -2,7 +2,7 @@
 // nothing. ("Version 1" here is the store version — `seq` — and not the sealed format version:
 // what this writes is format version 2, an index plus its chunks, like every other write.)
 //
-// ⛔ IT IS A SEPARATE DOOR FROM EVERY OTHER WRITE, AND THAT IS THE POINT. Ordinary edits read the
+// It is a separate door from every other write, and that is the point. Ordinary edits read the
 //    current list, apply an intent to it and hand the server the version they built on; there is
 //    no version to build on here, so this one declares `base_seq: null` — "I believe this account
 //    has no list". The server accepts that only while none exists. So the guarantee "a rebuild
@@ -11,7 +11,7 @@
 //    conflict here is a REFUSAL rather than something to retry — retrying would mean rebuilding on
 //    top of somebody's real names.
 //
-// ⛔ AND THE CALLER MUST STILL LOOK FIRST. The server's refusal is the last line, not the first:
+// And the caller must still look first. The server's refusal is the last line, not the first:
 //    reading the list before building one is what lets this tool say "this account already has a
 //    file list" without spending a listing of the whole account first.
 
@@ -38,11 +38,11 @@ export interface CreateListResult {
 /**
  * Seal these entries as store version 1 and write them, or refuse because a list already exists.
  *
- * ⛔ NO `prev` LINK, because there is nothing before this. The first version is the one version
+ * No `prev` link, because there is nothing before this. The first version is the one version
  *    that is allowed not to name what it continued from; every version after it must, or the fork
  *    check has a hole exactly where a fork would be introduced.
  *
- * ⛔ NO SETTINGS EITHER. Account settings live in this blob or nowhere, and a rebuild has none to
+ * No settings either. Account settings live in this blob or nowhere, and a rebuild has none to
  *    carry: they were in the list that was lost. Writing an empty set is not a loss caused here.
  */
 export async function createFirstList(
@@ -70,7 +70,7 @@ export async function createFirstList(
         entries,
         seq: 1,
         settings: {},
-        // ⛔ `null` IS THE WHOLE SAFETY DEVICE. Any number here would mean "replace the version I
+        // `null` is the whole safety device. Any number here would mean "replace the version I
         //    read", which is exactly what a rebuild must never do.
         baseSeq: null,
       });
@@ -87,7 +87,7 @@ export async function createFirstList(
       throw error;
     }
 
-    // ⛔ ONLY NOW. Recording a version the server did not accept would leave this machine believing
+    // Only now. Recording a version the server did not accept would leave this machine believing
     //    in a list that never existed, and then refusing the real one as a rollback.
     await recordWrittenList(input.accountId, written.seq, written.ct);
     return { seq: written.seq };

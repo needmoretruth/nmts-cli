@@ -1,13 +1,13 @@
 // This tool's handover reader held to two files it did not write.
 //
-// 1. `fixtures/ncf3-handover.json` — the NCF-3 §5.6/§5.7 conformance fixture the format's reference
+// 1. `fixtures/ncf4-handover.json` — the NCF-4 §5.6 handover conformance fixture the format's reference
 //    crate writes with fixed nonces: the genuine file opens to the fixture's name, size, sender and
 //    pieces, and every refusal in it ends in the outcome it names.
 // 2. `fixtures/handover-from-web.json` — a handover file the NMTS web app's own writer made, with the
 //    two stored pieces it names (a quilt patch and a padded blob). Opened here with no API key, from a
 //    local aggregator, it must write exactly the file the browser sealed.
 //
-// ⛔ THE CROSS-PROGRAM PROMISE IS THE POINT. A label, a field name or a byte order that differed
+// The cross-program Promise is the point. A label, a field name or a byte order that differed
 //    between the two programs would pass each one's own round trip; only a file crossing between
 //    them fails.
 
@@ -26,6 +26,7 @@ import { isRecord } from "../src/guards.ts";
 import { shareKeysOf } from "../src/share.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
 const recordOf = (value: unknown): Record<string, unknown> => {
@@ -48,7 +49,7 @@ const SAYS: Record<string, RegExp> = {
 };
 
 test("the conformance fixture: the genuine file opens, and every refusal ends in its outcome", async () => {
-  const doc = recordOf(read("ncf3-handover.json"));
+  const doc = recordOf(read("ncf4-handover.json"));
   const accounts = recordOf(doc["accounts"]);
   const crypt = await loadCrypto();
   const keysOf = (who: string) => shareKeysOf(crypt, str(accounts, who));
@@ -111,7 +112,7 @@ test("a handover file the web app made opens here, with no API key, to the bytes
     res.writeHead(200, { "content-type": "application/octet-stream" });
     res.end(Buffer.from(b64, "base64"));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   after(() => server.close());
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
@@ -135,7 +136,7 @@ test("a handover file the web app made opens here, with no API key, to the bytes
     assert.equal(readFileSync(out, "utf8"), str(web, "body_utf8"));
     assert.ok(lines.join("\n").includes(str(web, "sender_code")), "the sender is named");
     assert.ok(calls.some((c) => c.includes("/v1/blobs/by-quilt-patch-id/web-patch-0")), "the quilt piece was fetched by its patch id");
-    // ⛔ Besides the aggregator, only the public revoked list by one-hex-digit bucket — never one code.
+    // Besides the aggregator, only the public revoked list by one-hex-digit bucket — never one code.
     const told = calls.filter((c) => !c.startsWith("GET /v1/blobs/"));
     assert.ok(
       told.every((c) => /^GET \/v1\/public-codes\/revoked\?prefix=[0-9a-f]$/.test(c)),

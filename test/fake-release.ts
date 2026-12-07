@@ -1,22 +1,23 @@
 // A release page the download command can really talk to: SHA256SUMS, the redirect to the release
 // it belongs to, and one file per platform.
 //
-// ⛔ IT REDIRECTS THE WAY THE REAL ONE DOES. `…/releases/latest/download/<name>` answers 302 to
+// It redirects the way the real one does. `…/releases/latest/download/<name>` answers 302 to
 //    `…/releases/download/<tag>/<name>`, because "which release did this come from" is read out of
 //    that hop. A fake that served the sums straight from the "latest" address could not fail for a
 //    command that never resolves a tag at all.
 //
-// ⛔ AND IT HOLDS MORE THAN ONE RELEASE AT ONCE, which is the whole point. The defect worth
+// And it holds more than one release at once, which is the whole point. The defect worth
 //    catching is a command that asks for "latest" twice: harmless while nothing changes in
 //    between, and a file that does not match its sums the moment something does. A fake with one
 //    release could not put anything in between.
 //
-// ⛔ IT ANSWERS ONLY THE TWO SHAPES THE RELEASE HAS. A fake that answered anything would only
+// It answers only the two shapes the release has. A fake that answered anything would only
 //    prove the command agrees with the test — a tag it never resolved, or an asset name it made
 //    up, would both be served, and both are defects.
 
 import { createHash } from "node:crypto";
 import { createServer, type Server } from "node:http";
+import { listenLocal } from "./local-server.ts";
 
 export interface FakeRelease {
   readonly base: string;
@@ -96,7 +97,7 @@ export async function startFakeRelease(): Promise<FakeRelease> {
     res.end(Buffer.from(bytes));
   });
 
-  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 

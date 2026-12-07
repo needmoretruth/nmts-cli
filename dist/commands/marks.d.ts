@@ -15,7 +15,7 @@ export declare function unpin(paths: readonly string[], options?: MarkOptions): 
 /**
  * Put one label on one or more files.
  *
- * ⚠ A LABEL EXISTS EXACTLY AS LONG AS SOME FILE WEARS IT. There is no registry to add it to and
+ * A label exists exactly as long as Some file wears it. There is no registry to add it to and
  *   none to clean up: two devices inventing the same label converge on it instead of colliding,
  *   and the last `unlabel` is what makes it stop existing.
  */
@@ -25,12 +25,12 @@ export declare function unlabel(name: string | undefined, paths: readonly string
 /**
  * `nmts label --rename <old> <new>` — one label's name, changed on every file that wears it.
  *
- * ⛔ IT IS A SWEEP, AND IT NAMES NO PATHS. A label has no registry to rename it in (see `label`
+ * It is a sweep, and it names no paths. A label has no registry to rename it in (see `label`
  *    above): it exists on the files, so renaming it means touching every file that wears it. That
  *    is why this is a different entry point rather than a switch on `label` — one takes the files
  *    it is given, and this one takes whatever the account holds.
  *
- * ⛔ RENAMING ONTO A LABEL THAT ALREADY EXISTS MERGES THE TWO. A file wearing both would otherwise
+ * Renaming onto a label that already exists merges the two. A file wearing both would otherwise
  *    end up wearing one label twice, which shows a doubled row and counts the file twice. The
  *    intent does that; it is written down here because it is the behaviour somebody has to be able
  *    to predict before typing this.
@@ -39,7 +39,7 @@ export declare function labelRename(from: string | undefined, to: string | undef
 /**
  * `nmts unlabel <name> --all` — one label, taken off every file that wears it.
  *
- * ⛔ THIS IS WHAT MAKES A LABEL STOP EXISTING, and it is the whole reason the sweep is worth a
+ * This is what makes a label stop existing, and it is the whole reason the sweep is worth a
  *    flag: a label with no registry can only be removed by finding every file wearing it, and
  *    doing that by hand is how one file keeps a label nobody can see any more.
  */

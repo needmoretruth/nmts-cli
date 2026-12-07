@@ -1,7 +1,7 @@
 // The WALLET rail for ONE part: register (signature one), push the bytes at the relay, certify
 // (signature two) — with the same written-down records the credit rail keeps.
 //
-// ⛔ THE ORDER IS WHAT STANDS BETWEEN AN INTERRUPTION AND MONEY THAT BOUGHT NOTHING, as in
+// The order is what stands between an interruption and money that bought nothing, as in
 //    `upload.ts`:
 //
 //      encode → WRITE IT DOWN → sign register (WAL and the tip leave here) → write it down again
@@ -11,11 +11,11 @@
 //    blob the registration named. After it, so the transaction the relay checks its tip in, and
 //    the blob object the certification names, are not lost with the process.
 //
-// ⛔ NOTHING IS SIGNED TWICE FOR ONE PART. A record carrying a register digest skips the register;
+// Nothing is signed twice for one part. A record carrying a register digest skips the register;
 //    one carrying a certify digest skips everything. That is what makes running the same command
 //    again cost nothing more — the same promise the credit rail makes with a reservation.
 //
-// ⛔ THE SIGNATURES ARE A SEAM. `wallet-sign.ts` is loaded by the command, after the agreement,
+// The signatures are a seam. `wallet-sign.ts` is loaded by the command, after the agreement,
 //    and handed in; the tests hand in recorders and prove that `--dry-run` and a shortfall never
 //    reach them.
 
@@ -31,7 +31,7 @@ import type { SignBlobCertify, SignBlobRegister } from "./wallet-sign.ts";
 
 export interface WalletRailContext {
   network: Network;
-  /** ⛔ The NMTS key. Held for the signatures and never written anywhere. */
+  /** The NMTS key. Held for the signatures and never written anywhere. */
   code: string;
   /** Which of this key's wallets pays — the account's own number, resolved before anything was
    *  priced (`wallet-pay-index.ts`), so the address in the review is the address that signs. */
@@ -39,7 +39,7 @@ export interface WalletRailContext {
   /**
    * Set when a wallet OUTSIDE this tool is paying, and then it is that wallet's address.
    *
-   * ⛔ IT GOES INTO THE RECORD SO A RESUME CANNOT CHANGE PAYER. The blob object a registration
+   * It goes into the record so a resume cannot change payer. The blob object a registration
    *    creates belongs to the address that signed for it, and only that address can certify it or
    *    reclaim its storage. A second run that finished this part from another wallet would spend a
    *    fee to be refused by the chain, so the mismatch is said here instead.
@@ -85,7 +85,7 @@ async function buyAndPushPartWithWallet(ctx: WalletRailContext, input: UploadInp
         "to start over. Nothing was sent.",
     });
   }
-  // ⛔ THE SAME WALLET FINISHES WHAT IT STARTED. The record names the payer when one was outside
+  // The same wallet finishes what it started. The record names the payer when one was outside
   //    this tool; whoever is paying now has to be the same address, because the blob object and its
   //    storage belong to the wallet that registered them.
   if (existing !== null && (existing.payerAddress ?? null) !== (ctx.payer?.address ?? null)) {
@@ -112,7 +112,7 @@ async function buyAndPushPartWithWallet(ctx: WalletRailContext, input: UploadInp
     });
   }
 
-  // ⛔ A record another sealing of this file wrote is refused, not resumed (`upload-run.ts`).
+  // A record another sealing of this file wrote is refused, not resumed (`upload-run.ts`).
   refuseOtherSealing(existing, input);
 
   // ── already certified: nothing left to sign or send ──
@@ -130,7 +130,7 @@ async function buyAndPushPartWithWallet(ctx: WalletRailContext, input: UploadInp
   }
 
   // ── fresh, or interrupted before the signature ──
-  // ⛔ ONLY BYTES WHOSE PRICE WAS AGREED ARE REGISTERED. Storage is bought for the length the
+  // Only bytes whose price was agreed are registered. Storage is bought for the length the
   //    signature names, and a length nobody quoted would spend what nobody reviewed.
   const quote = ctx.quotes.find((q) => q.sealedLen === sealed.length);
   if (quote === undefined) {
@@ -176,7 +176,7 @@ async function buyAndPushPartWithWallet(ctx: WalletRailContext, input: UploadInp
     parentId: input.entry.parentId,
     ...(ctx.payer === undefined ? {} : { payerAddress: ctx.payer.address }),
   };
-  // ⛔ BEFORE THE SIGNATURE. See the module header.
+  // Before the signature. See the module header.
   await writeReservation(key, record, sealed);
 
   onStep?.({ step: "reserving" });
@@ -195,7 +195,7 @@ async function buyAndPushPartWithWallet(ctx: WalletRailContext, input: UploadInp
     throw new UploadError({
       phase: "reserve",
       message: why(error),
-      // ⛔ A refusal did not spend more than gas. A request that never got an answer MIGHT have
+      // A refusal did not spend more than gas. A request that never got an answer MIGHT have
       //    registered — the record is on disk either way, and the next run reads the chain's
       //    answer through the same signature path rather than guessing here.
       paid: false,

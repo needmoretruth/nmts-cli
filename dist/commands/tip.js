@@ -1,17 +1,17 @@
 // `nmts tip [percent | off]` — the standing share of every storage payment sent to the developer
 // as a gift (owner 2026-09-06). Read with no argument; set with a percent; `off` is 0.
 //
-// ⛔ IT LIVES IN THE SEALED FILE LIST, like `padding`: the server must not learn it, and it follows
+// It lives in the sealed file list, like `padding`: the server must not learn it, and it follows
 //    the account, so the browser and every machine send the same share. 0 is spelled as absence.
 //
-// ⛔ THE AGREEMENT IS ASKED ONCE, AND ONLY WHEN RAISING FROM 0. Setting any share above 0 needs the
+// The agreement is asked once, and only when raising from 0. Setting any share above 0 needs the
 //    `donate` unlock — that unlock's text IS the gift terms (voluntary · nothing in return · not
 //    refundable · the published address · visible on the chain) — and the first such setting
 //    writes the agreement's instant into the list, which the browser reads as the same agreement.
 //    After that, changing the share asks nothing. Above 10 % the run confirms once more, in words,
 //    that this share of EVERY payment is meant, permanently: at a terminal, or with `--yes`.
 //
-// ⛔ NOTHING IS SENT HERE. The sending happens after each payment (`standing-tip.ts`), without a
+// Nothing is sent here. The sending happens after each payment (`standing-tip.ts`), without a
 //    question, because this is the person's standing choice.
 import { requireConsent } from "../consent.js";
 import { NmtsError } from "../errors.js";
@@ -50,7 +50,7 @@ export async function tip(wanted, options = {}) {
             nextStep: `Upload once (\`${BINARY_NAME} put\`) and set it after.`,
         });
     }
-    // ⛔ THE AGREEMENT — the `donate` unlock — stands between 0 and anything above it, once per machine.
+    // The agreement — the `donate` unlock — stands between 0 and anything above it, once per machine.
     if (tenths > 0)
         requireConsent("donate");
     if (needsExtraConfirm(tenths) && options.yes !== true) {

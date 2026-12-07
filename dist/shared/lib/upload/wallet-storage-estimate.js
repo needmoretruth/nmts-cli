@@ -10,11 +10,11 @@
 //   one batch about 2.3 MiB each. The batch on the pending panel is ONE blob (a quilt), so the fixed
 //   part is paid once per press of the upload button, however many files are in it.
 //
-// ⛔ WALLET RAIL ONLY. On the credit rail the person pays for encrypted bytes at 1 credit per
+// Wallet rail only. On the credit rail the person pays for encrypted bytes at 1 credit per
 //    MiB·28 days and the treasury carries the coding and the fixed part, so this number
 //    would be false there. The panel shows this line only when the wallet is the chosen purse.
 //
-// ⚠ AN ESTIMATE, NOT THE QUOTE. The signed quote at register time is the price; this is the same
+// An estimate, not the quote. The signed quote at register time is the price; this is the same
 //   arithmetic ahead of it so the person can change their mind before pressing. Both networks run
 //   1,000 shards today; the count is a parameter so a move shows up as one number, not a rewrite.
 const DIGEST_LEN = 32;

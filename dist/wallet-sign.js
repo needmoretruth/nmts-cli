@@ -1,4 +1,4 @@
-// ⛔ THE ONE FILE IN THIS TOOL THAT HOLDS A KEY AND SIGNS WITH IT. (A wallet outside this tool signs
+// The one file in this tool that holds a key and signs with it. (A wallet outside this tool signs
 //    through `wallet-sign-external.ts`, which builds the same transactions and holds no key at all.)
 //    Everything it can do moves real assets and cannot be
 //    reversed by anybody, including NMTS. It signs FIVE SHAPES and no others: extending a file's
@@ -10,25 +10,25 @@
 //    storage-resource changes (buy, cut, join, hand over), and `signSponsored` signs a transaction
 //    another device built, only after `sponsor-check.ts` has passed it against the operator's policy.
 //
-// ⛔ AND ONE THING THAT IS NOT A TRANSACTION. `signMessage` signs a short text under the
+// And one thing that is not a transaction. `signMessage` signs a short text under the
 //    personal-message intent: it moves nothing, it cannot be replayed as a transaction, and it
 //    exists so somebody can prove an address is theirs — all the hall of fame asks for.
 //
-// ⛔ IT IS REACHED FROM `commands/extend.ts`, `commands/wallet-send.ts`, `commands/wallet-donate.ts`,
+// It is reached from `commands/extend.ts`, `commands/wallet-send.ts`, `commands/wallet-donate.ts`,
 //    `commands/wallet-swap.ts`, `upload-wallet.ts` (the wallet rail `commands/put-wallet.ts`
 //    drives) and `commands/heavy-run.ts` (an NMTS Heavy order's one WAL payment), each after the price, the fee and the balances have been read and printed, and (a
 //    gift excepted) after `requireWalletGrant(…)`. Nothing else imports it, and it is loaded lazily
 //    so that a run which does not spend never even brings the code into memory.
 //
-// ⛔ NO KEY LEAVES THIS FILE. `wallet.ts` states the rule for the whole tool — no function returns
+// No key leaves this file. `wallet.ts` states the rule for the whole tool — no function returns
 //    a seed, a private key or a keypair — and this file is the one exception to the reason for it
 //    (something has to hold a key to sign) rather than to the rule itself: the keypair is built
-//    inside a function, asked one question, and dropped. ⚠ `@mysten/sui` keeps the secret inside
+//    inside a function, asked one question, and dropped. `@mysten/sui` keeps the secret inside
 //    its own object with no method that clears it, exactly as it does in the browser's worker; what
 //    is controlled here is lifetime. The buffers this file makes — the derived material, the wallet
 //    root, the seed — are wiped on every path out, failures included.
 //
-// ⛔ THE DERIVATION IS THE ENGINE'S, AT THE INDEX THE BROWSER USES. A second derivation written
+// The derivation is the engine's, at the index the browser uses. A second derivation written
 //    here would be free to drift from the one `nmts wallet address` prints, and the way that
 //    surfaces is a transaction signed by a wallet the person has never funded.
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
@@ -48,7 +48,7 @@ import { BUILT_IN_WALLET_INDEX } from "./wallet.js";
 /**
  * The keypair the NMTS key derives.
  *
- * ⛔ NOT EXPORTED. A caller that could hold this could sign anything, and the whole of this tool's
+ * Not exported. A caller that could hold this could sign anything, and the whole of this tool's
  *    story about the wallet is that one command signs one shape of transaction.
  */
 async function keypairFor(code, index) {
@@ -62,7 +62,7 @@ async function keypairFor(code, index) {
     let seed = null;
     try {
         bytes = glue.account_code_parse(code);
-        // ⛔ THIS BUFFER IS EVERY KEY IN THE ACCOUNT, not just the wallet root: the sign-in secret, the
+        // This Buffer is every key in the account, not just the wallet root: the sign-in secret, the
         //    key that opens the files, the key that opens the file list.
         derived = glue.kdf_derive(bytes);
         const [from, to] = DERIVED.walletRoot;
@@ -73,7 +73,7 @@ async function keypairFor(code, index) {
     catch (error) {
         if (error instanceof NmtsError)
             throw error;
-        // ⛔ An engine message about a code can carry the code (`errors.ts`), so it is never passed on.
+        // An engine message about a code can carry the code (`errors.ts`), so it is never passed on.
         throw new NmtsError("The NMTS key could not be read on this machine.", { exitCode: 1 });
     }
     finally {
@@ -86,7 +86,7 @@ async function keypairFor(code, index) {
 /**
  * The address this tool would sign as.
  *
- * ⛔ IT EXISTS TO BE HELD AGAINST `walletAddress`. That function is what `nmts wallet address`
+ * It exists to be held against `walletAddress`. That function is what `nmts wallet address`
  *    prints and what somebody funds; this one is what a transaction would actually be signed by.
  *    Nothing else in this package proves the two are the same wallet, and the failure if they ever
  *    part is silent — a signature from an address with nothing in it, or worse, money sent to an
@@ -103,9 +103,9 @@ export async function signerAddress(code, index = BUILT_IN_WALLET_INDEX) {
  * five — and a partial extension would buy nothing, because one expired blob is enough to make the
  * file unreadable.
  *
- * ⛔ THE IDS ARE DE-DUPLICATED. Naming the same blob twice pays for the same epochs twice.
+ * The IDS are de-duplicated. Naming the same blob twice pays for the same epochs twice.
  *
- * ⚠ A FAILURE HERE IS NOT PROOF THAT NOTHING HAPPENED. A refusal from the node, a timeout, a
+ * A failure here is not proof that nothing happened. A refusal from the node, a timeout, a
  *   connection that dropped after the bytes went out — none of them say whether the transaction
  *   was executed. The caller re-reads the chain rather than offering a second attempt against
  *   numbers it read before.
@@ -129,7 +129,7 @@ export const signExtension = async ({ network, code, wallet, objectIds, epochs }
         tx.add(fresh.extendBlob({ blobObjectId, epochs }));
     }
     const result = await signAndRun(client, tx, keypair);
-    // ⛔ A DIGEST IS NOT A SUCCESS. A transaction that was executed and FAILED still has one, and the
+    // A digest is not a success. A transaction that was executed and FAILED still has one, and the
     //    gas for it is still gone; recording it as an extension would move the drive's expiry date
     //    over storage nobody bought. `signAndRun` reads the status; a refusal is said here.
     if (result.refused !== null) {
@@ -146,11 +146,11 @@ export const signExtension = async ({ network, code, wallet, objectIds, epochs }
 /**
  * Send SUI or WAL to one address, in ONE transaction, signed by the account's own wallet.
  *
- * ⛔ THE TRANSACTION IS BUILT BY `wallet-send-chain.ts`, the same builder the fee was measured
+ * The transaction is built by `wallet-send-chain.ts`, the same builder the fee was measured
  *    with, so what is signed is what was priced. The destination is whatever the caller validated
  *    (`send-rules.ts`) — nothing here checks it again, and nothing can take it back.
  *
- * ⚠ A FAILURE HERE IS NOT PROOF THAT NOTHING HAPPENED — the same words as the extension above.
+ * A failure here is not proof that nothing happened — the same words as the extension above.
  */
 export const signTransfer = async ({ network, code, wallet, shape }) => {
     const client = walrusClient(network);
@@ -169,7 +169,7 @@ export const signTransfer = async ({ network, code, wallet, shape }) => {
 /**
  * Sign one short message with the account's own wallet. NOT a transaction: nothing moves.
  *
- * ⛔ THE MESSAGE IS THE CALLER'S, WHOLE AND UNCHANGED — the server rebuilds the same bytes from
+ * The message is the caller's, whole and unchanged — the server rebuilds the same bytes from
  *    the fields it was sent, so a byte added here would invalidate every signature this tool
  *    makes. `signPersonalMessage` and not `sign`: that intent is the domain separator which stops
  *    signed text from ever being read as a transaction this wallet authorised.
@@ -186,11 +186,11 @@ export const signMessage = async ({ code, wallet, message }) => {
  * own wallet. Every output goes back to the signer — DeepBook's three coins are sent there by this
  * transaction, Bluefin's by its own entry function — so there is no destination to get wrong.
  *
- * ⛔ THE TRANSACTION IS BUILT BY `wallet-swap-chain.ts`, the same builder the fee was measured with,
+ * The transaction is built by `wallet-swap-chain.ts`, the same builder the fee was measured with,
  *    on the same Bluefin package the quote used. The minimum-out in the shape is what protects the
  *    person: the chain refuses a swap that would give less, and the fee for that refusal is spent.
  *
- * ⚠ A FAILURE HERE IS NOT PROOF THAT NOTHING HAPPENED — the same words as the extension above.
+ * A failure here is not proof that nothing happened — the same words as the extension above.
  */
 export const signSwap = async ({ network, code, wallet, shape }) => {
     const client = walrusClient(network);
@@ -212,12 +212,12 @@ export const signSwap = async ({ network, code, wallet, shape }) => {
  * Register ONE part's blob, signed by the account's own wallet: the relay's tip, then the storage
  * — bought for `epochs`, or a resource the wallet already holds, cut to fit first if asked.
  *
- * ⛔ THE TRANSACTION IS BUILT BY `upload-wallet-chain.ts`, the same builder the fee was measured
+ * The transaction is built by `upload-wallet-chain.ts`, the same builder the fee was measured
  *    with, so what is signed is what was priced. What comes back is what the commit and the resume
  *    need: the digest the relay checks its tip in, the blob object, and the epoch the chain says
  *    the storage ends at.
  *
- * ⚠ A FAILURE HERE IS NOT PROOF THAT NOTHING HAPPENED — the same words as the extension above.
+ * A failure here is not proof that nothing happened — the same words as the extension above.
  *   The caller keeps its record and re-reads it rather than registering again.
  */
 export const signBlobRegister = async ({ network, code, wallet, relayUrl, ...shape }) => {
@@ -257,7 +257,7 @@ export const signBlobCertify = async ({ network, code, wallet, relayUrl, ...shap
 /**
  * Cut, join or hand over a storage resource, in ONE transaction, signed by the account's own wallet.
  *
- * ⛔ THE TRANSACTION IS BUILT BY `storage-control-chain.ts`, the same builder the dry run priced,
+ * The transaction is built by `storage-control-chain.ts`, the same builder the dry run priced,
  *    so what is signed is what was reviewed. A failed execution still has a digest and still
  *    spent its gas, so the status is read and a failure is said as one.
  */
@@ -280,10 +280,10 @@ export const signStorageOp = async ({ network, code, wallet, shape, walrusPackag
  * Sign a transaction somebody else's device built, as the operator that pays for it — only after
  * `sponsor-check.ts` has passed it against the operator's policy.
  *
- * ⛔ CHECK, THEN SIGN, IN ONE DOOR. There is no way to reach the signature without the check: the
+ * Check, then sign, in one door. There is no way to reach the signature without the check: the
  *    bytes are judged here, by the same function an operator can call on its own, and a refusal
  *    throws before the keypair is even built. The policy's operator must be this wallet's address.
- * ⛔ IT DOES NOT SUBMIT. The device that built the transaction submits it with this signature, the
+ * It does not submit. The device that built the transaction submits it with this signature, the
  *    way any wallet's `signTransaction` answers.
  */
 export async function signSponsored(input) {

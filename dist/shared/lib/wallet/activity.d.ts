@@ -49,7 +49,7 @@ export interface ChainMoveCall {
 /**
  * One command of a programmable transaction.
  *
- * ⚠ THE INDEX SIGNATURE IS REQUIRED. The SDK's command type is a union of `{MoveCall}`,
+ * The index signature is required. The SDK's command type is a union of `{MoveCall}`,
  *   `{TransferObjects}`, `{SplitCoins}` … and with only `MoveCall?` here TypeScript refuses it
  *   ("no properties in common" — weak-type detection). The index signature says "any other field
  *   is fine".
@@ -88,7 +88,7 @@ export interface ChainTransaction {
 /**
  * Put an address into one shape before comparing.
  *
- * ⚠ A Sui address can be written zero-padded or not (`0x2` and `0x000…02` are the same one). The
+ * A Sui address can be written zero-padded or not (`0x2` and `0x000…02` are the same one). The
  *   chain's form and the one in our configuration can differ, and then THE SAME ADDRESS COMPARES AS
  *   DIFFERENT — a gift would fall through to "send". So both are padded to 32 bytes first.
  */
@@ -96,14 +96,14 @@ export declare function normalizeAddress(raw: string): string;
 /**
  * A coin type with its package address padded — `0x2::sui::SUI` and `0x000…02::sui::SUI` are one type.
  *
- * ⛔ The gRPC and GraphQL nodes write the long form, where JSON-RPC wrote the short one for SUI; a
+ * The gRPC and GraphQL nodes write the long form, where JSON-RPC wrote the short one for SUI; a
  *    comparison against the short form alone would stop naming SUI anywhere in the list.
  */
 export declare function normalizeCoinType(raw: string): string;
 /**
  * One transaction → one row for a screen or a terminal.
  *
- * ⛔ THE ORDER OF THE JUDGEMENT IS THE ANSWER — a transaction matching several branches gets the
+ * The order of the judgement is the answer — a transaction matching several branches gets the
  *    first: ① storage network (system object + a known `system` function) ② exchange ③ donation
  *    ④ send / receive ⑤ other. Storage comes first because it is the commonest reason a balance
  *    here goes down; donation comes before send because a more specific truth beats a less
@@ -113,20 +113,20 @@ export declare function toActivityRow(tx: ChainTransaction, ctx: ActivityContext
 /**
  * Where a person can look the transaction up themselves.
  *
- * ⚠ A plain navigation link (not a fetch, so no `connect-src` concern). The same explorer's object
+ * A plain navigation link (not a fetch, so no `connect-src` concern). The same explorer's object
  *   links are already used elsewhere in the product, in the same shape.
- * ⭐ The URL shape was CHECKED IN A REAL BROWSER (2026-08-17): opening it shows that digest.
- *   ⛔ It cannot be checked with `curl` — the site renders in the browser, the fetched HTML is
+ * The URL shape was CHECKED IN A REAL BROWSER (2026-08-17): opening it shows that digest.
+ *   It cannot be checked with `curl` — the site renders in the browser, the fetched HTML is
  *   empty, and EVERY path answers 200.
  */
 export declare function explorerTxUrl(digest: string, network: string): string;
 /**
  * Lists of rows folded into one — newest first, each digest once, at most `limit`.
  *
- * ⭐ Since 2026-10-21 the chain is asked ONE question per page ("every transaction that moved this
+ * Since 2026-10-21 the chain is asked ONE question per page ("every transaction that moved this
  *    address's state" — the gRPC `affectedAddress` filter), where the retired JSON-RPC could only ask
  *    "sent" and "received" separately and this function merged the two. It still takes several lists,
  *    because a caller may page, and DUPLICATES ARE STILL REMOVED BY DIGEST.
- * ⚠ Rows with no time go LAST — treating a missing time as 0 would float "1970" to the top.
+ * Rows with no time go LAST — treating a missing time as 0 would float "1970" to the top.
  */
 export declare function mergeActivity(groups: readonly (readonly ActivityRow[])[], limit: number): ActivityRow[];

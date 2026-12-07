@@ -1,20 +1,20 @@
 // A server the recovery commands can really talk to: the sealed file list, the storage dump, and
 // the record of a list having been written.
 //
-// ⛔ IT ENFORCES THE ACCOUNT PROOF, exactly as the real one does. The three routes here are
+// It enforces the account proof, exactly as the real one does. The three routes here are
 //    `NeedsAccountProof`: an API key alone is refused with ACCOUNT_PROOF_REQUIRED, and a proof that
 //    does not match the account is refused the same way. A fake that answered a bare key could not
 //    fail for the defect that matters most — a client that never sends the header at all.
 //
-// ⛔ THE EXPECTED PROOF IS DERIVED HERE, FROM THE ENGINE, at the offsets the format document names
+// The expected proof is derived here, from the engine, at the offsets the format document names
 //    — not by calling the code under test. A fixture that asked the tool what the answer was would
 //    prove the tool agrees with itself.
 //
-// ⛔ AND IT PAGES THE DUMP, because "the whole account was read" is the property the whole artefact
+// And it pages the dump, because "the whole account was read" is the property the whole artefact
 //    rests on. A test that cannot put a file on page two cannot fail for a reader that stops at
 //    the first one.
 //
-// ⚠ NOTHING HERE ANSWERS A ROUTE THE SERVER DOES NOT HAVE. The addresses below are the ones the
+// Nothing here answers a route the server does not have. The addresses below are the ones the
 //   real API registers; a fake that answered anything would only prove the tool agrees with itself.
 
 import { createServer, type Server } from "node:http";
@@ -29,6 +29,7 @@ import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/mani
 import { sealedLenFor } from "../src/seal.ts";
 import { generateCode, grantConsents, sealFileList } from "./helpers.ts";
 import { KEY } from "./fake-drive.ts";
+import { listenLocal } from "./local-server.ts";
 
 /** The header the proof travels in. Spelled as the server spells it. */
 export const PROOF_HEADER = "x-nmts-account-proof";
@@ -56,7 +57,7 @@ function fn(host: Record<string, unknown>, name: string): (...args: never[]) => 
 /**
  * The proof a login sends, derived independently of the tool.
  *
- * ⛔ THE OFFSETS ARE WRITTEN OUT — bytes [16,48) of the derivation, which is `authSecret` in
+ * The offsets are written out — bytes [16,48) of the derivation, which is `authSecret` in
  *    CRYPTO-FORMAT-NCF3.md §1. Reading them from the tool's own table would make this fixture
  *    agree with whatever the tool believes rather than with the format.
  */
@@ -77,7 +78,7 @@ export async function openRecoveryList(code: string, sealed: string): Promise<un
   const derive = fn(glue, "kdf_derive") as (bytes: Uint8Array) => Uint8Array;
   const open = fn(glue, "envelope_open") as (k: Uint8Array, aad: Uint8Array, env: Uint8Array) => Uint8Array;
   const derived = derive(parse(code));
-  // ⛔ The data key is bytes [48,80) and the separator is the format's, written out for the same
+  // The data key is bytes [48,80) and the separator is the format's, written out for the same
   //    reason the offsets above are.
   const key = derived.slice(48, 80);
   derived.fill(0);
@@ -221,7 +222,7 @@ export async function startFakeRecovery(): Promise<FakeRecovery> {
       const header = req.headers[PROOF_HEADER];
       const offered = typeof header === "string" ? header : null;
       state.proofs.push(offered);
-      // ⛔ ABSENT AND WRONG GET THE SAME ANSWER, as they do on the real server.
+      // Absent and wrong get the same answer, as they do on the real server.
       if (offered === null || expectedProof === null || offered !== expectedProof) return refuseProof();
     }
 
@@ -287,7 +288,7 @@ export async function startFakeRecovery(): Promise<FakeRecovery> {
     return json(404, { error: { code: "NOT_FOUND", message: "no such route" } });
   });
 
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 

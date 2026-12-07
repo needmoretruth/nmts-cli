@@ -15,7 +15,7 @@
 // key here and a fallback there; it does not cost a database column, a migration, or a byte the
 // server can read — which is the whole reason the size lives in here.
 //
-// ⛔ BACKWARD COMPATIBLE IN ONE DIRECTION, ON PURPOSE. Shares sealed before this document existed
+// Backward compatible in one direction, on purpose. Shares sealed before this document existed
 //    hold a bare name, and `decode` reads them as exactly that. A recipient running this code
 //    against an older share therefore learns the name and NOT the size — which is correct, because
 //    a file shared before padding existed has none to strip. If a padded file ever were shared by
@@ -23,7 +23,7 @@
 //    content hash would not match, and the download would be DISCARDED rather than saved wrong.
 //    That is the safe direction, and it is why this needed no flag day.
 //
-// ⚠ IT IS COPIED VERBATIM INTO OTHER PROGRAMS, so it depends on nothing. Two programs that seal
+// It is copied verbatim into other programs, so it depends on nothing. Two programs that seal
 //   this document must produce the same bytes: what is sealed here is hashed into the key that
 //   wraps the file's own key, so a document that differs by one character makes a share the
 //   recipient cannot open.

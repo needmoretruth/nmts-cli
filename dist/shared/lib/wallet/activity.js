@@ -1,15 +1,15 @@
-// The wallet's activity list — one pure judgement per transaction. ⚠ PUBLISHED — copied
+// The wallet's activity list — one pure judgement per transaction. PUBLISHED — copied
 // byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
-// ⛔ THE ONE RULE THIS FILE KEEPS: NO NAME OF OURS ON A TRANSACTION WE ARE NOT SURE OF. The chain
+// The one rule this file keeps: no name of ours on a transaction we are not sure of. The chain
 //    gives a digest, a time and balance changes — not our words "upload" or "exchange". Writing
 //    "upload" on a "probably an upload" is a lie to the person, and the worst kind: they came here
 //    to find out why the balance went down.
-//    ▶ So a name is put only where a constant we already hold PROVES it, and the rest is "other"
+//    So a name is put only where a constant we already hold PROVES it, and the rest is "other"
 //      — still shown with its time, its balance changes and its chain link. Not knowing is written
 //      as not knowing, never drawn as nothing having happened.
 //
-// ⭐ What proves each name (every one a measured constant, none a guess):
+// What proves each name (every one a measured constant, none a guess):
 //   · storage network — the transaction's inputs carry the Walrus SYSTEM object (an id the SDK
 //     publishes per network) and a Move call's module is `system`. The function then decides:
 //     `register_blob` / `certify_blob` → seal · `extend_blob` → extend · `delete_blob` → erase.
@@ -20,7 +20,7 @@
 //   · send / receive — a pure transfer with no Move call; our balance down = send, up = receive.
 //   · anything else → no name.
 //
-// ⚠ What this judgement cannot do:
+// What this judgement cannot do:
 //   · a transaction that does several things gets the FIRST name that matches (the order below is
 //     the answer);
 //   · a Walrus package upgrade keeps the system object id, so this survives one; the day the
@@ -29,7 +29,7 @@
 //   · the list is what the CHAIN knows. Whether a storage node still holds the bytes is not
 //     proved here.
 //
-// ⛔ NO CONSTANT IS IMPORTED. Everything the judgement compares against arrives in
+// No constant is imported. Everything the judgement compares against arrives in
 //    `ActivityContext`, so the same file serves the browser (which reads its build's network) and
 //    the command-line tool (which resolves the network at run time) without a fork.
 // ── Small readers ─────────────────────────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ function readTimestamp(raw) {
 /**
  * Put an address into one shape before comparing.
  *
- * ⚠ A Sui address can be written zero-padded or not (`0x2` and `0x000…02` are the same one). The
+ * A Sui address can be written zero-padded or not (`0x2` and `0x000…02` are the same one). The
  *   chain's form and the one in our configuration can differ, and then THE SAME ADDRESS COMPARES AS
  *   DIFFERENT — a gift would fall through to "send". So both are padded to 32 bytes first.
  */
@@ -56,7 +56,7 @@ export function normalizeAddress(raw) {
 /**
  * A coin type with its package address padded — `0x2::sui::SUI` and `0x000…02::sui::SUI` are one type.
  *
- * ⛔ The gRPC and GraphQL nodes write the long form, where JSON-RPC wrote the short one for SUI; a
+ * The gRPC and GraphQL nodes write the long form, where JSON-RPC wrote the short one for SUI; a
  *    comparison against the short form alone would stop naming SUI anywhere in the list.
  */
 export function normalizeCoinType(raw) {
@@ -103,12 +103,12 @@ function inputObjectIds(tx) {
 /**
  * One balance change's amount, or null when the RPC's figure is not a whole decimal number.
  *
- * ⛔ WHY NULL RATHER THAN ZERO, AND WHY IT IS CHECKED AT ALL. `BigInt("1.5")` and `BigInt("")`
+ * Why null rather than zero, and why it is checked at all. `BigInt("1.5")` and `BigInt("")`
  *    THROW, and this parse sits inside `toActivityRow`, which the list runs once per transaction —
  *    so ONE malformed figure from ONE entry threw all the way out and the whole activity list came
  *    up EMPTY, with nothing on screen to say why. The declared type says `string`, but the value
  *    arrives as JSON from a public mirror we do not control, so the shape is a claim, not a fact.
- *    ▶ A figure that cannot be read is ONE entry that cannot be priced: that entry is dropped and
+ *    A figure that cannot be read is ONE entry that cannot be priced: that entry is dropped and
  *      every other row still stands. Zero would be worse than dropping it — it would print a real
  *      movement as "0", which is the "not knowing drawn as nothing happened" this file forbids.
  */
@@ -129,7 +129,7 @@ const WALRUS_FUNCTION_KIND = {
 /**
  * One transaction → one row for a screen or a terminal.
  *
- * ⛔ THE ORDER OF THE JUDGEMENT IS THE ANSWER — a transaction matching several branches gets the
+ * The order of the judgement is the answer — a transaction matching several branches gets the
  *    first: ① storage network (system object + a known `system` function) ② exchange ③ donation
  *    ④ send / receive ⑤ other. Storage comes first because it is the commonest reason a balance
  *    here goes down; donation comes before send because a more specific truth beats a less
@@ -211,10 +211,10 @@ export function toActivityRow(tx, ctx) {
 /**
  * Where a person can look the transaction up themselves.
  *
- * ⚠ A plain navigation link (not a fetch, so no `connect-src` concern). The same explorer's object
+ * A plain navigation link (not a fetch, so no `connect-src` concern). The same explorer's object
  *   links are already used elsewhere in the product, in the same shape.
- * ⭐ The URL shape was CHECKED IN A REAL BROWSER (2026-08-17): opening it shows that digest.
- *   ⛔ It cannot be checked with `curl` — the site renders in the browser, the fetched HTML is
+ * The URL shape was CHECKED IN A REAL BROWSER (2026-08-17): opening it shows that digest.
+ *   It cannot be checked with `curl` — the site renders in the browser, the fetched HTML is
  *   empty, and EVERY path answers 200.
  */
 export function explorerTxUrl(digest, network) {
@@ -223,11 +223,11 @@ export function explorerTxUrl(digest, network) {
 /**
  * Lists of rows folded into one — newest first, each digest once, at most `limit`.
  *
- * ⭐ Since 2026-10-21 the chain is asked ONE question per page ("every transaction that moved this
+ * Since 2026-10-21 the chain is asked ONE question per page ("every transaction that moved this
  *    address's state" — the gRPC `affectedAddress` filter), where the retired JSON-RPC could only ask
  *    "sent" and "received" separately and this function merged the two. It still takes several lists,
  *    because a caller may page, and DUPLICATES ARE STILL REMOVED BY DIGEST.
- * ⚠ Rows with no time go LAST — treating a missing time as 0 would float "1970" to the top.
+ * Rows with no time go LAST — treating a missing time as 0 would float "1970" to the top.
  */
 export function mergeActivity(groups, limit) {
     const byDigest = new Map();

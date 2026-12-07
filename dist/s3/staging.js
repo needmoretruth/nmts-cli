@@ -1,12 +1,12 @@
 // Where the pieces of a multipart upload wait until they are one file.
 //
-// ⛔ ITS OWN MODULE SO IT CAN BE TESTED WITHOUT AN ACCOUNT. What goes wrong here is ordering and
+// Its own module so it can be tested without an account. What goes wrong here is ordering and
 //    integrity -- pieces arrive at the same time and out of order, and one that changed on the way
 //    becomes part of a file that opens and is wrong. Both are testable against a real directory
 //    with a stub for the one thing that costs money, and neither is testable through a command that
 //    starts by opening a session.
 //
-// ⛔ ONE STORE PER GATEWAY, KEYED BY BUCKET, AND NEVER BOUND TO THE DRIVE AN UPLOAD BEGAN UNDER.
+// One store per gateway, keyed by bucket, and never bound to the drive an upload began under.
 //    A gateway in front of many accounts rebuilds a bucket's drive whenever it asks again whose the
 //    bucket is — with a fresh delegation token, or for a different user. The pieces must outlive
 //    that, and the file they make must be stored through the drive the bucket has NOW: bound to the
@@ -16,11 +16,11 @@
 //    remembers which account it began under: asked about by any other, it is gone, and its pieces
 //    with it.
 //
-// ⛔ ONE DIRECTORY PER UPLOAD, 0700, AND EVERY PIECE 0600. The pieces are somebody's plaintext; left
+// One directory per upload, 0700, and every piece 0600. The pieces are somebody's plaintext; left
 //    in a shared temporary directory under a predictable name they would be readable by every other
 //    account on the machine, for as long as the upload takes.
 //
-// ⛔ ONLY SUCCESS AND ABORT REMOVE THE PIECES. A finish that fails — the store refused, the network
+// Only success and abort remove the pieces. A finish that fails — the store refused, the network
 //    dropped — leaves every piece where it was, so the client's retry of the same finish has
 //    something to finish. Removing them on failure turned one dropped connection into re-sending
 //    the whole file. What was neither finished nor aborted goes once nobody has touched it for
@@ -75,7 +75,7 @@ export function createStagingStore(root, options = {}) {
         sweeping ??= (async () => {
             try {
                 await sweepMemory();
-                // ⚠ What this process is working on is marked first, so another process sharing the
+                // What this process is working on is marked first, so another process sharing the
                 //   directory never finds it a day old.
                 for (const [uploadId, upload] of inFlight) {
                     if (busy(upload))
@@ -89,7 +89,7 @@ export function createStagingStore(root, options = {}) {
         })();
         return sweeping;
     };
-    // ⚠ A TIMER ONLY WHEN ASKED FOR, AND ONE THAT DOES NOT KEEP A PROCESS ALIVE: a gateway asks, a
+    // A timer only when asked for, and one that does not keep a process alive: a gateway asks, a
     //   test driving the staging directly does not.
     let timer = null;
     if (options.sweepEveryMs !== undefined) {

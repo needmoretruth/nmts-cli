@@ -1,7 +1,7 @@
 // The terminal over wallet sign-in: the three verbs, the options that carry a wallet, and the one
 // case where a brand-new account has no credential to speak with.
 //
-// ⛔ THE COMMAND LAYER IS WHAT A PERSON TYPES, AND IT IS WIRING. What each act DOES is judged in
+// The command layer is what a person types, and it is wiring. What each act DOES is judged in
 //    `openers.test.ts`, against real signatures; what is judged here is that `nmts openers add`
 //    reaches it, that `--wallet` still means a wallet NUMBER where it always did, and that a key
 //    borrowed to attach an opener to a fresh account is cut again afterwards.
@@ -34,7 +34,7 @@ function args(...argv: string[]): ReturnType<typeof parseArgs> {
 
 test("the three verbs attach a wallet, list it, and take it off", async () => {
   await withSandbox(drive, "openers-command", async () => {
-    // ⛔ A SEEDED WALLET, so the locator this test TYPES is the same one every run. Seed 0 reaches
+    // A seeded wallet, so the locator this test TYPES is the same one every run. Seed 0 reaches
     //    a locator that starts with a letter; the seed below reaches one that starts with `-`, and
     //    that case has its own test because it is typed differently.
     const wallet = testWallet(walletSeed(0));
@@ -53,13 +53,13 @@ test("the three verbs attach a wallet, list it, and take it off", async () => {
     const gone = collect();
     assert.equal(await openers("remove", args("openers", "remove", locator), { write: gone.write }), 0);
     assert.equal(openerState.slots.size, 0, "the opener stayed on the account");
-    // ⛔ WHAT REMOVAL PROMISES AND WHAT IT DOES NOT, said where a person reads it.
+    // What removal promises and what it does not, said where a person reads it.
     assert.match(gone.lines.join("\n"), /from now on/);
   });
 });
 
 test("a locator that begins with `-` is taken off after `--`, the way a file named `-h` is", async () => {
-  // ⛔ ABOUT ONE LOCATOR IN 64 BEGINS WITH `-`, because it is 16 bytes written in base64url and
+  // About one locator in 64 begins with `-`, because it is 16 bytes written in base64url and
   //    that alphabet has a dash in it. Such a token is an option name to every shell and to this
   //    tool's parser, so the answer is the one this tool already gives for a file called `-h`:
   //    `--` ends the options. This test holds both halves of that — the refusal and the way past
@@ -99,7 +99,7 @@ test("`openers remove` with nothing named refuses instead of guessing which one"
 });
 
 test("`--wallet` carries a wallet number where it always did, and nothing on a sign-in", () => {
-  // ⛔ THE OPTION MOVED TABLES ON 2026-09-20 and this is what must not have moved with it.
+  // The Option moved tables on 2026-09-20 and this is what must not have moved with it.
   assert.equal(parseArgs(["put", "a.pdf", "--pay", "wallet", "--wallet", "3"]).wallet, "3");
   assert.equal(parseArgs(["extend", "a.pdf", "--wallet=2"]).wallet, "2");
   // The bare form is how a sign-in says "the NMTS key comes from a wallet" — and the option that
@@ -128,7 +128,7 @@ test("the wallet is read from the file the command line names, and never from a 
   writeFileSync(wrong, "this is not a key\n");
   assert.throws(() => walletFromKeyFile(wrong), (error: unknown) => {
     assert.ok(error instanceof NmtsError);
-    // ⛔ THE FILE'S CONTENTS ARE NOT IN THE REFUSAL, whatever they were.
+    // The file's contents are not in the refusal, whatever they were.
     assert.ok(!error.message.includes("this is not a key"));
     return true;
   });
@@ -143,7 +143,7 @@ test("a wallet attached to a BRAND-NEW account borrows a key for one request and
     const attached = await attachWalletToNewAccount({ server: drive.base, code, wallet: testWallet() });
     assert.equal(openerState.slots.size, 1, "the wallet was not attached");
     assert.equal(attached.keyLeft, null, "the borrowed key was left live");
-    // ⛔ IT WAS THE BORROWED KEY THAT SPOKE, and the account code's own proof went with it.
+    // It was the borrowed key that spoke, and the account code's own proof went with it.
     assert.equal(openerState.calls.at(-1)?.bearer, accountState.issue.key);
     assert.ok(openerState.calls.at(-1)?.proof, "the attach travelled without the account proof");
     assert.equal(accountState.keys[0]?.revoked_at !== null, true, "the borrowed key was not cut");

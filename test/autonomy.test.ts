@@ -1,6 +1,6 @@
 // The four modes: what is stored, what is read back, how one is switched, and what every run says.
 //
-// ⛔ THE ONE THAT MATTERS MOST: a mode is switched by a person at a terminal. Without one the
+// The one that matters most: a mode is switched by a person at a terminal. Without one the
 //    command refuses — that is the lock an agent's subprocess meets — and the safe direction never
 //    needs a terminal.
 
@@ -46,7 +46,7 @@ test("nothing is on until somebody turns it on", async () => {
   });
 });
 
-test("⛔ turning a mode on needs a terminal; turning it off never does", async () => {
+test("turning a mode on needs a terminal; turning it off never does", async () => {
   await inFreshDir(async () => {
     const said: string[] = [];
     // No readLine and no TTY under the test runner: the lock an agent's subprocess meets.
@@ -76,7 +76,7 @@ test("⛔ turning a mode on needs a terminal; turning it off never does", async 
   });
 });
 
-test("⛔ skip-permissions takes the typed sentence, not a y", async () => {
+test("skip-permissions takes the typed sentence, not a y", async () => {
   await inFreshDir(async () => {
     assert.equal(await mode("skip-permissions", undefined, { write: () => {}, readLine: answering("y") }), 1);
     assert.equal(await currentMode(), "default", "a bare y turned skip-permissions on");
@@ -110,7 +110,7 @@ test("`mode explain` prints the whole explanation and changes nothing", async ()
   });
 });
 
-test("⛔ every run says so while it is on, and names the way out", () => {
+test("every run says so while it is on, and names the way out", () => {
   for (const on of AUTONOMY_MODES.filter((m) => m !== "default")) {
     const line = announcement(on);
     assert.ok(line, on);
@@ -132,7 +132,7 @@ test("what is written down is dated, and readable only by its owner", async () =
   });
 });
 
-test("⛔ a file it cannot understand counts as DEFAULT — it never fails open", async () => {
+test("a file it cannot understand counts as DEFAULT — it never fails open", async () => {
   await inFreshDir(async () => {
     const dir = process.env["NMTS_CONFIG_DIR"];
     assert.ok(dir);

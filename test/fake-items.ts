@@ -1,15 +1,15 @@
 // A server that answers the two listings a rebuild reads, and enforces the write it ends with.
 //
-// ⛔ IT ENFORCES THE COMPARE-AND-SWAP. `base_seq: null` means "I believe this account has no file
+// It enforces the compare-and-swap. `base_seq: null` means "I believe this account has no file
 //    list" and is accepted only while that is true, exactly as the real one does it. A fake that
 //    accepted every write could not fail for the defect that matters most here — a rebuild landing
 //    on top of a list somebody still had.
 //
-// ⛔ AND IT PAGES BOTH LISTINGS, because "the whole account was read" is the property a rebuild
+// And it pages both listings, because "the whole account was read" is the property a rebuild
 //    rests on. A test that could not put a row on page two could not fail for a reader that stops
 //    at the first one.
 //
-// ⚠ NOTHING HERE ANSWERS A ROUTE THE SERVER DOES NOT HAVE. The addresses below are the ones the
+// Nothing here answers a route the server does not have. The addresses below are the ones the
 //   real API registers; a fake that answered anything would only prove the tool agrees with itself.
 
 import { strict as assert } from "node:assert";
@@ -21,6 +21,7 @@ import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/mani
 import { generateCode, grantConsents, openFileList, sealFileList } from "./helpers.ts";
 import { chunkFake, type ChunkFake } from "./fake-chunks.ts";
 import { KEY } from "./fake-drive.ts";
+import { listenLocal } from "./local-server.ts";
 
 /** One row of `GET /v1/items`, in the server's own spelling. */
 export interface ItemRow {
@@ -111,7 +112,7 @@ export async function startFakeItems(): Promise<FakeItems> {
     const query = new URL(url, "http://x").searchParams;
     const after = query.get("after");
 
-    // ⛔ BEFORE THE TWO BELOW, because those match on a prefix and these addresses begin with it.
+    // Before the two below, because those match on a prefix and these addresses begin with it.
     if (chunks.route(method, url, req, res)) return;
     if (method === "GET" && url.startsWith("/v1/manifest")) {
       if (served === null) return json(200, { state: "absent" });
@@ -156,7 +157,7 @@ export async function startFakeItems(): Promise<FakeItems> {
     return json(404, { error: { code: "NOT_FOUND", message: "no such route" } });
   });
 
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
   const base = `http://127.0.0.1:${address.port}`;

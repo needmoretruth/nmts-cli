@@ -1,16 +1,16 @@
 // Writing to the person who builds NMTS, offered to an agent as tools.
 //
-// ⛔ WHY THIS IS ON THIS SURFACE AT ALL, when credentials, consent and the human check are not.
+// Why this is on this surface at all, when credentials, consent and the human check are not.
 //    Those are the person's to give. A report is the opposite: it is the one thing an agent that
 //    met a defect can do about it, and it is better placed than the person it works for to say
 //    what was run and what came back. The owner asked for it to be here (2026-09-03).
 //
-// ⛔ AND IT IS THE ONE TOOL HERE THAT SENDS WORDS SOMEWHERE. So the description says, in the
+// And it is the one tool here that sends words somewhere. So the description says, in the
 //    words the command prints, what is stripped before anything leaves and what must not be
 //    typed. A model reads the description before it composes the message, which is the only
 //    moment where saying it changes what gets written.
 //
-// ⛔ IT DOES NOT ASK OVER ELICITATION, AND `nmts_share` DOES. The difference is what is at stake:
+// It does not ask over elicitation, and `nmts_share` does. The difference is what is at stake:
 //    a share hands somebody else the key to a file and cannot be recalled, and a report is words
 //    in an inbox. What replaces the question is that the tool answers with EXACTLY what it sent —
 //    the category, the message and the attachment, after redaction — so the preview is in the
@@ -76,7 +76,7 @@ export function supportTools(ctx: ToolContext): ToolDefinition[] {
         required: ["category", "message"],
         additionalProperties: false,
       },
-      // ⚠ NOT `json: true`, unlike every read on this surface. The machine-readable answer is the
+      // NOT `json: true`, unlike every read on this surface. The machine-readable answer is the
       //   ticket alone; what this tool has to hand back is what it SENT.
       run: (args) =>
         say((write) =>
@@ -147,7 +147,7 @@ export function supportTools(ctx: ToolContext): ToolDefinition[] {
 /**
  * How many runs to attach, in the shape the command takes.
  *
- * ⛔ THE DEFAULT IS NONE. On the command line `--attach-log` is typed on purpose; here it is a
+ * The default is none. On the command line `--attach-log` is typed on purpose; here it is a
  *    field a model fills in, and attaching a machine's recent history to every report because
  *    nobody said not to is the wrong default for the side that cannot see what is in it.
  */

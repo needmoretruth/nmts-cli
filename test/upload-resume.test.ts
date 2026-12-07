@@ -1,6 +1,6 @@
 // The three defects an adversarial review found on 2026-08-23, and the shape of each fix.
 //
-// ⛔ ALL THREE WERE THE SAME MISTAKE seen from different angles: the reservation record identifies
+// All three were the same mistake seen from different angles: the reservation record identifies
 //    the file by its PLAINTEXT, but everything the reservation actually bought is a function of ONE
 //    PARTICULAR SEALING of it. Sealing is non-deterministic, and `put` re-sealed on every run.
 //    Every test here fails against the code as it was written.
@@ -24,7 +24,7 @@ import {
   type Pushed,
 } from "./upload-fixture.ts";
 
-test("⛔ a resume pushes the bytes the reservation BOUGHT, not a fresh sealing of the same file", async () => {
+test("a resume pushes the bytes the reservation BOUGHT, not a fresh sealing of the same file", async () => {
   const dir = isolate();
   try {
     // Run one: the storage is bought, the relay refuses, the record survives.
@@ -64,8 +64,8 @@ test("⛔ a resume pushes the bytes the reservation BOUGHT, not a fresh sealing 
   }
 });
 
-test("⛔ a second run does not overwrite the recorded key with its own", async () => {
-  // ⛔ WHY THIS IS THE RECORD AND NOT THE RETURN VALUE. The bytes on the network were sealed under
+test("a second run does not overwrite the recorded key with its own", async () => {
+  // Why this is the record and not the return value. The bytes on the network were sealed under
   //    one file key; a list entry naming any other key is a file that is paid for, present,
   //    correctly named and impossible to open. The record is where that key survives a restart, so
   //    a resumed run arriving with a freshly wrapped one must not be able to replace it.
@@ -113,7 +113,7 @@ test("⛔ a second run does not overwrite the recorded key with its own", async 
   }
 });
 
-test("⛔ a resume goes back to the relay that was TIPPED, not to whatever is configured now", async () => {
+test("a resume goes back to the relay that was TIPPED, not to whatever is configured now", async () => {
   const dir = isolate();
   try {
     const first = apiThat();
@@ -152,7 +152,7 @@ test("⛔ a resume goes back to the relay that was TIPPED, not to whatever is co
   }
 });
 
-test("⛔ the record survives a crash mid-write — it is renamed over, never truncated in place", async () => {
+test("the record survives a crash mid-write — it is renamed over, never truncated in place", async () => {
   const dir = isolate();
   try {
     const { api } = apiThat();

@@ -1,11 +1,11 @@
 // `nmts wallet storage` — the storage resources the wallet holds: size × time, bought and not
 // bound inside a file.
 //
-// ⛔ IT READS. What the storage network sells is size and time, not a file; deleting a file from the
+// It reads. What the storage network sells is size and time, not a file; deleting a file from the
 //    network returns the remaining time to this wallet, and that is what is listed. Splitting,
 //    fusing and spending a resource need a signature and are not here.
 //
-// ⛔ "NONE" AND "COULD NOT READ" ARE DIFFERENT SENTENCES — holding no resource is normal; failing to
+// "None" and "could not read" are different sentences — holding no resource is normal; failing to
 //    read is a reason to look again. The reading, the ordering and that refusal are
 //    `storage-control.ts`, which the SDK calls as well; this file is the terminal over it.
 
@@ -23,7 +23,7 @@ import {
 import { resolveServer } from "../server.ts";
 import { walletAddress } from "../wallet.ts";
 
-// ⛔ RE-EXPORTED UNCHANGED: callers name these by this path, and one spelling of "what the chain
+// Re-exported unchanged: callers name these by this path, and one spelling of "what the chain
 //    said" and of "bytes as a person reads them" is the point of the library entry.
 export type { StorageRead } from "../storage-control.ts";
 export { formatBytes } from "../storage-control.ts";
@@ -33,7 +33,7 @@ export interface WalletStorageOptions {
   network?: string | undefined;
   json?: boolean;
   write?: (line: string) => void;
-  /** ⚠ A SEAM, NOT AN OPTION — no flag reaches it. Rejects when the chain could not be read. */
+  /** A seam, not an Option — no flag reaches it. Rejects when the chain could not be read. */
   readStorage?: (network: Network, address: string) => Promise<StorageRead>;
 }
 
@@ -46,7 +46,7 @@ export async function walletStorage(options: WalletStorageOptions = {}): Promise
   const server = resolveServer(options.server ?? stored?.server);
   const network = resolveNetwork(server, options.network ?? stored?.network);
 
-  // ⚠ THE SENTENCE A PERSON READS IS THIS FILE'S, not the library's: `nmts env` is a command at a
+  // The sentence a person reads is this file's, not the library's: `nmts env` is a command at a
   //   prompt and means nothing inside somebody else's program.
   const listed: StorageListing = await listStorage({ network, address }, options.readStorage, {
     cannotRead: `That is not the same as holding none. \`${BINARY_NAME} env\` says which network was asked.`,

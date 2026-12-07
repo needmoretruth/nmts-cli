@@ -1,12 +1,12 @@
 // The three SESSIONLESS AI-account doors, answered for a test.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-account.ts`.
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-account.ts`.
 //
-// ⛔ EVERY DOOR HERE REFUSES A BEARER, exactly as the real ones do — they are reached by proving the
+// Every door here refuses a bearer, exactly as the real ones do — they are reached by proving the
 //    account code and nothing else, and an API key is `Reach::Never` at all three. A fake that
 //    answered a request carrying a key could not fail for a tool that sent one.
 //
-// ⛔ AND EVERY DOOR CHECKS THE PROOF IS THERE. What these routes exist for is that the NMTS key —
+// And every door checks the proof is there. What these routes exist for is that the NMTS key —
 //    never a key — is what makes, lists and erases an AI account; a fake that answered without it
 //    would let a tool that forgot it pass.
 

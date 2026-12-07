@@ -5,7 +5,7 @@ export declare const AUTONOMY_MODES: readonly Autonomy[];
 export declare const MODE_MEANS: Readonly<Record<Autonomy, string>>;
 /**
  * The whole explanation of one mode — what it is, what can go wrong, what is gained, and the way
- * out. ⛔ AN AGENT THAT RECOMMENDS A MODE SHOWS THIS TEXT, whole, to the person (AGENTS.md).
+ * out. An agent that recommends a mode shows this text, whole, to the person (AGENTS.md).
  */
 export declare function explain(mode: Autonomy): string[];
 /** The sentence a person types to turn skip-permissions on. Nobody types it by accident. */
@@ -25,8 +25,8 @@ export declare function setMode(mode: Autonomy, version: string, now: Date): Pro
 /**
  * The line every run prints when a mode is on.
  *
- * ⛔ IT IS PRINTED EVERY TIME, not once. A setting that stops announcing itself is a setting people
+ * It is printed every time, not once. A setting that stops announcing itself is a setting people
  *    forget they turned on, and this one decides whether anybody is asked before money is spent.
- *    ⚠ It goes to stderr: stdout belongs to whatever is reading this tool's output.
+ *    It goes to stderr: stdout belongs to whatever is reading this tool's output.
  */
 export declare function announcement(mode: Autonomy): string | null;

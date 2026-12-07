@@ -21,7 +21,7 @@ function isolate(): string {
 const AT = new Date("2026-08-23T18:00:00.000Z");
 const yes = async (_q: string) => "y";
 
-test("⛔ the locks are exactly these, and each guards something irreversible, unbounded, or the code", () => {
+test("the locks are exactly these, and each guards something irreversible, unbounded, or the code", () => {
   // The bar for a lock: it cannot be undone · money without a ceiling · the NMTS key leaves
   // the sealed file · something reaches a third party. Credits left the list on 2026-09-06: they
   // are bounded by the server's daily ceiling, so spending them is a medium act the gate asks
@@ -71,7 +71,7 @@ test("an unlock is remembered across runs, with the date", () => {
   }
 });
 
-test("⛔ the record is not readable by other users on this machine", { skip: !modesAreEnforced() }, () => {
+test("the record is not readable by other users on this machine", { skip: !modesAreEnforced() }, () => {
   const dir = isolate();
   try {
     grant("reveal", "1.2.3", AT);
@@ -93,7 +93,7 @@ test("a lock can be closed again", () => {
   }
 });
 
-test("⛔ the refusal names the risk, the limit, and the one command that unlocks", () => {
+test("the refusal names the risk, the limit, and the one command that unlocks", () => {
   const dir = isolate();
   try {
     assert.throws(
@@ -114,7 +114,7 @@ test("⛔ the refusal names the risk, the limit, and the one command that unlock
   }
 });
 
-test("⛔ unlocking needs a terminal; locking never does", async () => {
+test("unlocking needs a terminal; locking never does", async () => {
   const dir = isolate();
   try {
     await assert.rejects(
@@ -140,7 +140,7 @@ test("⛔ unlocking needs a terminal; locking never does", async () => {
   }
 });
 
-test("⛔ an unreadable record counts as LOCKED", async () => {
+test("an unreadable record counts as LOCKED", async () => {
   const dir = isolate();
   try {
     const { writeFileSync } = await import("node:fs");

@@ -2,18 +2,18 @@
 // `--pay wallet`, each file's storage bought by the person's own wallet (`put-wallet.ts` does one
 // file at a time: its review, its agreement check and its signatures).
 //
-// ⛔ IT STOPS AT THE FIRST FAILURE, and that is the opposite of what `pull` does. Pulling costs
+// It stops at the first failure, and that is the opposite of what `pull` does. Pulling costs
 //    nothing, so carrying on past one bad file saves the nineteen good ones. Pushing SPENDS: a
 //    failure that is really "this account cannot pay any more" would, if carried past, keep asking
 //    to pay for every remaining file. So the run stops, says what is already uploaded — those
 //    files are real and paid for — and says that running it again does the rest.
 //
-// ⛔ AND IT SKIPS WHAT IS ALREADY THERE, which is what makes running it again safe. Without that,
+// And it skips what is already there, which is what makes running it again safe. Without that,
 //    a second run would upload every file a second time and the drive would fill with numbered
 //    copies: this tool never replaces a file, so the second `notes.txt` becomes `notes (2).txt`
 //    and the account pays for both.
 //
-// ⛔ NOTHING HIDDEN IS SENT. Entries whose name begins with a dot are left alone unless they are
+// Nothing hidden is sent. Entries whose name begins with a dot are left alone unless they are
 //    asked for: a directory of source code carries credentials in exactly those files, and an
 //    upload goes to a public storage network. `--hidden` includes them.
 
@@ -59,7 +59,7 @@ export interface PushOptions extends HeavyFlags {
   pay?: string | undefined;
   /** `--pay wallet`: how many epochs to buy for every file. */
   epochs?: string | number | undefined;
-  /** ⛔ Refused here: a held resource holds ONE blob, and a directory is many. */
+  /** Refused here: a held resource holds ONE blob, and a directory is many. */
   storage?: string | undefined;
   /** `--pay wallet`: which of this key's wallets pays, this run only. Absent = the account's own. */
   wallet?: string | undefined;
@@ -71,7 +71,7 @@ export interface PushOptions extends HeavyFlags {
   /**
    * Send ONE file. The real one seals, buys, uploads and records it.
    *
-   * ⛔ A SEAM, NOT A CONVENIENCE. What is worth testing here is the decisions AROUND the upload —
+   * A seam, not a convenience. What is worth testing here is the decisions AROUND the upload —
    *    which files are skipped, what is priced, and what a run says after it stops half way — and
    *    every one of those needs a failure that costs no money to produce.
    */
@@ -91,7 +91,7 @@ export async function push(target: string | undefined, options: PushOptions = {}
   const payer = payerOf(options.pay);
   if (payer === "wallet") refuseDepositWithWallet(options.deposit);
   if (payer === "credits") refuseWalletOnlyOptions(options);
-  // ⛔ BEFORE ANYTHING IS WALKED, SEALED OR PAID FOR — a typo must not surface after the money.
+  // Before anything is walked, sealed or paid for — a typo must not surface after the money.
   const askedDeposit = parseDeposit(options.deposit);
   if (options.storage !== undefined) {
     throw new NmtsError("--storage is for `put`: a held storage resource holds one blob, and a directory is many.", {
@@ -110,16 +110,16 @@ export async function push(target: string | undefined, options: PushOptions = {}
   }
 
   const session = await openSession({ server: options.server, network: options.network });
-  // ⛔ THE ROAD BEFORE THE PRICE (D50): on NMTS's own relay the parts are 64 MiB, and the credits
+  // The road before the price (D50): on NMTS's own relay the parts are 64 MiB, and the credits
   //    quoted below are the credits of those parts.
   await chooseUploadRoad({ network: session.network, server: session.server, apiKey: session.apiKey, credit: true });
   const partSize = partSizeForRoad(partSizeFor(options.partSize));
-  // ⛔ READ BEFORE ANYTHING IS SEALED OR PAID FOR — a typo must not surface after the money.
+  // Read before anything is sealed or paid for — a typo must not surface after the money.
   const asked = parseAsked(options.onCollision);
   const list = await readFileList(session.server, session.apiKey, session.code, session.accountId);
   const rule: PaddingRule = paddingRuleOf(list.manifest?.settings);
 
-  // ⛔ WHAT IS ALREADY THERE IS DECIDED BEFORE ANYTHING IS PRICED, so the number printed is what
+  // What is already there is decided before anything is priced, so the number printed is what
   //    this run will actually spend rather than what a first run would have.
   const { folderIds, already, todo } = splitAlready(list.manifest?.entries ?? [], found);
 
@@ -129,7 +129,7 @@ export async function push(target: string | undefined, options: PushOptions = {}
   const deposit = askedDeposit ?? depositDefaultOf(list.manifest?.settings);
 
   if (payer === "wallet") {
-    // ⛔ THE WALLET PATH PRICES AND AGREES PER FILE, in `put-wallet.ts`: each file is its own review
+    // The wallet path prices and agrees per file, in `put-wallet.ts`: each file is its own review
     //    against the chain's quote, and `--dry-run` prints every review and signs nothing.
     const { pushWithWallet } = await import("./push-wallet.ts");
     return await pushWithWallet(session, options, { todo, already, found: found.length, bytes, partSize, rule, asked, settings: list.manifest?.settings, folderIds, say });
@@ -163,7 +163,7 @@ export async function push(target: string | undefined, options: PushOptions = {}
 
   const progress = new Progress(options.json === true ? silentSink() : stderrSink(), "uploading");
   const crypt = await loadCrypto();
-  // ⛔ READ ONCE, AND ONLY IF SOMETHING IS ACTUALLY SENT. It is a chain read: a run whose files are
+  // Read once, and only if something is actually sent. It is a chain read: a run whose files are
   //    all already in the drive should not need a storage network to be reachable to say so.
   let epoch: number | null | undefined;
   const currentEpoch = async (): Promise<number | null> => {
@@ -198,7 +198,7 @@ export async function push(target: string | undefined, options: PushOptions = {}
     }
   } catch (error) {
     progress.done();
-    // ⛔ WHAT IS UPLOADED IS REAL AND PAID FOR. Saying so is the difference between somebody
+    // What is uploaded is real and paid for. Saying so is the difference between somebody
     //    running this again — which sends only the rest — and somebody assuming it all failed.
     const because = error instanceof Error ? error.message : String(error);
     throw new NmtsError(because, {
@@ -263,7 +263,7 @@ async function sendOne(
       depositCredits: ctx.deposit,
     });
     const now = Date.now();
-    // ⛔ FROM THE RESULT, NOT FROM THIS RUN. The key that opens the stored bytes is the key they
+    // From the result, not from this run. The key that opens the stored bytes is the key they
     //    were sealed with, which on a resume belongs to the run that sealed them.
     const added = await addEntry({
       server: session.server,
@@ -283,7 +283,7 @@ async function sendOne(
         contentHashCt: result.entry.contentHashCt,
       },
     });
-    // ⛔ ONLY NOW. Until the entry is in the list the file is paid for and invisible.
+    // Only now. Until the entry is in the list the file is paid for and invisible.
     await clearItemRecord(result.fileKey);
     for (const record of partKeysOf(result.fileKey, result.parts)) await clearReservation(record);
     // The file this one displaced goes to the server's trash last — see the same note in `put.ts`.

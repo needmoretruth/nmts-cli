@@ -1,28 +1,28 @@
 // `nmts public-code` — the value other accounts send files to, and publishing it so they can.
 //
-// ⛔ IT IS CALLED THE PUBLIC CODE HERE BECAUSE THAT IS WHAT THE PRODUCT CALLS IT. The browser's
+// It is called the public code here because that is what the product calls it. The browser's
 //    screens say "public code", and this program used to say "address" for the same value — two
 //    names for one thing, which is the mistake a locked wording decision exists to stop. It also
 //    printed it in a different encoding than the browser shows, so somebody copying from one and
 //    pasting into the other had two ways to be wrong about one value. Both are fixed here: one
 //    name, and the same grouped form a person sees on the screen.
 //
-// ⛔ ONE KEY, SEVERAL CODES. An account holds one to three live public codes,
+// One key, several codes. An account holds one to three live public codes,
 //    numbered from the one NMTS key; the bare command shows the DEFAULT — the lowest-numbered live
 //    one — and `list · new · revoke` (`public-code-manage.ts`) handle the rest. A published code
 //    never changes; what changes is which codes are live, and revoking one is one way.
 //
-// ⛔ WHY PUBLISHING IS A SEPARATE STEP AND NOT SOMETHING THIS COMMAND JUST DOES. Sending a file
+// Why publishing is a separate step and not something this command just does. Sending a file
 //    already publishes the sender's code as a side effect, because a share cannot exist without
 //    one and the person has already decided to hand something over. RECEIVING is the other way
 //    round: nothing has been decided yet. So the plain command reads, says whether it can be sent
 //    to, and names the flag; `--publish` is the deliberate act.
 //
-// ⛔ IT IS NOT A CHOICE. The code and the identity behind it are derived from the NMTS key, so the
+// It is not a choice. The code and the identity behind it are derived from the NMTS key, so the
 //    same key produces the same bytes at the same number on any device, and the server refuses a
 //    bundle whose claimed value is not the fingerprint of its own root.
 //
-// ⚠ IT IS NOT THE NMTS KEY. That one opens every file in the account and must never be given
+// It is not the NMTS key. That one opens every file in the account and must never be given
 //   to anybody; this one is meant to be given away, and on its own it opens nothing.
 
 import { writeFileSync } from "node:fs";
@@ -66,7 +66,7 @@ export interface PublicCodeOptions {
 export async function runPublicCode(args: ParsedArgs): Promise<number> {
   const sub = args.operands[0] ?? "";
   const common = { server: args.server, network: args.network, json: args.json };
-  // ⚠ WITH --save THE OPERAND IS THE FILE, not a verb — the same reading `risk.ts` gives it.
+  // WITH --save THE OPERAND IS THE FILE, not a verb — the same reading `risk.ts` gives it.
   if (sub === "" || args.save) {
     return await publicCode({ ...common, publish: args.publish, save: args.save, as: args.as, file: args.operands[0], force: args.force });
   }
@@ -103,7 +103,7 @@ export async function publicCode(options: PublicCodeOptions = {}): Promise<numbe
   let shown: { index: number; code: string; raw: string };
   let live = liveCodes(list).length;
   if (held !== null) {
-    // ⛔ IF THE SERVER HOLDS A CODE THIS KEY DOES NOT MAKE AT THAT NUMBER, STOP (`differentCode`).
+    // If the server holds a code this key does not make at that number, stop (`differentCode`).
     shown = { index: held.index, code: checkedDisplay(crypt, session.code, held), raw: held.address };
   } else if (options.publish === true) {
     try {
@@ -121,7 +121,7 @@ export async function publicCode(options: PublicCodeOptions = {}): Promise<numbe
   const published = live > 0;
 
   if (options.json === true) {
-    // ⚠ BOTH FORMS. `code` is what a person reads and types; `raw` is what the wire carries.
+    // Both forms. `code` is what a person reads and types; `raw` is what the wire carries.
     //   A reader that has only one of them ends up converting, and that is a second place to be wrong.
     say(JSON.stringify({ code: shown.code, raw: shown.raw, published, index: shown.index, live }));
     return 0;
@@ -149,12 +149,12 @@ export async function publicCode(options: PublicCodeOptions = {}): Promise<numbe
 /**
  * `nmts public-code --save [file]` — this account's public code file (NCF-3 §5.7).
  *
- * ⛔ NOTHING IN IT IS SECRET: the identity is derived from the NMTS key on this machine, exactly the
+ * Nothing in it is secret: the identity is derived from the NMTS key on this machine, exactly the
  *    bytes `--publish` would put on the server. Whoever holds the file can seal a handover to this
  *    account without looking the code up — which is the point: that lookup is the one thing that
  *    tells NMTS who is sending to whom.
  *
- * ⚠ WHICH CODE: `--as <n>` names it and nothing is asked of the server. Without it, the default —
+ * Which code: `--as <n>` names it and nothing is asked of the server. Without it, the default —
  *   read off the account's list when a key on this machine can read it, and code 0, the code every
  *   key starts with, when none can.
  */

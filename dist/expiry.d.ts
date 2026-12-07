@@ -13,7 +13,7 @@ export interface EpochClock {
 /**
  * A clock, or null when what the network answered cannot be counted with.
  *
- * ⛔ THE INVARIANT LIVES IN THE TYPE, so every function below can divide by `durationMs` without
+ * The invariant lives in the type, so every function below can divide by `durationMs` without
  *    asking again. A zero or a NaN out of a chain read would otherwise become an Infinity printed
  *    as a number of days, and there would be no single place to have caught it.
  */
@@ -52,7 +52,7 @@ export declare function warningCutoffEpoch(clock: EpochClock): number;
 /**
  * How long is left, said the way a person reads it.
  *
- * ⚠ "or more" is not hedging: it is the difference between a measurement and a floor, and dropping
+ * "or more" is not hedging: it is the difference between a measurement and a floor, and dropping
  *   it would turn a lower bound into a promise about a deletion date.
  */
 export declare function daysLeftInWords(left: DaysLeft): string;

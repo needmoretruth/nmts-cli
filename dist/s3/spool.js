@@ -1,11 +1,11 @@
 // A request body, taken off the socket: into a file for an object, into memory for a small XML ask.
 //
-// ⛔ THE BODY IS WAITED FOR TWICE, AND BOTH WAITS ARE HERE. Once for its bytes and once for its
+// The body is waited for twice, and both waits are here. Once for its bytes and once for its
 //    verdict — `verified`, which only settles after the last byte is in. Everything that stores a
 //    body goes through this file, so "spooled but not yet verified" cannot be mistaken for
 //    "ready to store" in one caller and not another.
 //
-// ⚠ THE VERDICT IS LISTENED TO BEFORE THE FIRST BYTE IS READ. A body that fails while it is still
+// The verdict is listened to before the first byte is read. A body that fails while it is still
 //   arriving rejects `verified` with nobody awaiting it yet, and an unheard rejection takes the
 //   whole process down with it — every other upload in flight included.
 import { createHash } from "node:crypto";
@@ -24,11 +24,11 @@ function shortOrLong(declared, arrived) {
 /**
  * Write a body to a new file, 0600, and return only once every rule the request carried held.
  *
- * ⛔ THE FILE IS CREATED EXCLUSIVELY. Its name is the caller's fresh random one; a file already
+ * The file is created exclusively. Its name is the caller's fresh random one; a file already
  *    there under that name is not ours, and writing into it would be writing somebody's plaintext
  *    into a file somebody else can read.
  *
- * ⛔ `limit` COUNTS THE BYTES THAT ARRIVE, NOT THE ONES DECLARED. A length header is the client's
+ * `limit` counts the bytes that arrive, not the ones declared. A length header is the client's
  *    word; the spool stops, and the upload is refused, the moment one byte past the limit is in.
  */
 export async function spoolBody(body, path, options) {
@@ -58,7 +58,7 @@ export async function spoolBody(body, path, options) {
 /**
  * Read a small body — an XML ask — into a string, refusing one larger than `limit` bytes.
  *
- * ⚠ AN OVERSIZED BODY IS READ TO ITS END AND DISCARDED rather than cut off. Stopping mid-body
+ * An oversized body is read to its end and discarded rather than cut off. Stopping mid-body
  *   tears the connection down, and a client told nothing but "connection reset" retries the same
  *   request; the refusal below is what tells it why.
  */
@@ -89,7 +89,7 @@ export async function readBodyText(body, limit, what) {
 /**
  * Run `use` on a decoded body; when it fails, whatever of the body is still unread is read and dropped.
  *
- * ⛔ A BODY NOBODY READS HOLDS THE CONNECTION. The decoder pauses the request while its output is
+ * A body nobody reads holds the connection. The decoder pauses the request while its output is
  *    full, so a refusal answered before the body was consumed — no such upload, a key that is not
  *    free — would leave the client stuck mid-upload, never reading the answer it was sent.
  */

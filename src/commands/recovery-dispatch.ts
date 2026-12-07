@@ -1,6 +1,6 @@
 // The recovery verbs (recovery · recovery-list · kit), dispatched here rather than in `main.ts`.
 //
-// ⛔ WHY A SECOND SWITCH. `main.ts` is measured (`check:size`) and had no room for `nmts support`;
+// Why a second switch. `main.ts` is measured (`check:size`) and had no room for `nmts support`;
 //    this block shares a file and an option shape, so it moved as one piece with its comments.
 
 import type { ParsedArgs } from "../args.ts";

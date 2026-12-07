@@ -1,6 +1,6 @@
 // `nmts update` — the command itself.
 //
-// ⛔ EVERY TEST HERE IS OFFLINE: the lookup and the installer are both injected. What the lookup
+// Every test here is offline: the lookup and the installer are both injected. What the lookup
 //    does on a real wire, and the once-a-day notice around it, are in `update-check.test.ts`;
 //    what is here is the decision the command makes with an answer it already has.
 //    (The two files are separate because one file grew past the length gate; the seam is
@@ -28,7 +28,7 @@ test("`update` says so and installs nothing when this is the newest", async () =
   assert.match(said.join("\n"), /newest published release/);
 });
 
-test("⛔ `update` refuses to install a second copy beside one it did not put there", async () => {
+test("`update` refuses to install a second copy beside one it did not put there", async () => {
   const said: string[] = [];
   let installed = 0;
   const code = await update({
@@ -55,12 +55,12 @@ test("installed copies are recognised by where the installer puts them", () => {
   assert.equal(installedAsPackage("/opt/other/node_modules/something-else/dist/main.js"), false);
 });
 
-// ⛔ THE ONE THAT WENT RED ONLY ON WINDOWS, AND ONLY AFTER IT WAS PUBLISHED. Splitting a path on
+// The one that went red only on Windows, and only after it was published. Splitting a path on
 //    the platform's own separator found nothing in `D:/a/…`, which is a shape Node really hands
 //    out — so an installed copy was told it was not installed, and `update` refused to run. Both
 //    spellings are asserted here on every platform, because a rule tested only where it happens
 //    to hold is a rule nobody is testing.
-test("⛔ both path separators, whichever platform this runs on", () => {
+test("both path separators, whichever platform this runs on", () => {
   assert.equal(installedAsPackage("D:\\npm\\node_modules\\nmts\\dist\\commands\\update.js"), true);
   assert.equal(installedAsPackage("D:/npm/node_modules/nmts/dist/commands/update.js"), true);
   assert.equal(installedAsPackage("D:\\a\\nmts-cli\\src\\commands\\update.ts"), false);
@@ -88,7 +88,7 @@ test("`update` runs exactly the command it printed", async () => {
   assert.ok(printed.includes(ran.join(" ")), "what it ran was not what it showed");
 });
 
-test("⛔ an installer that fails leaves a failure, not a cheerful zero", async () => {
+test("an installer that fails leaves a failure, not a cheerful zero", async () => {
   await assert.rejects(
     update({
       running: "0.2.0",

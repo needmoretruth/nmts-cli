@@ -1,18 +1,18 @@
 // The recovery list as a library: build it, record it, and read or flip its storage-network copy —
 // for the command line, the SDK, and a page, with nothing in it that needs Node.
 //
-// ⛔ WHY IT IS ITS OWN ENTRY (spec 2026-09-20 unit B · owner 09-20 D1). An app built on NMTS had no
+// Why it is its own entry (spec 2026-09-20 unit B · owner 09-20 D1). An app built on NMTS had no
 //    way to hand its user the one file that outlives this service, or to say whether that file
 //    rides along on the storage network. `nmts recovery-list` could, and only from a terminal. The
 //    command is now a shell over `makeRecoveryList`, so the file an app gets is the file the
 //    command writes, byte for byte.
 //
-// ⛔ THE SAME FOR EVERY KEY HOLDER. `RecoveryAccount.bearer` is an API key or a delegation token,
+// The same for every key holder. `RecoveryAccount.bearer` is an API key or a delegation token,
 //    and `accountProof` is the code's proof (`authSecret`, NCF-3 §1). The server asks for both on
 //    the three recovery doors whichever credential arrives — a business holding a token cannot
 //    rebuild its user's whole index by itself, and nobody holding the code is refused.
 //
-// ⛔ NO `node:`, NO `Buffer`, NO `process.` — `test/portable-closure.test.ts` walks this file.
+// No `node:`, no `Buffer`, no `process.` — `test/portable-closure.test.ts` walks this file.
 //    State goes through `host().state` (`recovery-seq.ts`), bytes through `bytes.ts`.
 
 import { request, ServerError } from "./api.ts";
@@ -39,7 +39,7 @@ export interface RecoveryAccount {
   readonly code: string;
   readonly accountId: string;
   readonly network: string;
-  /** ⛔ base64url of the code's proof. Held for this call's requests and nothing else. */
+  /** base64url of the code's proof. Held for this call's requests and nothing else. */
   readonly accountProof: string;
 }
 
@@ -55,7 +55,7 @@ const NETWORK_COPY = "/v1/account/recovery-network-copy";
 /**
  * The switch as the server holds it, or null from a server older than the narrow read.
  *
- * ⚠ NULL ONLY FOR 404 AND 405 — "this server has no such door". Any other refusal is thrown: a
+ * Null only for 404 and 405 — "this server has no such door". Any other refusal is thrown: a
  *   copy switched on and a read that failed are opposite facts, and folding one into the other
  *   would quietly stop uploads carrying the list.
  */
@@ -93,7 +93,7 @@ export async function setRecoveryCopy(account: RecoveryAccount, on: boolean): Pr
 /**
  * The number the next list carries: one past the higher of the server's and this machine's own.
  *
- * ⛔ BOTH, NOT EITHER. The server's alone repeats a number whose record was swallowed; this
+ * Both, not either. The server's alone repeats a number whose record was swallowed; this
  *    machine's alone repeats one a browser already wrote (`recovery-seq.ts`).
  */
 export async function nextRecoverySeq(account: Pick<RecoveryAccount, "server" | "bearer" | "accountId">): Promise<number> {
@@ -134,7 +134,7 @@ export interface MadeRecoveryList {
 /**
  * Where the bytes this list points at live, for the sealed self-description.
  *
- * ⚠ `aggregators` AND `chain_rpc` ARE HINTS — the first thing in the file to go stale, read by a
+ * `aggregators` and `chain_rpc` are hints — the first thing in the file to go stale, read by a
  *   reader after its own defaults. `chain` is the one that changes behaviour: a blob id from
  *   testnet and one from mainnet are the same kind of string.
  */
@@ -150,16 +150,16 @@ function storageFor(network: string): StorageDescription {
 /**
  * Read the account, build its recovery list, seal it, and wrap it as the `.nmtsmap` file.
  *
- * ⛔ THE CAPTURE TIME IS STAMPED BEFORE ANYTHING IS READ. The server keeps it to decide which files
+ * The capture time is stamped before anything is read. The server keeps it to decide which files
  *    count as "not in your list yet"; stamped after the walk, a file made during the walk would be
  *    in neither the list nor the count.
  *
- * ⛔ THE DATA KEY IS DERIVED HERE AND WIPED HERE, on every path out, including the failing one.
+ * The data key is derived here and wiped here, on every path out, including the failing one.
  */
 export async function makeRecoveryList(account: RecoveryAccount, options: MakeOptions = {}): Promise<MadeRecoveryList> {
   const capturedAt = new Date().toISOString();
   const list = await readFileList(account.server, account.bearer, account.code, account.accountId);
-  // ⛔ A FIRST UPLOAD HAS NO LIST YET, and the file riding with it is then the whole account — the
+  // A first upload has no list yet, and the file riding with it is then the whole account — the
   //    browser's first upload copies the same one-file list (found 2026-11-10 on testnet).
   const riding = options.riding ?? [];
   if (list.manifest === null && riding.length === 0) {
@@ -223,7 +223,7 @@ export async function makeRecoveryList(account: RecoveryAccount, options: MakeOp
     accountId: account.accountId,
     seq,
     generatedAt,
-    // ⛔ READ BACK OUT OF THE DOCUMENT: from NRM-3 on the number depends on what is in it.
+    // Read back out of the document: from NRM-3 on the number depends on what is in it.
     nrm: built.doc.v,
     sealed: built.sealed,
   });
@@ -233,10 +233,10 @@ export async function makeRecoveryList(account: RecoveryAccount, options: MakeOp
 /**
  * Tell the server a list was written, and what number it carries.
  *
- * ⛔ THE ATTEMPT IS REMEMBERED WHETHER OR NOT IT LANDS (`recovery-seq.ts`): a number the server
+ * The attempt is remembered whether or not it lands (`recovery-seq.ts`): a number the server
  *    refused must not be the number the next run offers again.
  *
- * ⛔ A BLOB ID ONLY FOR A STORAGE-NETWORK COPY. Without one the record says `local`, and the server
+ * A blob ID only for a storage-network copy. Without one the record says `local`, and the server
  *    refuses an address beside `local` — a recorded address nothing was written to would let a
  *    screen advertise a copy that does not exist.
  */

@@ -1,5 +1,5 @@
 // The rules of sending SUI or WAL out of the wallet — address shape, exact amounts, what can be
-// sent, and the gas budget a person may set. ⚠ PUBLISHED — copied byte-for-byte into the `nmts`
+// sent, and the gas budget a person may set. PUBLISHED — copied byte-for-byte into the `nmts`
 // command-line package; keep comments self-contained English.
 //
 // CONTRACT: every function is pure — no I/O, no side effects, no network, no dates. Validators

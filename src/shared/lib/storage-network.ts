@@ -2,7 +2,7 @@
 // keeps the same codes in its own item rows. NCF-3 dropped the storage-network section the old
 // format document carried, so these modules ARE the registry now.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // WHY THIS EXISTS AT ALL: every placement field NMTS has ever written is Walrus vocabulary —
@@ -18,7 +18,7 @@
 //     with none of our code beside it. A magic number in that document is a trap; a word is not.
 // This mirrors the existing `kind` field, which is `1` in the file list and `"file"` in the map.
 //
-// ⚠ NOT A TIER MAPPING. "NMTS Standard" and "NMTS Heavy" are product names for what the person
+// Not a tier mapping. "NMTS Standard" and "NMTS Heavy" are product names for what the person
 // picks; these are the networks underneath. The one mapping between the two lives in
 // `storage-tier.ts`, so a rename of either never silently redefines the other.
 //

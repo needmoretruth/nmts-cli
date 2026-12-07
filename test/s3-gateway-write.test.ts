@@ -1,14 +1,14 @@
 // The local S3 gateway writing to a drive, driven over real HTTP by a signed client.
 //
-// ⛔ A SECOND GATEWAY, because read-only is not a mode this one can be put into: it is the ABSENCE
+// A second gateway, because read-only is not a mode this one can be put into: it is the ABSENCE
 //    of a writer, which is what a machine with no spending agreement produces. Testing both from
 //    one instance would mean inventing a switch that the product does not have. So the read-only
 //    one is started here too, and the refusals are asked of it.
 //
-// ⛔ REAL SOCKETS, NOT A CALLED HANDLER, for the reason `s3-gateway.test.ts` gives: the parsing
+// Real sockets, not a called handler, for the reason `s3-gateway.test.ts` gives: the parsing
 //    between a request line and a signature is where a gateway goes wrong.
 //
-// ⛔ THE WRITER IS THE REAL ONE (`createDriveSource`) over a fake account, with the default
+// The writer is the real one (`createDriveSource`) over a fake account, with the default
 //    overwrite rule — `refuse`, which is what `nmts s3` runs. Replacing is `s3-gateway-overwrite`.
 
 import { strict as assert } from "node:assert";
@@ -67,7 +67,7 @@ async function upload(key: string, pieces: ReadonlyArray<[number, string]>): Pro
   });
 }
 
-// ⛔ MEASURED FROM A REAL CLIENT: rclone's first act when copying a file is to create the bucket.
+// Measured from a real client: rclone's first act when copying a file is to create the bucket.
 //    Refusing it ends the copy before the upload is attempted.
 test("making the bucket that is already there succeeds", async () => {
   assert.equal((await send(WRITE_HOST, "PUT", "/drive")).status, 200);
@@ -87,10 +87,10 @@ test("a file arrives whole, at the key the client used, and its tag is what HEAD
   assert.deepEqual(values(listed, "ETag"), [EMPTY_ETAG, etag], "the listing answered a different tag");
 });
 
-// ⛔ THE ONE THAT KEEPS A SYNC TOOL FROM DUPLICATING FOREVER. This drive does not replace files,
+// The one that keeps a sync tool from duplicating forever. This drive does not replace files,
 //    so DIFFERENT content at a taken key is declined — and declined with 409, because the request
 //    was well formed and the drive said no. A 500 would have the client retry it forever.
-test("⛔ a key that already holds a DIFFERENT file is a conflict, and nothing is written", async () => {
+test("a key that already holds a DIFFERENT file is a conflict, and nothing is written", async () => {
   const before = drive.stores.length;
   const res = await put("/drive/readme.txt", "replacement");
   assert.equal(res.status, 409);
@@ -101,10 +101,10 @@ test("⛔ a key that already holds a DIFFERENT file is a conflict, and nothing i
   assert.equal(drive.textAt("readme.txt"), "the readme, exactly as stored\n");
 });
 
-// ⭐ THE SAME BYTES AT THE SAME KEY IS NOT A FAILURE, it is a file that is already there. A backup
+// The same bytes at the same key is not a failure, it is a file that is already there. A backup
 //    program sends the same names every night, and answering 409 made every one of those nights a
 //    page of errors.
-test("⭐ the SAME file at a taken key is answered 200 with its tag, and nothing is uploaded", async () => {
+test("the SAME file at a taken key is answered 200 with its tag, and nothing is uploaded", async () => {
   const before = drive.stores.length;
   const head = await send(WRITE_HOST, "HEAD", "/drive/readme.txt");
   const res = await put("/drive/readme.txt", "the readme, exactly as stored\n");
@@ -128,9 +128,9 @@ test("deleting puts the file in the trash, and deleting nothing is still fine", 
   assert.equal(again.status, 204, "a second delete of the same key must not fail a sync");
 });
 
-// ⛔ WITHOUT THE SPENDING AGREEMENT EVERY WRITE IS REFUSED, and the refusal names the one command
+// Without the spending agreement every write is refused, and the refusal names the one command
 //    that changes it. A gateway cannot ask: its caller is a program.
-test("⛔ with no writer, writes are refused and say why", async () => {
+test("with no writer, writes are refused and say why", async () => {
   const res = await send(HOST, "PUT", "/drive/new.txt", { body: Buffer.from("x") });
   assert.equal(res.status, 501);
   const body = await res.text();
@@ -140,7 +140,7 @@ test("⛔ with no writer, writes are refused and say why", async () => {
   assert.equal((await send(HOST, "PUT", "/drive/c.txt", { headers: { "x-amz-copy-source": "drive/readme.txt" } })).status, 501);
 });
 
-// ⛔ MEASURED FROM A REAL CLIENT, AND THE ORDER IS THE POINT: rclone sent parts 1, 3, 2.
+// Measured from a real client, and the order is the point: rclone sent parts 1, 3, 2.
 test("a file that arrives in pieces is stored whole, in order, and answers the tag HEAD does", async () => {
   const done = await upload("big.bin", [
     [1, "ONE-"],
@@ -167,11 +167,11 @@ test("what the client said when it began reaches the store when it finishes", as
   assert.deepEqual(drive.stores.at(-1)?.meta, { storageClass: "GLACIER", contentType: "image/png" });
 });
 
-// ⛔ ONE RULE FOR BOTH SIZES. A client switches to pieces above a size of its own choosing, so a
+// One rule for both sizes. A client switches to pieces above a size of its own choosing, so a
 //    rule that differs between the two shows up only above that threshold — on the large files.
-//    ⚠ The finish's refusal carries the same code as the whole upload's, inside a 200: only the
+//    The finish's refusal carries the same code as the whole upload's, inside a 200: only the
 //      joined bytes can decide it, and by then the finish has begun answering (`long-answer.ts`).
-test("⛔ pieces that add up to a DIFFERENT file are the same refusal as a whole one", async () => {
+test("pieces that add up to a DIFFERENT file are the same refusal as a whole one", async () => {
   const before = drive.stores.length;
   const whole = await put("/drive/readme.txt", "something else");
   assert.equal(whole.status, 409);
@@ -184,7 +184,7 @@ test("⛔ pieces that add up to a DIFFERENT file are the same refusal as a whole
   assert.equal(drive.stores.length, before, "it uploaded over an existing file");
 });
 
-test("⭐ pieces that add up to the SAME file are answered 200, and nothing is uploaded", async () => {
+test("pieces that add up to the SAME file are answered 200, and nothing is uploaded", async () => {
   const before = drive.stores.length;
   const done = await upload("readme.txt", [
     [1, "the readme, "],
@@ -195,7 +195,7 @@ test("⭐ pieces that add up to the SAME file are answered 200, and nothing is u
   assert.equal(drive.stores.length, before, "it sent bytes for a file that was already stored");
 });
 
-test("⛔ with no writer, a piecewise upload is refused too", async () => {
+test("with no writer, a piecewise upload is refused too", async () => {
   const res = await send(HOST, "POST", "/drive/big2.bin?uploads=");
   assert.equal(res.status, 501);
   assert.match(await res.text(), /consent grant spend/);
@@ -207,10 +207,10 @@ test("aborting a piecewise upload answers 204", async () => {
   assert.equal(res.status, 204);
 });
 
-// ⛔ THE BODY'S OWN RULES DECIDE BEFORE ANYTHING IS STORED. The signature covers the digest the
+// The body's own rules decide before anything is stored. The signature covers the digest the
 //    client declared, not the bytes; bytes that do not hash to it are refused as the body decoder
 //    says, and never become somebody's file.
-test("⛔ a body that does not hash to what was signed is refused, and nothing is stored", async () => {
+test("a body that does not hash to what was signed is refused, and nothing is stored", async () => {
   const before = drive.stores.length;
   const signed = sign("PUT", "/drive/tampered.txt", WRITE_HOST, CREDENTIAL, new Date(), Buffer.from("what was signed"));
   const res = await raw(
@@ -226,7 +226,7 @@ test("⛔ a body that does not hash to what was signed is refused, and nothing i
   assert.equal(drive.textAt("tampered.txt"), undefined);
 });
 
-test("⛔ an upload with no length is refused as S3 refuses it, not stored as an empty file", async () => {
+test("an upload with no length is refused as S3 refuses it, not stored as an empty file", async () => {
   const signed = sign("PUT", "/drive/lengthless.txt", WRITE_HOST, CREDENTIAL, new Date(), Buffer.alloc(0));
   const res = await raw(WRITE_HOST, "PUT", "/drive/lengthless.txt", {
     ...signed.headers,

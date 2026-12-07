@@ -8,6 +8,6 @@ export declare function freeingIntents(entries: readonly ManifestEntry[], folder
 /**
  * Rename whatever in the trash holds `name` in `folder`, in one write to the file list.
  *
- * ⛔ DECIDED AGAIN ON EVERY ATTEMPT, from the list that attempt read, as every edit of the list is.
+ * Decided again on every attempt, from the list that attempt read, as every edit of the list is.
  */
 export declare function freeTrashedName(input: ListEditInput, folder: string | undefined, name: string): Promise<void>;

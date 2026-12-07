@@ -1,20 +1,20 @@
 // `nmts recovery-list` — writing the account's recovery list out as a file.
 //
-// ⛔ WHY IT EXISTS. The recovery list is the answer to "NMTS is gone and I still have my NMTS
+// Why it exists. The recovery list is the answer to "NMTS is gone and I still have my NMTS
 //    key": it holds, encrypted, where every file's bytes are on the public storage network, and
 //    the key that opens each of them. The account screen has always been able to write one. An
 //    account used only from a terminal could not, so the artefact that exists for the day this
 //    service is not there did not exist for those accounts at all.
 //
-// ⛔ IT IS NOT THE FILE-LIST COPY, AND NEITHER REPLACES THE OTHER. `nmts listfile` writes the names
+// It is not the file-list copy, and neither replaces the other. `nmts listfile` writes the names
 //    and keys this machine has seen; this one writes the storage addresses, which that file has
 //    none of. Keep both, and keep both somewhere other than the NMTS key.
 //
-// ⛔ THE NMTS KEY IS NOT IN THE FILE. This file plus the code is the account, so keeping them
+// The NMTS key is not in the file. This file plus the code is the account, so keeping them
 //    together turns one theft into a total loss. The artefact that deliberately carries both is
 //    `nmts kit`, and it says so about itself.
 //
-// ⛔ NO PARTIAL LIST, EVER. If any page, name or key does not reconcile, nothing is written and the
+// No partial list, ever. If any page, name or key does not reconcile, nothing is written and the
 //    reason is printed. A list quietly missing files tells somebody they are covered when they are
 //    not, and they find out on the one day it cannot be repaired.
 import { existsSync, statSync, writeFileSync } from "node:fs";
@@ -28,14 +28,14 @@ export async function recoveryList(options = {}) {
         network: options.network,
     });
     const { built, file, seq } = assembled;
-    // ⛔ ASKED BEFORE THE ATTEMPT AND ENFORCED BY THE WRITE ITSELF. The `wx` flag below is what
+    // Asked before the attempt and enforced by the write itself. The `wx` flag below is what
     //    actually reserves the name; this only turns the common case into a sentence rather than a
     //    system error.
     const destination = destinationFor(options.out, file.filename);
     if (options.force !== true && existsSync(destination))
         throw alreadyThere(destination);
     try {
-        // ⛔ 0600. These bytes are one account's whole storage index, sealed — and a mode is cheaper to
+        // 0600. These bytes are one account's whole storage index, sealed — and a mode is cheaper to
         //    get right than an explanation of why it did not matter. The library's own bytes, so an
         //    app on the SDK and this command hand out the same file (spec 2026-09-20 unit B).
         writeFileSync(destination, file.bytes, {
@@ -58,7 +58,7 @@ export async function recoveryList(options = {}) {
             files: built.fileCount,
             bytes: built.totalBytes,
             capturedAt: assembled.capturedAt,
-            // ⛔ REACHES A READER THAT ONLY PARSES JSON. An agent has to be able to say the account is
+            // Reaches a reader that only parses JSON. An agent has to be able to say the account is
             //    not fully covered without a person reading the lines below.
             missingFromSource: built.missingFromSource,
         }));

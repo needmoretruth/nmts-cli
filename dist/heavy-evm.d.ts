@@ -6,7 +6,7 @@ export declare function evmAddressOf(privateKey: Uint8Array): `0x${string}`;
 /**
  * EVM wallet `index`'s private key, from an NMTS key.
  *
- * ⛔ THE CALLER WIPES WHAT COMES BACK — it moves money on Filecoin.
+ * The caller wipes what comes back — it moves money on Filecoin.
  */
 export declare function evmKeyOf(code: string, index: number): Promise<Uint8Array>;
 /** EVM wallet `index`'s address, from an NMTS key. Nothing is signed; the key is wiped here. */
@@ -16,5 +16,5 @@ export declare function evmAddressFor(code: string, index: number): Promise<`0x$
  * them; the account itself keeps the key for as long as the caller keeps the account.
  */
 export declare function evmAccountFor(code: string, index: number): Promise<PrivateKeyAccount>;
-/** `0x…` for viem, from key bytes. ⚠ The string cannot be wiped; keep it only as long as the call. */
+/** `0x…` for viem, from key bytes. The string cannot be wiped; keep it only as long as the call. */
 export declare function hexKey(key: Uint8Array): `0x${string}`;

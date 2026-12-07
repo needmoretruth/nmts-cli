@@ -1,10 +1,10 @@
 // The object checksums an S3 client may attach to an upload, computed over the bytes as they pass.
 //
-// ⛔ THE FIVE S3 NAMES, AND NOTHING ELSE. `x-amz-checksum-crc32`, `-crc32c`, `-crc64nvme`, `-sha1`
+// The five S3 names, and nothing else. `x-amz-checksum-crc32`, `-crc32c`, `-crc64nvme`, `-sha1`
 //    and `-sha256` are the whole list S3 accepts; a name outside it is refused by the caller rather
 //    than ignored, because an ignored checksum is a promise the client thinks was kept.
 //
-// ⚠ TWO OF THEM ARE TABLE-DRIVEN HERE BECAUSE NODE HAS NEITHER. CRC32 is `node:zlib`'s and the two
+// Two of them are table-driven here because node has neither. CRC32 is `node:zlib`'s and the two
 //   digests are `node:crypto`'s. CRC32C (Castagnoli) and CRC64NVME are plain table CRCs over their
 //   published parameters; they check integrity, not authenticity, and nothing secret goes through
 //   them. The tests hold both to the parameter sets' published check values and to values a real
@@ -46,7 +46,7 @@ export function algorithmOfName(name) {
  * The bytes a checksum header's value stands for, or null when it is not canonical base64 of the
  * right length for its algorithm.
  *
- * ⚠ `Buffer.from(…, "base64")` accepts almost anything and silently drops what it cannot read, so
+ * `Buffer.from(…, "base64")` accepts almost anything and silently drops what it cannot read, so
  *   the shape is checked first: a value that decodes "leniently" to the right length is still not
  *   a value a client computed.
  */

@@ -1,17 +1,17 @@
 // Reading and writing the file list as an INDEX plus CHUNKS — NCF-3 §6.3, format version 2.
 //
-// ⛔ THE ONE RULE THIS FILE CARRIES. A chunk that will not arrive, or that arrives with bytes whose
+// The one rule this file carries. A chunk that will not arrive, or that arrives with bytes whose
 //    hash is not the one the index named, is a list this machine COULD NOT READ COMPLETELY. It is
 //    never a shorter list. Every path below refuses by name, because a drive silently missing a
 //    chunk's worth of files invites its owner to upload them again — at their own cost, onto a
 //    storage network.
 //
-// ⛔ WHAT THE INDEX PINS, RESTATED AS CODE. The index is authenticated (the envelope), continued
+// What the index pins, restated as code. The index is authenticated (the envelope), continued
 //    (`p`), and names every chunk by the hash of its transport string plus how many entries it
 //    holds. So the reader re-hashes what it was handed and counts what it opened: a swapped,
 //    dropped, duplicated or rolled-back chunk fails one of those two before an entry is used.
 //
-// ⛔ THE CHUNKS ARE WRITTEN BEFORE THE INDEX, always. An index naming a chunk the server does not
+// The chunks are written before the index, always. An index naming a chunk the server does not
 //    hold would be a version nobody — including this machine — could open afterwards. The server
 //    refuses exactly that, and this ordering is why it never has to.
 //
@@ -127,14 +127,14 @@ async function openOne(
         await request(io.server, `/v1/manifest/chunks/${ref.h}`, { token: io.apiKey }),
       );
     } catch (error) {
-      // ⛔ A chunk the server will not hand over is an INCOMPLETE list, and the command must say
+      // A chunk the server will not hand over is an INCOMPLETE list, and the command must say
       //    so. Carrying on with "the chunks that did arrive" would draw a drive missing files.
       throw new ManifestChunkError(
         `Part of the file list could not be fetched: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
-  // ⛔ RE-HASHED EVEN WHEN IT CAME FROM THIS MACHINE'S OWN COPY. The name is the only thing tying
+  // Re-hashed even when it came from this machine's own copy. The name is the only thing tying
   //    these bytes to the index the account sealed, and a directory on this machine is storage
   //    anybody holding the machine can edit.
   if ((await chunkFingerprint(ct)) !== ref.h) {
@@ -190,11 +190,11 @@ export interface ListWriteResult {
 /**
  * Write these entries as version 2: the chunks that changed, then the index that names them all.
  *
- * ⛔ ONLY WHAT CHANGED IS SENT. The packer compares the new entries against the chunks the read
+ * Only what changed is sent. The packer compares the new entries against the chunks the read
  *    handed over and keeps every chunk whose contents came through untouched, so a rename uploads
  *    one chunk instead of the whole list. That is the entire point of this format version.
  *
- * ⚠ A LOST COMPARE-AND-SWAP COMES BACK AS ITSELF. The caller re-reads and re-applies its intent;
+ * A lost compare-and-swap comes back as itself. The caller re-reads and re-applies its intent;
  *   the chunks written by the losing attempt are named by no index and the server sweeps them.
  */
 export async function writeChunkedList(io: ChunkIO, plan: ListWritePlan): Promise<ListWriteResult> {
@@ -281,7 +281,7 @@ async function putIndex(
 /**
  * Write these sealed chunks, four at a time.
  *
- * ⚠ REPEATED ON THE SERVER'S "NOT RIGHT NOW". The chunk budget is a burst and then one write a
+ * Repeated on the server's "not right now". The chunk budget is a burst and then one write a
  *   second, so a save that converts a large list meets it. Repeating this particular write is
  *   safe in a way an ordinary write is not: the name IS the hash of the bytes, so a second copy of
  *   the request is the same request and the server answers "existed" rather than storing anything.
@@ -325,12 +325,12 @@ function seqOf(answer: unknown): number {
 /**
  * The chunk names a sealed index carries, or an empty list when these bytes are not one.
  *
- * ⛔ A ROLLBACK NEEDS THIS AND NOTHING ELSE FROM INSIDE THE LIST. Writing an index back as the
+ * A rollback needs this and nothing else from inside the list. Writing an index back as the
  *    current version without naming its chunks would let the server free them as unreferenced, and
  *    the restored list would open into a drive missing files. So the bytes are opened far enough
  *    to read the names, and no further.
  *
- * ⚠ BYTES THAT WILL NOT OPEN ANSWER "no chunks", which is the request `rollback` has always made.
+ * Bytes that will not open answer "no chunks", which is the request `rollback` has always made.
  *   A list that does not open cannot be told apart from a version-1 one without opening it, and
  *   refusing here would refuse in a case the command used to handle.
  */

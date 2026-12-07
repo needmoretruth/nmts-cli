@@ -1,20 +1,20 @@
 // `nmts star`, `nmts pin`, `nmts label` and the three commands that take those marks off again.
 //
-// ⛔ A MARK IS A DESIRED STATE, NEVER A TOGGLE, and that is the whole reason there are six verbs
+// A mark is a desired state, never a toggle, and that is the whole reason there are six verbs
 //    rather than three with a switch. An edit that said "flip it" and was replayed onto a list
 //    another device wrote first would flip twice: two people starring one file would end with it
 //    unstarred, and neither of them did that. `star` means starred afterwards, whatever it was.
 //
-// ⛔ MARKS BELONG TO FILES. The drive lists starred FILES, counts labelled FILES, and lifts pinned
+// Marks belong to files. The drive lists starred FILES, counts labelled FILES, and lifts pinned
 //    rows to the top of a folder — a folder row carries no mark at all. Putting one on a folder
 //    would write a field into the sealed list that no screen anywhere draws, and the only way to
 //    ever take it off again would be this tool. So a folder is refused, in words that say why.
 //
-// ⛔ AND NOT ONE OF THEM TELLS THE SERVER ANYTHING. A mark exists only inside the sealed list, so
+// And not one of them tells the server anything. A mark exists only inside the sealed list, so
 //    there is no row to change and nothing to undo if the list write fails. What the server does
 //    see is a manifest write of a known size at a known moment — the same as a rename.
 //
-// ⛔ ONE WRITE PER RUN, HOWEVER MANY PATHS. The intents these build take a set of ids for exactly
+// One write per run, however many paths. The intents these build take a set of ids for exactly
 //    that reason. Writing once per path would be one lost compare-and-swap away from half a run.
 
 import { buildIndex, fullPathOf, KIND_FILE } from "../drive-paths.ts";
@@ -57,7 +57,7 @@ export async function unpin(paths: readonly string[], options: MarkOptions = {})
 /**
  * Put one label on one or more files.
  *
- * ⚠ A LABEL EXISTS EXACTLY AS LONG AS SOME FILE WEARS IT. There is no registry to add it to and
+ * A label exists exactly as long as Some file wears it. There is no registry to add it to and
  *   none to clean up: two devices inventing the same label converge on it instead of colliding,
  *   and the last `unlabel` is what makes it stop existing.
  */
@@ -81,12 +81,12 @@ export async function unlabel(
 /**
  * `nmts label --rename <old> <new>` — one label's name, changed on every file that wears it.
  *
- * ⛔ IT IS A SWEEP, AND IT NAMES NO PATHS. A label has no registry to rename it in (see `label`
+ * It is a sweep, and it names no paths. A label has no registry to rename it in (see `label`
  *    above): it exists on the files, so renaming it means touching every file that wears it. That
  *    is why this is a different entry point rather than a switch on `label` — one takes the files
  *    it is given, and this one takes whatever the account holds.
  *
- * ⛔ RENAMING ONTO A LABEL THAT ALREADY EXISTS MERGES THE TWO. A file wearing both would otherwise
+ * Renaming onto a label that already exists merges the two. A file wearing both would otherwise
  *    end up wearing one label twice, which shows a doubled row and counts the file twice. The
  *    intent does that; it is written down here because it is the behaviour somebody has to be able
  *    to predict before typing this.
@@ -97,7 +97,7 @@ export async function labelRename(
   options: MarkOptions = {},
 ): Promise<number> {
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
-  // ⚠ Trimmed here as well as inside the intent, so the text compared against what a file wears
+  // Trimmed here as well as inside the intent, so the text compared against what a file wears
   //   is the same text that gets stored. `  work  ` and `work` are one label.
   const old = from === undefined ? "" : from.trim();
   const fresh = to === undefined ? "" : to.trim();
@@ -111,7 +111,7 @@ export async function labelRename(
   const session = await openSession(options);
   const at = Date.now();
   let files = 0;
-  // ⛔ COUNTED INSIDE THE ATTEMPT, like every other question about the list. On a lost
+  // Counted inside the attempt, like every other question about the list. On a lost
   //    compare-and-swap the list is read again, and how many files wear a label is a fact about
   //    the version that was read — another device may have added one since.
   await applyToList(session, (now) => {
@@ -134,7 +134,7 @@ export async function labelRename(
 /**
  * `nmts unlabel <name> --all` — one label, taken off every file that wears it.
  *
- * ⛔ THIS IS WHAT MAKES A LABEL STOP EXISTING, and it is the whole reason the sweep is worth a
+ * This is what makes a label stop existing, and it is the whole reason the sweep is worth a
  *    flag: a label with no registry can only be removed by finding every file wearing it, and
  *    doing that by hand is how one file keeps a label nobody can see any more.
  */
@@ -188,7 +188,7 @@ async function run(
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
   const on = !verb.startsWith("un");
   const wantsLabel = verb === "label" || verb === "unlabel";
-  // ⚠ Trimmed HERE as well as inside the intent, so the label that is compared against what a
+  // Trimmed HERE as well as inside the intent, so the label that is compared against what a
   //   file already wears is the same text that gets stored. `  work  ` and `work` are one label.
   const text = name === undefined ? "" : name.trim();
   if (wantsLabel && text === "") {
@@ -207,7 +207,7 @@ async function run(
   const session = await openSession(options);
   const at = Date.now();
   const outcome: MarkOutcome = { marked: [], already: [] };
-  // ⛔ WHICH FILES THESE PATHS NAME IS ASKED INSIDE THE ATTEMPT, not before it. On a lost
+  // Which files these paths name is asked inside the attempt, not before it. On a lost
   //    compare-and-swap the list is read again, and a path is a question about the list: the
   //    winner may have renamed something, or moved it, or put it in the trash. Deciding once and
   //    re-applying would mark whatever now happens to be sitting at that id.
@@ -229,7 +229,7 @@ async function run(
     }
     outcome.marked = marked;
     outcome.already = already;
-    // ⛔ EVERY ID GOES IN, including the ones already like this. The intent is a desired state, so
+    // Every ID goes in, including the ones already like this. The intent is a desired state, so
     //    the ones already in it change nothing — and when they are ALL already in it the whole
     //    edit is a no-op, which costs no version bump and no download on anybody else's device.
     return intentFor(verb, targets.map((t) => t.id), text, on, at);
@@ -250,7 +250,7 @@ async function run(
     );
     return 0;
   }
-  // ⛔ THE FILES ARE NAMED, NOT COUNTED, like every other edit in this tool: "2 files starred"
+  // The files are named, not counted, like every other edit in this tool: "2 files starred"
   //    cannot disagree with what was written, so it could never catch a run that marked something
   //    the caller did not name.
   const names = (list: readonly string[]): string => list.map((p) => `"${p}"`).join(", ");

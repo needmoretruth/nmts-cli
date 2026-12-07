@@ -1,6 +1,6 @@
 // `nmts accept-terms` against the fake server: what is sent, what is refused, and what is said.
 //
-// ⛔ THE ONE THAT MATTERS MOST IS THE REFUSAL. Accepting is a person reading a document and
+// The one that matters most is the refusal. Accepting is a person reading a document and
 //    agreeing; a mode that lets an agent decide must not reach the door at all, and a regression
 //    there is silent — an acceptance gets written that nobody made.
 

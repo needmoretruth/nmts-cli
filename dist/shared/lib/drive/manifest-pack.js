@@ -1,4 +1,4 @@
-// Placement and packing for the chunked file list — NCF-3 §6.3.3. ⚠ PUBLISHED — copied
+// Placement and packing for the chunked file list — NCF-3 §6.3.3. PUBLISHED — copied
 // byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // WHAT THIS DECIDES: which entry goes in which chunk, and — for a save — which chunks can be kept
@@ -176,7 +176,7 @@ export function repack(previous, entries) {
     }
     for (const bucket of buckets)
         bucket.sort(order);
-    // ⚠ A previous index written by another build may have overlapping ranges, which the format
+    // A previous index written by another build may have overlapping ranges, which the format
     // explicitly allows (§6.3.3). Bucketing by range would then interleave keys across chunks, so
     // the placement invariant is checked and a repack that would break it becomes a full repack —
     // slower for one save, and correct.
@@ -250,7 +250,7 @@ function split(buckets, reuse) {
 /**
  * Merge a chunk that fell under half the bound into the next one, when the pair fits.
  *
- * ⛔ BOTH SIDES HAVE TO BE UNDER HALF, which §6.3.3 does not say and this file adds. Without it a
+ * Both sides have to be under half, which §6.3.3 does not say and this file adds. Without it a
  * chunk emptied by a delete would pull in a FULL neighbour whenever the two happened to fit, so
  * one removal would rewrite ~4 MiB of somebody else's untouched entries — the opposite of the
  * property chunking exists for. With it, small neighbours combine, a full chunk is never rewritten
@@ -267,7 +267,7 @@ function merge(buckets, reuse) {
     let i = 0;
     while (i < outBuckets.length) {
         const here = outBuckets[i] ?? [];
-        // A chunk whose every entry left simply stops existing. ⛔ Dropped BEFORE the merge below, or
+        // A chunk whose every entry left simply stops existing. Dropped BEFORE the merge below, or
         // it would be "merged" into its neighbour and cost that neighbour its name for nothing.
         if (here.length === 0) {
             outBuckets.splice(i, 1);

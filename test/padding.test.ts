@@ -1,12 +1,12 @@
 // `nmts padding` — reading and changing the rule that decides how coarsely a stored size is hidden.
 //
-// ⛔ THE SETTING IS ASSERTED THROUGH THE SEALED LIST, not through what the command said. It lives
+// The setting is asserted through the sealed list, not through what the command said. It lives
 //    in the blob or nowhere, and a settings field that is declared but carried by neither
 //    direction of the codec is a real defect this format has had: every save dropped it, on every
 //    device, silently. Setting it and then reading it back is the only assertion that could fail
 //    for that.
 //
-// ⛔ AND "ALREADY THAT" MUST NOT WRITE. A no-op costs a version bump every other device on the
+// And "already that" must not write. A no-op costs a version bump every other device on the
 //    account then has to download.
 
 import { strict as assert } from "node:assert";
@@ -52,7 +52,7 @@ test("choosing powers of two writes it into the sealed list, and it reads back f
     ]);
     assert.equal(drive.written.length, 1, `it wrote the list ${drive.written.length} times`);
 
-    // ⛔ Read back through the blob the tool actually sent. A setting the codec dropped would
+    // Read back through the blob the tool actually sent. A setting the codec dropped would
     //    round-trip as the default here and nowhere else.
     const read = collect();
     assert.equal(await padding(undefined, opts(read)), 0);
@@ -95,7 +95,7 @@ test("going back to the standard rule takes the field away rather than writing t
   });
 });
 
-// ⭐ THE THIRD ANSWER (2026-09-06). Walrus stores a blob at whatever size it is handed, so this tool
+// The third answer (2026-09-06). Walrus stores a blob at whatever size it is handed, so this tool
 //    has to be able to as well. What makes it a choice rather than a trap is the sentence: setting
 //    it says what is now legible and what it saves, and that IS the confirmation — there is no
 //    second question, and the option is not withheld (owner: safety must not shackle the person).
@@ -118,7 +118,7 @@ test("turning padding off is written to the list, says what it costs, and reads 
         "that size is the file's own.",
     ]);
 
-    // ⛔ AND IT MUST NOT WRITE TWICE. A no-op costs every other device on the account a download.
+    // And it must not write twice. A no-op costs every other device on the account a download.
     const again = collect();
     assert.equal(await padding("off", opts(again)), 0);
     assert.deepEqual(again.lines, ["Already off (exact size). Nothing changed."]);
@@ -146,7 +146,7 @@ test("--json names the rule, whether it was read or set", async () => {
   });
 });
 
-test("⛔ a rule this tool does not know is refused before anything is asked of the server", async () => {
+test("a rule this tool does not know is refused before anything is asked of the server", async () => {
   await withSandbox(drive, "padding-unknown", async () => {
     const failure = await padding("pow-2", opts(collect())).then(() => null, (e: unknown) => e);
     assert.ok(failure instanceof NmtsError, `it did not refuse — ${String(failure)}`);

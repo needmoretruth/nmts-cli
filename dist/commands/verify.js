@@ -1,6 +1,6 @@
 // `nmts verify` — the one thing this tool needs done that it cannot do itself.
 //
-// ⛔ WHY THERE IS A COMMAND FOR SOMETHING THIS TOOL CANNOT DO. An API key makes the server answer,
+// Why there is a command for something this tool cannot do. An API key makes the server answer,
 //    and that is the whole of what it does. Behind the key the server keeps a second question —
 //    has anybody checked lately that a person is behind this account — and when the answer is no
 //    it does not stop the account, it makes it slower and closes the routes that hand out
@@ -9,21 +9,21 @@
 //    the doing is theirs, the waiting is ours, and saying it any other way would be a lie about
 //    what a program can do.
 //
-// ⛔ THE CODE IS PRINTED ON PURPOSE, AND IT IS NOT THE NMTS KEY. Everything else in this tool
+// The code is printed on purpose, and it is not the NMTS key. Everything else in this tool
 //    refuses to put a credential on the screen. This one is minted to be read out: it is single
 //    use, it stops working within minutes, the server keeps only a hash of it, and by itself it
 //    opens nothing — a person still has to pass the check on the page. The NMTS key is a
 //    different thing entirely and still never appears here, which the text says out loud so that
 //    nobody reads "type this code" and reaches for the wrong one.
 //
-// ⛔ IT PRINTS THE MOMENT THE CHECK ENDS, NOT A NUMBER OF DAYS. The window is counted in the
+// It prints the moment the check ends, not a number of days. The window is counted in the
 //    server's own weeks, so it ends on a week boundary rather than a fixed span after the code was
 //    typed: somebody who verifies ten minutes before that boundary gets ten minutes. There is no
 //    special case for that in the server and there should not be one here — a second clock is how
 //    two answers to one question start. The honest thing is the absolute moment, and then whoever
 //    is reading decides.
 //
-// ⚠ IT NEEDS THE API KEY AND NOT THE NMTS KEY. Nothing here opens a file, so demanding the
+// It needs the API key and not the NMTS key. Nothing here opens a file, so demanding the
 //   code would refuse a run over a credential the command never uses. The PAGE, since 2026-09-05,
 //   does want the account's holder — signed in there, or typing the NMTS key there — because
 //   a check anybody could pass for anybody was a check that could be bought; that is said to the
@@ -37,7 +37,7 @@ import { requireApiKey } from "../session.js";
 /**
  * How long to wait between asks when the server does not say.
  *
- * ⛔ AND THE BOUNDS AROUND WHAT IT DOES SAY. The interval arrives from the server, which makes it
+ * And the bounds around what it does say. The interval arrives from the server, which makes it
  *    data — and a loop that takes its own timing from data is a loop somebody else controls. Zero
  *    would be a hot loop against the server; an hour would outlive the code and look like a hang.
  */
@@ -54,7 +54,7 @@ export async function verify(options = {}) {
     const apiKey = requireApiKey();
     const stored = readCredentialsFile();
     const server = resolveServer(options.server ?? stored?.server);
-    // ⛔ THE QUESTION IS ASKED BEFORE ANY CODE IS MADE, and that ordering is the point. Minting is
+    // The question is asked before any code is made, and that ordering is the point. Minting is
     //    not free: it spends a small daily allowance, it replaces whatever code was outstanding, and
     //    above all it interrupts a person. An agent that runs this command whenever a request was
     //    refused would otherwise fetch a human being for an account that is already verified.
@@ -78,7 +78,7 @@ export async function verify(options = {}) {
         say(`  moment to renew the check.`);
         return 0;
     }
-    // ⛔ THE ADDRESS IS WRITTEN OUT AT EVERY CALL RATHER THAN HELD IN A CONSTANT, and that is the
+    // The address is written out at every call rather than held in a constant, and that is the
     //    opposite of the usual advice for a reason: the gate that checks this tool's addresses
     //    against the server's own routes reads the literal in the call. A constant here compiles,
     //    reads better, and makes that check silently stop looking at this command — which is worse
@@ -87,7 +87,7 @@ export async function verify(options = {}) {
     if (quiet) {
         say(JSON.stringify({ event: "code", code: minted.code, verifyUrl: minted.verifyUrl, expiresAt: minted.expiresAt.iso, pollAfterSecs: Math.round(minted.pollMs / 1000) }));
     }
-    // ⚠ ADDRESSED TO WHOEVER IS RUNNING THIS, WHICH IS OFTEN A PROGRAM. It says what has to happen
+    // Addressed to whoever is running this, which is often a program. It says what has to happen
     //   and who has to do it, and it does not pretend that the tool has any way to do it instead.
     human(`A person has to finish this at a browser. Nothing here can do it for them: what`);
     human(`is being checked is that somebody is there.`);
@@ -103,7 +103,7 @@ export async function verify(options = {}) {
     const wait = options.sleep ?? waitFor;
     const controller = new AbortController();
     const stop = () => controller.abort();
-    // ⛔ THE INTERRUPT KEY IS CAUGHT RATHER THAN LEFT TO END THE PROCESS. This command is the one
+    // The interrupt key is caught rather than left to end the process. This command is the one
     //    that waits, so it is the one where somebody presses Ctrl-C — and what they get for it
     //    should be the tool's own cancelled code and a line saying the code they were given is still
     //    good, not a killed process and no explanation. The handler is removed again below: a
@@ -148,7 +148,7 @@ export async function verify(options = {}) {
             `person is ready to open the page and type the code it prints.`,
     });
 }
-/** ⛔ ONE PLACE DECIDES WHAT CANCELLING MEANS, whichever await was interrupted. */
+/** One place decides what cancelling means, whichever await was interrupted. */
 function stopIfCancelled(signal, expiresAt) {
     if (!signal.aborted)
         return;
@@ -165,7 +165,7 @@ async function ask(server, apiKey) {
 /**
  * The same ask, made while a wait can be cancelled.
  *
- * ⛔ AN ABORTED REQUEST IS NOT A BROKEN SERVER. Without this, pressing Ctrl-C mid-request surfaces
+ * An aborted request is not a broken server. Without this, pressing Ctrl-C mid-request surfaces
  *    as "the server did not answer" — a message that sends a reader to look at the network for a
  *    thing they did themselves.
  */
@@ -234,7 +234,7 @@ function booleanField(source, field) {
 /**
  * An instant, normalised to UTC.
  *
- * ⛔ UTC AND NOTHING ELSE. The window is decided in the server's calendar; printing a local time
+ * UTC and nothing else. The window is decided in the server's calendar; printing a local time
  *    would make two machines in different places disagree about when the same moment is.
  */
 function momentOf(raw) {
@@ -248,7 +248,7 @@ function momentOf(raw) {
 /**
  * The address a person will be told to open — refused unless it is one a browser can trust.
  *
- * ⛔ THIS IS THE ONE PLACE THIS TOOL ASKS A HUMAN BEING TO GO SOMEWHERE. Everything else it prints
+ * This is the one place this tool asks a human being to go somewhere. Everything else it prints
  *    is about files. The address arrives from whatever server `--server` names, so a run pointed
  *    at the wrong host by a stale config or a helpful agent could hand somebody a link to type a
  *    code into — and the person reading it has no way to tell it apart from ours. `https` is the
@@ -277,7 +277,7 @@ function readMinted(answer) {
     if (code === null || verifyUrl === null || expiresAt === null) {
         throw brokenAnswer("a code, an address a browser can trust to type it at, and when it stops working");
     }
-    // ⛔ A MISSING INTERVAL IS NOT A REASON TO REFUSE — there is a sane one here. A missing DEADLINE
+    // A missing interval is not a reason to refuse — there is a sane one here. A missing DEADLINE
     //    is, because without it the waiting has no end and a hang is worse than a failure.
     const seconds = numberField(answer, "poll_after_secs") ?? DEFAULT_POLL_SECS;
     const pollMs = Math.min(Math.max(seconds * 1000, MIN_POLL_MS), MAX_POLL_MS);
@@ -293,7 +293,7 @@ function readStanding(answer) {
         until: momentOf(stringField(answer, "verified_until")),
     };
 }
-/** ⚠ The answer's own contents are never quoted back: it came from the network, and it goes in a log. */
+/** The answer's own contents are never quoted back: it came from the network, and it goes in a log. */
 function brokenAnswer(wanted) {
     return new NmtsError(`The server's answer did not carry ${wanted}.`, {
         exitCode: 1,
@@ -303,7 +303,7 @@ function brokenAnswer(wanted) {
 /**
  * A gap in words, coarse on purpose.
  *
- * ⚠ Rounded, because the number beside it is exact. The absolute moment is what somebody acts on;
+ * Rounded, because the number beside it is exact. The absolute moment is what somebody acts on;
  *   this is only there so nobody has to subtract two timestamps in their head.
  */
 function inWords(ms) {

@@ -1,24 +1,24 @@
 // `nmts update` — install the newest published release of this tool.
 //
-// ⛔ TYPING THE VERB IS THE AGREEMENT. Everything else in this tool that cannot be taken back
+// Typing the verb is the agreement. Everything else in this tool that cannot be taken back
 //    stops and waits for `--yes`, because the destructive part is a side effect of asking for
 //    something else: `sweep` is asked for a tidy-up and erases rows, `rebuild` is asked for a file
 //    list and replaces one. Here the thing that happens IS the thing that was typed. A command
 //    called `update` that refuses to update until it is asked twice has not made anybody safer;
 //    it has taught them to type `--yes` without reading, which is the habit that matters.
 //
-// ⛔ IT NAMES A RELEASE, NEVER "LATEST". The version is resolved once, printed, and then installed
+// It names a release, never "latest". The version is resolved once, printed, and then installed
 //    from the address of THAT release. Handing the installer "latest" would mean the thing on the
 //    screen and the thing on the disk are two separate answers to one question, and a release
 //    published in between makes them different.
 //
-// ⛔ IT REFUSES WHEN THIS COPY IS NOT THE ONE IT WOULD REPLACE. Run from a source checkout, or
+// It refuses when this copy is not the one it would replace. Run from a source checkout, or
 //    from a copy somebody put somewhere by hand, installing would not update anything — it would
 //    put a SECOND copy on the PATH, and which one runs afterwards depends on the order of
 //    directories in an environment variable. That is the kind of confusion somebody debugs for an
 //    hour, so it is a refusal that says what to run instead.
 //
-// ⛔ IT ASKS THE SOURCE-HOSTING SITE, NOT NMTS. No NMTS key, no API key, no session; the
+// It asks the source-hosting site, not NMTS. No NMTS key, no API key, no session; the
 //    command works signed out, and it is one of the two places in this tool that talk to a host
 //    other than the NMTS server and the storage network. The other is `nmts recovery`.
 
@@ -47,7 +47,7 @@ export interface UpdateOptions {
   /**
    * The file this module was loaded from — the basis for "was this copy installed".
    *
-   * ⚠ Injected rather than read straight from `import.meta` so both answers can be tested on one
+   * Injected rather than read straight from `import.meta` so both answers can be tested on one
    *   machine. Nothing on a command line reaches it.
    */
   moduleFile?: string;
@@ -70,7 +70,7 @@ export interface InstallOutcome {
  * The test is the one thing that is actually true of every such copy and of nothing else: it
  * lives in a directory named for the package, inside a `node_modules`.
  *
- * ⛔ BOTH SEPARATORS, AND THAT IS NOT DEFENSIVENESS. Windows accepts either, and Node hands out
+ * Both separators, and that is not defensiveness. Windows accepts either, and Node hands out
  *    either: a path that came through a file URL arrives as `D:/a/…` while `import.meta.filename`
  *    gives `D:\a\…`. Splitting on the platform's own separator found nothing in the first shape,
  *    so an installed copy on Windows was told it was not installed and `update` refused to run —
@@ -85,7 +85,7 @@ export function installedAsPackage(moduleFile: string): boolean {
 /**
  * Run the installer.
  *
- * ⛔ NO SHELL. The address is built from a version that has already been refused unless it is
+ * No shell. The address is built from a version that has already been refused unless it is
  *    three numbers, so there is nothing in this command line a shell could find to interpret —
  *    and asking one to look would be inviting exactly the question this avoids. On Windows the
  *    installer is a `.cmd`, which is why its name differs there: naming it directly is what makes
@@ -94,7 +94,7 @@ export function installedAsPackage(moduleFile: string): boolean {
 function runInstaller(command: readonly string[], json: boolean): InstallOutcome {
   const [, ...rest] = command;
   const binary = process.platform === "win32" ? "npm.cmd" : "npm";
-  // ⛔ Under --json the installer's own output cannot go to stdout: something is parsing that.
+  // Under --json the installer's own output cannot go to stdout: something is parsing that.
   const result = spawnSync(binary, rest, {
     stdio: json ? ["ignore", "pipe", "pipe"] : "inherit",
     encoding: "utf8",
@@ -144,7 +144,7 @@ export async function update(options: UpdateOptions = {}): Promise<number> {
 
   const isPackage = installedAsPackage(moduleFile);
 
-  // ⛔ A DRY RUN THAT REFUSED WOULD BE REPORTING A FAILURE THAT DID NOT HAPPEN. It was asked to
+  // A dry run that refused would be reporting a failure that did not happen. It was asked to
   //    say what it would do and it said it, whichever copy this is — so it ends at 0. The refusal
   //    below belongs to the run that would actually have installed something.
   const stopping = options.dryRun === true || !isPackage;

@@ -1,6 +1,6 @@
 // `nmts ai-account list|create|delete` against a real local server.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. The command hands out a credential and can erase an account,
+// What these are written to catch. The command hands out a credential and can erase an account,
 //    and it does both while proving the NMTS key rather than carrying an API key. So: the proof
 //    travels and no bearer does, the new account's key is the one this account's key DERIVES (not a
 //    fresh random one, which would be an account nobody could ever derive again), and the erasure
@@ -51,7 +51,7 @@ test("list proves the NMTS key, carries no API key, and prints one line per acco
   });
 });
 
-test("⛔ create derives the new key from this account's key and the place, and prints it once", async () => {
+test("create derives the new key from this account's key and the place, and prints it once", async () => {
   await withSandbox(drive, "ai-create", async (code) => {
     // Place 1 is taken, so the lowest free one is 2.
     aiAccountsState.children = [
@@ -67,13 +67,13 @@ test("⛔ create derives the new key from this account's key and the place, and 
     const at = (name: string): unknown => Reflect.get(body, name);
     assert.equal(at("child_index"), 2, "it did not take the lowest free place");
 
-    // ⛔ THE KEY IS THE DERIVED ONE. A fresh random key would work today and be unrecoverable the
+    // The key is the derived one. A fresh random key would work today and be unrecoverable the
     //    day somebody lost it — the whole reason the server keeps the place is that this is derived.
     const expected = await derivedCode(code, 2);
     const printed = out.lines.map((line) => line.trim()).find((line) => line === expected);
     assert.ok(printed !== undefined, "the printed key is not the one this account's key derives");
     assert.equal(at("child_account_id"), (await identityOf(expected)).accountId);
-    // ⛔ AND THE KEY ITSELF NEVER TRAVELS. Only the pair a sign-in sends does.
+    // And the key itself never travels. Only the pair a sign-in sends does.
     assert.equal(JSON.stringify(body).includes(expected), false, "the new account's key was sent to the server");
     assert.match(out.lines.join("\n"), /THIS IS ITS NMTS KEY/);
   });
@@ -94,7 +94,7 @@ test("the first one under an account is refused with the one thing a terminal ca
   });
 });
 
-test("⛔ anything but the typed sentence erases nothing", async () => {
+test("anything but the typed sentence erases nothing", async () => {
   await withSandbox(drive, "ai-delete", async () => {
     const child = { account_id: "childOne", child_index: 1, public_code: null, created_at: "2026-09-18T10:00:00Z", status: "active" };
     aiAccountsState.children = [{ ...child }];

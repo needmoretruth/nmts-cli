@@ -2,13 +2,13 @@
 // shared order runner (`shared/lib/heavy/order-runner.ts`) drives — and the commit of a finished
 // Heavy file.
 //
-// ⛔ THE RUNNER READS ERRORS BY SHAPE: a string `code` and a number `status`. A server refusal
+// The runner reads errors by shape: a string `code` and a number `status`. A server refusal
 //    already carries both (`ServerError`). A line that dropped does not — `request` throws a plain
 //    `NmtsError` for it — so it is handed on here with the transport word `NETWORK`, which is the
 //    one the runner asks again on. Everything else passes through untouched, so a refusal the
 //    server explained still prints the way every other refusal does.
 //
-// ⛔ NO `node:` IMPORT. The SDK's browser entry reaches this file through `portable.ts`.
+// No `node:` import. The SDK's browser entry reaches this file through `portable.ts`.
 import { HttpError, request, ServerError } from "./api.js";
 import { NmtsError } from "./errors.js";
 import { isRecord } from "./guards.js";
@@ -38,7 +38,7 @@ async function call(fn, read) {
 /**
  * The answer as the contract types it.
  *
- * ⚠ CHECKED FOR BEING AN OBJECT AND NOTHING MORE HERE: the runner checks every field it acts on
+ * Checked for being an object and nothing more here: the runner checks every field it acts on
  *   (the slots it opened, the https address it uploads to, each copy) before it acts on it, and
  *   says `bad_answer` when one is missing. Two checks of one answer would be two answers to what a
  *   well-formed one is.
@@ -46,7 +46,7 @@ async function call(fn, read) {
 function answer(value) {
     if (!isRecord(value))
         throw new NmtsError("The server's answer about the Heavy order was not an object.");
-    // ⚠ The one assertion in this file, for the reason above: the runner reads each field by shape.
+    // The one assertion in this file, for the reason above: the runner reads each field by shape.
     return value;
 }
 /** The order routes, bound to one server and one credential. */
@@ -81,7 +81,7 @@ export function createHeavyApi(server, bearer) {
 /**
  * `POST /v1/items` for one Heavy file.
  *
- * ⛔ SAFE TO ASK AGAIN: the idempotency key names this file of this upload, so a commit whose answer
+ * Safe to ask again: the idempotency key names this file of this upload, so a commit whose answer
  *    was lost is recognised rather than making a second file out of the same stored pieces.
  */
 export async function commitHeavyItem(input) {

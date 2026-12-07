@@ -1,16 +1,16 @@
 // The delegation table, enforced by the fake server the way the real one enforces it.
 //
-// ⛔ WHY (spec 2026-09-20 unit C). The fake answered a delegation token at every door, so a verb
+// WHY (spec 2026-09-20 unit C). The fake answered a delegation token at every door, so a verb
 //    whose door is `Never` for a token passed its delegation-root test and then failed for every
 //    business against the real server. Making a public link was such a verb. Now a token meets the
 //    server's own verdicts here: `never` refuses, `needs` asks for the bit, `proof` asks for the bit
 //    and the code's proof header.
 //
-// ⛔ THE TABLE IS A COPY, AND THE SERVER KEEPS IT TRUE. `delegation-table.json` is written from
+// The table is a copy, and the server keeps it true. `delegation-table.json` is written from
 //    `DELEGATION_ROUTES` and a server test fails when the two differ (`delegation_table_copy.rs`).
 //    It is a copy because these tests are published where the server source is not.
 //
-// ⚠ THE TOKEN'S SIGNATURE IS NOT CHECKED, only its scope read: whether a signature holds is the
+// The token's signature is not checked, only its scope read: whether a signature holds is the
 //   server's judgement, tested where the verifier is. A path the table does not name is not ours
 //   (the storage network's doors share this fake) and passes.
 
@@ -41,7 +41,7 @@ function isRow(value: unknown): value is Row {
 
 const parsedTable: unknown = JSON.parse(readFileSync(join(import.meta.dirname, "delegation-table.json"), "utf8"));
 const rows: unknown[] = Array.isArray(parsedTable) ? parsedTable : [];
-// ⛔ A COPY THAT DID NOT READ IS A GUARD THAT GUARDS NOTHING, so it stops the suite instead.
+// A copy that did not read is a guard that guards nothing, so it stops the suite instead.
 if (rows.length < 150 || !rows.every(isRow)) throw new Error("delegation-table.json did not read as the delegation table");
 const TABLE = rows.filter(isRow).map((row) => ({
   ...row,
@@ -69,7 +69,7 @@ export function refuseByDelegationTable(method: string, url: string, req: Incomi
   const auth = req.headers["authorization"] ?? "";
   if (!auth.startsWith("Bearer nmts_dt1_")) return false;
   const path = url.split("?")[0] ?? "";
-  // ⚠ A written segment wins over a placeholder, as in the server's router: `/v1/share-links/live`
+  // A written segment wins over a placeholder, as in the server's router: `/v1/share-links/live`
   //   is not the link `{link_id}` = "live", and the table lists the placeholder row first.
   const row = TABLE.filter((r) => r.method === method && r.pattern.test(path)).sort((a, b) => holes(a.path) - holes(b.path))[0];
   if (row === undefined) return false;

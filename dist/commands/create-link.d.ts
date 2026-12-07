@@ -10,7 +10,7 @@ export interface CreateLinkOptions {
     /**
      * `--wallet`: attach this wallet once a PERSON has finished the account in a browser.
      *
-     * ⛔ THERE IS NOTHING TO ATTACH TO BEFORE THEN. The account does not exist while the address is
+     * There is nothing to attach to before then. The account does not exist while the address is
      *    unused, so this happens at the end of the wait — and a `--no-wait` run, which returns
      *    before a person has been, says so rather than attaching to nothing.
      */

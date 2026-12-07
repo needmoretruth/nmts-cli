@@ -1,11 +1,11 @@
 // Building one account's recovery list end to end: read the whole account, join it to the sealed
 // file list, check it against itself, seal it, and prove the sealed bytes open again.
 //
-// ⛔ IT NEVER PARTIALLY SUCCEEDS. If a page, a name or a key fails, the whole build fails. A list
+// It never partially succeeds. If a page, a name or a key fails, the whole build fails. A list
 //    that quietly omits files tells somebody they are covered when they are not, and they find out
 //    on the one day it cannot be repaired.
 //
-// ⛔ IT DOES NOT TRUST THE ARRANGEMENT IT WAS HANDED. The storage parts come from a SERVER dump and
+// It does not trust the arrangement it was handed. The storage parts come from a SERVER dump and
 //    this artefact exists for the day that server is hostile or gone, so a file's part numbering
 //    and its total length are checked against the account's own sealed file list before anything is
 //    sealed. Two checks are available to a builder that fetches no blob, and both are free:
@@ -18,7 +18,7 @@
 //    intact. Neither proves that blob i really holds part i — only fetching it does, and the list
 //    records `part_index` so that whoever fetches it later can.
 //
-// ⛔ TWO SOURCES, JOINED ON ID. The server is asked only for what it still owns — a file's storage
+// Two sources, joined on ID. The server is asked only for what it still owns — a file's storage
 //    parts. Its NAME, its folder, its size and its key envelope come from the account's sealed file
 //    list, because that is the only place the tree exists.
 import { fromBase64Url, fromUtf8, toBase64Url } from "./bytes.js";
@@ -43,11 +43,11 @@ export const ROOT_PATH = "/";
 /**
  * A path segment that cannot break the `/a/b` encoding.
  *
- * ⛔ Folder names are people's text and may contain `/`. Left alone, a folder literally called
+ * Folder names are people's text and may contain `/`. Left alone, a folder literally called
  *    `a/b` is indistinguishable from two nested folders when a recovery splits the path, and the
  *    file lands in the wrong place. The name itself is preserved exactly in the item's `name`.
  *
- * ⚠ RESTATED FROM `web/src/lib/recovery/paths.ts`, which this package cannot import. The
+ * Restated from `web/src/lib/recovery/paths.ts`, which this package cannot import. The
  *   substitute character is part of what a reader sees, so it must be the same one.
  */
 function segment(name) {
@@ -62,7 +62,7 @@ export function pathString(names) {
 /**
  * Every padded length THIS BUILD could have written for a part of `len` real bytes.
  *
- * ⛔ FOR THE WRITER ONLY. A READER must not enforce it: it may be years newer or older than the
+ * For the writer only. A reader must not enforce it: it may be years newer or older than the
  *    build that sealed the part, and refusing a file because its padding follows a rule this copy
  *    has not heard of turns a recovery into a refusal for no gain.
  *
@@ -73,7 +73,7 @@ export function pathString(names) {
  * alone would read an inflated length as padding. Checking it against the finite set of numbers
  * our own rules produce puts almost all of that back: an inflated length has to LAND on one.
  *
- * ⚠ RESTATED FROM `web/src/lib/crypto/padding.ts::paddingCandidates`. The rules themselves are not
+ * Restated from `web/src/lib/crypto/padding.ts::paddingCandidates`. The rules themselves are not
  *   restated — `padmeLen`, `pow2Len` and `freeCeiling` are the shared byte-for-byte copy.
  */
 function couldBePadding(len, declared) {
@@ -103,7 +103,7 @@ export function openRaw(crypt, dataKey, envelope, aad, what) {
         opened = crypt.envelope_open(dataKey, utf8.encode(aad), fromBase64Url(envelope));
     }
     catch {
-        // ⛔ The engine's own message is not repeated: it can quote what it was given.
+        // The engine's own message is not repeated: it can quote what it was given.
         throw new RecoveryListProblem(`${what} did not open with this account's key, so it cannot be written down. ` +
             `The recovery list was not written.`);
     }
@@ -149,7 +149,7 @@ export function buildRecoveryList(input) {
             keeps = keepLengths(about.size, ordered.map((p) => p.streamPlaintextLen));
         }
         catch {
-            // ⛔ THE SIZE IS NOT IN THE SENTENCE. A file's plaintext length is a value the server is not
+            // The size is not in the sentence. A file's plaintext length is a value the server is not
             //    told, and a message that printed it would put it in whatever the caller logs.
             throw new RecoveryListProblem(`Stored file ${stored.id} has ${ordered.length} stored parts that do not add up to the ` +
                 `size in your file list. A part is missing, repeated, or the wrong length. ` +
@@ -157,7 +157,7 @@ export function buildRecoveryList(input) {
         }
         const parts = ordered.map((p, i) => {
             const keep = keeps[i] ?? 0;
-            // ⭐ AND THE PADDING ITSELF HAS TO BE A NUMBER THIS BUILD COULD HAVE WRITTEN. Without this
+            // And the padding itself has to be a number this build could have written. Without this
             //    the check above softens: an inflated last-part length reads as padding, and a truncated
             //    file seals into a list that says the account is covered.
             if (p.streamPlaintextLen > keep && !couldBePadding(keep, p.streamPlaintextLen)) {
@@ -220,7 +220,7 @@ export function buildRecoveryList(input) {
     }
     const doc = buildRecoveryListDoc({
         seq: input.seq,
-        // ⛔ NULL FOR A LIST ON SOMEBODY'S DISK. `prev_manifest_blob_id` chains MIRRORS: it is a
+        // Null for a list on somebody's disk. `prev_manifest_blob_id` chains MIRRORS: it is a
         //    storage-network address, and a local list has none for a successor to point at. `seq`
         //    still increases across every list of either kind, so "which is newest" stays answerable.
         prevBlobId: input.prevBlobId ?? null,
@@ -234,7 +234,7 @@ export function buildRecoveryList(input) {
     });
     const json = JSON.stringify(doc);
     const sealed = toBase64Url(input.crypt.envelope_seal(input.dataKey, utf8.encode(AAD.recoveryMap), utf8.encode(json)));
-    // ⛔ READ IT BACK BEFORE ANYBODY IS TOLD IT EXISTS. Catches a truncated seal, a wrong key, and
+    // Read it back before anybody is told it exists. Catches a truncated seal, a wrong key, and
     //    any future change that returns something other than what it just sealed. Without it, "your
     //    list covers 412 files" is an assumption rather than a measurement.
     let reopened;
@@ -254,7 +254,7 @@ export function buildRecoveryList(input) {
         });
     }
     reopened.fill(0);
-    // ⛔ THE OTHER DIRECTION. A file the sealed list names that the dump never returned is not a
+    // The other direction. A file the sealed list names that the dump never returned is not a
     //    reason to refuse — but it is a reason not to call the account covered.
     const returned = new Set(input.source.map((s) => s.id));
     const missingFromSource = [...described.entries()]
@@ -265,7 +265,7 @@ export function buildRecoveryList(input) {
 /**
  * The NAME a list stores for a part's storage network. Refuses a code this build does not know.
  *
- * ⛔ NO NEAR MATCH. A code from a newer client means these bytes are somewhere this build cannot
+ * No near match. A code from a newer client means these bytes are somewhere this build cannot
  *    name, and writing "walrus" anyway would send a future recovery to the wrong network with no
  *    sign anything was wrong. An ABSENT field is a different matter: it predates the field and
  *    really is Walrus.

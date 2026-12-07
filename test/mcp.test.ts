@@ -1,6 +1,6 @@
 // The MCP layer, driven the way a client drives it: newline-delimited JSON-RPC in, the same out.
 //
-// ⛔ THE ONE THING THAT MUST NEVER BREAK is that stdout carries protocol and nothing else. A stray
+// The one thing that must never break is that stdout carries protocol and nothing else. A stray
 //    line there is a parse error at the client and every tool silently disappears, so it is tested
 //    directly rather than trusted to review.
 
@@ -15,7 +15,7 @@ import { destinationFor } from "../src/commands/mcp.ts";
 import { NmtsError } from "../src/errors.ts";
 import { PRODUCT_NAME, VERSION } from "../src/product.ts";
 
-// ⛔ TAKEN FROM THE PROGRAM, NOT TYPED AGAIN. A version written here as a literal is a third
+// Taken from the program, not typed again. A version written here as a literal is a third
 //    copy of a number that already lives in two places, and the day it goes stale this test
 //    fails for a reason that has nothing to do with what it is testing.
 const INFO = { name: PRODUCT_NAME, version: VERSION };
@@ -23,7 +23,7 @@ const INFO = { name: PRODUCT_NAME, version: VERSION };
 /**
  * A tool that spends unless it is told to hold back — the shape every paid tool here has.
  *
- * ⛔ It reports what it SAW, not what it was asked, so the test below can tell "refused" from
+ * It reports what it SAW, not what it was asked, so the test below can tell "refused" from
  *    "ran the paid branch". Reading `dry_run` with `=== true` is deliberate: it is what the real
  *    tools do, and the whole point is that the transport must never let a string reach it.
  */
@@ -71,7 +71,7 @@ test("initialize answers with a version both sides know", async () => {
   }
 });
 
-test("⛔ a version we do not know is answered with one we do, not echoed back", async () => {
+test("a version we do not know is answered with one we do, not echoed back", async () => {
   const out = await handle(
     { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } },
     [echo],
@@ -81,7 +81,7 @@ test("⛔ a version we do not know is answered with one we do, not echoed back",
   assert.equal(version, PROTOCOL_VERSIONS[0], "guessing that an unknown version is compatible half-works");
 });
 
-test("⛔ a notification gets no answer at all — sending one would be a protocol error", async () => {
+test("a notification gets no answer at all — sending one would be a protocol error", async () => {
   assert.equal(await handle({ jsonrpc: "2.0", method: "notifications/initialized" }, [echo], INFO), null);
   assert.equal(await handle({ jsonrpc: "2.0", method: "notifications/somethingNew" }, [echo], INFO), null);
 });
@@ -103,7 +103,7 @@ test("tools/call runs the tool and returns its text", async () => {
   assert.equal(result.content[0]?.text, "hello");
 });
 
-test("⛔ a tool that fails is a failed TOOL, not a failed session", async () => {
+test("a tool that fails is a failed TOOL, not a failed session", async () => {
   const out = await handle(
     { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "angry" } },
     [angry],
@@ -115,8 +115,8 @@ test("⛔ a tool that fails is a failed TOOL, not a failed session", async () =>
   assert.match(body.result?.content[0]?.text ?? "", /nothing was written/);
 });
 
-test("⛔ and the failure carries what to do next — the model has no terminal to read", async () => {
-  // ⛔ DISCRIMINATING. This path used to send `error.message` alone, so every next-step line the
+test("and the failure carries what to do next — the model has no terminal to read", async () => {
+  // DISCRIMINATING. This path used to send `error.message` alone, so every next-step line the
   //    tool writes was thrown away for exactly the reader who cannot see anything else. A test
   //    asserting only `isError` passes just as well with the advice missing, which is why this
   //    matches the ADVICE and not the message.
@@ -149,7 +149,7 @@ test("an unknown tool is an error the model can act on", async () => {
   assert.match(String((out as { error: { message: string } }).error.message), /no tool named nope/);
 });
 
-test("⛔ a garbled line does not end the session — the next request still works", async () => {
+test("a garbled line does not end the session — the next request still works", async () => {
   const said: string[] = [];
   await serve({
     input: Readable.from([
@@ -167,7 +167,7 @@ test("⛔ a garbled line does not end the session — the next request still wor
   assert.match(said[2] ?? "", /still here/);
 });
 
-test("⛔ every line put on the wire is one JSON object — nothing else may go there", async () => {
+test("every line put on the wire is one JSON object — nothing else may go there", async () => {
   const said: string[] = [];
   await serve({
     input: Readable.from([
@@ -188,14 +188,14 @@ test("⛔ every line put on the wire is one JSON object — nothing else may go 
 });
 
 // ── WHERE FETCHED FILES LAND ────────────────────────────────────────────────────────────────
-// ⛔ THE SEPARATOR IS NOT `/`. A first version of these two tests wrote `/` by hand and passed on
+// The separator is not `/`. A first version of these two tests wrote `/` by hand and passed on
 //    Linux and macOS while failing on Windows, where `resolve` answers in backslashes — the three
 //    operating systems this repository's CI runs is what caught it. Build every expected path the
 //    way the code does, from `join`/`sep`, and the test speaks whatever platform it is on.
 const ROOT = join(tmpdir(), "nmts-mcp-test");
 
-test("⛔ a name that tries to climb out lands INSIDE anyway, or is refused — never outside", async () => {
-  // ⛔ The property is not "these are rejected". A file in somebody's drive may legitimately be
+test("a name that tries to climb out lands INSIDE anyway, or is refused — never outside", async () => {
+  // The property is not "these are rejected". A file in somebody's drive may legitimately be
   //    called `../../etc/passwd`, and refusing to fetch it would be a bug. What must hold is that
   //    it cannot become a path on THIS disk outside the chosen directory: the climb is stripped,
   //    and anything with no usable last segment is refused.
@@ -228,12 +228,12 @@ test("an ordinary name lands under the chosen directory, keeping only its last s
 import { createServer, type Server } from "node:http";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { after } from "node:test";
-
 import { mcp } from "../src/commands/mcp.ts";
 import { API_KEY_ENV_VAR, CODE_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, sealFile, sealFileList , grantConsents} from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 let seamManifest: unknown = { state: "absent" };
 let seamParts: unknown = { size: 0, parts: [] };
@@ -256,7 +256,7 @@ const seam: Server = createServer((req, res) => {
   }
   json(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => seam.listen(0, "127.0.0.1", resolve));
+await listenLocal(seam);
 const seamAddress = seam.address();
 if (seamAddress === null || typeof seamAddress !== "object") throw new Error("seam server did not bind");
 const SEAM_BASE = `http://127.0.0.1:${seamAddress.port}`;
@@ -274,7 +274,7 @@ test("a tool really reads the account and writes the file, and stdout stays clea
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   process.env["NMTS_CONFIG_DIR"] = dir;
-  // ⛔ These suites hand the code in through the environment, which asks once. The agreement is
+  // These suites hand the code in through the environment, which asks once. The agreement is
   //    tested in consent.test.ts and cli.test.ts; here it would only stop the test at exit 5.
   grantConsents(dir, "plain-env");
   process.env[AGGREGATOR_ENV_VAR] = SEAM_BASE;
@@ -330,7 +330,7 @@ test("a tool really reads the account and writes the file, and stdout stays clea
       note: (line) => notes.push(line),
     });
 
-    // ⛔ Everything a person reads went the other way; the wire carries two protocol lines.
+    // Everything a person reads went the other way; the wire carries two protocol lines.
     assert.equal(wire.length, 2);
     assert.ok(notes.length > 0, "somebody starting this by hand must be told what it is serving");
     for (const line of wire) assert.equal((JSON.parse(line) as { jsonrpc: string }).jsonrpc, "2.0");
@@ -359,7 +359,7 @@ test("a tool really reads the account and writes the file, and stdout stays clea
   }
 });
 
-test('⛔ a boolean sent as a string is refused — it does not fall through to the paid branch', async () => {
+test('a boolean sent as a string is refused — it does not fall through to the paid branch', async () => {
   // The failure this holds: a model that sends `"dry_run": "true"` asked for a price. Before the
   // transport checked the declared schema, `=== true` read that string as false and the call
   // spent. A refusal is the only right answer — guessing which branch was meant is not this

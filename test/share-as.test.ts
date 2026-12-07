@@ -1,6 +1,6 @@
 // `nmts share --as <n>`, the first share publishing a code, and the inbox by the code a share came to.
 //
-// ⛔ WHAT THE SENDER'S CODE IS, IS READ OFF THE ENVELOPE, not off the command's own echo: the
+// What the sender's code is, is read off the envelope, not off the command's own echo: the
 //    recipient learns who sent a file by opening it, so that is where `--as` has to show.
 
 import { strict as assert } from "node:assert";
@@ -46,7 +46,7 @@ async function codesAt(code: string, indices: number[]) {
   });
 }
 
-test("⛔ --as sends from that code: the envelope names it, and the recipient opens it", async () => {
+test("--as sends from that code: the envelope names it, and the recipient opens it", async () => {
   await withSandbox(drive, "share-as", async (code) => {
     const { recipientCode, recipient } = await setUp(code);
     state.codes = await codesAt(code, [0, 1]);

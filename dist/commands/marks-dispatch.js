@@ -1,6 +1,6 @@
 // The six mark verbs, dispatched here rather than in `main.ts`.
 //
-// ⛔ WHY A SECOND SWITCH. `main.ts` is measured (`check:size`) and had no room for `nmts support`;
+// Why a second switch. `main.ts` is measured (`check:size`) and had no room for `nmts support`;
 //    these six cases were the one contiguous block that shares a file, an option shape and a
 //    reason to be read together — `label --rename` and `unlabel --all` are sweeps over the whole
 //    account wearing the verbs of a per-file mark, and the guard that keeps them from being
@@ -25,7 +25,7 @@ export async function runMarks(command, args) {
         }
         case "label": {
             const options = { server: args.server, network: args.network, json: args.json };
-            // ⛔ `--rename` IS A DIFFERENT COMMAND WEARING THE SAME VERB, and it is dispatched here so
+            // `--rename` is a different command wearing the same verb, and it is dispatched here so
             //    that the label sweep cannot be reached by accident: `label <name> <files>` puts a mark
             //    on the files it names, and `label --rename <old> <new>` touches every file in the
             //    account. One takes paths and the other refuses them.

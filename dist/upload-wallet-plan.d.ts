@@ -30,7 +30,7 @@ export type StorageChoice = {
 /** One part as the register transaction needs it. */
 export interface RegisterShape {
     epochs: number;
-    /** ⚠ No write cost here: the register transaction reads it at signing (`registerTransaction`). */
+    /** No write cost here: the register transaction reads it at signing (`registerTransaction`). */
     storage: {
         kind: "buy";
     } | {
@@ -46,7 +46,7 @@ export interface RegisterShape {
         blobDigest: Uint8Array;
     };
 }
-/** The chain, as a wallet-paid upload READS it. ⚠ A seam — no flag reaches it. */
+/** The chain, as a wallet-paid upload READS it. A seam — no flag reaches it. */
 export interface WalletUploadReads {
     readWindow(): Promise<ExtendWindow | null>;
     quoteParts(sealedLens: readonly number[], epochs: number): Promise<PartQuote[]>;
@@ -66,7 +66,7 @@ export interface WalletUploadReads {
 /**
  * How many epochs to buy: what was asked for, or the browser's default, held against the ceiling.
  *
- * ⛔ IT REFUSES RATHER THAN CLAMPS, for the reason `extend-plan.ts` gives: quietly buying fewer
+ * It refuses rather than clamps, for the reason `extend-plan.ts` gives: quietly buying fewer
  *    epochs spends money on something nobody asked for.
  */
 export declare function chooseUploadEpochs(asked: string | number | undefined, window: ExtendWindow): number;
@@ -85,7 +85,7 @@ export declare function parseStorageAsk(text: string | undefined): StorageAsk | 
 /**
  * Which held resource supplies this part's storage, and how much of it.
  *
- * ⛔ THE LEFTOVER IS A NUMBER THE PERSON SEES — the owner's rule: registration binds the WHOLE resource,
+ * The leftover is a number the person sees — the owner's rule: registration binds the WHOLE resource,
  *    so `whole` says how many bytes go in with the file, and `fit` cuts first and says what stays
  *    free. `fit` and `whole` pick the smallest usable resource that fits; an object id names one.
  */
@@ -130,7 +130,7 @@ export declare function describeUploadReview(say: (line: string) => void, facts:
     /**
      * Does this account ask its uploads to carry the recovery list's storage-network copy?
      *
-     * ⚠ `null` = it could not be read. The sentence below is said for `true` AND for `null`,
+     * `null` = it could not be read. The sentence below is said for `true` AND for `null`,
      *   because silence would let somebody assume a copy rode along; only a switch known to be
      *   off buys silence.
      */

@@ -1,20 +1,20 @@
 // A venue's answer, read from the chain: how much comes out now, what stays unused, and the fee the
-// quote's own numbers say the venue charges. ⛔ EVERYTHING HERE IS A READ — a simulation with checks
+// quote's own numbers say the venue charges. Everything here is a read — a simulation with checks
 // off (what JSON-RPC called a devInspect), no gas, no key, no signature, and a zero address as the
 // nominal sender so a quote needs no funded wallet.
 //
-// ⛔ THE ARITHMETIC IS THE BROWSER'S, copied byte-for-byte (`shared/lib/wallet/swap-rules.ts`); this
+// The arithmetic is the browser's, copied byte-for-byte (`shared/lib/wallet/swap-rules.ts`); this
 //    file only asks the chain and hands the answers to it. DeepBook's fee has no constant: it is
 //    MEASURED by quoting the same amount with the fee taken from the input coin and again with the
 //    fee paid in DEEP, then comparing output per unit actually spent. Bluefin's quote reports its
 //    fee outright (`fee_amount` + `protocol_fee`; both parts count).
 //
-// ⛔ THREE COINS, SIX DIRECTIONS (SUI, WAL, USDC). Each direction goes through the one pool that holds
+// Three coins, six directions (Sui, WAL, USDC). Each direction goes through the one pool that holds
 //    both coins. On DeepBook, WAL ↔ SUI is also asked THROUGH USDC (WAL_USDC then SUI_USDC in one
 //    transaction) and whichever route pays more is the answer — the route travels with the quote, and
 //    the swap is built along that same route.
 //
-// ⛔ A FEE RATE THAT CANNOT BE MEASURED IS NULL, NEVER 0. A quote that cannot be read THROWS — the
+// A fee rate that cannot be measured is null, never 0. A quote that cannot be read THROWS — the
 //    command says "this venue did not answer", never a number in its place. An output of 0 is an
 //    answer, not a failure: the amount is below one lot, or the book is empty.
 
@@ -76,7 +76,7 @@ export interface VenueQuote {
 /** The pools a venue has on a network, per pair. Null = none there, and nothing is guessed. */
 export type VenuePools = Readonly<Record<SwapPair, string | null>>;
 
-/** The three exact coin types of a network. ⛔ A coin is matched by this whole type, never a symbol. */
+/** The three exact coin types of a network. A coin is matched by this whole type, never a symbol. */
 export function swapCoinTypes(network: Network): Readonly<Record<SwapCoin, string>> {
   return { SUI: SUI_COIN_TYPE, WAL: walCoinType(network), USDC: USDC_COIN_TYPES[network] };
 }

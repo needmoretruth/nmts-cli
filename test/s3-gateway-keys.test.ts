@@ -1,6 +1,6 @@
 // Which keys a drive can hold, folders as their markers, empty objects, and a name the trash holds.
 //
-// ⛔ WHY. A key the drive stored under another path — `/x` as `x`, `photos` as `photos (2)` when a
+// WHY. A key the drive stored under another path — `/x` as `x`, `photos` as `photos (2)` when a
 //    folder had the name, `report.pdf` as `report (2).pdf` when the old one was in the trash — was
 //    answered 500 "stored but not shown", and every retry of it stored, and paid for, another copy.
 
@@ -31,7 +31,7 @@ async function putRaw(path: string, text: string): Promise<{ status: number; bod
   return await raw(HOST, "PUT", path, { ...signed.headers, "content-length": String(body.length) }, body);
 }
 
-test("⛔ a key the drive cannot hold is a 400 a client does not retry, and nothing is stored", async () => {
+test("a key the drive cannot hold is a 400 a client does not retry, and nothing is stored", async () => {
   const before = drive.stores.length;
   for (const path of ["/b//lead.txt", "/b/a//b.txt", "/b/a/./b.txt", "/b/a/../b.txt", "/b/%20/x.txt", "/b/tab%09.txt"]) {
     const res = await putRaw(path, "x");
@@ -44,7 +44,7 @@ test("⛔ a key the drive cannot hold is a 400 a client does not retry, and noth
   assert.equal(drive.stores.length, before, "a key the drive cannot hold reached the store");
 });
 
-test("⛔ a key that names a folder is a conflict, not a file stored as `photos (2)`", async () => {
+test("a key that names a folder is a conflict, not a file stored as `photos (2)`", async () => {
   const before = drive.stores.length;
   const res = await send(HOST, "PUT", "/b/photos", { body: Buffer.from("not a folder") });
   assert.equal(res.status, 409);
@@ -55,7 +55,7 @@ test("⛔ a key that names a folder is a conflict, not a file stored as `photos 
   assert.equal(drive.entries.filter((e) => e.name.startsWith("photos (")).length, 0);
 });
 
-test("⛔ the other spelling of a name is the same key: refused, not stored beside it", async () => {
+test("the other spelling of a name is the same key: refused, not stored beside it", async () => {
   const decomposed = "café.txt".normalize("NFD");
   const res = await send(HOST, "PUT", `/b/${encodeURIComponent(decomposed)}`, { body: Buffer.from("decomposed") });
   assert.equal(res.status, 409);
@@ -63,7 +63,7 @@ test("⛔ the other spelling of a name is the same key: refused, not stored besi
   assert.equal(drive.entries.filter((e) => e.name.normalize("NFC") === "café.txt").length, 1);
 });
 
-test("⛔ under replace, the other spelling replaces the file and says it did", async () => {
+test("under replace, the other spelling replaces the file and says it did", async () => {
   await drive.seed("résumé.txt".normalize("NFC"), "old");
   const decomposed = "résumé.txt".normalize("NFD");
   const res = await send(HOST, "PUT", `/r/${encodeURIComponent(decomposed)}`, { body: Buffer.from("new") });
@@ -90,7 +90,7 @@ test("a zero-byte PUT to a key ending in `/` makes the folder, and HEAD, GET and
   assert.equal((await send(HOST, "PUT", "/b/new/deeper/", {})).status, 200);
 });
 
-test("⛔ bytes sent to a folder key are refused as 400; an empty object that is not a folder is stored", async () => {
+test("bytes sent to a folder key are refused as 400; an empty object that is not a folder is stored", async () => {
   const before = drive.stores.length;
   const folder = await send(HOST, "PUT", "/b/stuff/", { body: Buffer.from("bytes") });
   assert.equal(folder.status, 400);
@@ -103,7 +103,7 @@ test("⛔ bytes sent to a folder key are refused as 400; an empty object that is
   assert.equal((await got.arrayBuffer()).byteLength, 0);
 });
 
-test("⛔ a key whose old file is in the trash is free: the new file takes the name, the old one moves aside", async () => {
+test("a key whose old file is in the trash is free: the new file takes the name, the old one moves aside", async () => {
   await drive.seed("report.pdf", "the first report");
   assert.equal((await send(HOST, "DELETE", "/b/report.pdf")).status, 204);
   const res = await send(HOST, "PUT", "/b/report.pdf", { body: Buffer.from("the second report") });

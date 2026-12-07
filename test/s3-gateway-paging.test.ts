@@ -1,6 +1,6 @@
 // How listings order and page, how the query is read, and what a finish's checksum is about.
 //
-// ⛔ WHY. A listing sorted by UTF-16 code units put emoji before characters UTF-8 puts them after,
+// WHY. A listing sorted by UTF-16 code units put emoji before characters UTF-8 puts them after,
 //    so a client paging by "after the last key" skipped or repeated keys; `max-keys=0` answered a
 //    thousand; a `+` in a query was signed as `+` and answered as a space; and a finish's
 //    `x-amz-checksum-*`, which is the whole object's, was held against the XML of the part list.
@@ -28,7 +28,7 @@ const list = async (query: string): Promise<{ status: number; body: string }> =>
   return { status: res.status, body: await res.text() };
 };
 
-test("⛔ a listing is in UTF-8 byte order, and pages by it without skipping a key", async () => {
+test("a listing is in UTF-8 byte order, and pages by it without skipping a key", async () => {
   const all = await list("list-type=2&prefix=order%2F");
   assert.deepEqual(values(all.body, "Key"), ["order/", "order/x\u{FFFD}.txt", "order/x\u{1F600}.txt"]);
   const first = await list("list-type=2&prefix=order%2F&max-keys=2");
@@ -37,7 +37,7 @@ test("⛔ a listing is in UTF-8 byte order, and pages by it without skipping a k
   assert.deepEqual(values(rest.body, "Key"), ["order/x\u{1F600}.txt"]);
 });
 
-test("⛔ max-keys: negative is refused, 0 is no keys, and past 1,000 is 1,000 — echoed as applied", async () => {
+test("max-keys: negative is refused, 0 is no keys, and past 1,000 is 1,000 — echoed as applied", async () => {
   const negative = await list("list-type=2&max-keys=-1");
   assert.equal(negative.status, 400);
   assert.match(negative.body, /<Code>InvalidArgument<\/Code>/);
@@ -50,7 +50,7 @@ test("⛔ max-keys: negative is refused, 0 is no keys, and past 1,000 is 1,000 �
   assert.deepEqual(values((await list("list-type=2&max-keys=5000")).body, "MaxKeys"), ["1000"]);
 });
 
-test("⛔ a `+` in the query is the `+` that was signed, not a space", async () => {
+test("a `+` in the query is the `+` that was signed, not a space", async () => {
   // Signed as a client that encodes `+` signs it, sent with the `+` bare, as some clients send it.
   const signed = sign("GET", "/b?list-type=2&prefix=plus%2Fa%2Bb", HOST, CREDENTIAL, new Date());
   const res = await raw(HOST, "GET", "/b?list-type=2&prefix=plus/a+b", signed.headers);
@@ -63,7 +63,7 @@ async function begin(key: string): Promise<string> {
   return values(await res.text(), "UploadId")[0] ?? "";
 }
 
-test("⛔ ListMultipartUploads pages over common prefixes, and resumes after an upload that is gone", async () => {
+test("ListMultipartUploads pages over common prefixes, and resumes after an upload that is gone", async () => {
   const a = await begin("up/a.bin");
   const deep = await begin("up/deep/b.bin");
   const deeper = await begin("up/deep/c.bin");
@@ -97,7 +97,7 @@ async function finish(key: string, id: string, tags: readonly string[], headers:
   });
 }
 
-test("⛔ a finish's full-object checksum is the object's: checked against the joined file, not the part list", async () => {
+test("a finish's full-object checksum is the object's: checked against the joined file, not the part list", async () => {
   const id = await begin("summed.bin");
   const one = (await send(HOST, "PUT", `/b/summed.bin?partNumber=1&uploadId=${id}`, { body: Buffer.from("first-") })).headers.get("etag") ?? "";
   const two = (await send(HOST, "PUT", `/b/summed.bin?partNumber=2&uploadId=${id}`, { body: Buffer.from("second") })).headers.get("etag") ?? "";
@@ -116,7 +116,7 @@ test("⛔ a finish's full-object checksum is the object's: checked against the j
   assert.equal(drive.textAt("summed.bin"), "first-second");
 });
 
-test("⛔ a composite checksum is checked from the parts' own checksums", async () => {
+test("a composite checksum is checked from the parts' own checksums", async () => {
   const id = await begin("composite.bin");
   const pieces = ["alpha-", "beta"];
   const tags: string[] = [];

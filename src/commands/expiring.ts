@@ -1,20 +1,20 @@
 // `nmts expiring` — which files are about to run out of the storage they were paid for.
 //
-// ⛔ IT IS ITS OWN COMMAND AND NOT A COLUMN IN `ls`. `ls` answers from the sealed file list alone
+// It is its own command and not a column in `ls`. `ls` answers from the sealed file list alone
 //    and says so; this answers from three places at once — the chain for the epoch clock, the
 //    server for which files end when, and the list for what those files are called. Folding it in
 //    would make the cheapest and most-run command in this tool depend on a chain read that can be
 //    slow, blocked, or down, and the honest behaviour when that read fails is to STOP. A listing
 //    that stops because a storage network is unreachable is a worse listing.
 //
-// ⛔ NOTHING HERE IS DRAWN AS SAFE BECAUSE IT COULD NOT BE READ. An unreadable clock refuses; a
+// Nothing here is drawn as safe because it could not be read. An unreadable clock refuses; a
 //    file whose storage period was never recorded is reported as unrecorded and kept out of the
 //    ranking; a file the server names and the list does not is printed as an id rather than
 //    dropped. Silence is the failure this whole surface exists to prevent — the account screen and
 //    this command are the only two places an expiry warning ever appears, because NMTS holds no
 //    address to send one to.
 //
-// ⛔ AND IT BUYS NOTHING. What this does is make the deadline visible in time for somebody to act
+// And it buys nothing. What this does is make the deadline visible in time for somebody to act
 //    on it. Acting on it is `nmts extend`, which spends from the wallet that holds the storage and
 //    asks for its own agreement first — this command reads, and no amount of it costs anything.
 
@@ -42,7 +42,7 @@ export interface ExpiringOptions {
   /**
    * Read the storage network's epoch clock.
    *
-   * ⚠ A SEAM, NOT AN OPTION: there is no flag for it and no way to supply one from a command line.
+   * A seam, not an Option: there is no flag for it and no way to supply one from a command line.
    *   It exists because the alternative is a test that either talks to a real storage network — and
    *   so cannot be run in an epoch change, on a halted chain, or at all offline — or does not
    *   exercise the arithmetic that decides what a person is warned about.
@@ -74,7 +74,7 @@ export async function expiring(options: ExpiringOptions = {}): Promise<number> {
     (async () => (await import("../walrus-write.ts")).readEpochWindow(session.network));
   const clock = await readClock();
   if (clock === null) {
-    // ⛔ Not "nothing is expiring". The two look identical from outside and mean opposite things.
+    // Not "nothing is expiring". The two look identical from outside and mean opposite things.
     throw new NmtsError(`The ${session.network} storage network's epoch clock could not be read.`, {
       exitCode: 1,
       nextStep:
@@ -106,7 +106,7 @@ export async function expiring(options: ExpiringOptions = {}): Promise<number> {
     };
   });
 
-  // ⛔ SORTED BY DEADLINE, WITH THE UNKNOWNS AT THE BOTTOM. The server orders by the recorded epoch
+  // Sorted by deadline, with the unknowns at the bottom. The server orders by the recorded epoch
   //    and an unrecorded one is 0, so taking that order would head a list called "running out" with
   //    the files nobody knows anything about.
   const dated = rows.filter((r) => r.stage !== "unrecorded").sort((a, b) => a.expiryEpoch - b.expiryEpoch);
@@ -118,7 +118,7 @@ export async function expiring(options: ExpiringOptions = {}): Promise<number> {
         network: session.network,
         epoch: clock.current,
         epochDurationMs: clock.durationMs,
-        /** ⚠ Absent from the network's own answer most of the time — see `expiry.ts`. */
+        /** Absent from the network's own answer most of the time — see `expiry.ts`. */
         epochStartedMs: clock.startedMs,
         beforeEpoch: cutoff,
         truncated: answer.truncated,
@@ -212,7 +212,7 @@ interface ExpiringRow {
 /**
  * What `GET /v1/items/expiring` answers, narrowed rather than trusted.
  *
- * ⛔ A ROW THIS CANNOT READ IS A REFUSAL, NOT A ROW TO SKIP. Skipping would turn a wire change into
+ * A row this cannot read is a refusal, not a row to skip. Skipping would turn a wire change into
  *    a shorter warning list, which is the one way this command can fail without anybody noticing.
  */
 function asExpiringAnswer(value: unknown): { rows: ExpiringRow[]; truncated: boolean } {

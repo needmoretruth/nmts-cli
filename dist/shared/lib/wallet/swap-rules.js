@@ -2,7 +2,7 @@
 // the slippage a person may set, the minimum a quote turns into, the gas-budget bands, the market
 // cross-check, the venue fee arithmetic and the extremes gate. The pools and routes are next door
 // in `swap-routes.ts`.
-// ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
+// PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
 // self-contained English.
 //
 // CONTRACT: every function is pure — no I/O, no side effects, no network, no dates. Slippage is in
@@ -63,7 +63,7 @@ export function normalizeCoinType(coinType) {
     return `0x${hex.padStart(64, "0")}::${module}::${name}`;
 }
 /**
- * Which of the three coins a full coin type is, or null. ⛔ THE WHOLE TYPE DECIDES, package address
+ * Which of the three coins a full coin type is, or null. The whole type decides, package address
  * included — never the symbol. Anyone can publish a coin called "USDC"; only Circle's package
  * address makes it USDC. `types` is the network's own table of the three exact types.
  */
@@ -261,7 +261,7 @@ export function combineFeeBps(first, second) {
 /**
  * DeepBook's EFFECTIVE fee rate, measured — there is no constant to read. The same amount is
  * quoted in two modes: fee taken from the input coin (the mode used, needs no DEEP) and fee paid in
- * DEEP; the difference is what the input mode kept. ⛔ Outputs alone must not be subtracted:
+ * DEEP; the difference is what the input mode kept. Outputs alone must not be subtracted:
  * DeepBook rounds to its lot size and each mode leaves a different remainder, so output per unit
  * ACTUALLY SPENT is compared (25 WAL measured 0.40% the naive way and 0.127% this way, matching a
  * 100 SUI trade where rounding vanishes). Integer arithmetic throughout.

@@ -21,7 +21,7 @@ export interface HeavySelfPaidPart {
 /**
  * `POST /v1/items` for one Heavy file.
  *
- * ⛔ SAFE TO ASK AGAIN: the idempotency key names this file of this upload, so a commit whose answer
+ * Safe to ask again: the idempotency key names this file of this upload, so a commit whose answer
  *    was lost is recognised rather than making a second file out of the same stored pieces.
  */
 export declare function commitHeavyItem(input: {

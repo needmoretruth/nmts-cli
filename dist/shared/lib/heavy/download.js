@@ -1,19 +1,19 @@
 // Read one NMTS Heavy part back from the storage companies that keep its copies.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // Each copy names a public address, `https://<company>/piece/<PieceCID>` — no credentials, open CORS,
 // byte ranges allowed. The copies are asked in order; the first that answers with the bytes is used,
 // and any failure moves on to the next one.
 //
-// ⛔ ONLY ALLOWLISTED COMPANIES, ONLY HTTPS. An address comes from our server, and a browser page may
+// Only allowlisted companies, only HTTPS. An address comes from our server, and a browser page may
 //    only talk to hosts its security policy names — so a copy at a company outside the allowlist for
 //    this chain is skipped with a reason rather than asked (the request would be blocked anyway, as a
 //    bare "Failed to fetch"). A program with no such policy may pass `allowUnlisted` to ask any https
 //    company — somebody paying from their own wallet may have picked one the list does not name.
 //
-// ⛔ THE BYTES ARE NOT CHECKED HERE. They are an end-to-end sealed stream, and opening it is the check:
+// The bytes are not checked here. They are an end-to-end sealed stream, and opening it is the check:
 //    a wrong or altered byte fails authentication when it is decrypted. Recomputing the PieceCID would
 //    cost a full hash of the part and tell us nothing the decryption does not.
 import { providerForHost } from "../filecoin/providers.js";

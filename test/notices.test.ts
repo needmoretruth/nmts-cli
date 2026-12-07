@@ -1,10 +1,10 @@
 // `nmts notices` against a real local server: the board, one notice, and a copy kept as a file.
 //
-// ⛔ THE ID IS ASSERTED, NOT JUST THE TITLE. A listing whose lines a person cannot act on is a
+// The ID is asserted, not just the title. A listing whose lines a person cannot act on is a
 //    listing that fails silently — they read a headline, ask for it by name, and are refused. So
 //    every line carries the id the body address takes, and this test reads it back out.
 //
-// ⛔ AND THE REFUSALS ARE THE POINT OF THE REST. An unknown id must name the command that shows
+// And the refusals are the point of the rest. An unknown id must name the command that shows
 //    the ids there are; a name already on disk must NOT be written over, because the copy already
 //    there is somebody's record of what they were told and when.
 
@@ -56,7 +56,7 @@ test("--save writes the server's own file name, and says where", async () => {
     assert.equal(await notices({ ...opts(out), id: "terms-v12", save: true, out: dir }), 0);
     const expected = join(dir, "nmts-notice-2026-09-03-terms-v12.txt");
     assert.deepEqual(out.lines, [`Wrote ${expected}`]);
-    // ⛔ BYTE FOR BYTE, including the last newline. A copy kept from here and a copy kept from the
+    // Byte for byte, including the last newline. A copy kept from here and a copy kept from the
     //    browser's download button are meant to be the same file.
     assert.equal(readFileSync(expected, "utf8"), NOTICE_TEXT["terms-v12"]?.text);
   } finally {

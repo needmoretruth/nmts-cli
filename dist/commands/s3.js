@@ -1,14 +1,14 @@
 // `nmts s3` — serve this account's drive to any program that speaks S3.
 //
-// ⛔ WHY THIS EXISTS. Backup programs, sync tools and agent frameworks already know how to talk to
+// Why this exists. Backup programs, sync tools and agent frameworks already know how to talk to
 //    S3. They do not know how to talk to this. Rather than ask every one of them to learn, the tool
 //    speaks the protocol they already speak, on this machine, where the NMTS key already is.
 //
-// ⛔ WHAT IT IS NOT. It is not a bridge to the internet and cannot be made into one: the address it
+// What it is not. It is not a bridge to the internet and cannot be made into one: the address it
 //    binds is loopback and there is no option to change that (`s3/server.ts` says why). Nothing is
 //    stored: the access key it prints is made fresh every time it starts and dies with it.
 //
-// ⛔ WRITING IS BEHIND THE SPENDING AGREEMENT, AND SAYS SO WHEN IT IS NOT THERE. Uploading costs
+// Writing is behind the spending agreement, and says so when it is not there. Uploading costs
 //    credits, and spending is one of the three things this tool asks a person about once per
 //    machine -- and a gateway cannot ask, because its caller is a program and its stdin is not a
 //    terminal. So the agreement has to exist before it starts: without it the drive is served read
@@ -61,7 +61,7 @@ export async function s3(options = {}) {
     /**
      * Where the pieces of a multipart upload wait until they are one file.
      *
-     * ⛔ ONE DIRECTORY PER RUN, 0700, REMOVED WHEN THE COMMAND STOPS. Pieces are somebody's
+     * One directory per run, 0700, removed when the command stops. Pieces are somebody's
      *    plaintext; leaving them in a shared temporary directory under a predictable name would put
      *    them where any other account on the machine could read them, for as long as the upload
      *    takes and afterwards.
@@ -69,7 +69,7 @@ export async function s3(options = {}) {
     const stagingRoot = join(tmpdir(), `nmts-s3-${randomUUID()}`);
     // The uploads in pieces, swept on a timer that does not keep the process alive.
     const staging = createStagingStore(stagingRoot, { sweepEveryMs: SWEEP_EVERY_MS });
-    // ⛔ THE QUESTION WAS ANSWERED BEFORE THIS STARTED. A gateway cannot ask: its caller is a program
+    // The question was answered before this started. A gateway cannot ask: its caller is a program
     //    and its stdin is not a terminal. `s3` is a medium act (`risk.ts`) — uploads through it spend
     //    credits — so the tier gate asked at the start, or the mode waved it through, and every write
     //    from here on is what was agreed to.
@@ -77,7 +77,7 @@ export async function s3(options = {}) {
     /**
      * This account, as the shared drive module takes it.
      *
-     * ⛔ THESE FUNCTIONS ARE THE ONLY THING THIS COMMAND CONTRIBUTES. What an upload DOES — the
+     * These functions are the only thing this command contributes. What an upload DOES — the
      *    same-file verdict, the folders above the key, forgetting the cached list — lives in
      *    `s3/drive.ts`, so that the gateway a business runs from the SDK and the one a person runs
      *    here cannot come to disagree about it.
@@ -87,7 +87,7 @@ export async function s3(options = {}) {
         staging,
         bucket: BUCKET,
         writable,
-        // ⛔ A FILE ALREADY IN THE DRIVE IS NOT REPLACED FROM HERE. Different bytes at a taken key are
+        // A file already in the drive is not replaced from here. Different bytes at a taken key are
         //    refused, and the person deletes the old file first; what is said at start-up below.
         overwrite: "refuse",
         onAlreadyStored: (key) => say(`same ${key}: already stored, nothing sent`),
@@ -101,9 +101,9 @@ export async function s3(options = {}) {
             makeFolder: async (folder) => {
                 await ensureFolderPath(session, folder);
             },
-            // ⚠ The collision rule is named rather than left to this machine's setting: the drive module
+            // The collision rule is named rather than left to this machine's setting: the drive module
             //   decides replace-or-not, and a person's `on-collision` must not quietly change that answer.
-            // ⚠ Asked for `--json` so the id of the stored file comes back, and the tag answered is its.
+            // Asked for `--json` so the id of the stored file comes back, and the tag answered is its.
             store: async (path, name, folder, how) => {
                 let said = "";
                 await put(path, {

@@ -41,7 +41,7 @@ export interface VerifyPairingsInput<T extends RebuildRow> {
     /**
      * Read this row's FIRST sealed part's header prefix and try to open it with the row's own key.
      *
-     * ⛔ IT MUST NOT THROW FOR AN ORDINARY FAILURE — a verdict is the answer, and `unreadable` is a
+     * It must not throw for an ordinary failure — a verdict is the answer, and `unreadable` is a
      *    verdict. A throw is still handled (as `unreadable`, never as a pass) so that a bug on the
      *    caller's side cannot turn into a list full of keys nobody checked.
      */

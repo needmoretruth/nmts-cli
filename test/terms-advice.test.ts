@@ -1,13 +1,13 @@
 // What this tool says when the server refuses an account that has not accepted the terms in force.
 //
-// ⛔ THE REFUSAL IS RIGHT AND IS NOT WORKED AROUND. Accepting terms is a person agreeing to a
+// The refusal is right and is not worked around. Accepting terms is a person agreeing to a
 //    document; a program that did it on their behalf would be signing for somebody else. So what
 //    is tested here is not a way through — it is that the caller is told what happened, that
 //    nothing on this machine will change it, and what the person has to do. Without that an agent
 //    reads a bare 403 and starts changing credentials, which is the one thing that cannot be the
 //    cause.
 //
-// ⛔ THE CODE IS THE SERVER'S, SPELLED THE SERVER'S WAY. `TERMS_ACCEPTANCE_REQUIRED` with a 403 is
+// The code is the server's, spelled the server's way. `TERMS_ACCEPTANCE_REQUIRED` with a 403 is
 //    what `api/src/error.rs` sends, and it carries a message and no `details` — so nothing here
 //    may depend on a field arriving beside it.
 
@@ -16,6 +16,7 @@ import { createServer, type Server } from "node:http";
 import { after, test } from "node:test";
 
 import { request, ServerError } from "../src/api.ts";
+import { listenLocal } from "./local-server.ts";
 
 const CODE = "TERMS_ACCEPTANCE_REQUIRED";
 const MESSAGE = "the terms in force have not been accepted for this account";
@@ -28,7 +29,7 @@ const server: Server = createServer((_req, res) => {
   res.writeHead(answer.status, { "content-type": "application/json" });
   res.end(JSON.stringify(answer.body));
 });
-await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -57,10 +58,10 @@ test("the refusal keeps its own code and status, so a caller can branch without 
   assert.equal(error.message, MESSAGE, "the server's own words were replaced");
 });
 
-test("⛔ it says what happened, that nothing here can fix it, and what the person must do", async () => {
+test("it says what happened, that nothing here can fix it, and what the person must do", async () => {
   refuseWithTerms();
   const advice = (await refusal()).nextStep;
-  // ⛔ The gap this closes: there was no branch, so this was null and an agent got a bare 403.
+  // The gap this closes: there was no branch, so this was null and an agent got a bare 403.
   assert.ok(advice !== null && advice !== "", "a terms refusal came back with no advice at all");
   assert.match(advice, /not accepted the terms/i, "it does not say what happened");
   assert.match(advice, /Nothing an agent runs can accept them/i, "it does not say that an agent cannot");
@@ -69,7 +70,7 @@ test("⛔ it says what happened, that nothing here can fix it, and what the pers
   assert.match(advice, /nmts\.me/, "it does not say where");
 });
 
-test("⛔ it does not send the caller after the credentials — they are not the problem", async () => {
+test("it does not send the caller after the credentials — they are not the problem", async () => {
   refuseWithTerms();
   const advice = (await refusal()).nextStep ?? "";
   // A version that reused the UNAUTHORIZED wording would pass every assertion about being
@@ -78,19 +79,19 @@ test("⛔ it does not send the caller after the credentials — they are not the
   assert.doesNotMatch(advice, /try again|retry/i, "it invites a retry that cannot succeed");
 });
 
-test("⛔ the refusal is returned once — nothing retries it and nothing tries to accept for anybody", async () => {
+test("the refusal is returned once — nothing retries it and nothing tries to accept for anybody", async () => {
   refuseWithTerms();
   await refusal();
   assert.equal(asked, 1, "the request was repeated");
 });
 
 test("a refusal this tool has no advice for still arrives whole, with nothing invented", async () => {
-  // ⛔ Discriminating: it proves the branch above is a branch and not a blanket sentence attached
+  // Discriminating: it proves the branch above is a branch and not a blanket sentence attached
   //    to every refusal. `VALIDATION` is deliberately silent — the server's own message names the
   //    field that was wrong, so advice would only repeat it — and `check:advice` holds that
   //    decision written down beside the reason.
   //
-  // ⚠ This used to use `TERMS_VERSION_MISMATCH`, which stopped being silent on 2026-08-30 when the
+  // This used to use `TERMS_VERSION_MISMATCH`, which stopped being silent on 2026-08-30 when the
   //   advice table went from 13 codes to 40. If this fails again because the code chosen here
   //   gained advice, move it to another silent code — do not delete the test.
   asked = 0;
@@ -105,7 +106,7 @@ test("a refusal this tool has no advice for still arrives whole, with nothing in
 });
 
 test("and a refusal it does have advice for carries it — the two halves in one test", async () => {
-  // ⛔ Without this, the test above passes just as well if `adviseFor` returns null for everything.
+  // Without this, the test above passes just as well if `adviseFor` returns null for everything.
   asked = 0;
   answer = {
     status: 422,

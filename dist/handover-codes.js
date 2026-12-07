@@ -1,13 +1,13 @@
 // Which of this account's public codes a handover is made from, and which one opens it.
 //
-// ⛔ A HANDOVER FILE NAMES NO RECIPIENT NUMBER. The envelope was sealed to one of this key's codes
+// A handover file names no recipient number. The envelope was sealed to one of this key's codes
 //    and does not say which, so opening tries them: code 0 first — the code every account starts
 //    with, and the one every file made before numbered codes was sealed to — then, when a credential
 //    on this machine can read the account's list, the live codes lowest first and the revoked ones
 //    newest first; with no credential, 1, 2, … up to `OFFLINE_WALK`. A wrong number fails exactly as
 //    any other refusal does, so trying several tells nobody anything.
 //
-// ⛔ MAKING ONE SENDS FROM A LIVE CODE. A revoked code that went on sending would leave its
+// Making one sends from a live code. A revoked code that went on sending would leave its
 //    recipients unable to trust a revocation; the server refuses that for shares, and a handover has
 //    no server to refuse it, so this does.
 import { toBase64Url } from "./bytes.js";
@@ -73,7 +73,7 @@ async function listIfHeld(server) {
 }
 /** Open a handover envelope with whichever of this account's codes it was sealed to. */
 export async function openWithMyCodes(crypt, code, sealed, server) {
-    // ⛔ ONE RING: the key's derivation runs once however many numbers are tried.
+    // One ring: the key's derivation runs once however many numbers are tried.
     const ring = shareKeyRing(crypt, code);
     try {
         let found;

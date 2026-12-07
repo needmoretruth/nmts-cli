@@ -6,12 +6,12 @@ import type { Certificate } from "./upload-wire.ts";
 import type { Network } from "./network.ts";
 /** The seam `commands/wallet-hall.ts` signs through. Returns the base64 signature, nothing else. */
 export type SignMessage = (input: {
-    /** ⛔ The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
+    /** The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
     code: string;
     /**
      * Which of this key's wallets proves the name.
      *
-     * ⛔ IT IS THE PAYING WALLET BECAUSE THAT IS THE WALLET THE GIFT CAME FROM. A hall entry is an
+     * It is the paying wallet because that is the wallet the gift came from. A hall entry is an
      *    address, and `wallet donate` sends from the account's own number; signing with any other
      *    wallet would offer the server a name for an address that has never given anything.
      */
@@ -21,7 +21,7 @@ export type SignMessage = (input: {
 /** The seam `commands/wallet-send.ts` signs through. Returns the transaction digest. */
 export type SignTransfer = (input: {
     network: string;
-    /** ⛔ The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
+    /** The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
     code: string;
     /** Which of this key's wallets pays — the account's own number (`wallet-pay-index.ts`). */
     wallet: number;
@@ -30,7 +30,7 @@ export type SignTransfer = (input: {
 /** The seam `commands/wallet-swap.ts` signs through. Returns the transaction digest. */
 export type SignSwap = (input: {
     network: Network;
-    /** ⛔ The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
+    /** The NMTS key. It never leaves this machine: it derives the wallet and nothing else. */
     code: string;
     /** Which of this key's wallets swaps — the account's own number (`wallet-pay-index.ts`). */
     wallet: number;

@@ -1,11 +1,11 @@
 // The four ways a client changes a bucket: put a file, copy one, delete one, delete many.
 //
-// ⛔ WHETHER A TAKEN KEY IS A CONFLICT IS NOT DECIDED HERE. It is a question about CONTENT — is
+// Whether a taken key is a conflict is not decided here. It is a question about CONTENT — is
 //    the file arriving the file already there — and it cannot be answered until the bytes are in,
 //    so the writer answers it, once, at the point every way of storing meets (`drive-write.ts`).
 //    What reaches this layer is the outcome, and the tag of the file that was stored.
 //
-// ⛔ WHAT CAN BE REFUSED BEFORE THE BODY IS, IS. A key the drive cannot hold, a size over the
+// What can be refused before the body is, is. A key the drive cannot hold, a size over the
 //    limit, a folder in the way, a condition that already fails: each is known from the request
 //    line, the headers and the list, and reading gigabytes first to refuse them afterwards costs a
 //    client its whole upload for an answer it could have had at once.
@@ -65,10 +65,10 @@ export function copySourceOf(header) {
 /**
  * `CopyObject`: the source's plaintext, fetched and stored again at this key.
  *
- * ⛔ THE SOURCE BUCKET IS ASKED ABOUT EXACTLY AS THE DESTINATION WAS — the pair's restriction
+ * The source bucket is asked about exactly as the destination was — the pair's restriction
  *    first, the resolver second — or a copy would be a way to read a bucket the pair may not.
  *
- * ⛔ THE SOURCE IS READ FROM THE LIST AS IT IS NOW, not as cached: its conditions
+ * The source is read from the list as it is now, not as cached: its conditions
  *    (`x-amz-copy-source-if-*`) are about the file that will be copied, and a cached list can name
  *    one that has since been replaced.
  */
@@ -95,7 +95,7 @@ export async function copyObject(call, writer, header) {
     const asked = metaOf(call.req);
     const replacing = (headerOf(call.req, "x-amz-metadata-directive") ?? "COPY").trim().toUpperCase() === "REPLACE";
     if (from.bucket === call.bucket && from.key === call.key) {
-        // ⚠ A COPY ONTO ITSELF CHANGES NOTHING HERE BUT WHAT IS NOT KEPT. Nothing about a file but its
+        // A copy onto itself changes nothing here but what is not kept. Nothing about a file but its
         //   bytes is kept, so "the same bytes with new metadata" or "in another storage class" is
         //   already true of the file as it stands, and nothing is sent. S3 refuses only a self-copy
         //   that asks for no change at all.
@@ -113,8 +113,8 @@ export async function copyObject(call, writer, header) {
     checkNotEmpty(object.size);
     checkDeclaredSize(object.size, writer.maxObjectBytes);
     precheck(objectsOf(await call.source.entries()), call.key, condition);
-    // ⛔ EVERY REFUSAL ABOVE KEEPS ITS OWN STATUS, AND SO DOES ONE BELOW THAT COMES WITHIN ONE
-    //    KEEP-ALIVE INTERVAL (`long-answer.ts`). Only a fetch and store that outlasts it begins the
+    // Every refusal above keeps its own status, and so does one below that comes within one
+    //    keep-alive interval (`long-answer.ts`). Only a fetch and store that outlasts it begins the
     //    200, and what that comes to -- a taken key included, which only the bytes can decide -- is
     //    then an error document in the 200 body.
     await answerAfter(call, async (accepted) => {
@@ -139,11 +139,11 @@ const INTEGRITY = /^(content-md5|x-amz-checksum-(crc32|crc32c|crc64nvme|sha1|sha
 /**
  * `DeleteObjects`: up to a thousand keys in one request, each answered on its own.
  *
- * ⛔ ONE KEY'S FAILURE IS THAT KEY'S ANSWER, not the request's. S3 answers 200 with an `Error` row
+ * One key's failure is that key's answer, not the request's. S3 answers 200 with an `Error` row
  *    for the key that failed and a `Deleted` row for every other; a client retries the rows that
  *    failed. Failing the whole request for one would have it retry — and re-send — all of them.
  *
- * ⛔ THE LIST OF KEYS MUST CARRY A DIGEST, AS S3 REQUIRES. Signed as `UNSIGNED-PAYLOAD`, nothing
+ * The list of keys must carry a digest, as S3 requires. Signed as `UNSIGNED-PAYLOAD`, nothing
  *    else binds the body to the signature, and a body swapped on the way would trash files the
  *    client never named. `Content-MD5` or an `x-amz-checksum-*` is required, and the body decoder
  *    holds the bytes to it.
@@ -154,14 +154,14 @@ export async function deleteObjects(call, writer) {
     if (body instanceof BodyRefusal)
         throw body;
     const text = await consuming(body, () => readBodyText(body, MAX_DELETE_BODY, "The list of keys to delete"));
-    // ⚠ Refused once the body is read — a mebibyte at most — so the connection is left clean for the
+    // Refused once the body is read — a mebibyte at most — so the connection is left clean for the
     //   client's next request rather than closed under it with its list unread.
     if (!Object.keys(call.req.headers).some((name) => INTEGRITY.test(name))) {
         throw new S3Refusal(400, "InvalidRequest", "Missing required header for this request: Content-MD5 or an x-amz-checksum-* header. Nothing was deleted.");
     }
     const root = parseXml(text);
     const ask = deleteAskOf(root);
-    // ⛔ A CONDITION ON ONE KEY OF THE BATCH IS REFUSED, NOT DROPPED. S3 lets each `<Object>` carry
+    // A condition on one key of the batch is refused, not dropped. S3 lets each `<Object>` carry
     //    an `<ETag>`, a `<LastModifiedTime>` or a `<Size>` it must match; the list read here keeps
     //    none of them, and deleting a key whose condition was never checked is the one thing the
     //    client sent it to prevent.
@@ -170,7 +170,7 @@ export async function deleteObjects(call, writer) {
     if (conditional) {
         throw new S3Refusal(501, "NotImplemented", "This gateway does not honour a condition on a key in a batch delete. Delete that key with DeleteObject and If-Match. Nothing was deleted.");
     }
-    // ⚠ A THOUSAND KEYS IS A LONG WRITE, and the answer is begun first so the connection is not
+    // A thousand keys is a long write, and the answer is begun first so the connection is not
     //   silent while it runs (`long-answer.ts`).
     await answerAfter(call, async (accepted) => {
         accepted();

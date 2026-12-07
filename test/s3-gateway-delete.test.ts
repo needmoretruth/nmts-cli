@@ -1,6 +1,6 @@
 // `DeleteObjects`, and the small XML reader it and the multipart finish depend on.
 //
-// ⛔ `aws s3 rm --recursive` AND `rclone sync` DELETE IN BATCHES. A gateway without this answered
+// `aws s3 rm --recursive` and `rclone sync` delete in batches. A gateway without this answered
 //    501 to the first batch, and the tool either stopped or deleted nothing while saying it had.
 
 import { strict as assert } from "node:assert";
@@ -76,7 +76,7 @@ test("one key's failure is that key's Error row, and the others are still delete
   assert.equal(drive.textAt("fails.txt"), "f");
 });
 
-test("⛔ a batch is one write to the file list, not one per key", async () => {
+test("a batch is one write to the file list, not one per key", async () => {
   for (const name of ["one", "two", "three"]) await drive.seed(`batch/${name}.txt`, name);
   const before = drive.listWrites.count;
   const res = await remove(
@@ -88,8 +88,8 @@ test("⛔ a batch is one write to the file list, not one per key", async () => {
   assert.equal(drive.listWrites.count - before, 1, "each key was its own write");
 });
 
-// ⛔ SIGNED AS UNSIGNED-PAYLOAD, NOTHING ELSE BINDS THE KEY LIST TO THE SIGNATURE: S3 requires a digest.
-test("⛔ a batch with no Content-MD5 or checksum is refused, and one whose digest is wrong deletes nothing", async () => {
+// Signed as unsigned-payload, nothing else binds the key list to the signature: S3 requires a digest.
+test("a batch with no Content-MD5 or checksum is refused, and one whose digest is wrong deletes nothing", async () => {
   await drive.seed("guarded.txt", "g");
   const xml = "<Delete><Object><Key>guarded.txt</Key></Object></Delete>";
   const bare = await send(HOST, "POST", "/b?delete", { body: Buffer.from(xml) });
@@ -111,7 +111,7 @@ test("⛔ a batch with no Content-MD5 or checksum is refused, and one whose dige
   assert.equal(drive.textAt("guarded.txt"), undefined);
 });
 
-test("⛔ a key already in the trash is answered deleted — by one DELETE and in a batch", async () => {
+test("a key already in the trash is answered deleted — by one DELETE and in a batch", async () => {
   await drive.seed("twice.txt", "t");
   // A list cached before the first delete still names it; the second must not fail on that.
   const cached = drive.source({ listCacheMs: 60_000 });
@@ -129,14 +129,14 @@ test("⛔ a key already in the trash is answered deleted — by one DELETE and i
   }
 });
 
-test("⛔ a condition on one key of a batch is refused, and nothing is deleted", async () => {
+test("a condition on one key of a batch is refused, and nothing is deleted", async () => {
   await drive.seed("conditional.txt", "c");
   const res = await remove("<Delete><Object><Key>conditional.txt</Key><ETag>\"abc\"</ETag></Object></Delete>");
   assert.equal(res.status, 501);
   assert.equal(drive.textAt("conditional.txt"), "c");
 });
 
-test("⛔ deleting a folder marker leaves the files under it where they are", async () => {
+test("deleting a folder marker leaves the files under it where they are", async () => {
   await drive.seed("kept/inside.txt", "i");
   assert.equal((await send(HOST, "DELETE", "/b/kept/")).status, 204);
   assert.equal(drive.textAt("kept/inside.txt"), "i", "deleting the marker trashed the folder's files");
@@ -145,7 +145,7 @@ test("⛔ deleting a folder marker leaves the files under it where they are", as
   assert.equal((await send(HOST, "HEAD", "/b/kept/")).status, 404, "an empty folder's marker did not go");
 });
 
-test("⛔ more than a thousand keys, no keys, or a body that is not the document is MalformedXML", async () => {
+test("more than a thousand keys, no keys, or a body that is not the document is MalformedXML", async () => {
   const many = `<Delete>${"<Object><Key>k</Key></Object>".repeat(1001)}</Delete>`;
   for (const xml of [many, "<Delete></Delete>", "<Delete><Object><Key>a</Key></Object>", "not xml", "<Other/>"]) {
     const res = await remove(xml);
@@ -154,7 +154,7 @@ test("⛔ more than a thousand keys, no keys, or a body that is not the document
   }
 });
 
-test("⛔ a body over a mebibyte is refused before it is read", async () => {
+test("a body over a mebibyte is refused before it is read", async () => {
   // Only the headers go out. The refusal comes from the declared length and closes the connection;
   // with the body also on its way, macOS resets the socket first and fetch reports "fetch failed".
   const body = Buffer.from(`<Delete>${" ".repeat(1024 * 1024)}<Object><Key>a</Key></Object></Delete>`);
@@ -190,13 +190,13 @@ test("⛔ a body over a mebibyte is refused before it is read", async () => {
   assert.match(answer.text, /larger than/);
 });
 
-test("⛔ a read-only drive refuses the batch with its sentence", async () => {
+test("a read-only drive refuses the batch with its sentence", async () => {
   const res = await remove("<Delete><Object><Key>readme.txt</Key></Object></Delete>", "ro");
   assert.equal(res.status, 501);
   assert.match(await res.text(), /consent grant spend/);
 });
 
-test("⛔ the XML reader refuses what declares things, and what does not close", () => {
+test("the XML reader refuses what declares things, and what does not close", () => {
   const refused = (xml: string): void => {
     assert.throws(() => parseXml(xml), (error: unknown) => error instanceof S3Refusal && error.code === "MalformedXML", xml);
   };

@@ -1,20 +1,20 @@
 // `nmts erase <paths>` — erase files for good: the server's record, and this account's key to
-// them in the sealed file list. ⛔ IRREVERSIBLE, and the one act above high besides erasing the
+// them in the sealed file list. IRREVERSIBLE, and the one act above high besides erasing the
 // account.
 //
-// ⛔ TWO THINGS ARE DESTROYED AND THIS COMMAND ALWAYS DESTROYS THE FIRST. The server row carries
+// Two things are destroyed and this command always destroys the first. The server row carries
 //    the wrapped key that opens the bytes; the list entry carries this account's own copy. Both
 //    go here. The BYTES on the storage network are a third thing: bought by the wallet, they stay
 //    until their term runs out (burning them is a signed transaction the browser makes); bought
 //    with credits, `--release-storage` asks the server to destroy the treasury's storage under
 //    each file first, which it does on the chain one blob at a time and reports per file.
 //
-// ⛔ THE ORDER, AND WHAT IT PROTECTS, ARE IN `drive-erase.ts` — the server first, the list last, a
+// The order, and what it protects, are in `drive-erase.ts` — the server first, the list last, a
 //    failed release erasing nothing behind it. This file is the terminal over that: the sentence
 //    that has to be typed, the lines a person reads, and the exit code. Nothing about what is
 //    destroyed is decided twice.
 //
-// ⛔ THE SENTENCE IS TYPED IN EVERY MODE BUT SKIP-PERMISSIONS, where the tier gate's `--reason`
+// The sentence is typed in every mode but skip-permissions, where the tier gate's `--reason`
 //    and `--yes` stand for it — the same rule as `delete-account`, because it is the same tier.
 import { accountProofFor } from "../account-proof.js";
 import { currentMode } from "../autonomy.js";
@@ -64,7 +64,7 @@ export async function erase(paths, options = {}) {
         say(`Nothing was erased.`);
         return 1;
     }
-    // ⛔ THE PROOF IS BUILT FOR THIS ONE RUN AND NOTHING KEEPS IT.
+    // The proof is built for this one run and nothing keeps it.
     const accountProof = await accountProofFor({ code: session.code, source: session.source });
     const outcome = await eraseFiles({ ...session, accountProof }, plan, {
         releaseStorage: options.releaseStorage === true,
@@ -82,7 +82,7 @@ export async function erase(paths, options = {}) {
             say(`  ${r.path}: ${r.released} released, ${r.failed} could not be. Those bytes are still being served.`);
         else
             say(`  ${r.path}: storage released (${r.released} destroyed${r.alreadyReleased > 0 ? `, ${r.alreadyReleased} already gone` : ""}).`);
-        // ⛔ ONLY WHEN THE SERVER NAMED A NUMBER. Every release the new ledger charges costs at least
+        // Only when the server named a number. Every release the new ledger charges costs at least
         //    one credit, so a zero here is a server that did not say rather than a release that was
         //    free — and "no credits were charged" is the wrong sentence to invent about money.
         if (r.refused === null && r.feeCredits > 0)

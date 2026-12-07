@@ -1,26 +1,26 @@
 // The bytes a wallet is asked to sign, and the one place a signature it hands back is judged.
 //
-// ⛔ THE MESSAGE IS THE ENGINE'S AND IS NEVER RETYPED HERE. `opener_message` builds it in Rust so
+// The message is the engine's and is never retyped here. `opener_message` builds it in Rust so
 //    that the browser, this tool and the recovery tool ask for ONE message: a character of drift
 //    between them is a different wrapping key, a different locator, and a slot that no longer
 //    opens. Nothing in this file writes a line of it, checks an address for itself, or repairs an
 //    input the engine refuses — all three are inside what a person reads in the wallet popup.
 //
-// ⛔ THE SERIALIZED SIGNATURE NEVER LEAVES THIS FILE'S CALL STACK. `withSignature` borrows it for
+// The serialized signature never leaves this file's call stack. `withSignature` borrows it for
 //    the length of one piece of work and answers whatever that work answers; it is not returned,
 //    not stored on anything returned, and not closed over by anything that outlives the call. That
 //    is review finding 2-B3 kept on this side of the boundary — the Rust crate keeps it on the
 //    other (`crypto/src/opener.rs`) — and `cli/test/openers.test.ts` proves the objects these
 //    functions hand back cannot reach it.
 //
-// ⛔ THE SCHEME IS READ BEFORE THE SIGNATURE IS VERIFIED, and it is read with the chain library's
+// The scheme is read before the signature is verified, and it is read with the chain library's
 //    own flag table rather than a list written here. Three schemes sign the same bytes the same
 //    way every time and can be openers; multisig, zkLogin and passkeys cannot, and each of them
 //    gets its own reason code because the answer differs — a passkey holder needs to be told that
 //    passkeys sign differently every time, not that "something was wrong". The ENGINE refuses them
 //    too, and that refusal is the authority; what is here is which sentence a caller can say.
 //
-// ⚠ VERIFIED AGAINST OUR OWN BYTES, ALWAYS. The wallet is asked to sign a message this file built
+// Verified against our own bytes, always. The wallet is asked to sign a message this file built
 //   and the signature is checked against that same message and the address it names — never
 //   against whatever the wallet says it signed. A wallet that answers `bytes` has them compared
 //   first, so "it signed something else" is reported as itself rather than as an invalid signature.
@@ -32,7 +32,7 @@ import { NmtsError } from "../errors.js";
 /** The scheme flags that can be an opener, by the chain library's own name for each. */
 const OPENS = ["ED25519", "Secp256k1", "Secp256r1"];
 /**
- * Why a wallet's signing scheme cannot hold an opener. ⛔ ONE CODE PER REASON: the thing to do
+ * Why a wallet's signing scheme cannot hold an opener. One code per reason: the thing to do
  * about a multisig wallet and about a passkey are different, so the two cannot share an answer.
  */
 const REFUSED_SCHEME = {
@@ -55,7 +55,7 @@ export async function openerMessage(input) {
             : glue.opener_message(input.address, account, input.app);
     }
     catch (error) {
-        // ⚠ The engine's own sentence is carried: it names which of the three inputs was not canonical,
+        // The engine's own sentence is carried: it names which of the three inputs was not canonical,
         //   and every one of them is a value the caller passed rather than anything secret.
         throw new NmtsError(`WALLET_MESSAGE_REFUSED: ${message(error)}`, {
             exitCode: 2,
@@ -69,7 +69,7 @@ export async function openerMessage(input) {
 /**
  * Get one signature over this account's message, judge it, and lend it to `use`.
  *
- * ⛔ THE SIGNATURE IS NOT THE ANSWER. Whatever `use` returns is; the bytes are dropped when this
+ * The signature is not the answer. Whatever `use` returns is; the bytes are dropped when this
  *    call ends, and there is deliberately no form of this that hands them back.
  */
 export async function withSignature(input, use, hints = {}) {
@@ -79,13 +79,13 @@ export async function withSignature(input, use, hints = {}) {
 /**
  * Get the signature TWICE and refuse unless both are the same 64 bytes, then lend it to `use`.
  *
- * ⛔ THE ONE CHECK THAT MAKES AN OPENER WORTH STORING. A slot is opened by the same signature that
+ * The one check that makes an opener worth storing. A slot is opened by the same signature that
  *    sealed it, so a wallet that signs differently the second time seals something it can never
  *    open — and the person would learn that at their next sign-in, with the account behind it.
  *    Two signatures now is a question a wallet answers in seconds; the alternative is a slot that
  *    looks fine forever.
  *
- * ⚠ IT IS RUN FOR EVERY SCHEME, including the three that sign deterministically. An Ed25519 wallet
+ * It is run for every scheme, including the three that sign deterministically. An Ed25519 wallet
  *   held by a signing service, an MPC wallet or a hardware wallet with its own nonce rule all
  *   present as Ed25519 and all may hedge — the flag says how a signature is checked, not how it
  *   was made.
@@ -123,7 +123,7 @@ async function judged(answer, message, address, hints) {
             nextStep: "Nothing was stored and nothing was opened.",
         });
     }
-    // ⛔ FIRST, BECAUSE IT IS THE ONE FAILURE THAT IS NOT ABOUT CRYPTOGRAPHY. A wallet that signed a
+    // First, because it is the one failure that is not about cryptography. A wallet that signed a
     //    different message — its own wrapper, a truncation, another site's text — would otherwise be
     //    reported as an invalid signature, which sends whoever reads it to look at the wrong thing.
     if (said !== undefined && !sameBytes(fromBase64Url(said), message)) {
@@ -141,7 +141,7 @@ async function judged(answer, message, address, hints) {
         await verifyPersonalMessageSignature(message, signature, { address });
     }
     catch {
-        // ⛔ THE LIBRARY'S OWN MESSAGE IS NOT CARRIED. It differs between "not valid for this message"
+        // The library's own message is not carried. It differs between "not valid for this message"
         //    and "not this address", and both mean one thing to whoever asked: what came back does not
         //    belong to the wallet that was named, over the bytes it was given.
         throw new NmtsError("WALLET_SIGNATURE_INVALID: that signature is not this wallet's, over these bytes.", {
@@ -174,7 +174,7 @@ function decoded(signature) {
 /**
  * Refuse a scheme that cannot hold an opener, by its own name.
  *
- * ⚠ AN ALLOW LIST. A flag nobody here has judged is refused for being unknown rather than let
+ * An allow list. A flag nobody here has judged is refused for being unknown rather than let
  *   through for being new — the same rule the engine keeps one layer down.
  */
 function refuseTheScheme(serialized, hints) {

@@ -1,6 +1,6 @@
 // The live read behind `nmts wallet storage`: the resources one address holds, and the epoch.
 //
-// ⛔ READ ONLY, and the reader is the browser's (`shared/lib/storage-control/chain.ts`). The epoch
+// Read only, and the reader is the browser's (`shared/lib/storage-control/chain.ts`). The epoch
 //    comes from the same window read `nmts extend` prices with; when that read fails the list is
 //    still printed, without the "usable now" judgement, rather than not at all.
 import { MAINNET_WALRUS_PACKAGE_CONFIG, TESTNET_WALRUS_PACKAGE_CONFIG } from "@mysten/walrus";

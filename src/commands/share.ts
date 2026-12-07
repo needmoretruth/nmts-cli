@@ -1,14 +1,14 @@
 // `nmts share`, `nmts shares`, `nmts unshare` — giving one file to one other account.
 //
-// ⛔ THE ADDRESS IS TYPED AND NOT LOOKED UP AGAINST A PERSON. There is no directory, no name, no
+// The address is typed and not looked up against a person. There is no directory, no name, no
 //    confirmation that whoever holds an address is who the sender thinks. What stops a typo is the
 //    check symbol built into the address, and it is checked on this machine before the server is
 //    asked anything — a mistyped address must not become a question about somebody who might exist.
 //
-// ⛔ WITHDRAWING DOES NOT RECALL. It removes the wrapped key and the download path; a copy already
+// Withdrawing does not recall. It removes the wrapped key and the download path; a copy already
 //    fetched is gone from our reach. Nothing printed here may suggest otherwise.
 //
-// ⛔ THE CLAIMED SENDER IS PRINTED ONLY AFTER THE ENVELOPE OPENED. Opening it IS the proof of who
+// The claimed sender is printed only after the envelope opened. Opening it IS the proof of who
 //    sent it, so a row that did not open is listed with no sender at all rather than with the name
 //    it claims.
 
@@ -38,7 +38,7 @@ export function out(options: ShareOptions): (line: string) => void {
 }
 
 /**
- * The session as the share doors take it. ⛔ No account proof: an API key is asked for a live
+ * The session as the share doors take it. No account proof: an API key is asked for a live
  * human check on the sending doors, and the commands send exactly what they sent before.
  */
 export function shareAccountOf(session: Session, network = session.network): ShareAccount {
@@ -61,7 +61,7 @@ export async function share(
   }
   const sendAs = options.as === undefined ? undefined : codeNumber(options.as, "--as");
   const crypt = await loadCrypto();
-  // ⛔ BEFORE ANYTHING ELSE, AND BEFORE THE NETWORK. A typo caught here costs nothing; a typo sent
+  // Before anything else, and before the network. A typo caught here costs nothing; a typo sent
   //    to the recipient lookup asks the server a question about an account that is not ours to ask.
   const recipientAddress = addressFromTyped(crypt, typedAddress);
 
@@ -69,9 +69,9 @@ export async function share(
   const account = shareAccountOf(session);
   const file = await shareableFileAt(account, target);
 
-  // ⛔ ASKED AFTER THE FILE IS KNOWN AND BEFORE ANYTHING LEAVES, so the question names a real file.
+  // Asked after the file is known and before anything leaves, so the question names a real file.
   requireConsent("share");
-  // ⭐ AND ASKED EVERY TIME (2026-09-05): the once-per-machine unlock above says sharing is
+  // And asked every time (2026-09-05): the once-per-machine unlock above says sharing is
   //    allowed at all; `--yes` says THIS file to THIS address. A high act, so the tier gate
   //    takes the yes in every mode but skip-permissions, where it hands `--yes` in.
   if (options.yes !== true) {
@@ -86,7 +86,7 @@ export async function share(
   }
 
   try {
-    // ⛔ A SHARE NEEDS A LIVE CODE TO COME FROM. The first one publishes the next number; a
+    // A share needs a live code to come from. The first one publishes the next number; a
     //    later one sends from the lowest-numbered live code unless `--as` names another.
     const quiet = options.json === true;
     const sent = await sendShare(account, file, recipientAddress, {
@@ -124,7 +124,7 @@ export async function shares(options: ShareOptions = {}): Promise<number> {
   const session = await openSession({ server: options.server, network: options.network });
   const received = await receivedShares(shareAccountOf(session));
   const opened = received.shares;
-  // ⚠ WHICH CODE IT CAME TO is said once any row came to a code other than 0: for an account
+  // Which code it came to is said once any row came to a code other than 0: for an account
   //   that has only ever received with one, the line would say nothing.
   const toCode = opened.some((o) => o.toIndex !== 0) ? (o: ReceivedShare) => `#${o.toIndex}  ${o.toCode}` : null;
 
@@ -151,7 +151,7 @@ export async function shares(options: ShareOptions = {}): Promise<number> {
   } else {
     say(`Shared with this account:`);
     for (const one of opened) printRow(say, one, toCode);
-    // ⛔ SAID OUT LOUD. The listing is bounded, and a person who is not told cannot know that
+    // Said out loud. The listing is bounded, and a person who is not told cannot know that
     //    what they are looking at is not everything.
     if (received.total > opened.length) {
       say(``);

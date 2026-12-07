@@ -1,11 +1,11 @@
 // Many paths in one command — `mv`, `rm` and `restore` when more than one thing is named.
 //
-// ⛔ THE ASSERTION THAT CARRIES THIS FILE IS `drive.written.length`. "Everything ended up in the
+// The assertion that carries this file is `drive.written.length`. "Everything ended up in the
 //    right place" is true of a run that wrote the list once per path, and that run is one lost
 //    compare-and-swap away from a drive holding half of what was asked for — with a message that
 //    says the whole thing happened. Counting the writes is the only way to tell the two apart.
 //
-// ⛔ AND THE RACE IS REAL HERE, not simulated. `otherDeviceWrites` makes the fake server hand back
+// And the race is real here, not simulated. `otherDeviceWrites` makes the fake server hand back
 //    one genuine version conflict at the moment the tool tries to write, so the retry path runs on
 //    the real refusal, in the real order, against a list the tool never saw when it decided.
 
@@ -44,7 +44,7 @@ test("mv takes many paths and writes the file list once", async () => {
     const out = collect();
     assert.equal(await mv(["a.txt", "b.txt", "c.txt", "archive"], opts(out)), 0);
 
-    // ⛔ ONE write, not three. Three would also leave all three files in the folder.
+    // ONE write, not three. Three would also leave all three files in the folder.
     assert.equal(drive.written.length, 1, `it wrote the list ${drive.written.length} times`);
     const after_ = await drive.lastWritten(code);
     for (const id of ["a", "b", "c"]) {
@@ -54,7 +54,7 @@ test("mv takes many paths and writes the file list once", async () => {
   });
 });
 
-test("⛔ two files with one name, moved into one folder, are refused — not written on top of each other", async () => {
+test("two files with one name, moved into one folder, are refused — not written on top of each other", async () => {
   await withSandbox(drive, "batch-mv-collide", async (code) => {
     await drive.serve(code, [
       folder({ id: "D", name: "archive" }),
@@ -73,7 +73,7 @@ test("⛔ two files with one name, moved into one folder, are refused — not wr
   });
 });
 
-test("⛔ a batched move that loses the race decides again rather than re-applying", async () => {
+test("a batched move that loses the race decides again rather than re-applying", async () => {
   await withSandbox(drive, "batch-mv-race", async (code) => {
     await drive.serve(code, [
       folder({ id: "S", name: "src" }),
@@ -127,7 +127,7 @@ test("rm takes many paths, writes once, and deletes every row underneath them", 
     assert.equal(drive.written.length, 1, `it wrote the list ${drive.written.length} times`);
     assert.ok(drive.calls.includes("DELETE /v1/items/in"), `a file inside the folder kept its row`);
     assert.ok(drive.calls.includes("DELETE /v1/items/a"));
-    // ⛔ Discriminating: a version that deleted every row would also pass the two above.
+    // Discriminating: a version that deleted every row would also pass the two above.
     assert.ok(!drive.calls.includes("DELETE /v1/items/keep"), "it deleted a row nobody named");
 
     const after_ = await drive.lastWritten(code);
@@ -137,7 +137,7 @@ test("rm takes many paths, writes once, and deletes every row underneath them", 
   });
 });
 
-test("⛔ naming a folder and something inside it does not give the child a clock of its own", async () => {
+test("naming a folder and something inside it does not give the child a clock of its own", async () => {
   await withSandbox(drive, "batch-rm-covered", async (code) => {
     await drive.serve(code, [
       folder({ id: "F", name: "photos" }),
@@ -156,7 +156,7 @@ test("⛔ naming a folder and something inside it does not give the child a cloc
   });
 });
 
-test("⛔ a batched trash that loses the race does not stamp what the winner already put in the trash", async () => {
+test("a batched trash that loses the race does not stamp what the winner already put in the trash", async () => {
   await withSandbox(drive, "batch-rm-race", async (code) => {
     await drive.serve(code, [
       folder({ id: "F", name: "photos" }),
@@ -176,7 +176,7 @@ test("⛔ a batched trash that loses the race does not stamp what the winner alr
 
     const after_ = await drive.lastWritten(code);
     assert.ok(after_.find((e) => e.id === "a")?.deletedAt !== undefined, "the live one was not trashed");
-    // ⛔ Re-applying the intent built against the older list would stamp b.txt with its own
+    // Re-applying the intent built against the older list would stamp b.txt with its own
     //    instant, quietly detaching it from the folder it is now inside: restoring that folder
     //    would leave it behind for good.
     assert.equal(
@@ -187,7 +187,7 @@ test("⛔ a batched trash that loses the race does not stamp what the winner alr
   });
 });
 
-test("⛔ one path that names nothing refuses the whole run, before a single row is touched", async () => {
+test("one path that names nothing refuses the whole run, before a single row is touched", async () => {
   await withSandbox(drive, "batch-rm-refuse", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt" })]);
     const failure = await refusal(rm(["a.txt", "gone.txt"], opts(collect())));

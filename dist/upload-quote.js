@@ -1,24 +1,24 @@
 // What an upload of N bytes for E epochs costs, asked with no file, no account and no wallet.
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap C · plan 2026-11-10 §1.1). A business pricing an invoice
+// WHY (spec 2026-09-20 Deponejo · gap C · plan 2026-11-10 §1.1). A business pricing an invoice
 //    has to say "N bytes for E epochs is this much WAL, this much SUI, this many credits" before
 //    its customer has a funded wallet — often before the customer has an account at all. Until now
 //    the price came back only from `put(…, { dryRun: true })`, which needs the file and an opened
 //    account. A business that had to call Walrus directly to price an invoice had a reason to build
 //    on Walrus rather than on NMTS.
 //
-// ⛔ THE SAME ARITHMETIC AS THE UPLOAD, NOT A COPY. The part plan, the padding of the last part and
+// The same arithmetic as the upload, not a copy. The part plan, the padding of the last part and
 //    the sealed length come from `planAndPrice` — the function `put` prices with — and the WAL and
 //    the relay's tip from `walletUploadReads().quoteParts`, the read `walletPut` makes. So the WAL
 //    this answers for a sealed size is the WAL the upload's review answers for the same size.
 //
-// ⚠ THE GAS IS AN ESTIMATE AND SAYS SO. An upload measures its register fee by dry-running the exact
+// The gas is an estimate and says so. An upload measures its register fee by dry-running the exact
 //   transaction with the payer's coins; with no payer there are no coins to dry-run with. The
 //   estimate is the gas the two transactions used on testnet (`MEASURED_GAS` below, with the
 //   digests it came from), its computation part scaled by the network's reference gas price read
 //   now. The field is named `gasEstimateMist` and `gasSource` says where the number came from.
 //
-// ⚠ NOTHING HERE WRITES TO A STREAM OR REACHES FOR `node:`: the SDK's browser entry runs it.
+// Nothing here writes to a stream or reaches for `node:`: the SDK's browser entry runs it.
 import { normalizeSuiAddress } from "@mysten/sui/utils";
 import { NmtsError } from "./errors.js";
 import { DEFAULT_PART_BYTES, sealedLenFor } from "./seal.js";
@@ -27,7 +27,7 @@ import { chooseUploadEpochs } from "./upload-wallet-plan.js";
 /**
  * The gas one part's two transactions used, measured on testnet (2026-11-10, this unit's runs).
  *
- * ⛔ COMPUTATION IS IN GAS UNITS, STORAGE IN MIST. Sui charges computation as units × the reference
+ * Computation is in gas units, storage in MIST. Sui charges computation as units × the reference
  *    gas price, which each network sets per epoch, and storage at a fixed price per byte; the
  *    rebate is what deleting the objects later gives back. Keeping the units lets the estimate
  *    follow the network's price instead of freezing testnet's.
@@ -55,7 +55,7 @@ async function defaultReads(network) {
         reads: {
             readWindow: () => upload.readWindow(),
             quoteParts: (lens, epochs) => upload.quoteParts(lens, epochs),
-            // ⚠ A READ WITH NO WALLET: the simulation runs with its checks off, so any sender will do.
+            // A read with no wallet: the simulation runs with its checks off, so any sender will do.
             encodedLength: (sealedLen) => upload.encodedLength(normalizeSuiAddress("0x0"), sealedLen),
             async referenceGasPrice() {
                 try {
@@ -96,7 +96,7 @@ export async function quoteUpload(network, ask, seams = {}) {
             nextStep: "Nothing was spent. Which epoch it is and how far ahead the network sells are facts only the chain has. Ask again.",
         });
     }
-    // ⛔ THE SAME REFUSAL AS THE UPLOAD: a term the network will not sell is refused, never clamped.
+    // The same refusal as the upload: a term the network will not sell is refused, never clamped.
     const epochs = chooseUploadEpochs(ask.epochs, window);
     const [quotes, price, encoded] = await Promise.all([
         found.reads.quoteParts(sealedLens, epochs),

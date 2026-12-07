@@ -1,12 +1,12 @@
 // Building an account's sealed file list back out of the rows the server still holds.
 //
-// ⛔ AN ACCOUNT WITH NO FILE LIST IS NOT AN EMPTY ACCOUNT. Names, folders and every file's key
+// An account with no file list is not an empty account. Names, folders and every file's key
 //    live in one sealed blob the server cannot read. When that blob is missing — an account older
 //    than the list, or one whose first write never landed — the FILES are still there: the server
 //    keeps a row per stored file, and each row carries the wrapped key the file was committed
 //    with. So "no list" means "nothing can be named yet", never "nothing is stored".
 //
-// ⛔ WHAT COMES BACK, AND WHAT CANNOT. The server was deliberately made to forget names, folders
+// What comes back, and what cannot. The server was deliberately made to forget names, folders
 //    and placement — that is the whole point of sealing the list — so a rebuild produces a FLAT
 //    drive of placeholder names. What it recovers is everything that cannot be recreated by hand:
 //      · the wrapped file key, without which the bytes are gone for good rather than merely unnamed
@@ -15,13 +15,13 @@
 //      · the size, and whether the file was in the trash
 //    The trade is deliberate: a person retypes a name in seconds; nobody can regenerate a key.
 //
-// ⛔ NOTHING MAY BE DROPPED, SO A SHORT LISTING STOPS THE REBUILD. A page that could not be read,
+// Nothing may be dropped, so a short listing stops the rebuild. A page that could not be read,
 //    a cursor that repeats, or a listing longer than this will read are all refusals here. A
 //    rebuild that silently skipped rows would seal a list that is missing files, and every device
 //    would then agree those files do not exist — while the account goes on paying for them. An
 //    account left un-rebuilt is recoverable; a short list written over nothing is not.
 //
-// ⛔ AND NO PAIR IS WRITTEN DOWN UNCHECKED. A row's wrapped key is sealed under a fixed separator,
+// And no pair is written down unchecked. A row's wrapped key is sealed under a fixed separator,
 //    not under the row's id, so every one of an account's keys opens under the same account key —
 //    which means a server that returned row A's key beside row B's id would produce a list whose
 //    pairs are wrong and that nothing on this side would notice. Each key is therefore tried
@@ -29,9 +29,9 @@
 //    pair that does not open keeps its entry and loses its key: the entry is what says the file was
 //    there, and a key written beside the wrong file is a claim this tool cannot make.
 //
-// ⛔ THE TRASH IS PART OF IT. Trashed files are still stored, still charged for and still
+// The trash is part of it. Trashed files are still stored, still charged for and still
 //    restorable, so a list built from the live rows alone would empty the trash of an account that
-//    rebuilt. ⚠ The server's trash view ends at the restore window: something thrown away longer
+//    rebuilt. The server's trash view ends at the restore window: something thrown away longer
 //    ago than that is not in any listing this can read, and is counted and reported rather than
 //    passed over in silence.
 import { request } from "./api.js";
@@ -43,7 +43,7 @@ import { uniqueFileName } from "./shared/lib/drive/unique-name.js";
 /**
  * How many pages of one listing a rebuild will read.
  *
- * ⛔ THERE IS A CEILING BECAUSE A REBUILD MUST NOT RUN FOREVER, and there is a REFUSAL at the
+ * There is a ceiling because a rebuild must not run forever, and there is a REFUSAL at the
  *    ceiling because "absent from a listing that ran out of patience" is not "not stored". A
  *    hundred rows a page puts this well past any drive a command-line tool is the right way to
  *    manage; an account past it has to be rebuilt in a browser, which pages without a limit.
@@ -102,7 +102,7 @@ function itemFrom(row) {
 /**
  * What `GET /v1/items` answers, narrowed rather than trusted.
  *
- * ⛔ A ROW THIS CANNOT READ IS A REFUSAL, not a row to skip. Every row skipped here is a file that
+ * A row this cannot read is a refusal, not a row to skip. Every row skipped here is a file that
  *    would be missing from the sealed list, and a file missing from the list is one no device can
  *    ever name or open again.
  */
@@ -122,7 +122,7 @@ function asItemsAnswer(value) {
 /**
  * One page of the account's own items, live or trashed.
  *
- * ⚠ The four addresses are written out rather than built from a variable so that the gate
+ * The four addresses are written out rather than built from a variable so that the gate
  *   comparing this tool's addresses against the server's routes can see them. It reads literals.
  */
 async function itemsPage(base, apiKey, trash, cursor) {
@@ -135,7 +135,7 @@ async function itemsPage(base, apiKey, trash, cursor) {
 /**
  * Read one whole listing, or refuse.
  *
- * ⛔ A REPEATED CURSOR IS A REFUSAL TOO. The cursor is the server's, and it is meant to move; one
+ * A repeated cursor is a refusal too. The cursor is the server's, and it is meant to move; one
  *    that comes back a second time would spin this loop until the ceiling and then report an
  *    account too large to rebuild, which is a lie about what went wrong.
  */
@@ -172,7 +172,7 @@ async function readListing(base, apiKey, trash, onProgress) {
 /**
  * Every id the server holds a row for, live or trashed, with no window on it.
  *
- * ⚠ THIS IS A CROSS-CHECK, NOT A SOURCE. It carries no keys, so nothing here can be rebuilt from
+ * This is a cross-check, not a source. It carries no keys, so nothing here can be rebuilt from
  *   it — it exists to turn "some rows were not recovered" from something nobody notices into a
  *   number printed before anybody agrees to anything. A listing that stops early makes the check
  *   unavailable, which is reported as unknown rather than as zero.
@@ -192,10 +192,10 @@ async function serverRowIds(base, apiKey) {
 /**
  * Turn the server's rows into entries.
  *
- * ⛔ EVERY REBUILT FILE SITS AT THE TOP OF THE DRIVE, because the server has no folder or parent
+ * Every rebuilt file sits at the top of the drive, because the server has no folder or parent
  *    left to report and inventing one would be a guess presented as a memory.
  *
- * ⛔ AND NO TWO OF THEM SHARE A NAME. A placeholder is the first characters of an id, so two ids
+ * And no two of them share a name. A placeholder is the first characters of an id, so two ids
  *    can produce one name; in a drive addressed by path, two entries with the same path is a
  *    lookup this tool refuses rather than resolves — a file nobody can fetch. Numbering the second
  *    one costs nothing and the person is going to rename both anyway.
@@ -205,7 +205,7 @@ export function entriesFrom(items, verdicts) {
     return items.map((item) => {
         const name = uniqueFileName(placeholderName(item.id), taken);
         taken.add(name);
-        // ⛔ THE KEY AND THE HASH TRAVEL TOGETHER OR NOT AT ALL. Both were filed beside this id by the
+        // The key and the hash travel together or not at all. Both were filed beside this id by the
         //    server, so a swap that moved one moved the other; keeping the hash without its key would
         //    only move the failure somewhere less informative than here.
         const paired = mayCarryKey(item.id, verdicts);
@@ -226,7 +226,7 @@ export function entriesFrom(items, verdicts) {
 /**
  * Read the whole account and work out the list it would be sealed as. Writes nothing.
  *
- * ⛔ THE TRASH IS READ SECOND AND WINS A TIE. An item thrown away between the two listings comes
+ * The trash is read second and wins a tie. An item thrown away between the two listings comes
  *    back in both; the trashed row is the newer truth, and taking the live one would resurrect
  *    something the person had just thrown away.
  */
@@ -240,7 +240,7 @@ export async function rebuildFromServer(input) {
     for (const item of trashed)
         byId.set(item.id, item);
     const items = [...byId.values()];
-    // ⛔ BEFORE ANY PAIR IS WRITTEN DOWN. Once a pairing is sealed it is carried by every later edit
+    // Before any pair is written down. Once a pairing is sealed it is carried by every later edit
     //    and copied into the recovery list, so this is the last moment it can still be checked.
     const verdicts = await verifyKeyPairings({
         rows: items,

@@ -1,12 +1,12 @@
 // `nmts wallet hall` — the gift list a person reads, and the signed message that puts a name in it.
 //
-// ⛔ WHAT THE SIGNING TEST HAS TO HOLD. The server rebuilds the signed bytes from the fields it was
+// What the signing test has to hold. The server rebuilds the signed bytes from the fields it was
 //    sent and checks the signature against them, so the ONE thing that can silently break this
 //    command is the message text. The four lines are therefore written out here BY HAND rather
 //    than built with `hallMessage` — a test that called that function would only prove it agrees
 //    with itself, and the failure it has to catch is exactly a drift between the two sides.
 //
-// ⚠ Nothing here signs for real: the signature is a seam. What a real key does with those bytes is
+// Nothing here signs for real: the signature is a seam. What a real key does with those bytes is
 //   `wallet-sign.test.ts`'s subject, and it is the same keypair either way.
 
 import { strict as assert } from "node:assert";
@@ -21,6 +21,7 @@ import { CODE_ENV_VAR, testConfigDir } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
 import { ACTS, actOf } from "../src/risk.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 function collect(): { lines: string[]; write: (line: string) => void } {
   const lines: string[] = [];
@@ -77,7 +78,7 @@ async function fake(): Promise<Fake> {
       response.writeHead(404).end("{}");
     });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const bound = server.address();
   if (bound === null || typeof bound === "string") throw new Error("the fake server has no port");
   return {
@@ -145,7 +146,7 @@ function recordingSigner(): {
 }
 
 /**
- * ⚠ THESE TESTS CANNOT REACH THE SEALED FILE LIST (the fake server holds none). `--name` reads the
+ * These tests cannot reach the sealed file list (the fake server holds none). `--name` reads the
  *   account's wallet number out of that list (`wallet-pay-index.ts`), so it is pinned to the first
  *   wallet — except in the two tests below that are about the number itself.
  */
@@ -170,7 +171,7 @@ test("the hall prints the developer, ten rows, and how many more the site holds"
   }
 });
 
-test("⛔ --name signs the four lines the server rebuilds, and sends exactly them", async () => {
+test("--name signs the four lines the server rebuilds, and sends exactly them", async () => {
   const server = await fake();
   try {
     await withAccount("wallet-hall-name", async () => {
@@ -217,7 +218,7 @@ test("--remove sends a null name, and signs `(none)` in its place", async () => 
   }
 });
 
-test("⛔ each refusal the server can send has one plain line of its own", async () => {
+test("each refusal the server can send has one plain line of its own", async () => {
   const expected: ReadonlyArray<[string, RegExp]> = [
     ["gift_not_found", /not in the list yet\. It appears within an hour, so try again then\./],
     ["name_invalid", /^A name is 1 to 24 characters, no links, not an address\.$/],
@@ -252,13 +253,13 @@ test("⛔ each refusal the server can send has one plain line of its own", async
 
 // ── which wallet the entry belongs to ──────────────────────────────────────────────────────────
 //
-// ⛔ THE ENTRY IS AN ADDRESS, AND THE GIFT CAME FROM THE WALLET THAT PAYS. Naming from any other
+// The entry is an address, and the gift came from the wallet that pays. Naming from any other
 //    wallet would offer the server a name for an address that has given nothing, and the refusal
 //    a person would see is "the server did not accept the signature" — which says nothing about
 //    the wallet. So the address that is sent, the address in the message and the wallet that
 //    signs are held here as one number.
 
-test("⛔ --wallet N sends that wallet's address, and that wallet signs for it", async () => {
+test("--wallet N sends that wallet's address, and that wallet signs for it", async () => {
   const server = await fake();
   try {
     await withAccount("wallet-hall-flag", async (code) => {

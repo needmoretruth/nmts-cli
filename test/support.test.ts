@@ -1,10 +1,10 @@
 // `nmts support` against a local server: what is shown, what is asked, and what actually travels.
 //
-// ⛔ THE PREVIEW IS ASSERTED WHOLE. It is the only thing standing between a person and a message
+// The preview is asserted whole. It is the only thing standing between a person and a message
 //    they cannot recall, and a test that looked for one word in it would pass over a preview that
 //    had lost the line naming what is stripped, or the byte count, or the attachment.
 //
-// ⛔ AND THE ATTACHMENT IS TESTED WITH REAL SECRETS PLANTED IN THE FILE. The log is redacted when
+// And the attachment is tested with real secrets planted in the file. The log is redacted when
 //    it is written, so a test that only wrote through `recordRun` would prove the second
 //    redaction does nothing. These runs are written by hand, in the clear, exactly as a file left
 //    by an older version of this tool would be — and what leaves has to be labels.
@@ -24,7 +24,7 @@ import { SUPPORT_SHORT } from "../src/support-copy.ts";
 import { collect, startFakeDrive, withSandbox } from "./fake-drive.ts";
 import { startFakeSupport } from "./fake-support.ts";
 
-// ⚠ TWO SERVERS, AND ONLY ONE OF THEM IS TALKED TO. The drive is here for its sandbox — a config
+// Two servers, and only one of them is talked to. The drive is here for its sandbox — a config
 //   directory, an NMTS key and a key in the environment, all put back afterwards — and the
 //   desk is what `nmts support` actually calls.
 const drive = await startFakeDrive();
@@ -85,7 +85,7 @@ test("a report is previewed whole, then sent", async () => {
   });
 });
 
-test("⛔ without --yes the person is asked, and a no sends nothing", async () => {
+test("without --yes the person is asked, and a no sends nothing", async () => {
   await inSandbox("support-asked", async () => {
     const out = collect();
     const asked: string[] = [];
@@ -123,7 +123,7 @@ test("a yes at the question sends it", async () => {
   });
 });
 
-test("⛔ with the tier gate's --yes it proceeds after printing what it sends, without asking", async () => {
+test("with the tier gate's --yes it proceeds after printing what it sends, without asking", async () => {
   await inSandbox("support-auto", async () => {
     await setMode("auto-low", VERSION, new Date());
     try {
@@ -147,9 +147,9 @@ test("⛔ with the tier gate's --yes it proceeds after printing what it sends, w
   });
 });
 
-test("⛔ the attached log carries labels, whatever the file on disk holds", async () => {
+test("the attached log carries labels, whatever the file on disk holds", async () => {
   await inSandbox("support-log", async () => {
-    // ⛔ NEITHER OF THESE IS THIS SANDBOX'S OWN CREDENTIAL. A planted value that matched the
+    // Neither of these is this sandbox's own credential. A planted value that matched the
     //    environment would be caught by the rule that reads `NMTS_*`, and the shape rules — the
     //    ones that have to work on a machine whose variables are unset — would go untested.
     const plantedCode = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0";
@@ -224,7 +224,7 @@ test("--omit refuses a value too short to name one thing", async () => {
   });
 });
 
-test("⛔ a category this version does not know is refused here, with the list", async () => {
+test("a category this version does not know is refused here, with the list", async () => {
   await inSandbox("support-category", async () => {
     await assert.rejects(
       support("send", [], { ...opts(collect()), category: "board", message: "x", yes: true }),
@@ -250,7 +250,7 @@ test("a subcategory that does not belong to its category is refused, and none is
   });
 });
 
-test("⛔ a 429 says how long to wait, taken from the header the server puts it in", async () => {
+test("a 429 says how long to wait, taken from the header the server puts it in", async () => {
   await inSandbox("support-429", async () => {
     desk.refuse = { status: 429, code: "RATE_LIMITED", message: "too many", retryAfter: 42 };
     await assert.rejects(
@@ -358,7 +358,7 @@ test("a reply goes into the thread, and an unknown code is refused before it is 
     );
     assert.equal(out.lines.at(-1), "Sent.");
     assert.deepEqual(desk.tickets[0]?.messages.map((m) => m.body), ["it happens on 0.20.0 too"]);
-    // ⛔ The field on the wire is `body`. A reply posted as `message` would be stored empty.
+    // The field on the wire is `body`. A reply posted as `message` would be stored empty.
     assert.deepEqual(desk.posted.at(-1)?.body, { body: "it happens on 0.20.0 too" });
 
     await assert.rejects(

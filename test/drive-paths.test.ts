@@ -1,6 +1,6 @@
 // A path inside the account is not a path on this disk, and the difference is not academic.
 //
-// ⛔ THE TEST THAT MATTERS IS THE LAST ONE, and it is written the way it is because the bug it
+// The test that matters is the last one, and it is written the way it is because the bug it
 //    holds is invisible on the machine that runs it. Fetching a folder failed outright on Windows
 //    — every stored name came back through `path.relative`, which answers in the MACHINE's
 //    separator, so `deep/under.txt` became `deep\under.txt` and the containment check downstream
@@ -8,7 +8,7 @@
 //    character, so every test passed and the whole class was invisible until a continuous-
 //    integration run on Windows said so.
 //
-//    ⚠ AND SAY WHAT THAT COSTS: this file CANNOT reproduce the Windows failure. Substituting
+//    And say what that costs: this file CANNOT reproduce the Windows failure. Substituting
 //    `path.relative` back in turns one test here red — the one about a path that is not under the
 //    prefix, because that answer differs on every platform — and leaves the separator assertion
 //    green, because on this machine the two characters are the same. Measured, not assumed. So the
@@ -38,7 +38,7 @@ test("a path that is not under the prefix comes back untouched", () => {
   assert.equal(underPrefix("deep", "deeper/under.txt"), "deeper/under.txt", "a prefix is a folder, not a string start");
 });
 
-test("⛔ the answer is in drive separators on every platform — which is what node:path is not", () => {
+test("the answer is in drive separators on every platform — which is what node:path is not", () => {
   const prefix = "deep";
   const path = "deep/under.txt";
   assert.equal(

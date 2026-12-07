@@ -34,7 +34,7 @@ export interface ReceivedFile {
 /**
  * Everything shared with this account, each row opened with the code it came to.
  *
- * ⛔ A ROW THAT WILL NOT OPEN IS STILL LISTED, with its reason and no sender. `total` can be larger
+ * A row that will not open is still listed, with its reason and no sender. `total` can be larger
  *    than the list: the server's listing is bounded, and a caller that is not told cannot know.
  */
 export declare function receivedShares(account: ShareAccount): Promise<{

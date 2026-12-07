@@ -15,11 +15,11 @@ export interface FitInput {
 /**
  * Only "it certainly fits" is true.
  *
- * ⛔ THE ENCODED LENGTH IS NOT COMPUTED HERE. That arithmetic is the protocol's and lives inside
+ * The encoded length is not computed here. That arithmetic is the protocol's and lives inside
  *    the SDK (unexported); a copy kept here would be wrong the day they change it, and only we
- *    would not know. ▶ Instead MONOTONICITY alone is used: the encoded length never shrinks as the
+ *    would not know. Instead MONOTONICITY alone is used: the encoded length never shrinks as the
  *    raw length grows, so a new file no larger than the one the resource held certainly fits.
- * ⚠ This is therefore a SUFFICIENT condition. When it is false the real answer comes from a dry
+ * This is therefore a SUFFICIENT condition. When it is false the real answer comes from a dry
  *   run — resources carry a 63 MiB floor, so a slightly larger file fitting a small file's slot
  *   is common in practice.
  */
@@ -27,7 +27,7 @@ export declare function surelyFits(input: FitInput): boolean;
 export interface RegisterIntoInput {
     /** The Walrus system object. */
     readonly systemObjectId: string;
-    /** The package to CALL — the system object's `package_id` field. ⛔ Not the type's prefix. */
+    /** The package to CALL — the system object's `package_id` field. Not the type's prefix. */
     readonly walrusPackageId: string;
     /** The full type name of the WAL coin. */
     readonly walType: string;
@@ -60,13 +60,13 @@ export interface SplitToFitInput {
  * resource instead of being bound inside the blob. The owner's rule: the person chooses between
  * cutting and binding whole, and is shown the leftover in bytes — no default is chosen for them.
  *
- * ⛔ WHICH HALF IS WHICH IS THE CONTRACT'S CHOICE, read from `storage_resource.move`: `split_by_size`
+ * Which half is which is the contract's choice, read from `storage_resource.move`: `split_by_size`
  *    MODIFIES the given resource down to `split_size` and RETURNS a new object holding the rest.
  *    So the object id the caller already holds is the one that registers the blob afterwards, and
  *    the returned object is the leftover — which must be transferred, or the transaction is
  *    refused at assembly for an unused value.
  *
- * ⚠ `keepBytes` must be the ENCODED size (the chain's `encoded_blob_length`), never the raw one:
+ * `keepBytes` must be the ENCODED size (the chain's `encoded_blob_length`), never the raw one:
  *   registration checks `encoded_size <= storage_size` and a resource cut to the raw size fails it.
  */
 export declare function splitStorageToFit(input: SplitToFitInput, transaction?: Transaction): Transaction;

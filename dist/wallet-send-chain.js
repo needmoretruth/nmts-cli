@@ -1,10 +1,10 @@
 // The transfer transaction and its live reads: the wallet's balances and the fee a dry run measures.
 //
-// ⛔ ONE BUILDER FOR THE FEE AND THE SIGNATURE. `estimateTransferFee` and `wallet-sign.ts` both call
+// One builder for the fee and the signature. `estimateTransferFee` and `wallet-sign.ts` both call
 //    `transferTransaction`, so the fee printed is the fee of the transaction that is then signed. Two
 //    builders would let a screen price one transaction and approve another.
 //
-// ⛔ THE TWO COINS MOVE DIFFERENTLY, and the difference is not cosmetic: SUI is split off the gas
+// The two coins move differently, and the difference is not cosmetic: SUI is split off the gas
 //    coin the transaction is already paying with; WAL is a separate coin type gathered from the
 //    wallet's own WAL coins, and the gas is still SUI. The browser's `withdrawFromEmbedded` does the
 //    same two things.

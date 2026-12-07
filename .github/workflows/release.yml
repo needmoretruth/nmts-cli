@@ -1,17 +1,17 @@
 # Cuts a release when a version tag is pushed.
 #
-# ⛔ THE RELEASE THAT MATTERS HERE IS THE GITHUB ONE, and it is the whole of what this workflow is
+# The release that matters here is the github one, and it is the whole of what this workflow is
 #    guaranteed to do. Installing this tool does not require a package registry: `npm install -g
 #    github:needmoretruth/nmts-cli` clones this repository and builds it, and the tarball attached
 #    to each release below is the same bytes without the clone. The registry job further down is
 #    switched OFF and stays off until somebody turns it on; a release cut today is complete without
 #    it, and nothing in the README points at a registry the tool is not on.
 #
-# ⛔ IT REACTS TO A TAG ONLY — never to `pull_request`, and never to an ordinary push on a branch.
+# It reacts to a tag only — never to `pull_request`, and never to an ordinary push on a branch.
 #    A release is somebody deliberately naming a version. Nothing here should happen by accident,
 #    and the registry step in particular cannot be taken back once it has.
 #
-# ⛔ THE TAG AND THE MANIFEST MUST AGREE, and the run stops if they do not. A release whose version
+# The tag and the manifest must agree, and the run stops if they do not. A release whose version
 #    disagrees with the tag it was cut from is one nobody can reason about afterwards, and by the
 #    time anybody notices, people have already installed it.
 name: release
@@ -25,13 +25,13 @@ permissions:
 
 jobs:
   # ──────────────────────────────────────────────────────────────────────────────────────────────
-  # ⛔ THE RELEASE IS GATED ON EVERY OPERATING SYSTEM THE README CLAIMS, not just the one the
+  # The release is gated on every operating system the README claims, not just the one the
   #    release runner happens to be. Until 2026-08-30 the tests here ran on Ubuntu alone, so a
   #    break on Windows or macOS could not stop a tag — and a tag is exactly the moment somebody
   #    on Windows installs it. The matrix is the same one `test.yml` runs on ordinary pushes; the
   #    publish gate compares the two, so they cannot drift apart quietly.
   #
-  # ⚠ It is a copy rather than a `workflow_call`, deliberately. This repository reacts to `push`
+  # It is a copy rather than a `workflow_call`, deliberately. This repository reacts to `push`
   #   and to nothing else, and the publish gate enforces that by refusing any other trigger in an
   #   `on:` block. Widening that rule to save eight lines of YAML is the wrong trade.
   # ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      # ⛔ THE BUILD IS EXPLICIT, because nothing builds this package on its own any more. It has
+      # The build is explicit, because nothing builds this package on its own any more. It has
       #    no `prepare` script: installing straight from a repository has to work, and npm prepares
       #    a git dependency in a staging clone where the compiler is not available — a package that
       #    needs building fails there with `tsc: not found`. So `dist/` is committed, the job above
@@ -93,11 +93,11 @@ jobs:
           set -euo pipefail
           npm run compile
           npm pack --dry-run
-          # ⛔ ASK npm FOR THE NAME; DO NOT GUESS IT — see the same note in test.yml. The release
+          # ASK npm FOR THE NAME; DO NOT GUESS IT — see the same note in test.yml. The release
           #    step below attaches this file, so a wrong guess here means a tag with no download.
           echo "TARBALL=$(npm pack --silent | tail -1)" >> "$GITHUB_ENV"
 
-      # ⛔ The notes are written with the tag substituted AFTERWARDS rather than by the shell.
+      # The notes are written with the tag substituted AFTERWARDS rather than by the shell.
       #    They contain backticks, and a shell heredoc that expands variables also runs those.
       - name: Release
         env:
@@ -134,7 +134,7 @@ jobs:
           else
             cp notes.md body.md
           fi
-          # ⛔ TWO COPIES OF ONE FILE, ON PURPOSE. The version-stamped name is what somebody pins
+          # Two copies of one file, on purpose. The version-stamped name is what somebody pins
           #    to. The plain one is what `…/releases/latest/download/nmts.tgz` resolves to, and
           #    that URL is the only install line that does not have to be edited every release.
           cp "./$TARBALL" nmts.tgz

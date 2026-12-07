@@ -1,11 +1,11 @@
 // Removing what a gateway left in its staging directory and nobody will come back for.
 //
-// ⛔ THE DIRECTORY, NOT THE MEMORY. A process that stopped — a restart, a crash, a deploy — takes
+// The directory, not the memory. A process that stopped — a restart, a crash, a deploy — takes
 //    its record of every upload with it, and the pieces on disk are somebody's plaintext that no
 //    request can reach any more. Walking only the uploads a process remembers never finds them. So
 //    the directory itself is read, when a gateway starts and every so often after.
 //
-// ⛔ ONLY WHAT THIS GATEWAY'S NAMES MADE, AND ONLY WHAT NOBODY HAS TOUCHED FOR A DAY. A staging
+// Only what this gateway's names made, and only what nobody has touched for a day. A staging
 //    directory a caller named may hold anything else, and may be shared by several processes of
 //    the same backend. A name this gateway did not make is never touched, and one it did make is
 //    removed only when neither it nor anything in it has changed for `UPLOAD_LIFETIME_MS`. A

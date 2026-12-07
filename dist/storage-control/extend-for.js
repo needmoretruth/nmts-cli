@@ -2,23 +2,23 @@
 // the process: the user's delegation token says which files and records the new dates, the
 // business's wallet holds the storage and pays.
 //
-// ⛔ WHO PAYS CHOSE TO PAY. This is the business spending its own WAL on storage its own wallet holds
+// Who pays chose to pay. This is the business spending its own WAL on storage its own wallet holds
 //    — the storage a sponsored upload left in that wallet. It is not a person's money moving on its
 //    own: a person's wallet is never the payer here, and nothing here can make it one. A person's
 //    own storage is extended only when that person approves it, every time.
 //
-// ⛔ ONLY STORAGE THE PAYING WALLET HOLDS. A blob held by any other address is named and skipped
+// Only storage the paying wallet holds. A blob held by any other address is named and skipped
 //    before anything is signed (`refuseUnheld`). The chain would refuse it anyway, but only after a
 //    signature had been asked for, and the user's own storage is the user's to extend.
 //
-// ⛔ NO NMTS KEY. Everything the walk needs is on the NMTS server under the user's credential —
+// No NMTS key. Everything the walk needs is on the NMTS server under the user's credential —
 //    `/v1/objects` for which rows exist, `/extend-preview` for which blobs — and on the chain. File
 //    names are inside the sealed list, which only the key opens, so a file is named here by its id.
 //
-// ⛔ ONE FILE, ONE TRANSACTION. The server records an extension against one item per transaction
+// One file, one transaction. The server records an extension against one item per transaction
 //    digest (its replay guard), so each file is bought and recorded on its own.
 //
-// ⚠ A FILE IT CANNOT EXTEND IS A ROW, NOT A FAILURE OF THE RUN. A daily job over a hundred users must
+// A file it cannot extend is a row, not a failure of the run. A daily job over a hundred users must
 //   not stop at the first file whose storage another wallet holds. What does stop the run is what
 //   would make the next spend wrong too: a wallet known to be short, a server that stopped writing
 //   dates down, a credential the server no longer takes.
@@ -32,7 +32,7 @@ import { defaultReads, planItemExtension, recordExtension } from "./extend.js";
  * Extend a user's files from the paying wallet. Files not due, held by another wallet, already at the
  * network's ceiling or past their end are skipped and said so; the rest are bought one by one.
  *
- * ⛔ THIS SIGNS unless `dryRun` is set, and nothing it buys comes back.
+ * This signs unless `dryRun` is set, and nothing it buys comes back.
  */
 export async function extendFor(input, ask, seams) {
     refuseWithoutScopes(input.token);
@@ -91,7 +91,7 @@ export async function extendFor(input, ask, seams) {
             wal: budget.priceFrost.toString(),
             sui: budget.feeMist === null ? null : budget.feeMist.toString(),
         };
-        // ⛔ A FILE THAT IS NOT RUNNING OUT IS NOT EXTENDED BY A SCHEDULE, and a dry run says what the
+        // A file that is not running out is not extended by a schedule, and a dry run says what the
         //    real run would spend — so it skips the same files.
         if (plan.stage === "later" && ask.force !== true) {
             result.files.push({
@@ -107,7 +107,7 @@ export async function extendFor(input, ask, seams) {
             sui += budget.feeMist ?? 0n;
             continue;
         }
-        // ⛔ A WALLET KNOWN TO BE SHORT STOPS THE RUN BEFORE THE NEXT SIGNATURE, with both numbers.
+        // A wallet known to be short stops the run before the next signature, with both numbers.
         if (budget.shortfall !== null) {
             result.stopped = { code: "EXTEND_SHORTFALL", reason: `${budget.shortfall} Send what is missing to ${budget.address}.` };
             break;
@@ -120,7 +120,7 @@ export async function extendFor(input, ask, seams) {
         const outcome = await recordExtension(where, plan, digest);
         result.files.push({ itemId: target.id, outcome: "extended", code: null, reason: null, digest, ...priced });
         if (!outcome.recorded) {
-            // ⛔ THE STORAGE IS EXTENDED AND PAID FOR. Going on would pay for more files whose dates the
+            // The storage is extended and paid for. Going on would pay for more files whose dates the
             //    server would not write down either.
             result.stopped = {
                 code: "EXTEND_RECORDED_LATE",
@@ -155,7 +155,7 @@ async function targetsOf(input, named) {
     }
     return listing.rows.map((row) => ({
         id: row.id,
-        // ⚠ A file in the trash is on its way out. Paying to keep it is a choice somebody makes by
+        // A file in the trash is on its way out. Paying to keep it is a choice somebody makes by
         //   naming it, never a schedule's default.
         skip: row.trashed ? { code: "EXTEND_TRASHED", reason: "It is in the trash." } : null,
     }));

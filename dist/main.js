@@ -14,15 +14,15 @@
 //
 // Other terms can be asked for — see LICENSING.md.
 //
-// ⛔ EVERY EXIT GOES THROUGH ONE PLACE. A tool an agent drives is read by its exit code far more
+// Every exit goes through one place. A tool an agent drives is read by its exit code far more
 //    often than by its output, so the codes are fixed and documented:
 //      0 done · 1 something went wrong · 2 the command line was wrong · 3 not signed in ·
 //      4 the command exists but could not do it · 5 waiting on the person's agreement ·
 //      130 cancelled.
-//    ⚠ 4 IS "COULD NOT", NOT "NOT BUILT" — "no such path", "that is a file" are 4;
+//    4 is "could not", not "not built" — "no such path", "that is a file" are 4;
 //      `NotBuiltYetError` shares the number and carries "do not retry" (2026-08-23).
 //
-// ⛔ `run` RETURNS A CODE AND NEVER EXITS. Only the bottom of this file calls process.exit, so the
+// `run` returns a code and never exits. Only the bottom of this file calls process.exit, so the
 //    whole command surface can be driven from a test without ending the test runner.
 import { parseArgs } from "./args.js";
 import { NmtsError, NotBuiltYetError, renderError } from "./errors.js";
@@ -32,11 +32,11 @@ import { BINARY_NAME, VERSION } from "./product.js";
 /**
  * Commands the help text announces but this version cannot run.
  *
- * ⛔ ANNOUNCED-AND-UNFINISHED IS NOT THE SAME AS UNKNOWN, and an agent needs to tell them apart:
+ * Announced-and-unfinished is not the same as unknown, and an agent needs to tell them apart:
  *    unknown means "you guessed the name wrong, try again", unfinished means "stop, this will not
  *    work however you spell it". They get different exit codes for exactly that reason.
  *
- * ⛔ EMPTY IS THE GOAL, NOT AN OVERSIGHT. Everything help names, this version runs.
+ * Empty is the goal, not an oversight. Everything help names, this version runs.
  */
 export const NOT_BUILT_YET = [];
 export async function run(argv) {
@@ -49,28 +49,28 @@ export async function run(argv) {
     if (args.help || args.command === null || args.command === "help") {
         return await printHelp(args, (text) => process.stdout.write(text));
     }
-    // ⛔ A MODE THAT STOPPED ANNOUNCING ITSELF IS ONE PEOPLE FORGET THEY TURNED ON, and this one
+    // A mode that stopped announcing itself is one people forget they turned on, and this one
     //    decides whether anybody is asked before money is spent. So it is said on EVERY run, to
     //    stderr — stdout belongs to whatever is reading this tool's output.
-    //    ⚠ `mode` itself is exempt: the command that prints the setting does not need it twice.
+    //    `mode` itself is exempt: the command that prints the setting does not need it twice.
     if (args.command !== "mode") {
         const { announcement, currentMode } = await import("./autonomy.js");
         const line = announcement(await currentMode());
         if (line !== null)
             process.stderr.write(`${line}\n`);
     }
-    // ⛔ EVERY COMMAND IS LOADED ONLY WHEN IT IS THE COMMAND. `put` pulls in the storage network's
+    // Every command is loaded only when it is the command. `put` pulls in the storage network's
     //    SDK, which is the largest thing this package can load, and importing it at the top of this
     //    file made `nmts --help` pay for it: startup went from 0.13s to 0.20s the day `put` landed.
     //    An agent runs this tool in a loop, so a fixed cost per invocation is paid thousands of
     //    times. `check:cli-startup` measures it.
-    // ⛔ THE TIER GATE, BEFORE ANY COMMAND LOADS (`risk.ts` · `gate.ts`): asked or refused by the
+    // The tier gate, before any command loads (`risk.ts` · `gate.ts`): asked or refused by the
     //    act's tier and this machine's mode, the same way for every command.
     await (await import("./risk.js")).gateArgs(args);
     switch (args.command) {
         case "login": {
             const { login } = await import("./commands/login.js");
-            // ⚠ Loaded only when a wallet was named: it reaches the chain library's keypairs, and
+            // Loaded only when a wallet was named: it reaches the chain library's keypairs, and
             //   `check:cli-startup` measures what every other run pays for.
             const wallet = args.wallet === undefined ? {} : { wallet: (await import("./commands/openers.js")).walletOpenerFrom(args) };
             return await login({ server: args.server, network: args.network, plain: args.plain, env: args.env, ...wallet });
@@ -302,7 +302,7 @@ export async function run(argv) {
             return await runShare(args.command, args);
         }
         case "support": {
-            // ⚠ Options passed whole, as `runSettings` below takes them: this one reads ten of them.
+            // Options passed whole, as `runSettings` below takes them: this one reads ten of them.
             const { support } = await import("./commands/support.js");
             return await support(args.operands[0], args.operands.slice(1), args);
         }
@@ -381,7 +381,7 @@ async function main() {
         process.exitCode = exitCodeFor(error);
         failed = error instanceof Error ? error.message : String(error);
     }
-    // ⛔ LOADED AFTER THE COMMAND, LIKE EVERY COMMAND ABOVE: the run log's chain reaches the
+    // Loaded after the command, like every command above: the run log's chain reaches the
     //    credentials module and `--help` must not pay for it first (`check:cli-startup`). It is
     //    outside `run` because the tests drive that directly, and it cannot throw.
     const { noteFailure, recordRun } = await import("./run-log.js");

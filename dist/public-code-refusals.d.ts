@@ -17,7 +17,7 @@ export declare function notLiveCode(index: number): NmtsError;
 /**
  * The server holds a code this key does not derive at that number.
  *
- * ⛔ THE BIGGER FACT, NOT "THE WRITE FAILED". Codes come from the NMTS key, so a different one means
+ * The bigger fact, not "the write failed". Codes come from the NMTS key, so a different one means
  *    this machine holds a different account's key than the credential beside it.
  */
 export declare function differentCode(): NmtsError;

@@ -108,7 +108,7 @@ test("a path that names nothing refuses the whole run before any row is touched"
   });
 });
 
-test("⛔ an empty sub-folder leaves the list with its parent, not behind it", async () => {
+test("an empty sub-folder leaves the list with its parent, not behind it", async () => {
   await withSandbox(drive, "erase-empty-subfolder", async (code) => {
     await drive.serve(code, [
       folder({ id: "d", name: "docs" }),

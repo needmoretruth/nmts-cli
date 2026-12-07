@@ -1,26 +1,26 @@
 // `nmts extend <path>` — buy more storage time for one file that is already stored.
 //
-// ⛔ THE ONLY COMMAND IN THIS TOOL THAT SIGNS ANYTHING, and the only one that spends from a
+// The only command in this tool that signs anything, and the only one that spends from a
 //    WALLET. Every other purchase here is made with credits, which are a promise this service
 //    made; this one moves WAL out of the wallet the NMTS key derives, on a public chain, and
 //    nobody — NMTS included — can reverse it. That difference is said out loud, in the output,
 //    before the agreement is asked for.
 //
-// ⛔ IT PRICES BEFORE IT SPENDS, ALWAYS. The reads and the quote are free and happen first
+// It prices before it spends, always. The reads and the quote are free and happen first
 //    (`planExtension`), so `--dry-run` answers with a real number and never reaches the key.
 //    Nothing below the quote can run without `requireWalletGrant("extend", …)` having passed.
 //
-// ⛔ THE SERVER DOES NOT EXTEND ANYTHING, and this command is shaped by that. `POST
+// The server does not extend anything, and this command is shaped by that. `POST
 //    /v1/items/{id}/extended` means "record an extension the device already signed": the storage is
 //    already bought by the time it is called, so a failure there is a failure to WRITE THE DATE
 //    DOWN and is reported as itself. Saying "extension failed" would invite a second run, and a
 //    second run pays again.
 //
-// ⛔ AND A FILE THAT IS NOT RUNNING OUT IS NOT EXTENDED BY ACCIDENT. Extending early loses nothing
+// And a file that is not running out is not extended by accident. Extending early loses nothing
 //    — epochs are added to what is left — so this is not a refusal on principle; it is a refusal
 //    to spend money on a deadline nobody is near, unless somebody says so with `--yes`.
 //
-// ⚠ WHAT IS DECIDED HERE AND WHAT IS NOT. The reads, the arithmetic, the price, the balances, the
+// What is decided here and what is not. The reads, the arithmetic, the price, the balances, the
 //   signature and the recording are `storage-control.ts`, which the SDK calls as well; this file is
 //   the terminal over them — the sentences, the agreement, the standing gift and the exit code.
 
@@ -43,21 +43,21 @@ export interface ExtendOptions {
   write?: (line: string) => void;
   /** How many of the storage network's epochs to add. Default `DEFAULT_EXTEND_EPOCHS`. */
   epochs?: string | number | undefined;
-  /** Say what it would cost and stop. ⛔ Nothing is signed and no key is touched. */
+  /** Say what it would cost and stop. Nothing is signed and no key is touched. */
   dryRun?: boolean;
   /** Extend a file that is not near its deadline. Said out loud because it spends money early. */
   yes?: boolean;
   /**
    * The chain reads.
    *
-   * ⚠ A SEAM, NOT AN OPTION — no flag reaches it. A test that talked to a live storage network
+   * A seam, not an Option — no flag reaches it. A test that talked to a live storage network
    *   could not run offline and could never be asked to be at its own ceiling.
    */
   readChain?: (network: string) => Promise<ExtendReads> | ExtendReads;
   /**
    * The signature.
    *
-   * ⛔ SEPARATE FROM THE READS SO A TEST CAN PROVE THE THING THAT MATTERS: that `--dry-run` and a
+   * Separate from the reads so a test can prove the thing that matters: that `--dry-run` and a
    *    missing agreement both stop before anything reaches this.
    */
   sign?: SignExtension;
@@ -66,7 +66,7 @@ export interface ExtendOptions {
   /** `--trust-server-tip-address`: let THIS SERVER name where the standing gift goes. Off unless
    *  typed, and only for a server the caller runs (`standing-tip.ts`). */
   trustServerTipAddress?: boolean;
-  /** ⚠ SEAMS, NOT OPTIONS — the standing tip's own read and signature. No flag reaches them. */
+  /** Seams, not options — the standing tip's own read and signature. No flag reaches them. */
   tip?: Pick<StandingTipInput, "readDonation" | "sign">;
   /** `--wallet N`: which wallet pays, this run only. Absent = the account's own number. */
   wallet?: string | undefined;
@@ -82,7 +82,7 @@ export async function extend(target: string | undefined, options: ExtendOptions 
     });
   }
   const session = await openSession(options);
-  // ⛔ A NUMBER THAT IS NOT ONE IS REFUSED BEFORE ANYTHING IS READ. Absent, the account's own number
+  // A number that is not one is refused before anything is read. Absent, the account's own number
   //    comes out of the sealed list the plan reads — one read, so the address that is priced and
   //    the address that signs cannot differ.
   const named = options.wallet === undefined || options.wallet === "" ? undefined : walletIndexOf(options.wallet);
@@ -92,7 +92,7 @@ export async function extend(target: string | undefined, options: ExtendOptions 
     epochs: options.epochs,
     wallet: named,
     readChain: options.readChain,
-    // ⚠ THE LAST SENTENCE IS THIS FILE'S: `nmts get` is a command at a prompt.
+    // The last sentence is this file's: `nmts get` is a command at a prompt.
     hints: {
       lapsed:
         `Nothing was signed and nothing was charged. A lease is extended before it ends. Once it ` +
@@ -103,7 +103,7 @@ export async function extend(target: string | undefined, options: ExtendOptions 
   const { facts, budget } = plan;
 
   if (options.dryRun === true) {
-    // ⛔ NOTHING BELOW THIS BRANCH RUNS. No key is derived for signing, no agreement is asked for,
+    // Nothing below this branch runs. No key is derived for signing, no agreement is asked for,
     //    and the signing module is not even loaded — `--dry-run` is a price and nothing else.
     if (options.json) {
       say(JSON.stringify({ ...facts, dryRun: true, signed: false }));
@@ -124,7 +124,7 @@ export async function extend(target: string | undefined, options: ExtendOptions 
     describeBudget(say, budget);
   }
 
-  // ⛔ ASKED AFTER THE PRICE IS KNOWN AND BEFORE ANYTHING IS SIGNED. Extending early loses nothing,
+  // Asked after the price is known and before anything is signed. Extending early loses nothing,
   //    so this is not a refusal on principle — it is a refusal to spend on a deadline that is not
   //    close, unless somebody says otherwise out loud.
   if (plan.stage === "later" && options.yes !== true) {
@@ -137,13 +137,13 @@ export async function extend(target: string | undefined, options: ExtendOptions 
     });
   }
 
-  // ⛔ A WALLET KNOWN TO BE SHORT IS REFUSED BEFORE THE AGREEMENT IS ASKED FOR — a person should
+  // A wallet known to be short is refused before the agreement is asked for — a person should
   //    not grant signing in order to be told there is nothing to spend (`extend-budget.ts`).
   if (budget.shortfall !== null) {
     throw new NmtsError(budget.shortfall, { exitCode: 4, nextStep: shortfallNextStep(budget) });
   }
 
-  // ⛔ THE ONE GATE THAT STANDS BETWEEN A PROGRAM AND SOMEBODY'S WALLET. Everything above this line
+  // The one gate that stands between a program and somebody's wallet. Everything above this line
   //    is a read; nothing below it can be undone. The grant names a scope, runs out, and may carry
   //    a ceiling — this signature is held against all three (`wallet-grant.ts`).
   const spend = { walFrost: budget.priceFrost, suiMist: budget.feeMist ?? 0n };
@@ -179,7 +179,7 @@ export async function extend(target: string | undefined, options: ExtendOptions 
     say(`  Transaction ${outcome.digest}`);
     if (outcome.replay) say(`  The server had already recorded this transaction, so nothing was written twice.`);
   }
-  // ⛔ AFTER THE PAYMENT, NEVER INSIDE IT, and it cannot change the answer above. In --json the
+  // After the payment, never inside it, and it cannot change the answer above. In --json the
   //    tip speaks on stderr: stdout carries the machine's one answer and nothing else.
   await (await import("../standing-tip.ts")).standingTipAfter({
     server: session.server,
@@ -220,7 +220,7 @@ function describe(say: (line: string) => void, facts: ExtendFacts): void {
     say(`  ${unreachable} part${unreachable === 1 ? "" : "s"} of this file cannot be extended from here.`);
   }
   say(``);
-  // ⛔ REQUIRED, AND IT COMES BEFORE THE AGREEMENT. A person who has only ever stored with credits
+  // Required, and it comes before the agreement. A person who has only ever stored with credits
   //    must read that this spends assets out of a wallet, and nobody can put them back. (It once said
   //    "every other command spends credits", which stopped being true when wallet uploads, sends,
   //    swaps and storage purchases arrived.)

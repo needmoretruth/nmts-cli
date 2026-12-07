@@ -1,10 +1,10 @@
 // What adding a file does when its name is already in use — the whole rule, with no server in it.
 //
-// ⛔ WHAT IS PINNED HERE is not that overwriting works. It is the three cases where this tool must
+// What is pinned here is not that overwriting works. It is the three cases where this tool must
 //    NOT overwrite even when the machine is set to: a folder holding the name, a file already in
 //    the trash holding it, and a file in a different folder that only looks like a collision.
 //
-// ⛔ AND THAT AN OVERWRITE TRASHES RATHER THAN DESTROYS. `POST /v1/items/erase` is closed to an API
+// And that an overwrite trashes rather than destroys. `POST /v1/items/erase` is closed to an API
 //    key on purpose, so a plan that claimed to erase would be a plan this package cannot carry out.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
@@ -54,19 +54,19 @@ test("set to overwrite, the old file goes to the trash and the new one keeps the
   ]);
 });
 
-test("⛔ the trash, never an erase — this package cannot destroy a stored row", () => {
+test("the trash, never an erase — this package cannot destroy a stored row", () => {
   const plan = planAddition([file("old", "report.pdf")], incoming, "overwrite", AT);
   assert.equal(plan.intents.some((i) => i.op === "purge"), false, "planned a permanent destruction");
 });
 
-test("⛔ a FOLDER holding the name is never replaced", () => {
+test("a FOLDER holding the name is never replaced", () => {
   // Replacing it would delete the folder and everything under it in order to store one file.
   const plan = planAddition([folder("dir", "report.pdf")], incoming, "overwrite", AT);
   assert.equal(plan.replaced, undefined);
   assert.equal(plan.name, "report (2).pdf");
 });
 
-test("⛔ a file ALREADY in the trash is not displaced", () => {
+test("a file ALREADY in the trash is not displaced", () => {
   const trashed = { ...file("old", "report.pdf"), deletedAt: AT };
   const plan = planAddition([trashed], incoming, "overwrite", AT);
   assert.equal(plan.replaced, undefined, "destroyed something already on its way out");
@@ -87,7 +87,7 @@ test("names are compared the way the drive folds them", () => {
   assert.deepEqual(plan.replaced, { id: "old", name: "caf\u00e9.txt" });
 });
 
-test("⛔ an id already in the list is not added a second time", () => {
+test("an id already in the list is not added a second time", () => {
   const plan = planAddition([{ ...incoming, name: "report (2).pdf" }], incoming, "overwrite", AT);
   assert.deepEqual(plan.intents, []);
   assert.equal(plan.alreadyThere, "report (2).pdf");

@@ -1,8 +1,8 @@
 // `nmts update`, and the once-a-day notice that a newer release exists.
 //
-// ⛔ EVERY TEST HERE IS OFFLINE. The one hop across the network is injected, and the two that
+// Every test here is offline. The one hop across the network is injected, and the two that
 //    exercise the wire talk to a server this file starts. A test that asked the real releases page
-//    would go red on a day somebody published something, which is the shape of gate people learn
+//    would fail on a day somebody published something, which is the shape of gate people learn
 //    to ignore.
 
 import { strict as assert } from "node:assert";
@@ -40,6 +40,7 @@ import {
 
 import { VERSION } from "../src/product.ts";
 import { assertModeWhereEnforced } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const REPO = "https://github.com/needmoretruth/nmts-cli";
 const run = promisify(execFile);
@@ -59,7 +60,7 @@ test("the version is read out of the redirect the releases page answers with", (
   assert.equal(versionFromLocation("/needmoretruth/nmts-cli/releases/tag/v1.0.0"), "1.0.0");
 });
 
-test("⛔ a redirect somewhere else is not an answer to the question that was asked", () => {
+test("a redirect somewhere else is not an answer to the question that was asked", () => {
   // The address arrives off the network. Reading a version out of any of these would let whoever
   // answered decide what this tool calls the newest release — and, one step later, what it installs.
   assert.equal(versionFromLocation("https://example.invalid/releases/tag/v9.9.9"), null);
@@ -79,7 +80,7 @@ test("versions compare by number, not by text", () => {
   assert.equal(compareVersions("0.2.0", "0.2.0"), 0);
 });
 
-test("⛔ an unreadable version answers NO, never yes", () => {
+test("an unreadable version answers NO, never yes", () => {
   // The direction matters: the failure of a loose parse is a tool that nags about a release that
   // does not exist, or hands an unchecked string to a command line.
   assert.equal(compareVersions("nightly", "0.2.0"), null);
@@ -88,7 +89,7 @@ test("⛔ an unreadable version answers NO, never yes", () => {
   assert.equal(isVersion("0.2.0-rc1"), false);
 });
 
-test("⛔ nothing but three numbers ever reaches a command line or a URL", () => {
+test("nothing but three numbers ever reaches a command line or a URL", () => {
   for (const bad of ["v0.2.0", "0.2", "1.0.0 ; rm -rf /", "../../etc", ""]) {
     assert.equal(packageUrl(bad), null, `${bad} produced an address`);
     assert.equal(installCommand(bad), null, `${bad} produced a command`);
@@ -102,7 +103,7 @@ test("⛔ nothing but three numbers ever reaches a command line or a URL", () =>
   ]);
 });
 
-test("⛔ the install names a release, never `latest`", () => {
+test("the install names a release, never `latest`", () => {
   // What was printed and what gets installed have to be the same thing. "latest" makes them two
   // separate questions, and a release published in between makes them different answers.
   const line = installCommandLine("0.3.0");
@@ -123,7 +124,7 @@ async function startFakeReleases(): Promise<{ base: string; tag: string; status:
     response.writeHead(state.status);
     response.end("no");
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no address");
   return {
@@ -190,7 +191,7 @@ test("the notice is one run behind: this run says what the last one found", asyn
   }
 });
 
-test("⛔ a failed lookup still stamps the file, so an unreachable host is not asked every run", async () => {
+test("a failed lookup still stamps the file, so an unreachable host is not asked every run", async () => {
   const dir = isolate();
   try {
     let asked = 0;
@@ -209,7 +210,7 @@ test("⛔ a failed lookup still stamps the file, so an unreachable host is not a
   }
 });
 
-test("⛔ a failed lookup does not throw away the version already known", async () => {
+test("a failed lookup does not throw away the version already known", async () => {
   const dir = isolate();
   try {
     await noteUpdate({ running: "0.2.0", say: () => undefined, lookup: async () => ({ version: "9.9.9" }) });
@@ -225,7 +226,7 @@ test("⛔ a failed lookup does not throw away the version already known", async 
   }
 });
 
-test(`⛔ ${NO_CHECK_ENV_VAR} stops both halves`, async () => {
+test(`${NO_CHECK_ENV_VAR} stops both halves`, async () => {
   const dir = isolate();
   try {
     process.env[NO_CHECK_ENV_VAR] = "1";
@@ -248,7 +249,7 @@ test(`⛔ ${NO_CHECK_ENV_VAR} stops both halves`, async () => {
   }
 });
 
-test("⛔ a version written into the file by hand is shape-checked on the way out", () => {
+test("a version written into the file by hand is shape-checked on the way out", () => {
   const dir = isolate();
   try {
     // The file sits in a directory anything running as you can write, and what it holds ends up
@@ -272,7 +273,7 @@ test("a file stamped in the future is a clock that moved, not a check from tomor
   assert.equal(dueForCheck({ checkedAt: "not a date" }, now), true);
 });
 
-test("⛔ the file the check writes is not world-readable", () => {
+test("the file the check writes is not world-readable", () => {
   const dir = isolate();
   try {
     writeCheck({ checkedAt: new Date().toISOString(), latest: "9.9.9" });
@@ -284,7 +285,7 @@ test("⛔ the file the check writes is not world-readable", () => {
   }
 });
 
-// ⛔ THE TWO BELOW ARE THE ONLY ONES THAT REACH `main`. Everything above drives `noteUpdate`
+// The two below are the only ones that reach `main`. Everything above drives `noteUpdate`
 //    directly, and none of it would notice the notice being wired to stdout, wired to the wrong
 //    place, or not wired at all. The cache is stamped NOW, so neither of them touches a network:
 //    what they measure is where the line goes, and whether the switch reaches it.
@@ -299,7 +300,7 @@ function primed(): string {
   return dir;
 }
 
-test("⛔ the notice goes to stderr, so it cannot land in an answer something is parsing", async () => {
+test("the notice goes to stderr, so it cannot land in an answer something is parsing", async () => {
   const dir = primed();
   try {
     const { stdout, stderr } = await run(process.execPath, [MAIN, "--version"], {
@@ -312,7 +313,7 @@ test("⛔ the notice goes to stderr, so it cannot land in an answer something is
   }
 });
 
-test(`⛔ ${NO_CHECK_ENV_VAR} reaches the real command, not only the function`, async () => {
+test(`${NO_CHECK_ENV_VAR} reaches the real command, not only the function`, async () => {
   const dir = primed();
   try {
     const { stdout, stderr } = await run(process.execPath, [MAIN, "--version"], {

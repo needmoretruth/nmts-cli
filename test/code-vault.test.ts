@@ -1,7 +1,7 @@
 // Sealing the NMTS key under a passphrase — the parts a command-level test cannot see.
 //
-// ⛔ WHY THIS FILE EXISTS. An adversarial review mutated `lockCode` into a base64 encoder and ran
-//    the whole suite: 19 of 20 command-level tests stayed green. It then made the salt and the
+// Why this file exists. An adversarial review mutated `lockCode` into a base64 encoder and ran
+//    the whole suite: 19 of 20 command-level tests kept passing. It then made the salt and the
 //    nonce constants and got 20 of 20. Neither mutation is exotic — both are what a rushed
 //    refactor produces — and neither was visible from outside, because from outside a sealed file
 //    and a base64 one behave identically until somebody steals the file.
@@ -30,7 +30,7 @@ test("what is sealed comes back, and only with the right passphrase", () => {
   assert.equal(wrong.name, "WrongPassphraseError");
 });
 
-test("⛔ the sealed form is not the code in any encoding", () => {
+test("the sealed form is not the code in any encoding", () => {
   const locked = lockCode(CODE, PASS);
   const whole = JSON.stringify(locked);
   assert.ok(!whole.includes(CODE), "the code is in the sealed record verbatim");
@@ -42,7 +42,7 @@ test("⛔ the sealed form is not the code in any encoding", () => {
   }
 });
 
-test("⛔ two seals of the SAME code and passphrase share no salt, no nonce and no ciphertext", () => {
+test("two seals of the SAME code and passphrase share no salt, no nonce and no ciphertext", () => {
   // The mutation this catches — constant salt, constant nonce — passed every other test in the
   // suite. A repeated nonce under one key is the failure that takes AES-GCM apart completely.
   const a = lockCode(CODE, PASS);
@@ -52,16 +52,16 @@ test("⛔ two seals of the SAME code and passphrase share no salt, no nonce and 
   assert.notEqual(a.ct, b.ct, "two seals of one input are identical");
 });
 
-test("⛔ one flipped ciphertext byte is refused, not opened into something else", () => {
+test("one flipped ciphertext byte is refused, not opened into something else", () => {
   const locked = lockCode(CODE, PASS);
   const bytes = Buffer.from(locked.ct, "base64");
   bytes[0] = bytes[0] === undefined ? 0 : bytes[0] ^ 0x01;
   assert.throws(() => unlockCode({ ...locked, ct: bytes.toString("base64") }, PASS), /passphrase/i);
 });
 
-test("⛔ the parameters are bound to the ciphertext — editing one fails closed", () => {
+test("the parameters are bound to the ciphertext — editing one fails closed", () => {
   const locked = lockCode(CODE, PASS);
-  // ⛔ `n` HALVED IS A LEGAL, CHEAPER VALUE, so the cost gate lets it through and the derivation
+  // `n` halved is a legal, cheaper value, so the cost gate lets it through and the derivation
   //    actually runs. It must then fail at the TAG — which is the whole claim the AAD makes. The
   //    error's NAME is what says which of the two rejected it, and a test that only asserted
   //    "something was thrown" could not tell "the binding works" from "the bound is too tight".
@@ -77,9 +77,9 @@ test("⛔ the parameters are bound to the ciphertext — editing one fails close
   assert.equal(thrown.name, "WrongPassphraseError", `rejected by ${thrown.name}, not by the tag`);
 });
 
-test("⛔ a cost above what this version writes is refused BEFORE any work is done", () => {
+test("a cost above what this version writes is refused BEFORE any work is done", () => {
   const locked = lockCode(CODE, PASS);
-  // ⛔ THE ONE AN ADVERSARIAL REVIEW MEASURED AT 39 MINUTES. `p` was unbounded, and the tag that
+  // The one an adversarial review measured at 39 minutes. `p` was unbounded, and the tag that
   //    would have rejected the edit is checked only at the END of the derivation.
   const started = Date.now();
   assert.throws(() => unlockCode({ ...locked, p: 81_918 }, PASS), NmtsError);
@@ -90,7 +90,7 @@ test("⛔ a cost above what this version writes is refused BEFORE any work is do
   }
 });
 
-test("⛔ a cost BELOW what this version writes reaches the derivation, and is not refused", () => {
+test("a cost BELOW what this version writes reaches the derivation, and is not refused", () => {
   // Discriminating in the other direction: a bound that refused everything cheaper would pass
   // every assertion above and strand anybody whose file was written before the cost was raised.
   // The cheaper record cannot carry a matching tag (the AAD names its parameters), so what proves
@@ -128,7 +128,7 @@ test("two passphrases are the same only when they are", () => {
   assert.equal(samePassphrase("", ""), true);
 });
 
-test("⛔ a truncated ciphertext is a refusal, not a crash", () => {
+test("a truncated ciphertext is a refusal, not a crash", () => {
   const locked: LockedCode = lockCode(CODE, PASS);
   assert.throws(() => unlockCode({ ...locked, ct: "AAAA" }, PASS), /passphrase/i);
   assert.throws(() => unlockCode({ ...locked, salt: "AAAA" }, PASS), /passphrase/i);

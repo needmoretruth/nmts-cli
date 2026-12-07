@@ -17,12 +17,12 @@
 //   · audio → `<audio src=blob:>`    — the same, for sound
 //   · none  → not previewed at all   — the honest fallback points at the download
 //
-// ⭐ 2026-09-22 (C30 ①): video and audio joined so the gallery (image ∪ video) and the music place
+// 2026-09-22 (C30 ①): video and audio joined so the gallery (image ∪ video) and the music place
 //   (audio) can gather files by kind. Stage ① gives them no player yet — FilePreview still treats
 //   both as "not previewed" until the streaming stages land.
 //
 // Pure: no DOM, no I/O, no state.
-// ⚠ THE ORDER INSIDE `classify` IS THE SAFETY PROPERTY, not this table's contents.
+// The order inside `classify` is the safety property, not this table's contents.
 // `svg` is present here, and only the early return below keeps it out of an
 // `<img src=blob:image/svg+xml>`. Reorder those two lines — or delete the early return as
 // "dead code, svg is right there in the table" — and an SVG someone else sent becomes a live
@@ -37,7 +37,7 @@ const IMAGE_MIME = {
     bmp: "image/bmp",
     svg: "image/svg+xml",
 };
-// ⚠ No video/audio format can carry script into a `<video>`/`<audio>` element, and none of these
+// No video/audio format can carry script into a `<video>`/`<audio>` element, and none of these
 // extensions is also a document format — which is what lets them sit AFTER the svg early return
 // without an early return of their own.
 const VIDEO_MIME = {

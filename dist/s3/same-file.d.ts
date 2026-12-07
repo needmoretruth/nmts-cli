@@ -34,12 +34,12 @@ export declare function recordedHash(accountCode: string, contentHashCt: string 
 /**
  * The whole question, for one key: what does this drive hold there, and is the file on disk it?
  *
- * ⛔ IT IS ONE FUNCTION SO THERE IS ONE ANSWER. Both ways of uploading — a single PUT, and pieces
+ * It is one function so there is one answer. Both ways of uploading — a single PUT, and pieces
  *    staged and joined — reach the drive through the same store, and this is what that store asks.
  *    Written at the two call sites instead, the two would differ the first time one of them
  *    changed, and the difference would show up only above whatever size the client switches at.
  *
- * ⚠ THE FILE IS HASHED ONLY WHEN THE KEY IS TAKEN. An upload onto a free key is the common case
+ * The file is hashed only when the key is taken. An upload onto a free key is the common case
  *   and pays nothing for this.
  */
 export declare function verdictForKey(entries: readonly ManifestEntry[], key: string, accountCode: string, path: string): Promise<SameFile>;
@@ -50,7 +50,7 @@ export declare function compare(recorded: Uint8Array | null | undefined, arrivin
 /**
  * What to tell a client whose upload was declined.
  *
- * ⛔ IT NAMES WHICH OF THE TWO HAPPENED. "There is already a file there" is the same sentence for a
+ * It names which of the two happened. "There is already a file there" is the same sentence for a
  *    file that changed and for a file this drive cannot compare, and the two need different things
  *    from the person reading the log.
  */

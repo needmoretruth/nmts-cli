@@ -10,7 +10,7 @@ export declare function algorithmOfName(name: string): ChecksumAlgorithm | null;
  * The bytes a checksum header's value stands for, or null when it is not canonical base64 of the
  * right length for its algorithm.
  *
- * ⚠ `Buffer.from(…, "base64")` accepts almost anything and silently drops what it cannot read, so
+ * `Buffer.from(…, "base64")` accepts almost anything and silently drops what it cannot read, so
  *   the shape is checked first: a value that decodes "leniently" to the right length is still not
  *   a value a client computed.
  */

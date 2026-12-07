@@ -1,17 +1,17 @@
 // `nmts listfile` — writing this machine's copy of the sealed file list out as a file.
 //
-// ⛔ WHY A COPY IS WORTH ANYTHING. The list is where every file's NAME, folder and KEY live. The
+// Why a copy is worth anything. The list is where every file's NAME, folder and KEY live. The
 //    server holds it sealed and cannot read it — and an account whose list the server loses is an
 //    account of nameless, unopenable files, even though every byte is still stored. A copy on
 //    somebody's own disk is the answer to that, and it is the artefact an account used only from a
 //    terminal never had: the browser keeps one and can hand it over, this tool kept two numbers.
 //
-// ⛔ IT ANSWERS FROM THIS MACHINE, AND ASKS NOTHING OF ANYBODY. No API key, no server, no network.
+// It answers from this machine, and asks nothing of anybody. No API key, no server, no network.
 //    What it writes is the copy kept beside the rollback record, refreshed every time this tool
 //    read a newer list — so the version it hands over is the newest version this machine has seen,
 //    which is a fact it can state exactly rather than a promise about the account.
 //
-// ⛔ WHAT THE FILE IS NOT. It is not a recovery on its own. The storage network's addresses are not
+// What the file is not. It is not a recovery on its own. The storage network's addresses are not
 //    in it — those live in the recovery list a browser writes — and neither is the NMTS key,
 //    deliberately: this file plus the code IS the account, and keeping both together turns one
 //    theft into a total loss. Both facts are printed, and both are inside the file for whoever
@@ -43,7 +43,7 @@ export interface ListFileOptions {
 
 export async function listfile(options: ListFileOptions = {}): Promise<number> {
   const toStdout = options.out === "-";
-  // ⛔ WITH `--out -` EVERY LINE FOR A PERSON GOES TO STDERR. The document is then the only thing
+  // With `--out -` every line for a person goes to stderr. The document is then the only thing
   //    on standard output, so `… --out - > copy.nmtslist` produces a file and not a file with an
   //    explanation glued to the front of it.
   const say =
@@ -66,7 +66,7 @@ export async function listfile(options: ListFileOptions = {}): Promise<number> {
     });
   }
 
-  // ⛔ THE PARTS TRAVEL WITH THE INDEX. At format version 2 the kept bytes are an index that names
+  // The parts travel with the index. At format version 2 the kept bytes are an index that names
   //    chunks; this machine holds those chunks by name beside it, and a copy of the index without
   //    them is a copy of nothing anybody can use. Null means the kept bytes are a single-blob list,
   //    which carries its entries itself.
@@ -88,7 +88,7 @@ export async function listfile(options: ListFileOptions = {}): Promise<number> {
 
   const destination = destinationFor(options.out, file.filename);
   try {
-    // ⛔ `wx` UNLESS TOLD OTHERWISE, and 0600 either way. Replacing a file nobody asked to replace
+    // `wx` unless told otherwise, and 0600 either way. Replacing a file nobody asked to replace
     //    is not this command's decision, and the bytes are one account's whole file list.
     writeFileSync(destination, file.content, { flag: options.force === true ? "w" : "wx", mode: 0o600 });
   } catch (error) {
@@ -119,7 +119,7 @@ function destinationFor(out: string | undefined, filename: string): string {
 /**
  * The two sentences that stop this file from being mistaken for a recovery.
  *
- * ⛔ SAID ON EVERY RUN, not once in a manual. The moment somebody reaches for this file is the
+ * Said on every run, not once in a manual. The moment somebody reaches for this file is the
  *    moment those two facts matter, and it is not the moment anybody goes looking for a document.
  */
 function saidWhatItIs(

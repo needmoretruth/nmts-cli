@@ -11,7 +11,7 @@ import type { SignBlobCertify, SignBlobRegister } from "./wallet-sign.ts";
 export declare const WALLET_SHORT = "WALLET_SHORT";
 /** The account this upload belongs to, and how it seals. */
 export interface WalletPutContext {
-    /** ⛔ The NMTS key. It seals the file AND derives the wallet that pays. It is never written down. */
+    /** The NMTS key. It seals the file AND derives the wallet that pays. It is never written down. */
     code: string;
     apiKey: string;
     server: string;
@@ -30,18 +30,18 @@ export interface WalletPutContext {
     /**
      * Which of this key's wallets pays, by index (0 = the first one).
      *
-     * ⛔ THE CALLER RESOLVES IT, BEFORE ANYTHING IS PRICED. It is the account's own number, kept in
+     * The caller resolves it, before anything is priced. It is the account's own number, kept in
      *    the sealed file list (`wallet-pay-index.ts`), and a library that guessed at it here would
      *    price one address and sign with another.
      *
-     * ⚠ Ignored when `payer` names a wallet this key does not derive — see below.
+     * Ignored when `payer` names a wallet this key does not derive — see below.
      */
     wallet: number;
     /**
      * A wallet OUTSIDE this tool that pays instead: somebody's browser extension, a hardware wallet,
      * a remote signer.
      *
-     * ⛔ IT IS THE ADDRESS, HERE, BECAUSE THIS IS WHERE THE PRICE IS MEASURED. Everything below reads
+     * It is the address, here, because this is where the price is measured. Everything below reads
      *    one address — the quote's sender, both balances, the measured register fee, the review, and
      *    the sentence that says where to send coins — and that address has to be the one that will
      *    sign. Absent, it is the wallet `wallet` names, exactly as before; present, the `sign` seam
@@ -70,14 +70,14 @@ export interface WalletPutSeams {
     storage?: string | undefined;
     /** Stop at the review. Nothing is sealed, signed or sent, and no signer is even loaded. */
     dryRun?: boolean | undefined;
-    /** ⚠ A SEAM, NOT AN OPTION — what the chain is asked. */
+    /** A seam, not an Option — what the chain is asked. */
     readChain?: ((network: Network, relayUrl: string) => WalletUploadReads | Promise<WalletUploadReads>) | undefined;
-    /** ⛔ SEPARATE FROM THE READS so a caller can prove the review stops before this. */
+    /** Separate from the reads so a caller can prove the review stops before this. */
     sign?: {
         register: SignBlobRegister;
         certify: SignBlobCertify;
     } | undefined;
-    /** ⚠ SEAMS, NOT OPTIONS — the storage-network protocol and the server calls. */
+    /** Seams, not options — the storage-network protocol and the server calls. */
     protocol?: ((network: Network, bodyBytes: number, onSent: (sent: number, total: number) => void) => BlobProtocol & {
         relayUrl: string;
     }) | undefined;
@@ -88,7 +88,7 @@ export interface WalletPutSeams {
     onStep?: ((step: FileUploadStep) => void) | undefined;
     /** Told the numbers the moment they are known — before the dry run returns and before a refusal. */
     onReview?: ((review: WalletPutReview) => void) | undefined;
-    /** ⛔ THE GATE. Throwing here stops the upload with nothing signed. See the module header. */
+    /** The gate. Throwing here stops the upload with nothing signed. See the module header. */
     agree?: ((review: WalletPutReview) => void) | undefined;
     /** Told what left the wallet, after each signature. */
     onSpend?: ((spend: Spend) => void) | undefined;
@@ -139,7 +139,7 @@ export type WalletPutOutcome = {
 /**
  * Price, agree, sign, upload and record ONE file, paid from the wallet the NMTS key derives.
  *
- * ⛔ THE SIGNING MODULE IS LOADED ONLY AFTER `agree` HAS RETURNED. A dry run and a refusal never
+ * The signing module is loaded only after `agree` has returned. A dry run and a refusal never
  *    bring the code that can spend into memory.
  */
 export declare function walletPut(ctx: WalletPutContext, file: WalletPutFile, seams?: WalletPutSeams): Promise<WalletPutOutcome>;

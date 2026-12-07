@@ -1,10 +1,10 @@
 // `nmts kit` — the one file that carries everything, NMTS key included.
 //
-// ⛔ THE TESTS TREAT THIS FILE AS DANGEROUS, BECAUSE IT IS. What they check is not that a kit was
+// The tests treat this file as dangerous, because it is. What they check is not that a kit was
 //    produced but that the NMTS key went to exactly one place: the path the caller named, at
 //    0600, and nowhere else — not into this tool's own directory, not onto the terminal.
 //
-// ⛔ AND THAT AN EXISTING NAME IS A REFUSAL. Overwriting somebody's kit destroys the only copy of
+// And that an existing name is a refusal. Overwriting somebody's kit destroys the only copy of
 //    an NMTS key they may have, so the refusal is checked by reading the old file back.
 
 import { strict as assert } from "node:assert";
@@ -105,7 +105,7 @@ test("the kit is written 0600, carries the code, and holds the whole recovery li
       assert.deepEqual(readdirSync(dir), [name]);
 
       const written = join(dir, name);
-      // ⛔ THE MODE IS THE ONLY PROTECTION THIS FILE HAS. Every program running as you can read a
+      // The mode is the only protection this file has. Every program running as you can read a
       //    0644 file, and what it would read is the account and the wallet.
       assertModeWhereEnforced(written, 0o600, "the kit was not written 0600");
 
@@ -131,7 +131,7 @@ test("the kit is written 0600, carries the code, and holds the whole recovery li
       assert.ok(Array.isArray(items) && items.length === 1, "the embedded list is empty");
       assert.equal(field(items[0], "name"), "budget.xlsx");
 
-      // ⛔ THE CODE WENT NOWHERE ELSE. Not to the terminal, and not into this tool's own directory.
+      // The code went nowhere else. Not to the terminal, and not into this tool's own directory.
       assert.ok(!out.out.join("\n").includes(identity.displayCode), "the kit printed the code");
       for (const kept of readdirSync(configDir())) {
         assert.ok(
@@ -145,7 +145,7 @@ test("the kit is written 0600, carries the code, and holds the whole recovery li
   });
 });
 
-test("⛔ a name that is taken is a refusal, and the file that was there is untouched", async () => {
+test("a name that is taken is a refusal, and the file that was there is untouched", async () => {
   await withAccount(fake, "kit-no-overwrite", async (code) => {
     await fake.serve(code, [await storedFile(code, { id: "a1", name: "one.txt", size: 4 })]);
     fake.source = [storedRow("a1", 4)];
@@ -167,7 +167,7 @@ test("⛔ a name that is taken is a refusal, and the file that was there is unto
         "the kit that was already there was overwritten",
       );
 
-      // ⚠ And `--force` is what says the name is the caller's to replace.
+      // And `--force` is what says the name is the caller's to replace.
       const second = lines();
       assert.equal(await kit({ ...opts(second, dir), force: true }), 0, second.out.join("\n"));
       assert.ok(readFileSync(taken, "utf8").includes(identity.displayCode));

@@ -12,7 +12,7 @@ import { generateCode } from "./helpers.ts";
 
 const ITEM = "01hq2x9s7k4m8n0p2q4r6t8v0w";
 
-test("⛔ code 0 is byte for byte the code `shareKeysOf` has always derived", async () => {
+test("code 0 is byte for byte the code `shareKeysOf` has always derived", async () => {
   const crypt = await loadCrypto();
   const code = await generateCode();
   const old = shareKeysOf(crypt, code);
@@ -34,7 +34,7 @@ test("code 1 is a different code from the same key, and the same on every deriva
   assert.notDeepEqual(Array.from(one.address), Array.from(zero.address));
   assert.notEqual(one.display, zero.display);
   assert.deepEqual(Array.from(again.identity), Array.from(one.identity));
-  assert.equal(one.identity.length, 4989);
+  assert.equal(one.identity.length, 38781);
   // The bundle fingerprints to the address, so a sender who looks it up can check it.
   assert.deepEqual(Array.from(crypt.share_address_of(one.identity)), Array.from(one.address));
   for (const k of [zero, one, again]) k.wipe();
@@ -61,7 +61,7 @@ async function keys(code: string, index: number) {
   return shareKeysAt(await loadCrypto(), code, index);
 }
 
-test("⛔ a share sent as code 2 to code 1 opens with code 1 and names code 2 as its sender", async () => {
+test("a share sent as code 2 to code 1 opens with code 1 and names code 2 as its sender", async () => {
   const crypt = await loadCrypto();
   const senderCode = await generateCode();
   const recipientCode = await generateCode();

@@ -1,6 +1,6 @@
 // A network-1 (NMTS Heavy) part is read from its copies, never from a Walrus aggregator.
 //
-// ⛔ THE FETCH IS INJECTED THROUGH `useReach` — the same door a caller's proxy uses — so the test
+// The fetch is injected through `useReach` — the same door a caller's proxy uses — so the test
 //    also proves a Heavy read goes through it rather than round it.
 
 import { strict as assert } from "node:assert";

@@ -1,6 +1,6 @@
 // The limits a gateway puts on what one client can make it hold, and the answers for going past them.
 //
-// ⛔ A GATEWAY IN FRONT OF MANY ACCOUNTS HAS TO SAY NO. Every byte of an upload lands on this
+// A gateway in front of many accounts has to say no. Every byte of an upload lands on this
 //    machine's disk before it is sealed, and every upload in pieces keeps a directory of plaintext
 //    until it is finished; with no ceiling, one client with a loop fills the disk every other
 //    account's uploads need. The answers are S3's own, so a client does what it already does with
@@ -15,7 +15,7 @@ export const RETRY_AFTER_SECONDS = 1;
 /**
  * `SlowDown`, with the wait it names.
  *
- * ⚠ NOT AN `S3Refusal`, which carries no wait: this is read by its `status` (503) and `retryAfter`,
+ * Not an `S3Refusal`, which carries no wait: this is read by its `status` (503) and `retryAfter`,
  *   which is how the answer layer turns any 503 into `SlowDown` with a `Retry-After` header.
  */
 export class SlowDown extends Error {
@@ -38,7 +38,7 @@ export function checkDeclaredSize(size, max) {
 /**
  * Whether NMTS stores a file with no bytes, which is not the same thing as a folder marker.
  *
- * ⛔ THE ONE PLACE THAT DECIDES IT. The upload path stores an empty file (sealed, it is a header and
+ * The one place that decides it. The upload path stores an empty file (sealed, it is a header and
  *    one empty final chunk, and costs one credit), so an empty object is stored like any other.
  *    Set this to `false` and an empty object is refused before anything is spent, with a 400 a
  *    client does not retry — never handed to a store that would fail with a 500 naming a path.

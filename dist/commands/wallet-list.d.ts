@@ -5,7 +5,7 @@ export interface WalletListOptions {
     network?: string | undefined;
     json?: boolean;
     write?: (line: string) => void;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches either. A live chain cannot be asked to fail on demand. */
+    /** Seams, not options — no flag reaches either. A live chain cannot be asked to fail on demand. */
     openChain?: (network: Network, address: string) => Promise<ChainReader> | ChainReader;
     /** Has this address any transaction at all? A wallet that has been emptied is still in use. */
     hasHistory?: (network: Network, address: string) => Promise<boolean>;

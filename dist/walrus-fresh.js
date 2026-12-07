@@ -1,6 +1,6 @@
 // The one door to a Walrus build that depends on a price or on the package address.
 //
-// ⛔ WHY (2026-10-20 · Walrus mainnet). `@mysten/walrus` keeps the system object and state
+// WHY (2026-10-20 · Walrus mainnet). `@mysten/walrus` keeps the system object and state
 //    — the storage and write prices, the package id — in each client until `reset()`. A transaction
 //    priced from that cache splits the old amount, the contract charges the new one, and
 //    `balance::destroy_zero` (price fell) or `balance::split` (price rose) aborts; the server's

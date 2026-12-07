@@ -17,7 +17,7 @@ export declare const COLLISION_MEANS: Readonly<Record<OnCollision, string>>;
 /**
  * What a run asked for on the command line, or undefined for "use this machine's setting".
  *
- * ⛔ AN UNKNOWN WORD IS REFUSED, NOT ROUNDED DOWN. Silently reading `--on-collision overwite` as
+ * An unknown word is refused, not rounded down. Silently reading `--on-collision overwite` as
  *    the safe answer would look like it worked, and the person would find out from the drive.
  */
 export declare function parseAsked(typed: string | undefined): OnCollision | undefined;
@@ -26,7 +26,7 @@ export declare const DEFAULT_COLLISION: OnCollision;
 /**
  * What this machine is set to.
  *
- * ⛔ Unreadable counts as `rename`, for the same reason autonomy unreadable counts as off: the
+ * Unreadable counts as `rename`, for the same reason autonomy unreadable counts as off: the
  *    fail-safe direction for "I do not know" is the one that destroys nothing.
  */
 export declare function currentChoice(): Promise<OnCollision>;
@@ -52,18 +52,18 @@ export interface Decision {
 /**
  * What to do with this collision, and what settled it.
  *
- * ⛔ A STORED ANSWER IS A PERSON'S ANSWER AND IS NOT SECOND-GUESSED. Setup asks while somebody is
+ * A stored answer is a person's answer and is not second-guessed. Setup asks while somebody is
  *    definitely there; overriding that later because autonomy happens to be off would mean the
  *    tool ignoring the one answer it actually has from a person.
  *
- * ⛔ WHAT THE MODES GATE IS THE OTHER THING: an agent deciding, for THIS run, to overwrite when
+ * What the modes gate is the other thing: an agent deciding, for THIS run, to overwrite when
  *    nobody said so. That is the case the owner ruled on -- without a mode the agent picks rename
  *    -- and it is enforced here rather than written in the instructions and hoped for.
  *
- * ⛔ THE OVERRIDE IS ONE-WAY. A mode can let `overwrite` through; nothing here turns a `rename`
+ * The override is one-way. A mode can let `overwrite` through; nothing here turns a `rename`
  *    into an `overwrite`.
  *
- * ⛔ A PROGRAM'S CHOICE IS ANSWERED BEFORE ANY OF THAT, and only a `ProgramChoice` is one. A bare
+ * A program's choice is answered before any of that, and only a `ProgramChoice` is one. A bare
  *    `"overwrite"` is a command line's, whoever hands it in.
  */
 export declare function decide(
@@ -77,7 +77,7 @@ export declare const ANSWER_NUMBER: Readonly<Record<OnCollision, string>>;
 /**
  * What somebody typed at the setup question.
  *
- * ⛔ ONLY THE EXACT NUMBER FOR OVERWRITE COUNTS, and everything else is the safe answer. A typo, an
+ * Only the exact number for overwrite counts, and everything else is the safe answer. A typo, an
  *    empty line, a closed pipe, a stray space, `y`, `yes` — none of them mean "delete my files".
  *    The answer that destroys something has to be typed on purpose.
  */

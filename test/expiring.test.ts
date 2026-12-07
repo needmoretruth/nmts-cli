@@ -1,11 +1,11 @@
 // `nmts expiring` — the command that tells somebody storage is about to run out.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. This surface fails by going QUIET: an unread clock, a row it
+// What these are written to catch. This surface fails by going QUIET: an unread clock, a row it
 //    could not name, a period nobody ever recorded — each of those has a shape that looks exactly
 //    like "your account is fine". So most of what is asserted below is what the command says when
 //    it does not know something, plus the one number it sends the server.
 //
-// ⛔ THE CLOCK IS SUPPLIED, NOT REACHED FOR. A test that read a real storage network could not run
+// The clock is supplied, not reached for. A test that read a real storage network could not run
 //    offline, could not put the chain mid-epoch-change, and would report a different number every
 //    fortnight. The command takes the reader as a seam for exactly that reason.
 
@@ -71,7 +71,7 @@ function cutoffAsked(): number {
 
 // ── the cutoff ────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ the warning window is measured in days AND epochs, so neither network loses it", async () => {
+test("the warning window is measured in days AND epochs, so neither network loses it", async () => {
   // On a fourteen-day epoch, fourteen days is ONE epoch: counted in days alone the whole warning
   // is one epoch wide and somebody who runs this monthly never sees it. On a one-day epoch, three
   // epochs is three days: counted in epochs alone the warning shrinks from a fortnight to three
@@ -91,7 +91,7 @@ test("⛔ the warning window is measured in days AND epochs, so neither network 
 
 // ── naming what the server cannot name ────────────────────────────────────────────────────────
 
-test("⛔ ids become paths from the sealed list, and a row with no entry is printed anyway", async () => {
+test("ids become paths from the sealed list, and a row with no entry is printed anyway", async () => {
   await withSandbox(drive, "expiring-names", async (code) => {
     await drive.serve(code, [
       folder({ id: "F", name: "photos" }),
@@ -114,7 +114,7 @@ test("⛔ ids become paths from the sealed list, and a row with no entry is prin
 
 // ── the two ways of not knowing ───────────────────────────────────────────────────────────────
 
-test("⛔ an unreadable clock refuses; it does not report an account with nothing expiring", async () => {
+test("an unreadable clock refuses; it does not report an account with nothing expiring", async () => {
   await withSandbox(drive, "expiring-no-clock", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
     drive.expiring = [{ item_id: "a", expiry_epoch: 1201 }];
@@ -129,7 +129,7 @@ test("⛔ an unreadable clock refuses; it does not report an account with nothin
   });
 });
 
-test("⛔ a period nobody recorded is not the most urgent thing in the account", async () => {
+test("a period nobody recorded is not the most urgent thing in the account", async () => {
   // `expiry_epoch` is 0 when whatever uploaded the file could not read the epoch clock. Zero sorts
   // below every real deadline, so a listing ranked on the number alone puts "we do not know" at the
   // top of a list headed "about to be lost", and calls it already over into the bargain.
@@ -166,7 +166,7 @@ test("⛔ a period nobody recorded is not the most urgent thing in the account",
 
 // ── the day count ─────────────────────────────────────────────────────────────────────────────
 
-test("⛔ without an anchor the day count is a FLOOR, and says so", async () => {
+test("without an anchor the day count is a FLOOR, and says so", async () => {
   // The network usually will not say how far into the current epoch it is. Counting (end - current)
   // whole epochs assumes it has not started, which on a fourteen-day epoch overstates the runway by
   // up to a fortnight — a file with 14 days left told it has 28. Warning early is allowed; warning
@@ -187,7 +187,7 @@ test("⛔ without an anchor the day count is a FLOOR, and says so", async () => 
   });
 });
 
-test("⛔ with an anchor the same file gets a measurement, not a floor", async () => {
+test("with an anchor the same file gets a measurement, not a floor", async () => {
   await withSandbox(drive, "expiring-exact", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
     drive.expiring = [{ item_id: "a", expiry_epoch: 1202 }];
@@ -209,7 +209,7 @@ test("⛔ with an anchor the same file gets a measurement, not a floor", async (
 
 // ── the stages ────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ a term that has already ended is not called a warning", async () => {
+test("a term that has already ended is not called a warning", async () => {
   // The EPOCH comparison decides this, never the day count: a lease ending AT the current epoch has
   // no epoch left to be read in, while an unanchored clock still puts days beside it.
   await withSandbox(drive, "expiring-lapsed", async (code) => {
@@ -240,7 +240,7 @@ test("⛔ a term that has already ended is not called a warning", async () => {
   });
 });
 
-test("⛔ the server saying it stopped early is passed on, not swallowed", async () => {
+test("the server saying it stopped early is passed on, not swallowed", async () => {
   await withSandbox(drive, "expiring-truncated", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
     drive.expiring = [{ item_id: "a", expiry_epoch: 1201 }];
@@ -252,7 +252,7 @@ test("⛔ the server saying it stopped early is passed on, not swallowed", async
   });
 });
 
-test("⛔ an answer this version cannot read is a refusal, not a shorter list", async () => {
+test("an answer this version cannot read is a refusal, not a shorter list", async () => {
   await withSandbox(drive, "expiring-unreadable", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
     // A wire change: the epoch arrives as a string. Skipping the row would quietly shorten the one

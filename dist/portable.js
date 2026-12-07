@@ -1,18 +1,18 @@
 // The library surface that runs ANYWHERE — what `import "@needmoretruth/nmts-cli/portable"` hands
 // a program that brought its own host.
 //
-// ⛔ THIS IS `index.ts` MINUS THE THINGS THAT NEED NODE, and it is the file the machine check
+// This is `index.ts` minus the things that need node, and it is the file the machine check
 //    judges. `test/portable-closure.test.ts` walks everything reachable from the built version of
 //    this file and fails on a `node:` import, a `process.`, a `Buffer.` or an `import.meta.url` —
 //    by file and by line. So this is not a promise anybody has to remember: a module that grows a
 //    dependency on Node turns this red on the day it is written.
 //
-// ⛔ IT REGISTERS NO HOST. Loading the engine, keeping state, reading the environment, reporting
+// It registers no host. Loading the engine, keeping state, reading the environment, reporting
 //    progress and expanding zstd all come from `host.ts`, and whoever imports this entry point
 //    puts one there first. `index.ts` registers the Node host on the way in, so every existing
 //    program is unaffected; the SDK's `/browser` entry registers a browser one.
 //
-// ⛔ WHAT IS NOT HERE, AND WHY. `credentials.ts` reads a home directory, `code-vault.ts` opens a
+// What is not here, and why. `credentials.ts` reads a home directory, `code-vault.ts` opens a
 //    passphrase-locked file, `fileSink`, `stdoutSink`, `fileSource` and `measureLocal` each take or
 //    give a path, and `Nmts.fromEnv` reads an environment. All of them are in `index.ts` and none
 //    of them has a meaning in a page.
@@ -64,7 +64,7 @@ export { setTrashed } from "./item-trash.js";
 // they belong on this side of the line rather than behind the Node entry.
 export { businessPublicKey, businessSigningInput, BUSINESS_CONTEXT, BUSINESS_PREFIX, delegationSigningInput, DELEGATION_CONTEXT, DELEGATION_MAX_TTL_SECS, DELEGATION_PREFIX, generateBusinessKeys, mintDelegation, NONCE_LEN, PUBKEY_LEN, readDelegation, rotationProof, rotationSigningInput, ROTATE_CONTEXT, SCOPE_ALL, SCOPE_BITS, scopeMask, signatureHolds, signBusinessRequest, SIGNATURE_LEN, } from "./platform-sign.js";
 // What a brand-new account is registered with, derived from its NMTS key and from nothing else.
-// ⚠ Here because a business registering a user makes the same pair the account door has always
+// Here because a business registering a user makes the same pair the account door has always
 //   taken — a second derivation for the Platform would be a second answer to one question.
 export { newAccountCode, registrationProofOf } from "./registration.js";
 // Uploading: sealing here, buying storage with credits, pushing the sealed bytes.
@@ -84,7 +84,7 @@ export { DEFAULT_UPLOAD_EPOCHS } from "./upload-wallet-plan.js";
 // Downloading: fetching sealed parts from the storage network and opening them here.
 export { fetchFile, fetchWithKey } from "./download.js";
 export { AGGREGATOR_ENV_VAR, readBlob, RELAY_ENV_VAR, SUI_RPC_ENV_VAR } from "./walrus.js";
-// ⛔ THE THREE ADDRESS ANSWERS, so that a caller — and a test — can ask what this client WILL talk
+// The three address answers, so that a caller — and a test — can ask what this client WILL talk
 //    to rather than finding out from a request that went somewhere else. Each reads what the
 //    caller said first, then the environment, then the network's own.
 export { relayHost, storageNodesThrough, suiRpcHosts } from "./walrus.js";
@@ -110,7 +110,7 @@ export { discoverWallets, WALLET_SCAN_GAP } from "./shared/lib/wallet/discover.j
 export { hasHistory } from "./wallet-list-chain.js";
 // NMTS Heavy: the tier word every interface reads, an upload paid through an order (credits, or WAL
 // once stored), and developer mode's self-paid road from the key's own EVM wallet (NCF-3 §1.9).
-// ⚠ The Synapse SDK behind the self-paid road is loaded only when that road runs.
+// The Synapse SDK behind the self-paid road is loaded only when that road runs.
 export { DEFAULT_STORAGE_TIER, isStorageTier, networkForTier, parseStorageTier, STORAGE_TIERS, tierForNetwork } from "./shared/lib/storage-tier.js";
 export { heavyCredits, heavyOrderPut, planHeavyFile } from "./heavy-upload.js";
 export { copiesOf, heavySelfPut, providersOf, selfPayChain, SELF_PAY_DEFAULT_COPIES, SELF_PAY_MAX_COPIES } from "./heavy-self-pay.js";

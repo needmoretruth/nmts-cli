@@ -1,6 +1,6 @@
 // A minimal SigV4 signer, for tests only.
 //
-// ⛔ IT SIGNS; THE THING UNDER TEST VERIFIES. Both halves being ours would prove only that they
+// It signs; the thing under test verifies. Both halves being ours would prove only that they
 //    agree, so the question "is this really SigV4" is settled somewhere else: `s3-sigv4.test.ts`
 //    verifies a request captured from a real client. What this file is for is driving the gateway
 //    over real HTTP on every machine the tests run on, including the ones with no S3 tool installed.

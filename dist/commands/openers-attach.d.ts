@@ -11,7 +11,7 @@ export interface AttachOutcome extends AttachedWallet {
     /**
      * The id of the borrowed key this run could NOT revoke, or null when nothing was left.
      *
-     * ⚠ NOT A FAILURE OF THE ATTACH. The wallet does open the account; what did not happen is the
+     * Not a failure of the attach. The wallet does open the account; what did not happen is the
      *   tidying, and a person can cut the key from a browser or with `nmts key revoke`.
      */
     keyLeft: string | null;
@@ -21,7 +21,7 @@ export declare function attachWalletToNewAccount(input: AttachInput): Promise<At
 /**
  * Ask, before an account is made, whether this wallet already opens one.
  *
- * ⛔ THE ONE STEP THAT HAS TO HAPPEN EARLY. Everywhere else a taken locator is a refusal and
+ * The one step that has to happen early. Everywhere else a taken locator is a refusal and
  *    nothing else; on `nmts create --wallet` it would be an account that exists, holds a key the
  *    person has been handed, and cannot have the wallet they asked for. One signature spent here
  *    is cheaper than an account nobody wanted.
@@ -30,7 +30,7 @@ export declare function refuseIfWalletIsTaken(server: string, wallet: WalletOpen
 /**
  * What a wallet attached to a new account means, said after the code has been handed over.
  *
- * ⚠ Copy facts — both sentences. Facts for the first: this wallet now opens this account from any
+ * Copy facts — both sentences. Facts for the first: this wallet now opens this account from any
  *   machine, so whoever holds it can read every file in it, and `nmts openers remove <locator>`
  *   takes it off. For the second: a write-scoped key borrowed for this one step is still live on
  *   the brand-new account, and its id is how to cut it.

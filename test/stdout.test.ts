@@ -1,6 +1,6 @@
 // Handing a file to stdout: what may go to a terminal, and what happens when the write fails.
 //
-// ⛔ THE ASSERTIONS ARE ON BYTES, NOT ON STRINGS. A stored file is not text and this path exists
+// The assertions are on bytes, not on strings. A stored file is not text and this path exists
 //    so that it need not become text; a test that compared decoded strings would pass on a
 //    version that mangled every byte above 0x7f.
 
@@ -39,12 +39,12 @@ test("what a terminal may be sent, and what it may not", () => {
   const cases: [string, Uint8Array, boolean][] = [
     ["ordinary text", utf8.encode("hello, drive\n"), true],
     ["tabs and carriage returns are text", utf8.encode("a\tb\r\nc"), true],
-    // ⛔ Discriminating: a version that allowed only bytes below 0x80 would refuse this, and most
+    // Discriminating: a version that allowed only bytes below 0x80 would refuse this, and most
     //    of the world's notes would stop being readable without a redirect.
     ["text outside ASCII", utf8.encode("Grüße · café · こんにちは · 🙂"), true],
     ["nothing at all", new Uint8Array(0), true],
     ["a NUL byte", new Uint8Array([0x68, 0x00, 0x69]), false],
-    // ⛔ The one that matters. This is well-formed UTF-8, so a check that only decoded would let
+    // The one that matters. This is well-formed UTF-8, so a check that only decoded would let
     //    a stored file retitle the reader's window.
     ["an escape sequence", utf8.encode("\u001b]0;taken over\u0007"), false],
     ["a DEL byte", new Uint8Array([0x41, 0x7f]), false],
@@ -55,7 +55,7 @@ test("what a terminal may be sent, and what it may not", () => {
   }
 });
 
-test("⛔ bytes a terminal would act on are refused, and nothing is handed over", async () => {
+test("bytes a terminal would act on are refused, and nothing is handed over", async () => {
   const { taken, to } = opening(true);
   const failure = await handOver(new Uint8Array([0x1b, 0x5b, 0x32, 0x4a]), to).then(
     () => null,
@@ -84,7 +84,7 @@ test("a reader that closed the pipe is not a failure — `--out - | head` is ord
   assert.equal(await handOver(utf8.encode("x"), refusing("EPIPE")), false);
 });
 
-test("⛔ any other write failure is a failure — a full disk must not read as a finished file", async () => {
+test("any other write failure is a failure — a full disk must not read as a finished file", async () => {
   const failure = await handOver(utf8.encode("x"), refusing("ENOSPC")).then(
     () => null,
     (e: unknown) => e,
@@ -97,7 +97,7 @@ test("⛔ any other write failure is a failure — a full disk must not read as 
 test("`--out -` parses as a value in both spellings, and a missing value is still an error", () => {
   assert.equal(parseArgs(["get", "notes.txt", "--out", STDOUT_TARGET]).out, STDOUT_TARGET);
   assert.equal(parseArgs(["get", "notes.txt", `--out=${STDOUT_TARGET}`]).out, STDOUT_TARGET);
-  // ⛔ Discriminating: allowing a lone dash must not mean allowing the next option to be eaten as
+  // Discriminating: allowing a lone dash must not mean allowing the next option to be eaten as
   //    a file name, which is how `--out --force` would silently write a file called `--force`.
   assert.throws(() => parseArgs(["get", "notes.txt", "--out", "--force"]), NmtsError);
   assert.throws(() => parseArgs(["get", "notes.txt", "--out"]), NmtsError);

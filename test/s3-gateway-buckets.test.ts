@@ -1,11 +1,11 @@
 // Many buckets, and a pair held to one of them.
 //
-// ⛔ A BUCKET IS AN ACCOUNT, so the question this file answers is the one a business asks first:
+// A bucket is an account, so the question this file answers is the one a business asks first:
 //    can a pair I gave one customer reach another customer's account? What makes it answerable at
 //    all is that the gateway no longer knows what a bucket is — it asks a resolver — and the
 //    resolver here knows two.
 //
-// ⛔ REAL SOCKETS, NOT A CALLED HANDLER, for the reason `s3-gateway.test.ts` gives: the parsing
+// Real sockets, not a called handler, for the reason `s3-gateway.test.ts` gives: the parsing
 //    between a request line and a signature is where a gateway goes wrong.
 
 import { strict as assert } from "node:assert";
@@ -16,6 +16,7 @@ import { createGateway, newCredential } from "../src/s3/server.ts";
 import type { ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { CREDENTIAL, file, readOnly } from "./s3-gateway-drive.ts";
 import { sign } from "./s3-sign.ts";
+import { listenLocal } from "./local-server.ts";
 
 const OTHER: readonly ManifestEntry[] = [file("j1", "theirs.txt", null, 3)];
 const HELD_TO_ONE = { ...newCredential(), buckets: ["mine"] };
@@ -29,7 +30,7 @@ const many = createGateway({
   },
   bucketNames: () => ["mine", "theirs"],
 });
-await new Promise<void>((resolve) => many.listen(0, "127.0.0.1", resolve));
+await listenLocal(many);
 const MANY_HOST = `127.0.0.1:${(many.address() as AddressInfo).port}`;
 after(() => many.close());
 
@@ -51,10 +52,10 @@ test("two buckets are two drives, each listing its own files", async () => {
   assert.doesNotMatch(theirs, /readme\.txt/, "one bucket answered with another bucket's files");
 });
 
-// ⛔ THE ONE THAT KEEPS ONE CUSTOMER OUT OF ANOTHER'S ACCOUNT, and the two answers are the same
+// The one that keeps one customer out of another's account, and the two answers are the same
 //    answer on purpose: a pair that could tell "no such bucket" from "not yours" would be a way to
 //    ask whether a business has a customer by that name, one guess at a time.
-test("⛔ a pair held to one bucket is refused at another — and at one that does not exist", async () => {
+test("a pair held to one bucket is refused at another — and at one that does not exist", async () => {
   const theirs = await asPair(HELD_TO_ONE, "/theirs?list-type=2");
   assert.equal(theirs.status, 403);
   const refused = await theirs.text();
@@ -70,7 +71,7 @@ test("⛔ a pair held to one bucket is refused at another — and at one that do
   assert.equal((await asPair(HELD_TO_ONE, "/mine?list-type=2")).status, 200);
 });
 
-// ⚠ A bucket name nobody is held to is still `NoSuchBucket` for a pair that may ask about it: the
+// A bucket name nobody is held to is still `NoSuchBucket` for a pair that may ask about it: the
 //   sentence only has to be the same for the caller who may not look.
 test("a bucket that is not there is NoSuchBucket for a pair that may ask", async () => {
   const res = await asPair(CREDENTIAL, "/no-such-bucket?list-type=2");

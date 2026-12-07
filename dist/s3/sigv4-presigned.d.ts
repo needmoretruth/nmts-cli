@@ -6,7 +6,7 @@ export declare function isPresigned(parts: readonly QueryPart[]): boolean;
 /**
  * Read a presigned URL's parts out of its query.
  *
- * ⚠ THE PAYLOAD HASH IS `UNSIGNED-PAYLOAD` UNLESS THE CLIENT SAID OTHERWISE, as a header or --
+ * The payload hash is `UNSIGNED-PAYLOAD` unless the client said otherwise, as a header or --
  *   which is what the AWS SDK for JavaScript does -- as an `X-Amz-Content-Sha256` query parameter.
  *   A presigned URL is made before anybody knows what will be uploaded through it.
  */

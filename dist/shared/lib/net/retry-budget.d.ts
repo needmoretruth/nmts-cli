@@ -8,14 +8,14 @@ export declare const RETRY_MAX_WAIT_MS = 30000;
 /**
  * How long to go on retrying while the network is reachable and the far side keeps failing.
  *
- * ⚠ THIS IS THE UPLOAD-SHAPED DEFAULT: money is already spent, the work resumes where it stopped,
+ * This is the upload-shaped default: money is already spent, the work resumes where it stopped,
  *   and nobody is staring at it. A surface where none of that is true passes its own (`budgetMs`).
  */
 export declare const RETRY_BUDGET_MS: number;
 /**
  * The budget for something a person is watching and can simply ask for again — a download.
  *
- * ⚠ It is not small because failing is fine; it is small because ten minutes of "still trying" is
+ * It is not small because failing is fine; it is small because ten minutes of "still trying" is
  *   indistinguishable from a program that has stopped, and pressing again costs nothing here.
  */
 export declare const WATCHED_RETRY_BUDGET_MS = 60000;
@@ -34,7 +34,7 @@ export interface NextAttempt {
     /**
      * True ⇒ this wait is for the network to come back, not for a busy server.
      *
-     * ⛔ The caller must NOT add this wait to `elapsedOnlineMs`, and the screen must say
+     * The caller must NOT add this wait to `elapsedOnlineMs`, and the screen must say
      *    「waiting for the network」 rather than 「retrying」 — those are different facts, and only
      *    one of them is something the person can do anything about.
      */
@@ -54,7 +54,7 @@ export interface AttemptInput {
     /**
      * How long to go on retrying while online. Defaults to {@link RETRY_BUDGET_MS}.
      *
-     * ⛔ IT IS NOT ONE NUMBER FOR EVERYTHING, because the two sides are not the same bargain. An
+     * It is not one number for everything, because the two sides are not the same bargain. An
      *    upload has money already spent on it and resumes where it stopped, so waiting is cheap and
      *    giving up is expensive. A download has nothing at stake and the person is watching it — ten
      *    minutes of "still trying" there is a program that looks broken, and pressing it again costs
@@ -67,7 +67,7 @@ export interface AttemptInput {
 /**
  * What to do after one failed attempt.
  *
- * ⛔ THE ORDER OF THE TWO CHECKS MATTERS. Offline is decided first, because a failure that
+ * The order of the two checks matters. Offline is decided first, because a failure that
  *    happened because there is no network must not spend the online budget — otherwise a tunnel
  *    long enough to exhaust it turns into a failed upload the moment the network returns.
  */

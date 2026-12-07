@@ -1,17 +1,17 @@
 // `nmts wallet activity` — the recent transactions of the wallet this NMTS key derives.
 //
-// ⛔ IT READS. The chain is asked once (every transaction that moved this address — the gRPC index's
+// It reads. The chain is asked once (every transaction that moved this address — the gRPC index's
 //    `affectedAddress`, since the JSON-RPC that needed two questions was retired), the rows are
 //    named by the SAME judgement the browser uses (`shared/lib/wallet/activity.ts`, copied
 //    byte-for-byte), and nothing here signs or spends.
 //
-// ⛔ A NAME IS PUT ONLY WHERE A CONSTANT PROVES IT. What this tool cannot prove it prints as
+// A name is put only where a constant proves it. What this tool cannot prove it prints as
 //    "other" — with the time, the balance changes and the chain link still there. Two things the
 //    browser knows and this tool does not: the developer's donation address and the free-trial
 //    pool's, which the server keeps to itself. So here a gift shows as a plain send, and a fee the
 //    pool paid shows as paid by "another address". Both are said below the list, once.
 //
-// ⛔ AN UNANSWERED CHAIN IS NOT AN EMPTY LIST. A read that fails exits non-zero and says so; the
+// An unanswered chain is not an empty list. A read that fails exits non-zero and says so; the
 //    empty list is printed only when the chain answered and had nothing.
 
 import { MAINNET_WALRUS_PACKAGE_CONFIG, TESTNET_WALRUS_PACKAGE_CONFIG } from "@mysten/walrus";
@@ -54,7 +54,7 @@ export interface WalletActivityOptions {
   /**
    * Where the transactions come from.
    *
-   * ⚠ A SEAM, NOT AN OPTION: no flag reaches it. A test that talked to a live chain could not run
+   * A seam, not an Option: no flag reaches it. A test that talked to a live chain could not run
    *   offline and could never be asked to fail on purpose.
    */
   queryChain?: (network: Network, address: string) => Promise<ActivityFetch>;
@@ -109,7 +109,7 @@ export async function walletActivity(options: WalletActivityOptions = {}): Promi
   say(`Address  ${address}`);
   say(`Network  ${network}`);
   say(``);
-  // ⛔ "No transaction" is said only of a history read to the end; a short read says it is short.
+  // "No transaction" is said only of a history read to the end; a short read says it is short.
   if (rows.length === 0 && complete) {
     say(`  The chain answered and lists no transaction for this wallet.`);
   } else if (rows.length === 0) {
@@ -148,7 +148,7 @@ function inWords(row: ActivityRow): string {
   return `${when}  ${row.kind.padEnd(8)}  ${changes}${fee}${failed}\n    ${row.explorerUrl}`;
 }
 
-/** One row, for a program. ⚠ Amounts are strings: base units run past what a JSON number keeps. */
+/** One row, for a program. Amounts are strings: base units run past what a JSON number keeps. */
 function asJson(row: ActivityRow): Record<string, unknown> {
   return {
     digest: row.digest,

@@ -1,17 +1,17 @@
 // WHICH WALLET PAYS — the number this account keeps in its sealed file list, and the one flag that
 // overrides it for a single run.
 //
-// ⛔ WHY IT IS NOT A CONSTANT ANY MORE (2026-09-16). One NMTS key derives a wallet at
+// Why it is not a constant any more (2026-09-16). One NMTS key derives a wallet at
 //    every index (NCF-3 §1.3) and the account chooses which of them pays, so that a phone, a
 //    laptop and this tool all spend from the same address. That choice lives where no server can
 //    read it: inside the sealed list, beside the padding rule.
 //
-// ⛔ AND IT REFUSES RATHER THAN GUESSING. If the list cannot be read, this tool does not fall back
+// And it refuses rather than guessing. If the list cannot be read, this tool does not fall back
 //    to the first wallet: that would sign with a wallet the person may not have funded, print a
 //    review naming an address nobody chose, and — with `--yes` — spend from it. "I do not know
 //    which wallet should pay" is an answer; wallet 0 is not.
 //
-// ⚠ THE NUMBER IS RESOLVED BEFORE ANYTHING IS PRICED. Every command that spends prints a review
+// The number is resolved before anything is priced. Every command that spends prints a review
 //   with the paying address in it, so the address that is read, priced and shown has to be the
 //   address that signs. Asking for the number at signing time would let those two differ.
 import { NmtsError } from "./errors.js";
@@ -22,7 +22,7 @@ import { activeWalletOf, WALLET_INDEX_LIMIT } from "./shared/lib/drive/manifest-
 /**
  * A wallet number as a person typed it.
  *
- * ⛔ REFUSED, NEVER ROUNDED. `--wallet 1.5` and `--wallet -1` are command lines to correct; taking
+ * Refused, never rounded. `--wallet 1.5` and `--wallet -1` are command lines to correct; taking
  *    either of them to a neighbouring wallet would spend from an address nobody named.
  */
 export function walletIndexOf(raw) {
@@ -46,7 +46,7 @@ export async function payingWalletIndex(input) {
         return await read();
     }
     catch (error) {
-        // ⛔ A refusal this tool already worded (no API key, a locked code) is passed on as it stands —
+        // A refusal this tool already worded (no API key, a locked code) is passed on as it stands —
         //    it names the thing to fix, and wrapping it would bury that under a second sentence.
         if (error instanceof NmtsError)
             throw error;

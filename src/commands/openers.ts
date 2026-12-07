@@ -1,18 +1,18 @@
 // `nmts openers` — the wallets that open this account: what they are, adding one, taking one off.
 //
-// ⛔ THE LIST IS AN INVENTORY OF WAYS INTO THE ACCOUNT, which is why all three verbs present the
+// The list is an inventory of ways into the account, which is why all three verbs present the
 //    NMTS key's own proof beside the API key. Adding one makes a standing road in that outlives
 //    whatever made it; removing one takes a road away; and seeing the list is seeing every road
 //    somebody's files can be reached by. All three are acts of whoever holds the key.
 //
-// ⛔ WHAT IS DECIDED HERE IS ONLY WHAT A TERMINAL DECIDES: which file the wallet is read from, what
+// What is decided here is only what a terminal decides: which file the wallet is read from, what
 //    is printed, and the exit code. The acts themselves are `openers.ts`, which the SDK calls with
 //    none of those — so "which bytes are signed and when the key bytes are wiped" is written once.
 //
-// ⛔ THE WALLET'S SECRET IS NEVER AN ARGUMENT. `--sui-key-file` names a FILE; the key is read from
+// The wallet's secret is never an argument. `--sui-key-file` names a FILE; the key is read from
 //    it, used to sign one message, and never printed — see `openers-key-file.ts`.
 //
-// ⚠ Copy facts — every sentence below that a person reads. The facts each one has to carry are in
+// Copy facts — every sentence below that a person reads. The facts each one has to carry are in
 //   the comment above it, and the machine codes in the refusals are not copy — they are the
 //   contract a program branches on.
 
@@ -48,7 +48,7 @@ export const OPENER_HINTS: OpenerHints = {
   // Copy facts — Facts: multisig, zkLogin and passkey wallets sign differently every time; an
   // opener needs a wallet whose signature over one message never changes.
   wrongKind: `Nothing was stored. \`${BINARY_NAME} openers\` lists the wallets this account already has.`,
-  // ⛔ FINAL COPY, both of these. They are the two answers to a locator that is already taken, and
+  // Final copy, both of these. They are the two answers to a locator that is already taken, and
   //    the second one has to say the rule as well as the way out: the number used to attach is the
   //    number that must be given at every later sign-in.
   alreadyAttached: `Nothing was stored. \`${BINARY_NAME} openers\` lists it.`,
@@ -96,7 +96,7 @@ async function list(args: ParsedArgs, say: (line: string) => void): Promise<numb
 /**
  * A locator as it must be TYPED, which is not always as it reads.
  *
- * ⛔ ABOUT ONE LOCATOR IN 64 BEGINS WITH `-`: it is 16 bytes written in base64url and that alphabet
+ * About one locator in 64 begins with `-`: it is 16 bytes written in base64url and that alphabet
  *    has a dash in it. Pasted onto a command line as it stands, such a name is an option to the
  *    shell and to this tool, so a line printed here for a person to copy carries the `--` that ends
  *    the options — the same way this tool already takes a file named `-h`.
@@ -155,7 +155,7 @@ async function remove(args: ParsedArgs, say: (line: string) => void): Promise<nu
 /**
  * The account this run acts on, and the proof the three doors ask for.
  *
- * ⚠ NO NETWORK IS RESOLVED, and that is deliberate — the same reason `key new` does not resolve
+ * No network is resolved, and that is deliberate — the same reason `key new` does not resolve
  *   one. Nothing here touches a chain or the storage network, so demanding to be told which
  *   network a development server uses would refuse a run that was never going to use the answer.
  */
@@ -163,7 +163,7 @@ async function reach(args: ParsedArgs): Promise<{ access: OpenerAccess; code: st
   const held = await requireAccountCode();
   const apiKey = requireApiKey();
   const stored = readCredentialsFile();
-  // ⛔ THE PROOF IS BUILT FOR THIS ONE RUN AND NOTHING KEEPS IT — `account-proof.ts`.
+  // The proof is built for this one run and nothing keeps it — `account-proof.ts`.
   const accountProof = await accountProofFor(held);
   return {
     access: { server: resolveServer(args.server ?? stored?.server), apiKey, accountProof },
@@ -174,7 +174,7 @@ async function reach(args: ParsedArgs): Promise<{ access: OpenerAccess; code: st
 /**
  * The wallet this command line names, and which account of it to open.
  *
- * ⚠ THE ADDRESS IS THE KEY FILE'S OWN. It is not an option: an address typed beside a key file is
+ * The address is the key file's own. It is not an option: an address typed beside a key file is
  *   two answers to one question, and the message a person signs carries whichever of them is
  *   right only by luck.
  */
@@ -199,7 +199,7 @@ export function walletOpenerFrom(args: ParsedArgs, options: OpenersCommandOption
 }
 
 /**
- * Which of this wallet's accounts. ⛔ Whole and from 1: the engine refuses 0, and the number is
+ * Which of this wallet's accounts. Whole and from 1: the engine refuses 0, and the number is
  * inside what the person signs, so it is never tidied up here.
  */
 function accountNumber(given: string | undefined): number {

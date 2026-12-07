@@ -2,7 +2,7 @@
 // and opened by the command, so what is measured is the arithmetic over what really came off the
 // wire.
 //
-// ⛔ THE CASES ARE THE COUNTING RULES, and the one that matters most is the one nobody sees:
+// The cases are the counting rules, and the one that matters most is the one nobody sees:
 //    being in the trash is INHERITED, so a file under a trashed folder is trash even though
 //    nothing marked the file. A report that read each entry's own mark would count those bytes as
 //    live — telling somebody they are holding files the server has already stopped serving.
@@ -43,7 +43,7 @@ function biggestPaths(parsed: unknown): string[] {
   });
 }
 
-test("⛔ the total is the live drive, and what is in the trash is its own figure", async () => {
+test("the total is the live drive, and what is in the trash is its own figure", async () => {
   await withSandbox(drive, "usage-totals", async (code) => {
     await drive.serve(code, [
       folder({ id: "d1", name: "photos" }),
@@ -69,7 +69,7 @@ test("⛔ the total is the live drive, and what is in the trash is its own figur
   });
 });
 
-test("⛔ a file under a trashed folder is counted as trash, though nothing marked the file", async () => {
+test("a file under a trashed folder is counted as trash, though nothing marked the file", async () => {
   await withSandbox(drive, "usage-inherited", async (code) => {
     await drive.serve(code, [
       folder({ id: "d1", name: "thrown-away", deletedAt: 1 }),

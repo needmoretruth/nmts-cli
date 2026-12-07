@@ -1,22 +1,22 @@
 // Where a decrypted file goes when the reader is an HTTP client rather than a disk.
 //
-// ⛔ THE INTEGRITY PROMISE IS DIFFERENT HERE, AND THE DIFFERENCE IS SAID OUT LOUD. Every other sink
+// The integrity Promise is different here, and the difference is said out loud. Every other sink
 //    in this tool makes a file visible only after the whole of it has been proved. A response
 //    cannot do that: S3 clients want the body to start arriving immediately, and the status line
 //    and length go out before the first byte. So bytes reach the client as they are decrypted, and
 //    the check at the end can no longer withhold them.
 //
-// ⛔ WHAT IT DOES INSTEAD: if anything fails after the response began, the connection is DESTROYED
+// What it does instead: if anything fails after the response began, the connection is DESTROYED
 //    rather than ended. A client that was promised `Content-Length` bytes and gets fewer, with no
 //    clean end, reports a failed transfer — which is the truth. Ending the response normally would
 //    hand over a short file that every client would file away as complete.
 //
-// ⚠ A RANGE IS CUT FROM THE PLAINTEXT AS IT PASSES. The sink names its window, so the reader can
+// A range is cut from the plaintext as it passes. The sink names its window, so the reader can
 //   leave out the stored parts that end before it (`skip` moves this sink's count past them) and
 //   start at the part the window begins in; inside that part it still reads from the part's first
 //   chunk, because the sequential opener is the only one this tool's engine surface has. The write
 //   that carries the window's last byte ends the response and refuses, which stops the reader
-//   rather than fetching the rest of the file for nobody. ⚠ The whole-file digest is reached only
+//   rather than fetching the rest of the file for nobody. The whole-file digest is reached only
 //   by a range read from the file's first byte to its last: every part is still authenticated,
 //   and put in its place by its sealed header, but any other range is not checked against the
 //   file's recorded hash.
@@ -107,7 +107,7 @@ export function responseSink(res: ServerResponse, options: ResponseSinkOptions):
     },
     window,
     skip(bytes: number): void {
-      // ⛔ ONLY BYTES THE CLIENT DID NOT ASK FOR. Skipping into the window would send a body that
+      // Only bytes the client did not ask for. Skipping into the window would send a body that
       //    is short by exactly what was skipped, under a length that promised it.
       if (window === null || offset + bytes > window.start) {
         throw new NmtsError("The reader left out bytes this range needs.");

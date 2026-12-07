@@ -1,6 +1,6 @@
 // `nmts whoami --reveal` — the one command that puts the NMTS key on the screen.
 //
-// ⛔ THE REFUSAL IS THE TEST THAT MATTERS. Every other value this command prints is public; the
+// The refusal is the test that matters. Every other value this command prints is public; the
 //    code is the account. A mode says an agent may decide for the person, and no setting can say
 //    on their behalf that the key to everything should be printed into a transcript — so the
 //    refusal has to come before the code is even opened, and a regression there is silent.

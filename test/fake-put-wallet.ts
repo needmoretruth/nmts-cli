@@ -1,12 +1,12 @@
 // The fixtures a WALLET-PAID upload is driven by: a storage network that answers instantly, the two
 // signatures, and the one local file every run sends.
 //
-// ⛔ THEY LIVE HERE BECAUSE TWO FILES USE THEM, for the reason `fake-extend.ts` gives: what this
+// They live here because two files use them, for the reason `fake-extend.ts` gives: what this
 //    path DOES and what its standing tip does are separate files (the length gate is the honest
 //    reason), and a second copy of the fake chain is how the two start disagreeing about what a
 //    quote looks like.
 //
-// ⛔ THE QUOTE IS ARITHMETIC A TEST CAN PREDICT — `sealedLen × epochs` of storage plus `sealedLen`
+// The quote is arithmetic a test can predict — `sealedLen × epochs` of storage plus `sealedLen`
 //    of write — not a number read back out of the code under test. A fixture that asked the product
 //    what the price should be would agree with any arithmetic at all, including the wrong one.
 

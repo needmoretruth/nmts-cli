@@ -1,8 +1,8 @@
 // The transactions that moved one address — asked of a Sui node over gRPC, and of Sui's GraphQL
-// service for what the node no longer keeps. ⚠ PUBLISHED — copied byte-for-byte into the `nmts`
+// service for what the node no longer keeps. PUBLISHED — copied byte-for-byte into the `nmts`
 // command-line package; keep comments self-contained English.
 //
-// ⛔ WHY ONE QUESTION, WHERE THERE USED TO BE TWO (2026-10-21). The retired JSON-RPC could filter
+// Why one question, where there used to be two (2026-10-21). The retired JSON-RPC could filter
 //    transactions by `FromAddress` or by `ToAddress` and had no OR, so "sent" and "received" were two
 //    queries everywhere — the wallet walk, the activity list, both in the browser and in the
 //    command-line tool. The gRPC ledger index has the filter that was actually meant:
@@ -10,7 +10,7 @@
 //    or whose address balance moved. Sending pays gas from the sender's coin, so a send is in it;
 //    receiving gives the address an object, so a receipt is in it.
 //
-// ⛔ A gRPC NODE KEEPS A WINDOW, NOT THE HISTORY (measured 2026-10-21). Each node answers only from
+// A gRPC NODE KEEPS A WINDOW, NOT THE HISTORY (measured 2026-10-21). Each node answers only from
 //    the checkpoints it still holds, and says where that ends: a scan with nothing in it stops with
 //    `CHECKPOINT_BOUND` at the node's lowest available checkpoint. Mysten Labs' fullnode held about
 //    the last three weeks on both networks; Suiscan's held two weeks on mainnet and the last few
@@ -20,7 +20,7 @@
 //    filter back to 2023 on both networks; its rows are read by the SAME parser as the node's (its
 //    `transactionJson` and `balanceChangesJson` are the gRPC messages written as JSON).
 //
-// ⛔ A REQUEST WITHOUT A START IS REFUSED (measured 2026-11-07). Without `startCheckpoint` a scan
+// A request without a start is refused (measured 2026-11-07). Without `startCheckpoint` a scan
 //    starts at genesis, and since about 2026-11-05 Suiscan and Mysten Labs refuse that ("requested data
 //    below earliest available; lowest available checkpoint is <n>"), which failed every wallet walk and
 //    activity list before the deeper source was asked. A refused read is sent again from just above the
@@ -28,13 +28,13 @@
 //    its top, from the middle of the window), the window is remembered per network, and the scan ends
 //    at that start: what lies below it is the deeper source's to answer.
 //
-// ⛔ A SCAN THAT STOPPED SHORT IS NOT "NOTHING THERE". The node also bounds how much of its index one
+// A scan that stopped short is not "nothing there". The node also bounds how much of its index one
 //    request reads; a request can end with fewer items than asked — even none — and say it stopped
 //    because of that bound (`SCAN_LIMIT`). This file follows the cursor for a bounded number of
 //    requests. Whatever it could not settle is `complete: false`, so a caller can tell "no history"
 //    from "did not finish looking".
 //
-// ⚠ It needs the gRPC client: the filter is a raw ledger-service filter, which the SDK's top-level
+// It needs the gRPC client: the filter is a raw ledger-service filter, which the SDK's top-level
 //   `listTransactions` does not offer (it filters by sender or function only).
 
 import { GrpcTypes, parseGrpcTransactionResponse, type SuiGrpcClient } from "@mysten/sui/grpc";
@@ -215,7 +215,7 @@ async function recentTransactions(
       } catch (e: unknown) {
         // A read the caller called off is called off; it is not a node failing.
         if (signal?.aborted === true) throw e;
-        // ⛔ ANY OTHER REFUSAL LEAVES THE NODE'S PART UNREAD, AND THE DEEPER SOURCE IS ASKED (2026-11-09). This
+        // Any other refusal leaves the node's part unread, and the deeper source is asked (2026-11-09). This
         //    used to throw on a refusal whose wording it did not know, so one changed sentence in a
         //    node's reply emptied every wallet's activity again (as on 2026-11-05); a node with no connection
         //    did the same. What the node could not give is what GraphQL is for. A window no start can
@@ -231,7 +231,7 @@ async function recentTransactions(
       before = frontier;
       continue;
     }
-    // ⛔ Newest-first, the scan ends at the oldest checkpoint the node still holds. Only when that is
+    // Newest-first, the scan ends at the oldest checkpoint the node still holds. Only when that is
     //    the chain's first checkpoint has it seen everything; any other ending is the window's edge.
     return {
       transactions,
@@ -270,7 +270,7 @@ export async function addressTransactions(
 ): Promise<AddressHistory> {
   const recent = await recentTransactions(client, address, limit, signal);
   if (recent.fromGenesis) return { transactions: recent.transactions, complete: true };
-  // ⛔ A node that failed and gave nothing, with nobody else to answer, is "could not read", not a
+  // A node that failed and gave nothing, with nobody else to answer, is "could not read", not a
   //    partial list: the screen says it failed rather than "older history is missing" over no rows.
   const unread = recent.failed !== undefined && recent.transactions.length === 0;
   if (deeper === null) {

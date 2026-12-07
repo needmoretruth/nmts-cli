@@ -1,32 +1,32 @@
 // The sealed file list as a FILE somebody keeps — the same wrapper the browser hands out.
 //
-// ⛔ ONE FORMAT, NOT TWO. `format`, `version` and the `.nmtslist` extension are what a reader
+// One format, not two. `format`, `version` and the `.nmtslist` extension are what a reader
 //    matches on, and a person recovering an account may hold copies written by a browser and by
 //    this command months apart. A second spelling of the same artefact would mean whoever helps
 //    them has two formats to work out instead of one, at the worst possible moment. Everything in
 //    the document below is therefore the browser's, byte for byte, with the two exceptions named
 //    at the bottom of this comment.
 //
-// ⛔ NOTHING SECRET IN THE HEADER, AND THAT INCLUDES SIZES. The plaintext part of this file says
+// Nothing secret in the header, and that includes sizes. The plaintext part of this file says
 //    what the file IS — never what is inside it, not a file name, not a count, not a total. The
 //    contents are one sealed envelope that opens with the NMTS key and nothing else, so a
 //    stranger who finds this learns which account it belongs to and no more.
 //
-// ⛔ THE NMTS KEY IS NOT IN IT, and that is not an oversight to fix later. This file plus the
+// The NMTS key is not in it, and that is not an oversight to fix later. This file plus the
 //    code is the account; keeping both in one place would make one theft into a total loss.
 //
-// ⚠ WHAT DIFFERS FROM THE BROWSER'S COPY. The first two are not format differences:
+// What differs from the browser's copy. The first two are not format differences:
 //    · The finder's note is English only. The browser ships it in English and Korean because it
 //      cannot know which language the person who finds the file years later reads; this package
 //      ships English strings only, and inventing a translation here would be worse than the gap.
 //    · `about.app_version` names THIS PROGRAM and its version rather than the site release. It is
 //      the field's own contract — a claim the writer makes about itself — and a person holding two
 //      copies of one account's list can then tell which program wrote each.
-//    · ⛔ THE THIRD ONE IS: this command writes shell version 2 — the index plus the chunks it
+//    · The third one is: this command writes shell version 2 — the index plus the chunks it
 //      names — for an account whose list is in chunks, and the browser does not yet. Both write
 //      shell version 1 for a single-blob list, and the reader below takes either. It was done here
 //      first because a copy of an index alone is a copy of nothing anybody can use, and this is
-//      the command whose whole job is that the copy is complete. ▶ The browser's writer has the
+//      the command whose whole job is that the copy is complete. The browser's writer has the
 //      same gap to close, and until it does, a `.nmtslist` saved from a browser on a chunked
 //      account is an index with no entries behind it.
 import { artifactAbout, WRITTEN_BY } from "./artifact-about.js";
@@ -35,7 +35,7 @@ export const LIST_FILE_FORMAT = "nmts-file-list";
 /**
  * The shell's version for a file holding ONE sealed blob. Not the file list's own version (`seq`).
  *
- * ⛔ A shell of version 1 means `sealed` is the whole list, and that has not changed. It is what an
+ * A shell of version 1 means `sealed` is the whole list, and that has not changed. It is what an
  *    account still on the single-blob format produces, and every reader that ever handled this file
  *    goes on handling it.
  */
@@ -43,7 +43,7 @@ export const LIST_FILE_VERSION = 1;
 /**
  * The shell's version for a file holding an INDEX and the chunks it names (NCF-3 §6.3).
  *
- * ⛔ WHY THE SHELL HAD TO MOVE TOO. At format version 2 the sealed blob the server stores is an
+ * Why the shell had to move too. At format version 2 the sealed blob the server stores is an
  *    index: it carries the settings, the version and the parent link, and NOT the entries. A copy
  *    of that blob alone is a copy of nothing anybody can use, so the chunks travel in the same
  *    file — one artefact, as before, because the whole point of this file is that the person
@@ -52,7 +52,7 @@ export const LIST_FILE_VERSION = 1;
 export const LIST_FILE_VERSION_CHUNKED = 2;
 /** Filename extension. Deliberately not the recovery list's: the two must not be confusable. */
 export const LIST_FILE_EXTENSION = "nmtslist";
-// ⚠ THE HEADER BLOCK IS NOT SPELLED HERE. Three artefacts carry the same one — this file, the
+// The header block is not spelled here. Three artefacts carry the same one — this file, the
 //   recovery list and the recovery kit — and it is built in `artifact-about.ts` so that a renamed
 //   program or a moved document reaches all three. `WRITTEN_BY` is re-exported because it is the
 //   value this wrapper puts in `app_version`, and a test reads it from here.
@@ -72,7 +72,7 @@ const NOTE = [
  * Pure on purpose: it touches no disk and no clock, so what it produces can be compared against
  * the format itself rather than against whatever the machine running it happened to be doing.
  *
- * ⚠ THE VERSION IS IN THE FILENAME, ZERO-PADDED, so a folder holding several copies sorts into
+ * The version is in the filename, zero-padded, so a folder holding several copies sorts into
  *   the order they were written and the newest is the last one.
  */
 export function buildFileListFile(input) {
@@ -101,7 +101,7 @@ function stringAt(doc, name) {
 /**
  * Read one of these files back, accepting BOTH shells.
  *
- * ⛔ IT REFUSES RATHER THAN GUESSING. A file missing its sealed bytes, or naming chunks that are
+ * It refuses rather than guessing. A file missing its sealed bytes, or naming chunks that are
  *    not strings, is not a shorter list — it is a copy somebody has been keeping for years that
  *    turns out not to be one, and the moment to say so is the moment they reach for it.
  */

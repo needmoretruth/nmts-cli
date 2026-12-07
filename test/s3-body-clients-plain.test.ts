@@ -118,7 +118,7 @@ test("every captured plain upload is verified and decoded to the file its client
   }
 });
 
-test("⛔ every captured plain upload with one byte of the file changed is refused", async () => {
+test("every captured plain upload with one byte of the file changed is refused", async () => {
   for (const capture of CAPTURES) {
     const changed = capture.body.replace("quick", "quack");
     assert.notEqual(changed, capture.body);

@@ -5,7 +5,7 @@ import { type PartQuote } from "./upload-wallet-plan.ts";
 /**
  * The gas one part's two transactions used, measured on testnet (2026-11-10, this unit's runs).
  *
- * ⛔ COMPUTATION IS IN GAS UNITS, STORAGE IN MIST. Sui charges computation as units × the reference
+ * Computation is in gas units, storage in MIST. Sui charges computation as units × the reference
  *    gas price, which each network sets per epoch, and storage at a fixed price per byte; the
  *    rebate is what deleting the objects later gives back. Keeping the units lets the estimate
  *    follow the network's price instead of freezing testnet's.
@@ -40,7 +40,7 @@ export interface QuotedPart {
     sealedBytes: number;
     /**
      * What the part occupies once the network has encoded it — the size a storage resource must
-     * have to hold it (`buyStorage({ sizeBytes })`, `put(…, { storage: id })`). ⚠ Far above
+     * have to hold it (`buyStorage({ sizeBytes })`, `put(…, { storage: id })`). Far above
      * `sealedBytes` for a small part: the encoding carries metadata for every shard.
      */
     encodedBytes: number;
@@ -63,19 +63,19 @@ export interface UploadQuote {
     walFrost: string;
     /** SUI for the relay's tip, in MIST. */
     tipMist: string;
-    /** SUI for the chain fees of every part's two transactions, in MIST. ⚠ An estimate — see `gasSource`. */
+    /** SUI for the chain fees of every part's two transactions, in MIST. An estimate — see `gasSource`. */
     gasEstimateMist: string;
     /** Where `gasEstimateMist` came from. */
     gasSource: string;
     /** The relay the tip is for. Another relay charges its own tip; the storage nodes charge none. */
     relay: string;
     /**
-     * What the same upload costs on the credit rail. ⛔ NULL WHEN `epochs` IS NOT THE CREDIT TERM:
+     * What the same upload costs on the credit rail. Null when `epochs` is not the credit term:
      * a credit buys one mebibyte for exactly 2 epochs, and the credit rail sells no other term.
      */
     credits: number | null;
 }
-/** The chain, as the quote reads it. ⚠ A seam — a test hands in a table. */
+/** The chain, as the quote reads it. A seam — a test hands in a table. */
 export interface UploadQuoteReads {
     readWindow(): Promise<ExtendWindow | null>;
     quoteParts(sealedLens: readonly number[], epochs: number): Promise<PartQuote[]>;

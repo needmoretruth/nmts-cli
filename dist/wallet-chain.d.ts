@@ -11,7 +11,7 @@ export declare const BALANCE_TIMEOUT_MS = 20000;
 /**
  * Read balances for one address on one network.
  *
- * ⚠ THE NODE IS NOT TRUSTED WITH ANYTHING, and it does not have to be: what it answers is printed
+ * The node is not trusted with anything, and it does not have to be: what it answers is printed
  *   as a number and nothing is decided on it. A node that lies about a balance produces a wrong
  *   number on a screen — where its owner will see it disagree with every other wallet they own —
  *   and it cannot produce a wrong address, because the address never came from it.

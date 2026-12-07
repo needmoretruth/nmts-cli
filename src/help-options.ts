@@ -1,12 +1,12 @@
 // The OPTIONS block of `nmts --help` — every option, in one list.
 //
-// ⛔ IT MOVED OUT OF `help.ts` AND NOT ONE STRING CHANGED (2026-09-20). That file was two lines
+// It moved out of `help.ts` and not one string changed (2026-09-20). That file was two lines
 //    under the length gate, so the next option anybody added would have broken it — and squeezing
 //    a sentence to fit a line count is how help text stops saying the thing it was added to say.
 //    The seam is the one the printed page already has: this is WHAT THE OPTIONS ARE, and what is
 //    left there is the page around them.
 //
-// ⛔ NO IMPORTS BUT THE TWO NAMES IT PRINTS. `nmts --help` pays for whatever this file reaches, and
+// No imports but the two names it prints. `nmts --help` pays for whatever this file reaches, and
 //    `check:cli-startup` measures exactly that.
 
 import { BINARY_NAME } from "./product.ts";

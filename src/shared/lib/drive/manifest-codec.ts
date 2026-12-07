@@ -1,4 +1,4 @@
-// NMF-1 — the on-the-wire form of the sealed file list (CRYPTO-FORMAT-NCF3.md §6). ⚠ PUBLISHED —
+// NMF-1 — the on-the-wire form of the sealed file list (CRYPTO-FORMAT-NCF3.md §6). PUBLISHED —
 // copied byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // This module is ONLY the byte format: entries ⇄ the plaintext that gets sealed. It performs no
@@ -72,7 +72,7 @@ export interface ManifestEntry {
    * document alone — the server's item rows carry no placement, and a per-file round trip to
    * learn where each one lives is what NMF-1 exists to avoid.
    *
-   * ⚠ DISPLAY, NOT TRUTH. `file_parts.network` on the server is what recovery and the lifecycle
+   * Display, not truth. `file_parts.network` on the server is what recovery and the lifecycle
    * sweep read. A stale tab that saves can drop this mark the same way it can drop a star (see
    * MANIFEST_FORMAT_VERSION), which would show the wrong tier until the list is rebuilt — bad,
    * but not lost bytes.
@@ -92,7 +92,7 @@ export interface ManifestEntry {
    * edit — the list is sealed under the account's own key — so a receipt written here is the only
    * thing that can be held up against what the server says.
    *
-   * ⚠ WHAT IT DOES NOT DO. A receipt proves the SHARE WAS MADE; it cannot revoke one, and it
+   * What it does not do. A receipt proves the SHARE WAS MADE; it cannot revoke one, and it
    * cannot make an adversarial server stop serving the ciphertext. It also cannot say a row with
    * no receipt is fabricated: shares made before this field existed have none, and a build that
    * does not read this field rewrites the list without it (the same limit every mark here has).
@@ -134,7 +134,7 @@ export interface ManifestEntry {
  * be handed. Here and not in device storage because they are account-level — one switch, every
  * signed-in device.
  *
- * EVERY FIELD DEFAULTS BY ABSENCE, like the entry marks above it. ⚠ The honest limit is the same
+ * EVERY FIELD DEFAULTS BY ABSENCE, like the entry marks above it. The honest limit is the same
  * as a star's: an older build that SAVES rewrites the blob without the member it never read, so a
  * stale tab can silently reset these. Turning them back on is the whole repair.
  */

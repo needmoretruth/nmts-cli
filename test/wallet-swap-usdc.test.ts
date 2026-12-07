@@ -1,6 +1,6 @@
 // `nmts wallet swap` with three coins — USDC's six decimals in the review and the market
 // check, the coin-type rule, the agreement's ceiling, and the route of a DeepBook WAL↔SUI quote
-// reaching the signature. ⛔ No chain, no wallet, no money: every read and the signature go through seams.
+// reaching the signature. No chain, no wallet, no money: every read and the signature go through seams.
 
 import { strict as assert } from "node:assert";
 
@@ -32,7 +32,7 @@ import {
 
 // ── Three coins: SUI, WAL and Circle's native USDC, six directions ──────────────────
 //
-// ⛔ USDC keeps SIX decimals. Read with nine, "5" would be 0.005 USDC and a quote of 4 SUI would sit
+// USDC keeps SIX decimals. Read with nine, "5" would be 0.005 USDC and a quote of 4 SUI would sit
 //    a thousandfold from the market. These tests hold the review, the market check, the coin-type
 //    rule (a coin that is only CALLED USDC is refused), the agreement's ceiling, and the route a
 //    DeepBook WAL↔SUI quote came from travelling all the way to the signature.
@@ -84,7 +84,7 @@ test("USDC → SUI: the review reads USDC in six decimals, the market check uses
   });
 });
 
-test("⛔ USDC must say --to, a coin only CALLED USDC is refused, and the exact Circle type is accepted", async () => {
+test("USDC must say --to, a coin only CALLED USDC is refused, and the exact Circle type is accepted", async () => {
   await withAccount("wallet-swap-usdc-type", async () => {
     const sign = refuseToSign();
     const quiet = { ...FIRST_WALLET, network: "mainnet", venue: "bluefin", write: () => undefined, readChain: () => usdcReads(), readPrices: USD_PRICES, sign };
@@ -106,7 +106,7 @@ test("⛔ USDC must say --to, a coin only CALLED USDC is refused, and the exact 
   });
 });
 
-test("⛔ a USDC spend is not signed uncounted under an agreement with a ceiling; without one it signs", async () => {
+test("a USDC spend is not signed uncounted under an agreement with a ceiling; without one it signs", async () => {
   await withAccount("wallet-swap-usdc-cap", async () => {
     writeWalletGrant(parseWalletGrant({ days: "7", scope: "all", capSui: "1" }, new Date(AT), "t"));
     const base = { ...FIRST_WALLET, network: "mainnet", to: "SUI", venue: "bluefin", yes: true, write: () => undefined, readChain: () => usdcReads(), readPrices: USD_PRICES, now: AT };

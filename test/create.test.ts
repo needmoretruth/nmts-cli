@@ -1,11 +1,11 @@
 // `nmts create` against a real local server: what goes on the wire, what comes back, and what is
 // left behind on this machine afterwards.
 //
-// ⛔ THE SERVER HERE ROUTES BY PATH AND METHOD. A fake that answered anything would let a tool
+// The server here routes by path and method. A fake that answered anything would let a tool
 //    asking for the wrong address pass every test in this file and fail against the real one —
 //    which is the defect `check:cli-routes` was written after.
 //
-// ⛔ AND IT RECORDS WHAT IT WAS SENT. The claim these tests exist for is that the account id the
+// And it records what it was sent. The claim these tests exist for is that the account id the
 //    server is told is the one the printed code derives; a fake that only answered could not tell
 //    that apart from a tool that made both up.
 
@@ -26,8 +26,9 @@ import {
 import { NmtsError } from "../src/errors.ts";
 import { testWallet } from "./fake-openers.ts";
 import { generateCode } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
-/** ⛔ Assembled rather than written out, so nothing here reads as a credential to a scanner. */
+/** Assembled rather than written out, so nothing here reads as a credential to a scanner. */
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 
 /** What the fake server will do next. Each test sets what it needs and nothing else. */
@@ -94,7 +95,7 @@ const server: Server = createServer((req, res) => {
     });
     return;
   }
-  // ⛔ THE SESSIONLESS OPENER DOOR, because `--wallet` asks it BEFORE anything is created — what it
+  // The sessionless opener door, because `--wallet` asks it BEFORE anything is created — what it
   //    answers decides whether an account is made at all. A slot under the name a signature makes
   //    means that wallet already opens an account somewhere.
   if (method === "GET" && path.startsWith("/v1/opener/")) {
@@ -107,7 +108,7 @@ const server: Server = createServer((req, res) => {
   // address. What that path DOES with them is `create-link.test.ts`'s subject, not this file's.
   if (method === "GET" && path.startsWith("/v1/accounts/registration-challenge?account_id=")) {
     return send(200, {
-      challenge: "test-challenge",
+      challenge: "v1.test-challenge",
       difficulty_bits: 1,
       k: 1,
       expires_at: "2026-09-05T00:02:00Z",
@@ -128,7 +129,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 base = `http://127.0.0.1:${address.port}`;
@@ -171,7 +172,7 @@ function collect(): { lines: string[]; write: (line: string) => void } {
 /**
  * The one NMTS key in a run's output — refusing to guess when there is not exactly one.
  *
- * ⛔ FOUND BY THE ENGINE'S OWN PARSER, NOT BY A SHAPE. A code ends in a check symbol drawn from
+ * Found by the engine's own parser, not by a shape. A code ends in a check symbol drawn from
  *    thirty-seven characters, five of which are punctuation (`* ~ $ = U`), so a pattern over
  *    letters and digits misses about one code in eight — at random, in the helper every test here
  *    reads the printed code with. This file was written that way and a red proof caught it: the
@@ -193,7 +194,7 @@ async function printedCode(lines: string[]): Promise<string> {
   return found[0] ?? "";
 }
 
-test("⛔ the code that is printed derives the account id the server was told", async () => {
+test("the code that is printed derives the account id the server was told", async () => {
   await withSandbox("create-derives", async () => {
     const out = collect();
     assert.equal(await create({ server: base, network: "testnet", write: out.write }), 0);
@@ -201,7 +202,7 @@ test("⛔ the code that is printed derives the account id the server was told", 
     const code = await printedCode(out.lines);
     const derived = await identityOf(code);
     assert.equal(received?.["account_id"], derived.accountId);
-    // ⛔ AND THE SECRET IS THE OTHER DERIVED HALF, not the code and not the id. A tool that sent
+    // And the secret is the other derived half, not the code and not the id. A tool that sent
     //    the account id twice would satisfy the line above and create an account nothing can
     //    sign in to.
     const secret = received?.["auth_secret"];
@@ -213,7 +214,7 @@ test("⛔ the code that is printed derives the account id the server was told", 
   });
 });
 
-test("⛔ the new code is not written into this machine's credential store", async () => {
+test("the new code is not written into this machine's credential store", async () => {
   await withSandbox("create-stores-nothing", async () => {
     // A code this machine is already signed in with — the thing a silent overwrite would destroy.
     const mine = await generateCode();
@@ -231,7 +232,7 @@ test("⛔ the new code is not written into this machine's credential store", asy
 });
 
 /**
- * ⛔⭐ THE RULE CHANGED HERE ON 2026-09-05, AND THIS TEST IS WHERE IT SHOWS. Until then a
+ * The rule changed here on 2026-09-05, and this test is where it shows. Until then a
  * key whose account had no live human check was REFUSED, with a message naming `nmts verify` — and
  * that refusal was the wall a machine with no account at all ended at, because the same command is
  * the only way to make a first one. Now the run falls onto the registration address instead: the
@@ -239,7 +240,7 @@ test("⛔ the new code is not written into this machine's credential store", asy
  *
  * What has NOT changed, and is asserted below: an unverified key never reaches `POST /v1/accounts`.
  */
-test("⛔ with no live human check the run takes the registration address, not the key door", async () => {
+test("with no live human check the run takes the registration address, not the key door", async () => {
   await withSandbox("create-unverified", async () => {
     verified = false;
     const out = collect();
@@ -255,14 +256,14 @@ test("⛔ with no live human check the run takes the registration address, not t
       out.lines.some((line) => line.includes("https://nmts.me/register/")),
       "no address was printed for a person to open",
     );
-    // ⛔ AND THE ADDRESS IS FOR THE CODE THIS RUN MADE. A run that claimed some other id would
+    // And the address is for the code this run made. A run that claimed some other id would
     //    print an address that opens an account whose code nobody holds.
     const printed = await printedCode(out.lines);
     assert.equal(linkedId, (await identityOf(printed)).accountId);
   });
 });
 
-test("⛔ --json refuses without --out, and puts the path rather than the code in its output", async () => {
+test("--json refuses without --out, and puts the path rather than the code in its output", async () => {
   await withSandbox("create-json", async (dir) => {
     const refused = await create({ server: base, network: "testnet", json: true, write: () => {} }).then(
       () => null,
@@ -292,7 +293,7 @@ test("⛔ --json refuses without --out, and puts the path rather than the code i
   });
 });
 
-test("⛔ a refused creation leaves no NMTS key file behind", async () => {
+test("a refused creation leaves no NMTS key file behind", async () => {
   await withSandbox("create-rollback", async (dir) => {
     refuseCreateWith = "RATE_LIMITED";
     const target = join(dir, "code.txt");
@@ -301,14 +302,14 @@ test("⛔ a refused creation leaves no NMTS key file behind", async () => {
       (error: unknown) => error,
     );
     assert.ok(failed instanceof NmtsError);
-    // ⛔ THE FILE IS WRITTEN BEFORE THE ACCOUNT IS ASKED FOR, so a failure has to take it away
+    // The file is written before the account is asked for, so a failure has to take it away
     //    again — a code file for an account that does not exist is a file somebody will keep.
     assert.ok(!existsSync(target), "a code file survived a creation that never happened");
     assert.ok(received !== null, "the test proved nothing: the creation was never attempted");
   });
 });
 
-test("⛔ an answer that never came KEEPS the code file, because the account may exist", async () => {
+test("an answer that never came KEEPS the code file, because the account may exist", async () => {
   await withSandbox("create-lost-answer", async (dir) => {
     dropOnCreate = true;
     const target = join(dir, "code.txt");
@@ -318,7 +319,7 @@ test("⛔ an answer that never came KEEPS the code file, because the account may
     );
     assert.ok(failed instanceof NmtsError);
     assert.ok(received !== null, "the test proved nothing: the request never reached the server");
-    // ⛔ THE OPPOSITE OF THE REFUSAL CASE ABOVE, AND DELIBERATELY. A refusal is the server saying
+    // The opposite of the refusal case above, and deliberately. A refusal is the server saying
     //    no; a dropped connection is nobody saying anything, and the account may be there. Deleting
     //    the file would destroy the only key it will ever have.
     assert.ok(existsSync(target), "the only key to an account that may exist was deleted");
@@ -329,7 +330,7 @@ test("⛔ an answer that never came KEEPS the code file, because the account may
   });
 });
 
-test("⛔ --out never replaces a file, and never sends the code to stdout", async () => {
+test("--out never replaces a file, and never sends the code to stdout", async () => {
   await withSandbox("create-out-rules", async (dir) => {
     const target = join(dir, "code.txt");
     const first = collect();
@@ -354,7 +355,7 @@ test("⛔ --out never replaces a file, and never sends the code to stdout", asyn
   });
 });
 
-test("⛔ `--wallet` with a wallet that already opens an account makes no account at all", async () => {
+test("`--wallet` with a wallet that already opens an account makes no account at all", async () => {
   await withSandbox("create-wallet-taken", async () => {
     walletIsTaken = true;
     const refused = await create({
@@ -368,7 +369,7 @@ test("⛔ `--wallet` with a wallet that already opens an account makes no accoun
     );
     assert.ok(refused instanceof NmtsError);
     assert.match(refused.message, /^WALLET_OPENS_ANOTHER_ACCOUNT: /u);
-    // ⛔ THE WHOLE POINT: nothing was created, so there is no account holding a key somebody now
+    // The whole point: nothing was created, so there is no account holding a key somebody now
     //    has to keep, and no code was printed for one.
     assert.equal(received, null, "an account was created for a wallet that could not be attached");
     assert.equal(linkedId, null, "the link path made one instead");

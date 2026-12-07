@@ -22,7 +22,7 @@ export declare const SAID_NO = "Refused: the person did not confirm it. Nothing 
 /**
  * Run the tier gate for one tool call. Returns the refusal to hand back, or `null` to go ahead.
  *
- * ⛔ THE MODE AND THE ASKER ARE ARGUMENTS, NOT THINGS THIS READS, so every branch is tested for
+ * The mode and the asker are arguments, not things this reads, so every branch is tested for
  *    the answer it gives rather than for the machine the test runs on.
  */
 export declare function passTool(name: string, args: Record<string, unknown>, mode: Autonomy, ask: Asker, now?: Date): Promise<string | null>;

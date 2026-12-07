@@ -14,7 +14,7 @@ export interface Inspection {
  * `sender` is set only when the transaction has none — a devInspect needs one, and nothing is spent:
  * with checks off and no gas payment the node simulates with a mocked gas coin.
  *
- * ⛔ A refusal the node REPORTS (the Move call aborted) comes back as `error`; a request the node
+ * A refusal the node REPORTS (the Move call aborted) comes back as `error`; a request the node
  * could not run at all (no such object, malformed call) throws, as the old call's RPC errors did.
  */
 export declare function inspect(client: ClientWithCoreApi, transaction: Transaction, sender: string): Promise<Inspection>;
@@ -37,7 +37,7 @@ export declare function u64FromLe(bytes: Uint8Array | undefined): bigint;
  * exist (deleted, wrapped, or on another network) THROWS — the core API's `getObject` refuses rather
  * than answering empty, and a caller that must tell "gone" from "unreadable" catches it.
  *
- * ⚠ The JSON form is the node's rendering of the struct; the SDK warns that its exact field shapes
+ * The JSON form is the node's rendering of the struct; the SDK warns that its exact field shapes
  * may differ between transports. Callers here read top-level primitive fields (a package id, a
  * number) only, which every transport renders the same way.
  */

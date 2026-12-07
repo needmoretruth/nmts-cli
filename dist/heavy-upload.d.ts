@@ -26,7 +26,7 @@ export interface HeavyPlanPart {
  * How a file is cut for Heavy: 512 MiB parts, the last one padded by the account's own rule —
  * exactly as Standard pads — and raised to the 39 bytes a legal piece needs.
  *
- * ⛔ ONLY THE LAST PART IS PADDED, for the reason `upload-file.ts` gives: a reader recovers where the
+ * Only the last part is padded, for the reason `upload-file.ts` gives: a reader recovers where the
  *    padding is from the file's size, and that answer is unique only while every earlier part is full.
  */
 export declare function planHeavyFile(size: number, rule: PaddingRule): HeavyPlanPart[];
@@ -39,7 +39,7 @@ export interface PreparedHeavyFile {
     plan: HeavyPlanPart[];
     secrets: FileSecrets;
 }
-/** Read each file once for its content digest, and make its key. ⛔ The caller wipes `secrets.dek`. */
+/** Read each file once for its content digest, and make its key. The caller wipes `secrets.dek`. */
 export declare function prepareHeavyFiles(crypt: CryptoGlue, dataKey: Uint8Array, rule: PaddingRule, files: readonly HeavyFile[]): Promise<PreparedHeavyFile[]>;
 export declare function wipe(prepared: readonly PreparedHeavyFile[]): void;
 /** Seal one part of a prepared file. A fresh stream, so a fresh nonce, every call. */
@@ -57,7 +57,7 @@ export interface HeavyOrderContext {
     signal?: AbortSignal | undefined;
     /** The key an order was already opened under (to show its price first); absent = a fresh one. */
     idempotencyKey?: string | undefined;
-    /** ⚠ Seams, not options: the order routes and the runner's edges, for tests. */
+    /** Seams, not options: the order routes and the runner's edges, for tests. */
     api?: HeavyOrderApi | undefined;
     deps?: Partial<Omit<HeavyRunDeps, "api" | "seal">> | undefined;
     commit?: typeof commitHeavyItem | undefined;
@@ -81,7 +81,7 @@ export interface HeavyOrderOutcome {
 /**
  * Upload these files as ONE Heavy order and commit each of them.
  *
- * ⛔ IT DOES NOT WRITE THE SEALED LIST — the caller does, before anything else, exactly as with
+ * It does not write the sealed list — the caller does, before anything else, exactly as with
  *    `uploadFile`. A committed file the list does not name is invisible to the person.
  */
 export declare function heavyOrderPut(ctx: HeavyOrderContext, files: readonly HeavyFile[], payment: HeavyPayment): Promise<HeavyOrderOutcome>;

@@ -38,7 +38,7 @@ export interface DecodeOptions {
 /**
  * Decode one request body, or say at once why it cannot be.
  *
- * ⚠ THE STREAM MUST BE READ. It is fed as the request arrives and pauses the request when nobody
+ * The stream must be read. It is fed as the request arrives and pauses the request when nobody
  *   reads it, so a caller that awaits `verified` without consuming `stream` waits forever.
  */
 export declare function decodeBody(req: IncomingMessage, verdict: Extract<VerifiedAgainst, {

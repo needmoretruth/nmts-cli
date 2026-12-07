@@ -2,7 +2,7 @@
 // which money pays, the review a person reads before anything is spent, the wallet agreement, the
 // progress lines, and what a failure says.
 //
-// ⛔ THE THREE PAYERS AND THEIR STOPS.
+// The three payers and their stops.
 //      credits  one order, credits taken when it opens — the same tier as a Standard credit upload.
 //      wallet   the order opens first so its WAL price can be printed; the balances are read and a
 //               known shortfall stops the run BEFORE anything is sealed; the wallet agreement is held
@@ -11,7 +11,7 @@
 //      evm      developer mode: the key's own EVM wallet pays Filecoin through the Synapse SDK. The
 //               same wallet lock; refused before anything is spent where no company is listed.
 //
-// ⛔ A SERVER REFUSAL IS PRINTED AS ONE. The shared runner wraps whatever stopped it; when that was
+// A server refusal is printed as one. The shared runner wraps whatever stopped it; when that was
 //    the server explaining itself, the explanation is what goes out, with the same advice table
 //    (`api-advice.ts`) every other refusal uses.
 
@@ -180,7 +180,7 @@ async function runWalletPaid(
 ): Promise<HeavyRunReport> {
   const { session, network } = ctx;
   const wallet = await payingWalletIndex({ wallet: options.wallet, readActiveWallet: async () => activeWalletOf(ctx.settings) });
-  // ⛔ THE AGREEMENT IS ASKED BEFORE AN ORDER OPENS — an unpaid order counts against the day's three.
+  // The agreement is asked before an order opens — an unpaid order counts against the day's three.
   requireWalletGrant("seal", { walFrost: 0n, suiMist: 0n }, now);
   const termDays = termDaysOf(options.days);
   const { run, files: done, quote } = await heavyWalletPut(base, files, {

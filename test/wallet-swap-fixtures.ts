@@ -1,5 +1,5 @@
 // What the `nmts wallet swap` tests share: an account in a throwaway config folder, the chain reads
-// as a seam (balances, quotes, the fee dry run), and signers that record or refuse. ⛔ No chain, no
+// as a seam (balances, quotes, the fee dry run), and signers that record or refuse. No chain, no
 // wallet, no money: every read and the signature go through seams.
 
 import { strict as assert } from "node:assert";
@@ -40,7 +40,7 @@ export async function withAccount(name: string, body: (code: string) => Promise<
 
 export const AT = Date.UTC(2026, 8, 5);
 /**
- * ⚠ THESE TESTS CANNOT REACH THE SEALED FILE LIST (there is no server). The default reads the
+ * These tests cannot reach the sealed file list (there is no server). The default reads the
  *   swapping wallet's number out of that list (`wallet-pay-index.ts`), so here it is pinned to the
  *   first wallet — except in the two tests below that are about the number itself.
  */

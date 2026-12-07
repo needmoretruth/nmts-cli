@@ -1,16 +1,16 @@
 // Every sentence `nmts support` shows a person, in one place.
 //
-// ⛔ WRITTEN ONCE AND IMPORTED, NEVER RETYPED. The same words are printed by the help text, by the
+// Written once and imported, never retyped. The same words are printed by the help text, by the
 //    preview above every send, and by the MCP tool descriptions. A second copy is how one of them
 //    starts saying something the others do not — and what these particular sentences promise is
 //    what is taken out of a message before it leaves the machine, which is not a promise to keep
 //    in two versions.
 //
-// ⛔ IT HAS NO IMPORTS AND MUST NOT GROW ANY. `help.ts` reads it, and `nmts --help` is measured
+// It has no imports and must not grow any. `help.ts` reads it, and `nmts --help` is measured
 //    (`check:cli-startup`): a module that pulled the command in behind it would make every run of
 //    the help text load the server client.
 //
-// ⛔ ENGLISH ONLY, LIKE THE WHOLE OF THIS PACKAGE (owner, 2026-09-03). Korean lives in
+// English only, like the whole of this package (owner, 2026-09-03). Korean lives in
 //    `README.ko.md` and nowhere else in `cli/`.
 /**
  * The long text: what this is, who reads it, and what not to type.
@@ -37,7 +37,7 @@ export const SUPPORT_LONG = [
 /**
  * The short text, printed once above every preview.
  *
- * ⛔ TWO LINES AND NOT THE LONG ONE. The long text belongs where somebody is deciding whether to
+ * Two lines and not the long one. The long text belongs where somebody is deciding whether to
  *    write at all; on the send itself it would be four paragraphs between a person and the thing
  *    they came to do, and text nobody reads protects nobody (owner, 2026-09-03).
  */
@@ -56,13 +56,13 @@ export const ATTACH_LOG_TEXT = [
 /**
  * What the command line offers.
  *
- * ⛔ A COPY OF THE SERVER'S TABLE (`api/src/domain/support.rs`, `CATEGORIES`) AND NOT ALL OF IT.
+ * A copy of the server's table (`api/src/domain/support.rs`, `CATEGORIES`) and not all of it.
  *    The two the server also knows are deliberately not here: `board` is the channel the terms
  *    name for contesting a moderation decision and carries statutory clocks that belong on a
  *    screen where a person reads what they are starting, and `other` is what the server files a
  *    ticket as when none was named — offering it would make "I did not choose" a choice.
  *
- * ⚠ A category the server drops is a 400 naming the field, and the refusal names these. One the
+ * A category the server drops is a 400 naming the field, and the refusal names these. One the
  *   server ADDS is simply not offered here until somebody adds it, which is the safe direction.
  */
 export const SUPPORT_CATEGORIES = [

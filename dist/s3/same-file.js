@@ -1,18 +1,18 @@
 // Is the file arriving at this key the file already there?
 //
-// ⛔ WHY THE QUESTION IS ABOUT CONTENT AND NOT ABOUT NAMES. The gateway used to answer a taken key
+// Why the question is about content and not about names. The gateway used to answer a taken key
 //    with 409 on the strength of the name alone. A backup program's whole job is to send the same
 //    names again, so every run failed on every file it had already stored — and a sync tool writes
 //    a 409 down as a failure, which is the wrong word for "it is already there".
 //
-// ⛔ WHAT IS COMPARED IS THE PLAINTEXT'S SHA-256, AND THE STORED COPY OF IT IS SEALED. Every
+// What is compared is the plaintext's SHA-256, and the stored copy of it is sealed. Every
 //    upload already records one (`contentHashCt`, sealed under the account's data key), so nothing
 //    about the format changes here. It is sealed rather than stored bare for a reason worth
 //    repeating: a bare hash is the SAME NUMBER for everybody who holds that file, so a server
 //    keeping them could match its users against a published list of hashes. Sealed, only the
 //    account that wrote it can compare.
 //
-// ⛔ "REFUSE" MEANS THE UPLOAD, NOT THE REQUEST. Identical content is answered 200 with nothing
+// "Refuse" means the upload, not the request. Identical content is answered 200 with nothing
 //    sent and nothing charged, because from the client's side the statement "that file is at that
 //    key" is true. Only DIFFERENT content is a conflict — and only on a drive that does not replace
 //    files (`overwrite: "refuse"`, the default); one that does sends the old file to the trash.
@@ -73,12 +73,12 @@ export async function recordedHash(accountCode, contentHashCt) {
 /**
  * The whole question, for one key: what does this drive hold there, and is the file on disk it?
  *
- * ⛔ IT IS ONE FUNCTION SO THERE IS ONE ANSWER. Both ways of uploading — a single PUT, and pieces
+ * It is one function so there is one answer. Both ways of uploading — a single PUT, and pieces
  *    staged and joined — reach the drive through the same store, and this is what that store asks.
  *    Written at the two call sites instead, the two would differ the first time one of them
  *    changed, and the difference would show up only above whatever size the client switches at.
  *
- * ⚠ THE FILE IS HASHED ONLY WHEN THE KEY IS TAKEN. An upload onto a free key is the common case
+ * The file is hashed only when the key is taken. An upload onto a free key is the common case
  *   and pays nothing for this.
  */
 export async function verdictForKey(entries, key, accountCode, path) {
@@ -107,7 +107,7 @@ export function compare(recorded, arriving) {
 /**
  * What to tell a client whose upload was declined.
  *
- * ⛔ IT NAMES WHICH OF THE TWO HAPPENED. "There is already a file there" is the same sentence for a
+ * It names which of the two happened. "There is already a file there" is the same sentence for a
  *    file that changed and for a file this drive cannot compare, and the two need different things
  *    from the person reading the log.
  */

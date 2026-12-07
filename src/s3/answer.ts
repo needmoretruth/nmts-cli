@@ -1,12 +1,12 @@
 // How a failure reads to an S3 client: one status and one code, chosen for what the client does next.
 //
-// ⛔ THE CODE IS AN INSTRUCTION, NOT A LABEL. S3 clients branch on it: `SlowDown` and a 503 mean
+// The code is an instruction, not a label. S3 clients branch on it: `SlowDown` and a 503 mean
 //    "wait and send it again", `AccessDenied` means "stop, this pair cannot", `InternalError` means
 //    "something broke". Answering 500 for "the account is out of credits" had a sync tool retry an
 //    upload that could never succeed until somebody paid, and answering it for "the storage network
 //    did not answer" told the same tool to give up on a request a minute's wait would have carried.
 //
-// ⚠ EVERY FIELD IS READ AS UNKNOWN. What reaches this file was thrown by the command-line tool, by
+// Every field is read as unknown. What reaches this file was thrown by the command-line tool, by
 //   the SDK, by Node or by a business's own resolver; none of them promised a shape, so `code`,
 //   `status` and `retryAfter` are each looked up and type-checked rather than assumed.
 
@@ -53,7 +53,7 @@ interface Kind {
 /**
  * What each kind of failure is answered with: the status, the code and one fixed sentence.
  *
- * ⛔ THE SENTENCE IS THIS GATEWAY'S, NOT THE FAILURE'S. What was thrown is written for whoever runs
+ * The sentence is this gateway's, not the failure's. What was thrown is written for whoever runs
  *    NMTS on the machine: a local path with a process id in it, a database's own error, the next
  *    command for a person to type. Through a business's gateway the client is somebody else
  *    entirely, and those words are about the business, not about the request. They go to the
@@ -85,7 +85,7 @@ const KINDS = {
   /**
    * The upload or the account moved on while this ran; a new request starts from where it is now.
    *
-   * ⚠ `OperationAborted` BECAUSE A 409 IS NOT RETRIED BLINDLY. The AWS SDKs and botocore retry by
+   * `OperationAborted` because a 409 is not retried blindly. The AWS SDKs and botocore retry by
    *   themselves on 500, 502, 503 and 504 and on lists of throttling and transient codes; 409 is not
    *   among those statuses and `OperationAborted` is on none of those lists, so the application
    *   hears it once. Its meaning in S3 -- a conflicting operation on this resource, to be tried
@@ -119,7 +119,7 @@ interface Row {
 /**
  * NMTS's refusals and what each is answered as: by its code first, then by its status.
  *
- * ⛔ ONE TABLE. A code is listed where it says more than its status does -- `CREDITS_SHORT` is a 409
+ * One table. A code is listed where it says more than its status does -- `CREDITS_SHORT` is a 409
  *    on the wire and an account that cannot pay here -- or where it may arrive without a status, as
  *    `WALLET_SHORT` does. Every other refusal is placed by its status alone, which is how a code
  *    NMTS adds tomorrow still lands somewhere a client acts on sensibly. Rows are read in order.
@@ -178,7 +178,7 @@ const UNREACHABLE_CODES = new Set([
 /**
  * The sentences this package throws when NMTS or the storage network did not answer.
  *
- * ⚠ ANCHORED TO THOSE SENTENCES. A looser pattern — the word "network" anywhere — also matches a
+ * Anchored to those sentences. A looser pattern — the word "network" anywhere — also matches a
  *   refusal such as "a file on a network this build cannot read", and answering that with
  *   `SlowDown` has a client retry forever something that will never work.
  */
@@ -217,9 +217,9 @@ function pushFailed(error: unknown): boolean {
 /**
  * Which kind a failure is, when it is anything other than an accident.
  *
- * ⚠ A PUSH THE STORAGE NETWORK DID NOT TAKE IS READ BY ITS PHASE, NOT ITS WORDS. Its sentence starts
+ * A push the storage network did not take is read by its phase, not its words. Its sentence starts
  *   with what was being done, which is why no pattern over sentences caught it.
- * ⚠ EXIT CODES 2 AND 4 ARE THIS PACKAGE REFUSING ITS INPUT -- a name the drive cannot hold, an empty
+ * Exit codes 2 and 4 are this package refusing its input -- a name the drive cannot hold, an empty
  *   file -- so what was refused is the client's request, not something that broke.
  */
 function kindOf(error: unknown): KindName | null {
@@ -256,9 +256,9 @@ export function answerFor(error: unknown): S3Answer {
   if (error instanceof S3Refusal || error instanceof BodyRefusal) {
     return { status: error.status, code: error.code, message, retryAfter: null, reason: null };
   }
-  // ⛔ A KEY THAT HOLDS A DIFFERENT FILE IS 409, NOT 500 — the request was well formed and the
+  // A key that holds a different file is 409, not 500 — the request was well formed and the
   //    drive declined it. Told 500 a sync tool retries the upload forever; told 409 it records a
-  //    conflict and moves on. ⚠ The code stays `InvalidRequest`: the S3 codes that come with a 409
+  //    conflict and moves on. The code stays `InvalidRequest`: the S3 codes that come with a 409
   //    and are not about buckets (`OperationAborted`, `ConditionalRequestConflict`) both mean "try
   //    again", which is the one thing that will never help here.
   if (isKeyConflict(error)) return { status: 409, code: "InvalidRequest", message, retryAfter: null, reason: null };
@@ -277,7 +277,7 @@ export function answerFor(error: unknown): S3Answer {
 /**
  * Why each failed response failed, in more words than its client was given.
  *
- * ⛔ HELD BESIDE THE RESPONSE, NOT PASSED BACK UP. The code that answers a failure is deep inside an
+ * Held beside the response, not passed back up. The code that answers a failure is deep inside an
  *    operation and knows nothing of the log; whoever holds the log reads this when the response
  *    closes. A weak map, so a response nobody asks about takes its reason with it.
  */
@@ -287,7 +287,7 @@ const REASONS = new WeakMap<ServerResponse, string>();
  * Why this response failed, for whoever runs the gateway: undefined when it did not, or when its
  * client was told everything there was.
  *
- * ⛔ NEVER A KEY. The request's path, and each of its segments, is taken out of the reason, since a
+ * Never a key. The request's path, and each of its segments, is taken out of the reason, since a
  *    failure's words may quote the file it was about and the log never names a file.
  */
 export function failureReasonOf(res: ServerResponse): string | undefined {
@@ -332,7 +332,7 @@ export function noteFailure(res: ServerResponse, answer: S3Answer, resource: str
 /**
  * Whether the request is still sending a body that nothing has read.
  *
- * ⛔ SUCH A REQUEST IS ANSWERED WITH `Connection: close`. Kept open, the connection would have to
+ * Such a request is answered with `Connection: close`. Kept open, the connection would have to
  *    take in every byte of a body that was already refused -- gigabytes of an upload whose
  *    signature did not hold -- before it could carry the next request; closed, the reading stops
  *    with the answer. A client that sent `Expect: 100-continue` and is refused never sends it at all.
@@ -370,7 +370,7 @@ export function refuse(
 /**
  * Answer whatever was thrown, if the response can still carry an answer.
  *
- * ⛔ A RESPONSE THAT HAS BEGUN IS DESTROYED, NOT ENDED. Its status and length went out already; a
+ * A response that has begun is destroyed, not ended. Its status and length went out already; a
  *    clean end after a short body is what every client files away as a whole file.
  */
 export function failWith(res: ServerResponse, error: unknown, resource: string): void {

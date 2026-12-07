@@ -1,13 +1,13 @@
 // One request as the operations see it: already signed for, already addressed, its drive resolved.
 //
-// ⚠ EVERYTHING HERE HAS BEEN DECIDED BY `routes.ts` BEFORE AN OPERATION RUNS — who signed, which
+// Everything here has been decided by `routes.ts` before an operation runs — who signed, which
 //   bucket and key, and that the pair may touch that bucket. An operation that needs a second
 //   bucket (a copy's source) asks `mayTouch` itself, and asks it before the resolver, for the
 //   reason `NOT_YOURS` gives.
 /**
  * What a caller signed with a pair it may not use here.
  *
- * ⛔ THE SAME ANSWER WHETHER OR NOT THE BUCKET EXISTS, which is why the restriction is checked
+ * The same answer whether or not the bucket exists, which is why the restriction is checked
  *    before the resolver is asked. Answering `NoSuchBucket` for a name the caller may not touch
  *    would turn this gateway into a way of asking "does this business have a customer called…",
  *    one guess at a time.

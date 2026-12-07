@@ -1,30 +1,31 @@
 // `nmts create` without a key: the code is made here, and a PERSON finishes the account in a
 // browser.
 //
-// ⛔ WHY THIS PATH EXISTS. The other one needs an API key whose account had a person pass the
+// Why this path exists. The other one needs an API key whose account had a person pass the
 //    human check — which is fine once somebody has an account, and impossible for the first one.
 //    So the tool makes the NMTS key on this machine, buys a one-time address with a proof of
 //    work, and prints it. A person opens that address, types the code this printed, passes the
 //    check, and the account is made at that moment. Nothing here can do it for them, and that is
 //    the point rather than a limitation.
 //
-// ⛔ THE CODE NEVER GOES TO THE SERVER, NOT EVEN HASHED. What is sent is the account id — a public
+// The code never goes to the server, not even hashed. What is sent is the account id — a public
 //    identifier derived one-way from the code — and nothing else. The pair that proves ownership
 //    is derived IN THE BROWSER from what the person types there.
 //
-// ⛔ THE FILE IS WRITTEN BEFORE THE ADDRESS IS ASKED FOR, the same rule the key path keeps: a full
-//    disk must fail while there is nothing to lose. ⚠ Unlike that path, a refusal afterwards does
+// The file is written before the address is asked for, the same rule the key path keeps: a full
+//    disk must fail while there is nothing to lose. Unlike that path, a refusal afterwards does
 //    NOT remove the file — nothing has been created yet, so the code is not "the key to an account
 //    that may exist"; it is simply a code nobody has registered, and running again makes another.
 //    Removing it would be deleting a file a person may already have copied somewhere.
 //
-// ⛔ NOTHING IS STORED ON THIS MACHINE. `nmts login` is what puts a code here, and it is a separate
+// Nothing is stored on this machine. `nmts login` is what puts a code here, and it is a separate
 //    act on purpose — see the header of `create.ts`.
 
 import { createHash } from "node:crypto";
+import { argon2id } from "hash-wasm";
 
 import { request } from "../api.ts";
-import { solve as solveWork } from "../shared/lib/vendor/nmt-pow.ts";
+import { OutOfDate, solve as solveWork, type Hashes } from "../shared/lib/vendor/nmt-pow.ts";
 import { NmtsError } from "../errors.ts";
 import { isRecord } from "../guards.ts";
 import { BINARY_NAME, HOME_URL } from "../product.ts";
@@ -43,7 +44,7 @@ export interface CreateLinkOptions {
   /**
    * `--wallet`: attach this wallet once a PERSON has finished the account in a browser.
    *
-   * ⛔ THERE IS NOTHING TO ATTACH TO BEFORE THEN. The account does not exist while the address is
+   * There is nothing to attach to before then. The account does not exist while the address is
    *    unused, so this happens at the end of the wait — and a `--no-wait` run, which returns
    *    before a person has been, says so rather than attaching to nothing.
    */
@@ -64,11 +65,11 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
   const { server, network } = options;
 
-  // ⛔ EVERY REFUSAL THAT DOES NOT NEED THE NETWORK HAPPENS FIRST.
+  // Every refusal that does not need the network happens first.
   const codeFile = codeFileTarget(options.out);
   if (options.json === true && codeFile === null) throw jsonNeedsAFile();
 
-  // ⛔ THE WALLET IS ASKED BEFORE ANY OF THIS IS SET IN MOTION — the same order `create.ts` keeps,
+  // The wallet is asked before any of this is set in motion — the same order `create.ts` keeps,
   //    and for the same reason: a wallet that already opens an account cannot be attached to the
   //    one this link would make, and nobody should be sent to a browser to find that out.
   if (options.wallet !== undefined) {
@@ -80,7 +81,7 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
   const proof = await registrationProofOf(code);
   if (codeFile !== null) writeCodeFile(codeFile, code);
 
-  // ⚠ THE CHALLENGE IS ASKED FOR THIS ACCOUNT ID, so it comes after the code: the server signs it for
+  // The challenge is asked for this account ID, so it comes after the code: the server signs it for
   //   the id, and one piece of work buys an address for that id and nothing else.
   const puzzle = await askForWork(server, proof.accountId);
   const work = await solve(puzzle, say);
@@ -95,11 +96,11 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
   const statusUrl = `${server}/v1/accounts/registration-links/${linkId}`;
 
   if (options.json === true && codeFile !== null) {
-    // ⛔ NO `account_code` FIELD, AND THERE NEVER WILL BE — see `create.ts`. ⚠ And no waiting:
+    // No `account_code` field, and there never will be — see `create.ts`. And no waiting:
     //    machine-readable output is one object, and the address is worth nothing to the program
     //    reading it until it has handed it to a person. `status_url` is how it finds out what
     //    happened next.
-    // ⚠ `opener_attached` IS FALSE AND SAYS SO RATHER THAN BEING ABSENT. This path does not wait,
+    // `opener_attached` is false and says so rather than being absent. This path does not wait,
     //   so there is no account to attach a wallet to by the time it answers, and a program that
     //   asked for one has to be able to see that it did not happen.
     say(
@@ -141,7 +142,7 @@ export async function createThroughLink(options: CreateLinkOptions): Promise<num
   say(``);
   say(`Registered. The account exists now.`);
   sayWhereTheCodeIs(say, codeFile, code);
-  // ⛔ AFTER THE CODE IS OUT — `create.ts` says why that order is the whole of it: the account
+  // After the code is out — `create.ts` says why that order is the whole of it: the account
   //    exists by now, and a failure attaching a wallet must not take the only copy of its NMTS key
   //    down with it.
   if (options.wallet !== undefined) {
@@ -177,27 +178,43 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
+// Argon2id (the server's v2 puzzle since 2026-12-05) is hash-wasm's, the reference C code in WebAssembly: Node ships
+// scrypt but no Argon2id. SHA-256 (v1) is Node's own.
+const hashes: Hashes = {
+  sha256: (data) => createHash("sha256").update(data).digest(),
+  argon2id: (password, salt, mKib) =>
+    argon2id({ password, salt, parallelism: 1, iterations: 1, memorySize: mKib, hashLength: 32, outputType: "binary" }),
+};
+
 /**
  * The k numbers that do this challenge's work, space-separated.
  *
- * ⛔ THE RULE IS THE NMT KIT'S (`../shared/lib/vendor/nmt-pow.ts`, a byte-identical copy of `~/nmt/kit/ts/nmt-pow.ts`),
+ * The rule is the NMT kit's (`../shared/lib/vendor/nmt-pow.ts`, a byte-identical copy of `~/nmt/kit/ts/nmt-pow.ts`),
  *    the same one the server checks with the kit's crate and the NMT Account asks at sign-up. It is not written out
  *    here again: a second copy of a rule is how two programs stop agreeing.
  *
- * ⚠ At the difficulty this service sets it is about a million digests and a second or two; there is nothing else for
- *   this command to be doing meanwhile, and a progress bar over a number nobody can act on is noise. One line, and
- *   only if it is slow.
+ * At the difficulty this service sets it is 64 Argon2id tries of 5 MiB, well under a second on a computer; there
+ *   is nothing else for this command to be doing meanwhile, and a progress bar over a number nobody can act on is
+ *   noise. One line, and only if it is slow.
  */
 async function solve(puzzle: Puzzle, say: (line: string) => void): Promise<string> {
   const started = Date.now();
   let said = false;
-  const answer = await solveWork(puzzle, (data) => createHash("sha256").update(data).digest(), {
+  const answer = await solveWork(puzzle, hashes, {
     progress: () => {
       if (!said && Date.now() - started > QUIET_FOR_MS) {
         say(`Preparing…`);
         said = true;
       }
     },
+  }).catch((e: unknown) => {
+    if (e instanceof OutOfDate) {
+      throw new NmtsError(`The server asks for work this tool does not know.`, {
+        exitCode: 1,
+        nextStep: `Nothing was created. Update this tool (\`npm install -g ${BINARY_NAME}\`) and try again.`,
+      });
+    }
+    throw e;
   });
   // Without a deadline the kit's solver always finishes; null would mean it was given one.
   if (answer === null) throw unexpected("a challenge that can be answered");
@@ -207,7 +224,7 @@ async function solve(puzzle: Puzzle, say: (line: string) => void): Promise<strin
 /**
  * Ask the server, every few seconds, whether somebody has used the address.
  *
- * ⚠ `expired` ENDS THE WAIT. The link's life and this deadline are the same thirty minutes, so a
+ * `expired` ends the wait. The link's life and this deadline are the same thirty minutes, so a
  *   server that says "expired" is telling us the person did not come — waiting past that would be
  *   waiting for something that can no longer happen.
  */
@@ -249,7 +266,7 @@ function sayTheAddress(
 /**
  * The address again, as something a phone can read.
  *
- * ⚠ The same settings the browser's own codes use (`wallet address --qr`): medium error correction
+ * The same settings the browser's own codes use (`wallet address --qr`): medium error correction
  *   and a two-module quiet zone, without which many scanners see nothing at all.
  */
 async function sayTheQr(say: (line: string) => void, url: string): Promise<void> {
@@ -261,7 +278,7 @@ async function sayTheQr(say: (line: string) => void, url: string): Promise<void>
 /**
  * The code, last, with the one thing that has to be understood before it.
  *
- * ⛔ NOTHING FOLLOWS IT BUT WHAT TO DO WITH IT. A screen of next steps under an NMTS key is how
+ * Nothing follows it but what to do with it. A screen of next steps under an NMTS key is how
  *    a person scrolls past the only copy of it.
  */
 function sayWhereTheCodeIs(
@@ -295,7 +312,7 @@ function sayWhatIsNext(say: (line: string) => void): void {
 
 function nobodyCame(statusUrl: string): NmtsError {
   return new NmtsError(`The address ran out before anybody used it.`, {
-    // ⛔ 5 — "waiting on the person". Nothing went wrong and nothing is malformed; what is missing
+    // 5 — "waiting on the person". Nothing went wrong and nothing is malformed; what is missing
     //    is an act only a person can perform.
     exitCode: 5,
     nextStep: [

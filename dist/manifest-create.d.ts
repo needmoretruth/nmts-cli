@@ -13,11 +13,11 @@ export interface CreateListResult {
 /**
  * Seal these entries as store version 1 and write them, or refuse because a list already exists.
  *
- * ⛔ NO `prev` LINK, because there is nothing before this. The first version is the one version
+ * No `prev` link, because there is nothing before this. The first version is the one version
  *    that is allowed not to name what it continued from; every version after it must, or the fork
  *    check has a hole exactly where a fork would be introduced.
  *
- * ⛔ NO SETTINGS EITHER. Account settings live in this blob or nowhere, and a rebuild has none to
+ * No settings either. Account settings live in this blob or nowhere, and a rebuild has none to
  *    carry: they were in the list that was lost. Writing an empty set is not a loss caused here.
  */
 export declare function createFirstList(input: CreateListInput, entries: readonly ManifestEntry[]): Promise<CreateListResult>;

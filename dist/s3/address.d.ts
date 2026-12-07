@@ -1,7 +1,7 @@
 /**
  * Every query parameter S3 treats as naming a sub-resource.
  *
- * ⚠ `uploads`, `uploadId`, `delete`, `location` and `versioning` are answered; `versionId` is
+ * `uploads`, `uploadId`, `delete`, `location` and `versioning` are answered; `versionId` is
  *   listed so that a request for one version is refused rather than answered with the only one.
  */
 export declare const SUB_RESOURCES: readonly string[];

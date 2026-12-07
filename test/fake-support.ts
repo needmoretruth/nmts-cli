@@ -1,17 +1,18 @@
 // The four support routes, answered the way the real ones do.
 //
-// ⛔ ITS OWN SERVER, NOT MORE OF `fake-drive.ts`. That file is already past the length gate, and a
+// Its own server, not more of `fake-drive.ts`. That file is already past the length gate, and a
 //    harness that makes an over-long file longer makes somebody else's job harder. Nothing is
 //    lost by the split: `nmts support` needs no file list, no item rows and no NMTS key, so
 //    there is nothing here for the drive to hold.
 //
-// ⛔ IT REFUSES WHAT THE REAL ROUTES REFUSE, and the refusals are the point of most of the tests:
+// It refuses what the real routes refuse, and the refusals are the point of most of the tests:
 //    a 429 carrying `Retry-After` in the HEADER (which is the only place the server puts it), a
 //    409 for the same message twice, a 400 `VALIDATION` naming the field that was wrong, and a
 //    404 for a report this rail did not file. A fake that answered 200 to everything could not
 //    fail for a command that read any of them wrongly.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { listenLocal } from "./local-server.ts";
 
 /** One message in a thread, in the server's own spelling. */
 export interface SupportMessageRow {
@@ -103,7 +104,7 @@ export function fakeSupport(): FakeSupport {
         if (found === undefined) return answer(json, notFound(), 404);
         // Reading marks it read, exactly as the route does.
         found.last_read_at = "2026-09-04T12:00:00Z";
-        // ⚠ `log` is what the test keeps, not what the server sends back. A fake that answered a
+        // `log` is what the test keeps, not what the server sends back. A fake that answered a
         //   field the real route has no column for would let a reader depend on one.
         const { log: _kept, ...thread } = found;
         return answer(json, thread);
@@ -140,7 +141,7 @@ export function fakeSupport(): FakeSupport {
           if (refused()) return;
           const found = state.tickets.find((t) => t.id === id);
           if (found === undefined) return json(404, notFound());
-          // ⚠ `body`, not `message`: only a thread's first message is called a message.
+          // `body`, not `message`: only a thread's first message is called a message.
           const said: unknown =
             typeof body === "object" && body !== null ? Reflect.get(body, "body") : undefined;
           found.messages.push({
@@ -202,12 +203,12 @@ export async function startFakeSupport(): Promise<FakeSupportServer> {
   const server: Server = createServer((req, res) => {
     const url = req.url ?? "";
     if (desk.handle(req, res, req.method ?? "GET", url)) return;
-    // ⚠ Nothing else is answered. A fake that replied to any address at all would prove the tool
+    // Nothing else is answered. A fake that replied to any address at all would prove the tool
     //   agrees with the test rather than with the server (`check:cli-routes` exists for that).
     res.writeHead(404, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: { code: "NOT_FOUND", message: "no such route" } }));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
   return Object.assign(desk, { base: `http://127.0.0.1:${address.port}`, close: (): void => void server.close() });

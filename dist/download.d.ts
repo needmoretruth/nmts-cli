@@ -5,7 +5,7 @@ export interface FetchedFile {
     /**
      * How many plaintext bytes were delivered — the file's real length.
      *
-     * ⚠ A COUNT, NOT THE BYTES. There is deliberately nothing here to read the file out of: the
+     * A count, not the bytes. There is deliberately nothing here to read the file out of: the
      *   plaintext went to the sink as it was produced and was zeroed behind it, and a field holding
      *   it would put the ceiling this module exists to remove straight back.
      */
@@ -36,7 +36,7 @@ export interface FetchInput {
     /**
      * Which CHAIN this account's storage lives on — `mainnet` or `testnet`.
      *
-     * ⛔ NOT the same question as a part's `network` field. That one says which STORAGE NETWORK holds
+     * NOT the same question as a part's `network` field. That one says which STORAGE NETWORK holds
      *    the bytes (Walrus, and so far only Walrus); this one picks which of that network's
      *    aggregators to ask, because a blob id is meaningful on exactly one chain.
      */
@@ -54,7 +54,7 @@ export interface FetchInput {
 /**
  * Fetch, decrypt and verify one file whose key is ALREADY OPEN.
  *
- * ⛔ SPLIT OUT BECAUSE THERE ARE TWO WAYS TO GET THAT KEY, and only one of them belongs to the
+ * Split out because there are two ways to get that key, and only one of them belongs to the
  *    account holding it. A file this account owns has its key wrapped in its own sealed list; a
  *    file somebody SHARED has its key inside an envelope only this account can open, sealed under
  *    a different separator, and its real length comes from what the sender sealed rather than from

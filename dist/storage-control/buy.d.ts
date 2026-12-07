@@ -22,9 +22,9 @@ export interface BuyReview {
     endEpoch: number;
     /** WAL it costs, in FROST — storage only; a resource carries no write cost until a blob is written into it. */
     priceFrost: bigint;
-    /** The chain fee the dry run measured, in MIST. ⛔ NULL WHEN UNMEASURED, never zero. */
+    /** The chain fee the dry run measured, in MIST. Null when unmeasured, never zero. */
     feeMist: bigint | null;
-    /** What the wallet holds. ⛔ NULL IS "NOT READ", never zero. */
+    /** What the wallet holds. Null is "not read", never zero. */
     walFrost: bigint | null;
     suiMist: bigint | null;
     /** Set when the wallet is known to be short: both numbers. A real call throws instead of signing. */
@@ -39,7 +39,7 @@ export type BuyOutcome = {
     digest: string;
     objectId: string | null;
 };
-/** The chain, as a purchase reads it. ⚠ A seam — a test hands in a table. */
+/** The chain, as a purchase reads it. A seam — a test hands in a table. */
 export interface BuyReads {
     readWindow(): Promise<ExtendWindow | null>;
     /** The storage price of a resource of `sizeBytes` encoded bytes for `epochs`, in FROST. */
@@ -52,12 +52,12 @@ export interface BuyReads {
     /** The storage resource a signed purchase created, or null when the chain did not name one. */
     createdResource(digest: string): Promise<string | null>;
 }
-/** The chain, the signature and the gate. ⚠ Seams, not options. */
+/** The chain, the signature and the gate. Seams, not options. */
 export interface BuySeams {
     reads?: ((network: Network) => BuyReads | Promise<BuyReads>) | undefined;
     sign?: SignStorageOp | undefined;
     onReview?: ((review: BuyReview) => void) | undefined;
-    /** ⛔ THE GATE. Throwing here stops the run with nothing signed. */
+    /** The gate. Throwing here stops the run with nothing signed. */
     agree?: ((review: BuyReview) => void) | undefined;
     dryRun?: boolean | undefined;
 }

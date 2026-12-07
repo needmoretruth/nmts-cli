@@ -1,6 +1,6 @@
 // What every tool in the agent surface is handed, and the two helpers they all use.
 //
-// ⛔ THE PLACE IS THE PERSON'S, THE NAMES ARE THE MODEL'S. `outDir` was resolved once, from what
+// The place is the person's, the names are the model's. `outDir` was resolved once, from what
 //    the person typed when they started the server, and no tool takes a destination argument. A
 //    model chooses which file, never where it lands. That is the one rule that makes the rest of
 //    this surface safe to widen: adding a tool cannot add a way out of that directory, because
@@ -18,7 +18,7 @@ export interface ToolContext {
   /**
    * How to put a question in front of the person, or `null` when this client declared no way.
    *
-   * ⛔ A FUNCTION, NOT A VALUE. The tools are built when the server starts and the answer is not
+   * A function, not a value. The tools are built when the server starts and the answer is not
    *    known until the client has spoken, so reading it early would freeze in a `null` that was
    *    only ever "not yet".
    */
@@ -33,7 +33,7 @@ export function common(ctx: ToolContext): { server: string; network: string } {
 /**
  * Collect what a command would have printed, so it can be handed to a model instead.
  *
- * ⛔ EVERY TOOL USES THIS AND NONE OF THEM PRINT. On this server stdout is the protocol wire; a
+ * Every tool uses this and none of them print. On this server stdout is the protocol wire; a
  *    stray line there is a parse error at the client and the whole tool list disappears with no
  *    explanation. Commands write through an injected sink precisely so that this can be true.
  */
@@ -45,7 +45,7 @@ export function collector(): { lines: string[]; write: (line: string) => void } 
 /**
  * Run one command with its output collected, and hand back what it wrote.
  *
- * ⚠ A non-zero exit code is NOT turned into a throw. A command that returns 4 has already written
+ * A non-zero exit code is NOT turned into a throw. A command that returns 4 has already written
  *   the explanation the model needs, and replacing it with a generic failure would throw that
  *   away. The commands that genuinely cannot proceed throw, and the transport reports those.
  */

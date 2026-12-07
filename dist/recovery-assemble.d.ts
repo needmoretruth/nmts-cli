@@ -26,7 +26,7 @@ export declare function assembleRecoveryList(options?: AssembleOptions): Promise
 /**
  * Tell the server a list was written, and what number it carries.
  *
- * ⛔ THE FILE FIRST, THE RECORD SECOND — so this takes the path that already exists. The record is
+ * The file first, the record second — so this takes the path that already exists. The record is
  *    what makes an account screen say "your list is up to date"; saying that before the file
  *    exists would be a claim about something that may never have been written.
  */

@@ -1,13 +1,13 @@
 // The standing tip — the share of a storage payment that goes to the developer after every wallet
 // payment, without a question, because the person said so once.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. It spends somebody's money with nobody watching, so the two
+// What these are written to catch. It spends somebody's money with nobody watching, so the two
 //    conditions that hold it back are asserted separately (a share above 0, and the gift terms
 //    agreed to), the AMOUNT is asserted against arithmetic written out here rather than read back
 //    out of the code under test, and a failure to send is asserted to leave the payment alone
 //    rather than to throw — a gift that failed must never fail the storage purchase.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built or executed. Whether the chain accepts the
+// What they do not prove. No transaction is built or executed. Whether the chain accepts the
 //   transfer cannot be known without spending real WAL.
 
 import { strict as assert } from "node:assert";
@@ -22,7 +22,7 @@ import { collect } from "./fake-drive.ts";
 /**
  * The address a gift goes to — READ FROM THE TABLE THE TOOL HOLDS, not a shape invented here.
  *
- * ⛔ A LITERAL WOULD MAKE THESE TESTS PASS ON THE WRONG ADDRESS. The whole point of the pinned
+ * A literal would make these tests pass on the wrong address. The whole point of the pinned
  *    table is that a server naming any other address is refused, so a test that wrote its own
  *    string would be exercising the refusal path while claiming to exercise the sending one.
  */
@@ -56,7 +56,7 @@ function refuseToSign(what: string): SignTransfer & { calls: number } {
   return sign;
 }
 
-test("⛔ nothing is sent until BOTH are true: a share above 0, and the gift terms agreed to", async () => {
+test("nothing is sent until BOTH are true: a share above 0, and the gift terms agreed to", async () => {
   for (const settings of [undefined, {}, { tipTenths: 25 }, { tipConsentAt: AGREED }, { tipTenths: 0, tipConsentAt: AGREED }]) {
     const out = collect();
     const sign = refuseToSign("a gift went out for an account that never asked for one");
@@ -84,7 +84,7 @@ test("the share of what was just paid goes to the published address, and the tha
     network: "testnet",
     code: "not-a-code",
     settings: { tipTenths: 25, tipConsentAt: AGREED },
-    // ⛔ THE AMOUNT IS WRITTEN OUT, not recomputed here: 2.5 % of 1,000,000 base units is 25,000,
+    // The amount is written out, not recomputed here: 2.5 % of 1,000,000 base units is 25,000,
     //    and rounding it the other way would sign for one base unit more than the person chose.
     paidWalFrost: 1_000_000n,
     say: out.write,
@@ -102,7 +102,7 @@ test("the share of what was just paid goes to the published address, and the tha
   assert.ok(text.includes(THANKS_KO), "the thanks were not said in Korean");
 });
 
-test("⛔ a gift that fails is said and answered, never thrown — the storage payment stands", async () => {
+test("a gift that fails is said and answered, never thrown — the storage payment stands", async () => {
   const out = collect();
   const answer = await standingTipAfter({
     server: "http://127.0.0.1:1",
@@ -122,7 +122,7 @@ test("⛔ a gift that fails is said and answered, never thrown — the storage p
   assert.match(text, /The storage payment above is unaffected\./);
 });
 
-test("⛔ a server that names another receiving address gets nothing, until the caller says it owns that server", async () => {
+test("a server that names another receiving address gets nothing, until the caller says it owns that server", async () => {
   const elsewhere = async (): Promise<DonationConfig> => ({
     devAddress: `0x${"e".repeat(64)}`,
     sendEnabled: true,

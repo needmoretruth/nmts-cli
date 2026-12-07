@@ -1,21 +1,21 @@
 // The only wallet a terminal has: one `suiprivkey1…` line in a file this run is pointed at.
 //
-// ⛔ THE VALUE IS NEVER AN ARGUMENT AND NEVER PRINTED. A secret on a command line is readable by
+// The value is never an argument and never printed. A secret on a command line is readable by
 //    any process on the machine and is recorded by the shell, which is why every option table in
 //    this tool names paths and not values (`args.ts`). What this file takes is a PATH; what it
 //    hands back is a function that signs one message, and an address.
 //
-// ⛔ AND THE KEY DOES NOT COME BACK OUT. `wallet-sign.ts` keeps that rule for the wallets this
+// And the key does not come back out. `wallet-sign.ts` keeps that rule for the wallets this
 //    account's own NMTS key derives; this is the other kind — somebody else's wallet, held for one
 //    run — and the rule is the same: the keypair is built inside a closure, asked for signatures
 //    over one message, and never returned, logged or copied.
 //
-// ⛔ IT CATCHES ITS OWN PARSER. `errors.ts` says why: an unknown error's message goes to stderr
+// It catches its own parser. `errors.ts` says why: an unknown error's message goes to stderr
 //    verbatim, and a decoder that fails on a secret-bearing file has been measured quoting the
 //    input back. Every failure below is this tool's own sentence, naming the path and never the
 //    contents.
 //
-// ⚠ NODE ONLY, WHICH IS WHY IT IS NOT IN `openers/`. That folder is bundled into a page by the
+// Node only, which is why it is not in `openers/`. That folder is bundled into a page by the
 //   SDK's browser entry; a page's wallet is an extension, and this one is a file on a disk.
 
 import { readFileSync, statSync } from "node:fs";
@@ -46,7 +46,7 @@ export function walletFromKeyFile(path: string): KeyFileWallet {
   const keypair = signerFromKeyFile(path);
   return {
     address: keypair.toSuiAddress(),
-    // ⛔ THE CLOSURE HOLDS THE KEYPAIR AND NOTHING HOLDS THE CLOSURE PAST THE RUN. What it answers
+    // The closure holds the keypair and nothing holds the closure past the run. What it answers
     //    is the wallet standard's own pair — the serialized signature, and the bytes it signed, so
     //    that the layer above compares them against the message it built rather than trusting it.
     sign: async (message: Uint8Array) => keypair.signPersonalMessage(message),
@@ -65,7 +65,7 @@ export function signerFromKeyFile(path: string): Signer {
  * A key file other users of this machine can read is refused, as the credentials file is
  * (`credentials.ts` `readCredentialsFile`).
  *
- * ⛔ CHECKED ONLY ONCE THE FILE IS KNOWN TO HOLD A KEY. A file that holds no key leaks nothing, and
+ * Checked only once the file is known to hold a key. A file that holds no key leaks nothing, and
  *    telling somebody to tighten the permissions of the wrong file sends them the wrong way.
  */
 function refuseOpenKeyFile(path: string): void {
@@ -84,7 +84,7 @@ function readOneLine(path: string): string {
   try {
     raw = readFileSync(path, "utf8");
   } catch {
-    // ⛔ THE CAUSE IS NOT CARRIED. Node's own message for a read failure quotes the path, which is
+    // The cause is not carried. Node's own message for a read failure quotes the path, which is
     //    fine, but a decoding failure inside it would quote the contents, which is not.
     throw new NmtsError(`Could not read ${path}.`, {
       exitCode: 2,
@@ -124,7 +124,7 @@ function keypairFrom(line: string, path: string): Signer {
     // The keypair copied what it needed; this buffer is the only other one.
     secretKey.fill(0);
   }
-  // ⚠ An allow list, exactly as the layer above keeps: a scheme nobody has judged is refused for
+  // An allow list, exactly as the layer above keeps: a scheme nobody has judged is refused for
   //   being unknown rather than let through for being new.
   throw new NmtsError(`WALLET_UNKNOWN_SCHEME: ${path} holds a ${scheme} key.`, {
     exitCode: 4,

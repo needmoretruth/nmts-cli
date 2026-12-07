@@ -1,16 +1,16 @@
 // `nmts usage` — how much this account is holding, added up from the sealed file list.
 //
-// ⚠ IT ANSWERS FROM THE LIST, LIKE `ls`. The list is what every device reads to know what exists,
+// It answers from the list, like `ls`. The list is what every device reads to know what exists,
 //   so its counts are the account's counts. It still proves nothing about whether the bytes behind
 //   any one entry are fetchable, and it is not a bill: the storage network holds more bytes than
 //   the files contain, and what was paid for is a chain fact this command never reads.
 //
-// ⛔ THE TRASH GETS ITS OWN LINE AND IS NOT IN THE TOTAL. "I deleted 4 GB and nothing changed" and
+// The trash gets its own line and is not in the total. "I deleted 4 GB and nothing changed" and
 //    "I deleted 4 GB and it is gone" are both wrong, and one number cannot say the true thing,
 //    which is that the bytes are out of the drive and still stored. So there are two numbers, and
 //    the trash one carries the two commands that act on it.
 //
-// ⛔ IT IS ITS OWN COMMAND RATHER THAN A LINE UNDER `ls`. `ls` prints a table whose length is the
+// It is its own command rather than a line under `ls`. `ls` prints a table whose length is the
 //    drive's, and an agent that only wants "am I near my limit" would have to fetch and parse all
 //    of it. This answers that in one small object, and both read the same list the same way.
 
@@ -49,7 +49,7 @@ export async function usage(options: UsageOptions = {}): Promise<number> {
   const list = await readFileList(session.server, session.apiKey, session.code, session.accountId);
 
   if (list.manifest === null) {
-    // ⛔ ZEROS, NOT A MISSING FIELD. An agent asking how much the account holds gets an answer it
+    // Zeros, not a missing field. An agent asking how much the account holds gets an answer it
     //    can compare against a number; making it special-case an absent shape is how "no list yet"
     //    turns into an unhandled branch on somebody's first run.
     if (options.json) {

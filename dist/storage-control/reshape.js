@@ -1,24 +1,24 @@
 // Cutting a storage resource, joining two of them, and handing one over — decided, priced, signed
 // and handed back rather than printed.
 //
-// ⛔ ONE IMPLEMENTATION, TWO CALLERS, which is the whole reason this file exists. `nmts wallet
+// One implementation, two callers, which is the whole reason this file exists. `nmts wallet
 //    storage split|merge|transfer` is a terminal's shape: it prints a review, asks for `--yes` and
 //    answers an exit code. The SDK is somebody else's program and needs the same acts with none of
 //    those. A second implementation of "what may be joined with what" would be a second place for
 //    the contract's rules to be got right, and the copy nobody re-reads is the one that quietly
 //    disagrees — about transactions that spend a fee and cannot be undone.
 //
-// ⛔ THE ORDER IS THE SAFETY, and it is here rather than in either caller: ① the resources are READ
+// The order is the safety, and it is here rather than in either caller: ① the resources are READ
 //    from the chain and the named ones must be this wallet's ② the browser's rules judge the request
 //    and say why not ③ the exact transaction is dry-run for its fee, and a refusal there ends the
 //    run ④ the review is handed out ⑤ `dryRun` stops here ⑥ `agree` is the gate — whatever it throws
 //    stops the run with nothing signed ⑦ only then the signature.
 //
-// ⛔ HANDING ONE OVER MOVES NO FILE. What goes is size and remaining time; a file's bytes are sealed
+// Handing one over moves no file. What goes is size and remaining time; a file's bytes are sealed
 //    with keys the NMTS key derives and stay unreadable to whoever receives the resource. It cannot
 //    be undone and NMTS cannot recall it.
 //
-// ⚠ NOTHING HERE WRITES TO A STREAM, ASKS ANYBODY ANYTHING OR PICKS AN EXIT CODE, and nothing
+// Nothing here writes to a stream, asks anybody anything or picks an exit code, and nothing
 //   reaches for `node:` — the chain and the signature are loaded only when no seam was supplied.
 import { NmtsError } from "../errors.js";
 import { canFuse } from "../shared/lib/storage-control/plan.js";
@@ -34,7 +34,7 @@ const FUSE_WHY = {
 /**
  * Judge one request against the resources this wallet actually holds.
  *
- * ⛔ EVERY REFUSAL HAPPENS HERE, BEFORE THE CHAIN IS ASKED ANYTHING. Letting the contract refuse it
+ * Every refusal happens here, before the chain is asked anything. Letting the contract refuse it
  *    instead leaves somebody having paid gas with no idea why — the rule the browser's own
  *    judgement (`shared/lib/storage-control/plan.ts`) was written for.
  */
@@ -51,7 +51,7 @@ export function planStorageOp(held, ask, hints = {}) {
         }
         return found;
     };
-    // ⛔ THE JUDGEMENT IS HERE AND THE WORD FOR IT IS THE CALLER'S. What was too big has a different
+    // The judgement is here and the word for it is the caller's. What was too big has a different
     //    name at a prompt and in a program, and neither should be told about the other's.
     const tooBig = (what, limit) => hints.cut?.(what, limit) ??
         new NmtsError(what === "size"
@@ -127,7 +127,7 @@ export function planStorageOp(held, ask, hints = {}) {
         };
     }
     const r = one(ask.objectId);
-    // ⛔ THE ADDRESS IS JUDGED BEFORE THE CHAIN IS ASKED. A resource sent to a mistyped address is
+    // The address is judged before the chain is asked. A resource sent to a mistyped address is
     //    gone: nothing here, and nobody at NMTS, can recall it.
     if (!isValidSuiAddress(ask.to)) {
         throw new NmtsError("That is not a Sui address: it is 0x followed by 64 hexadecimal characters.", {

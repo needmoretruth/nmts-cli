@@ -20,7 +20,7 @@ export interface VenueQuote {
 }
 /** The pools a venue has on a network, per pair. Null = none there, and nothing is guessed. */
 export type VenuePools = Readonly<Record<SwapPair, string | null>>;
-/** The three exact coin types of a network. ⛔ A coin is matched by this whole type, never a symbol. */
+/** The three exact coin types of a network. A coin is matched by this whole type, never a symbol. */
 export declare function swapCoinTypes(network: Network): Readonly<Record<SwapCoin, string>>;
 /** DeepBook's order books on a network. */
 export declare function deepbookPools(network: Network): VenuePools;

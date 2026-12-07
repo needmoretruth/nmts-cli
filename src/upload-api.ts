@@ -1,6 +1,6 @@
 // The four server calls the credit-paid upload makes, narrowed to their shapes.
 //
-// ⛔ EACH ANSWER IS CHECKED, NOT CAST. These four replies decide whether money was spent and
+// Each answer is checked, not cast. These four replies decide whether money was spent and
 //    whether a file exists; believing a field that is not there would turn a server mistake into a
 //    silent one. What cannot be read is said so, in the caller's terms.
 

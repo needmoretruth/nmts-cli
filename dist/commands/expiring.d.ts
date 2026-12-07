@@ -7,7 +7,7 @@ export interface ExpiringOptions {
     /**
      * Read the storage network's epoch clock.
      *
-     * ⚠ A SEAM, NOT AN OPTION: there is no flag for it and no way to supply one from a command line.
+     * A seam, not an Option: there is no flag for it and no way to supply one from a command line.
      *   It exists because the alternative is a test that either talks to a real storage network — and
      *   so cannot be run in an epoch change, on a halted chain, or at all offline — or does not
      *   exercise the arithmetic that decides what a person is warned about.

@@ -1,16 +1,16 @@
 // The three chain questions asked in more than one place, in the core API's words — "what would these
 // calls return" (a devInspect), "what would this transaction cost" (a dry run), and "what are this
 // object's fields". One implementation each, over any client that speaks the core API (gRPC or
-// GraphQL), so every caller reads the answer the same way. ⚠ PUBLISHED — copied byte-for-byte into
+// GraphQL), so every caller reads the answer the same way. PUBLISHED — copied byte-for-byte into
 // the `nmts` command-line package; keep comments self-contained English.
 //
-// ⛔ WHY THIS FILE EXISTS (2026-10-21). Sui retired JSON-RPC, and with it `devInspectTransactionBlock`
+// Why this file exists (2026-10-21). Sui retired JSON-RPC, and with it `devInspectTransactionBlock`
 //    and `dryRunTransactionBlock`. Their replacement is ONE call, `simulateTransaction`, whose answer
 //    has a different shape (results under `commandResults`, BCS bytes without a type tag, status as
 //    `{ success, error }`). Writing that translation at each call site — seven in the browser, more
 //    in the command-line tool — would have made that many slightly different readings of one answer.
 //
-// ⚠ WHAT THE NEW ANSWER NO LONGER CARRIES. A JSON-RPC return value came with its Move type name
+// What the new answer no longer carries. A JSON-RPC return value came with its Move type name
 //   (`[bytes, "u64"]`) and callers checked it. A simulation's return value is bytes only, so the checks
 //   that remain are the byte LENGTH and the command/value position — a u64 is exactly eight bytes.
 import type { ClientWithCoreApi, SuiClientTypes } from "@mysten/sui/client";
@@ -29,7 +29,7 @@ export interface Inspection {
  * `sender` is set only when the transaction has none — a devInspect needs one, and nothing is spent:
  * with checks off and no gas payment the node simulates with a mocked gas coin.
  *
- * ⛔ A refusal the node REPORTS (the Move call aborted) comes back as `error`; a request the node
+ * A refusal the node REPORTS (the Move call aborted) comes back as `error`; a request the node
  * could not run at all (no such object, malformed call) throws, as the old call's RPC errors did.
  */
 export async function inspect(
@@ -87,7 +87,7 @@ export function u64FromLe(bytes: Uint8Array | undefined): bigint {
  * exist (deleted, wrapped, or on another network) THROWS — the core API's `getObject` refuses rather
  * than answering empty, and a caller that must tell "gone" from "unreadable" catches it.
  *
- * ⚠ The JSON form is the node's rendering of the struct; the SDK warns that its exact field shapes
+ * The JSON form is the node's rendering of the struct; the SDK warns that its exact field shapes
  * may differ between transports. Callers here read top-level primitive fields (a package id, a
  * number) only, which every transport renders the same way.
  */

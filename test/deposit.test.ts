@@ -1,12 +1,12 @@
 // The credit deposit an upload sets aside: refusing a number nobody could have meant, and getting
 // the account's own default all the way into the request that spends.
 //
-// ⛔ THE REFUSAL HAS TO HAPPEN BEFORE THE SERVER IS ASKED ANYTHING. `--deposit 65` is a command
+// The refusal has to happen before the server is asked anything. `--deposit 65` is a command
 //    line to fix; a run that discovered it after sealing and buying would have spent real money to
 //    produce a message about a typo, and one that clamped it into range would set aside an amount
 //    nobody typed.
 //
-// ⛔ AND THE DEFAULT HAS TO SURVIVE THE SEALED LIST. It is a settings field, and a settings field
+// And the default has to survive the sealed list. It is a settings field, and a settings field
 //    carried by neither direction of the codec is a defect this format has actually had — every
 //    save dropped it, on every device, silently. Reading it back through the wire and watching the
 //    number land in the reservation body is the only assertion that could fail for that.
@@ -31,7 +31,7 @@ import { generateCode } from "./helpers.ts";
 const drive = await startFakeDrive();
 after(() => drive.close());
 
-test("⛔ a deposit outside 0 to 64 is refused before anything is asked of the server", async () => {
+test("a deposit outside 0 to 64 is refused before anything is asked of the server", async () => {
   await withSandbox(drive, "deposit-range", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt" })]);
     for (const bad of ["65", "-1", "1.5", "sixty", "64.0.0"]) {
@@ -49,7 +49,7 @@ test("⛔ a deposit outside 0 to 64 is refused before anything is asked of the s
 
 test("with no --deposit, the account's sealed default is what the reservation carries", async () => {
   isolate();
-  // ⛔ THROUGH THE CODEC, not around it. This is the number as another device would read it back
+  // Through the codec, not around it. This is the number as another device would read it back
   //    out of the sealed list, which is the only place it lives.
   const settings = settingsFromWire(settingsToWire({ depositDefault: 5 }));
   assert.equal(settings?.depositDefault, 5, "the sealed list dropped the setting");

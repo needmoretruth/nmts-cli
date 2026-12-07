@@ -1,12 +1,12 @@
 // What the server says about one stored part, and how that part is opened.
 //
-// ⛔ SPLIT OUT OF `download.ts` FOR LENGTH, AND THE SEAM IS DELIBERATE: everything here is about
+// Split out of `download.ts` for length, and the seam is deliberate: everything here is about
 //    ONE part — the shape the server describes it in, where its bytes come from, and how its
 //    sealed stream becomes plaintext. Everything about the FILE — the order of the parts, the
 //    arithmetic, the whole-file digest, what is committed and when — stays in `download.ts`,
 //    because that is where the guarantee lives and it must be readable in one place.
 //
-// ⛔ NOTHING HERE TRUSTS THE SERVER OR THE AGGREGATOR. The description below is parsed rather than
+// Nothing here trusts the server or the aggregator. The description below is parsed rather than
 //    cast, and the bytes it points at are authenticated chunk by chunk under the file's own key.
 import type { CryptoGlue, StreamOpener } from "./crypto.ts";
 import { NmtsError } from "./errors.ts";
@@ -62,7 +62,7 @@ export function asParts(value: unknown): PartsResponse {
     };
     if (typeof p["network"] === "number") view.network = p["network"];
     if (typeof p["patch_id"] === "string") view.patch_id = p["patch_id"];
-    // ⚠ Checked field by field (`readCopies`); a list that does not read is left out, and the read
+    // Checked field by field (`readCopies`); a list that does not read is left out, and the read
     //   below then says it has no copy to ask rather than asking a half-read address.
     const copies = p["copies"] === undefined ? null : readCopies(p["copies"]);
     if (copies !== null) view.copies = copies;
@@ -74,7 +74,7 @@ export function asParts(value: unknown): PartsResponse {
 /**
  * Fetch one part's sealed bytes.
  *
- * ⛔ Refuse before reading, not after. A part on a storage network this build has no reader for
+ * Refuse before reading, not after. A part on a storage network this build has no reader for
  *    would otherwise be fetched from a Walrus aggregator, 404, and be reported as missing bytes —
  *    which is a different thing and sends somebody looking for the wrong one.
  */
@@ -103,7 +103,7 @@ export async function fetchPart(
  * One NMTS Heavy part, from the first of its copies that serves it (`shared/lib/heavy/download.ts`,
  * the browser's own reader).
  *
- * ⛔ ANY https COMPANY, NOT ONLY THE LISTED ONES. The list exists because a browser page may only
+ * ANY https COMPANY, NOT ONLY THE LISTED ONES. The list exists because a browser page may only
  *    talk to hosts its security policy names; this program has no such policy, and somebody who paid
  *    from their own EVM wallet may have picked a company the list does not name. The bytes are
  *    judged by the decryption, as every part's are, so the company is not trusted either way.
@@ -130,19 +130,19 @@ async function readHeavyPart(part: PartView, chain: "testnet" | "mainnet", read:
  * Open ONE part and pass its contribution on, a chunk at a time. Returns how much of the file it
  * contributed.
  *
- * ⛔ THE SEALED BYTES ARE FED IN ONE CHUNK AT A TIME, not all at once. Handing the engine the whole
+ * The sealed bytes are fed in one chunk at a time, not all at once. Handing the engine the whole
  *    part would make it hand back the whole part's plaintext in one array, which is the ceiling
  *    this path exists to remove; feeding it a chunk's worth means at most one chunk of plaintext
  *    exists at a time. The size fed is the format's own chunk plus its tag, so a well-formed
  *    stream yields exactly one chunk per push — and a stream whose header declares a different
  *    chunk size still works, because the engine buffers what it has not finished.
  *
- * ⛔ `finish()` IS WHAT CATCHES A PART CUT SHORT. Every chunk that arrived authenticates; only the
+ * `finish()` is what catches a part cut short. Every chunk that arrived authenticates; only the
  *    end-of-stream check knows the rest is missing. Skipping it would accept a truncated part.
- *    ⚠ The one caller that skips it is a RANGE that asked for the part's first chunks only
+ *    The one caller that skips it is a RANGE that asked for the part's first chunks only
  *    (`prefix`): it wants no byte past them, and every byte it keeps is authenticated.
  *
- * ⛔ THE ENGINE-SIDE SESSION IS FREED ON EVERY PATH OUT, including a failure: it holds the file
+ * The engine-side session is freed on every path out, including a failure: it holds the file
  *    key until it is, and a download that failed is exactly when nobody comes back to tidy up.
  */
 export async function openPart(
@@ -159,7 +159,7 @@ export async function openPart(
   const refuse = refusal(part);
   if (sealed.length < NCF3_SHAPE.headerLen) throw refuse();
 
-  // ⛔ POSITIONAL, AS NCF-3 §4.1 REQUIRES. The header names its own place (`part_index` of
+  // Positional, as NCF-3 §4.1 requires. The header names its own place (`part_index` of
   //    `part_total`, bytes 8..16) and every chunk authenticates that header — so a stream fetched in
   //    a place it does not claim still decrypts, and only this comparison notices. A reordered or
   //    substituted list of pieces would otherwise be stitched together in the wrong order.
@@ -173,7 +173,7 @@ export async function openPart(
     );
   }
 
-  // ⚠ Constructed on the header alone, which is parsed and checked inside the engine, so a blob
+  // Constructed on the header alone, which is parsed and checked inside the engine, so a blob
   //   that is not an NCF-3 stream at all fails here rather than as a strange length later.
   let opener: StreamOpener;
   try {
@@ -185,12 +185,12 @@ export async function openPart(
   let taken = 0;
   let left = remaining;
   try {
-    // ⚠ A chunk's worth at a time: the format's chunk plus its tag. A well-formed stream yields
+    // A chunk's worth at a time: the format's chunk plus its tag. A well-formed stream yields
     //   exactly one chunk per push, and a header declaring some other chunk size still works —
     //   the engine buffers whatever it has not finished.
     const feed = NCF3_SHAPE.chunkSize + NCF3_SHAPE.tagLen;
     for (let at = NCF3_SHAPE.headerLen; at < sealed.length; at += feed) {
-      // ⛔ The push and the emit are in separate try blocks on purpose. Wrapping both would let a
+      // The push and the emit are in separate try blocks on purpose. Wrapping both would let a
       //    disk that filled up, or a pipe that refused, be reported as "this part did not
       //    decrypt" — sending somebody to look at the storage network for a fault on their own
       //    machine.
@@ -201,7 +201,7 @@ export async function openPart(
         throw refuse();
       }
       if (run.length === 0) continue;
-      // ⛔ Only the LAST part may hand back more than the file has left; that surplus is the
+      // Only the LAST part may hand back more than the file has left; that surplus is the
       //    padding the write side added to hide the true size. From any other part it means the
       //    file list and the stored bytes describe different files.
       const take = isLast ? Math.min(run.length, left) : run.length;
@@ -215,7 +215,7 @@ export async function openPart(
       try {
         await emit(run.subarray(0, take));
       } finally {
-        // ⚠ Zeroed as soon as it has been passed on, failure included. A sink that kept the array
+        // Zeroed as soon as it has been passed on, failure included. A sink that kept the array
         //   instead of copying would find zeroes — which is why its contract says not to.
         run.fill(0);
       }
@@ -253,12 +253,12 @@ export interface PartHeader {
 /**
  * Read a part's 72-byte header, and refuse it unless it is THIS file's part at THIS position.
  *
- * ⛔ THE ENGINE CHECKS THE KEY COMMITMENT FIRST. It covers every field read below, so a length or a
+ * The engine checks the key commitment first. It covers every field read below, so a length or a
  *    position that passes here was sealed under this file's key — a range that leaves the parts
  *    before it out works out where it starts from these numbers, and a lie in them would put
  *    authentic bytes at the wrong place in the answer.
  *
- * ⛔ THE POSITION IS THE ONE THE CALLER IS READING INTO, never the part's own claim: every part of a
+ * The position is the one the caller is reading into, never the part's own claim: every part of a
  *    file is sealed under one key, so a part served in another's place passes the commitment and is
  *    caught only by comparing where it says it is with where it is being used.
  */

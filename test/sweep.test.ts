@@ -1,10 +1,10 @@
 // `nmts sweep` — the one thing this tool does that cannot be taken back.
 //
-// ⛔ EVERY ASSERTION READS THE SEALED LIST THE TOOL ACTUALLY SENT, or the requests it actually
+// Every assertion reads the sealed list the tool actually sent, or the requests it actually
 //    made. What the command printed is the least trustworthy thing here: a sweep that drops the
 //    wrong entries prints a cheerful count and exits 0 either way.
 //
-// ⛔ AND THE WORST OUTCOME IS TESTED DIRECTLY, not inferred. A folder dropped while a file under it
+// And the worst outcome is tested directly, not inferred. A folder dropped while a file under it
 //    is kept leaves that file with no trashed ancestor — after which the drive lists it as LIVE and
 //    the server refuses its bytes. So one test finishes by running `ls` over the list the sweep
 //    wrote and asking what it says about that file.
@@ -52,7 +52,7 @@ async function idsAfter(code: string): Promise<string[]> {
 
 // ── it stops ──────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ nothing is dropped without --yes: the run reports, names what would go, and exits 5", async () => {
+test("nothing is dropped without --yes: the run reports, names what would go, and exits 5", async () => {
   await withSandbox(drive, "sweep-asks", async (code) => {
     await drive.serve(code, [
       entry({ id: "old", name: "old.txt", deletedAt: LONG_AGO }),
@@ -71,7 +71,7 @@ test("⛔ nothing is dropped without --yes: the run reports, names what would go
   });
 });
 
-test("⛔ nothing in this tool ever asks the server to erase a row", async () => {
+test("nothing in this tool ever asks the server to erase a row", async () => {
   // The endpoint that destroys a row for good refuses an API key on purpose: reversible is
   // reachable, permanent is not. A sweep that called it would be doing the server's half from a
   // machine clock nobody has checked.
@@ -90,7 +90,7 @@ test("⛔ nothing in this tool ever asks the server to erase a row", async () =>
 
 // ── the thirty days ───────────────────────────────────────────────────────────────────────────
 
-test("⛔ the thirty days runs from the folder that was thrown away, not from each file's own mark", async () => {
+test("the thirty days runs from the folder that was thrown away, not from each file's own mark", async () => {
   // Trashing a folder marks the folder and nothing under it. Reading each entry's own `deletedAt`
   // would sweep the folder and leave every file inside it in the list, still holding its key.
   await withSandbox(drive, "sweep-inherited", async (code) => {
@@ -112,7 +112,7 @@ test("⛔ the thirty days runs from the folder that was thrown away, not from ea
   });
 });
 
-test("⛔ an instant in the future is a wrong clock, not an expiry", async () => {
+test("an instant in the future is a wrong clock, not an expiry", async () => {
   await withSandbox(drive, "sweep-future", async (code) => {
     await drive.serve(code, [entry({ id: "ahead", name: "ahead.txt", deletedAt: NOW + 40 * DAY })]);
     drive.objects = [];
@@ -126,7 +126,7 @@ test("⛔ an instant in the future is a wrong clock, not an expiry", async () =>
 
 // ── the server goes first ─────────────────────────────────────────────────────────────────────
 
-test("⛔ a row the server still holds keeps its entry — and the folder above it stays too", async () => {
+test("a row the server still holds keeps its entry — and the folder above it stays too", async () => {
   // This is the whole ordering rule. `a`'s row is still on the server, so its key is still there
   // and its entry must stay. `photos` is expired and could go — but dropping it would leave `a`
   // with nothing above it marking it as trash, which reads as a LIVE file whose bytes the server
@@ -144,7 +144,7 @@ test("⛔ a row the server still holds keeps its entry — and the folder above 
     assert.equal(await sweep({ ...opts(out), yes: true }), 0);
     assert.deepEqual(await idsAfter(code), ["F", "a"], "it dropped an entry whose key the server still has");
 
-    // ⛔ AND THE SURVIVOR IS STILL IN THE TRASH. If the folder had gone, this row would read as a
+    // And the survivor is still in the trash. If the folder had gone, this row would read as a
     //    live file — the one state this tool exists to avoid, and the reason the branch is kept whole.
     const listed = collect();
     assert.equal(await ls({ ...opts(listed), json: true, all: true }), 0);
@@ -158,7 +158,7 @@ test("⛔ a row the server still holds keeps its entry — and the folder above 
   });
 });
 
-test("⛔ the server's listing is read to the end, so a row on a later page is not called erased", async () => {
+test("the server's listing is read to the end, so a row on a later page is not called erased", async () => {
   await withSandbox(drive, "sweep-paging", async (code) => {
     await drive.serve(code, [
       entry({ id: "held", name: "held.txt", deletedAt: LONG_AGO }),
@@ -174,7 +174,7 @@ test("⛔ the server's listing is read to the end, so a row on a later page is n
   });
 });
 
-test("⛔ a listing this run could not finish stops the sweep rather than shortening it", async () => {
+test("a listing this run could not finish stops the sweep rather than shortening it", async () => {
   // "Absent from the listing" is what makes an entry droppable, so a listing that ran out of
   // patience must not be read as an account with almost nothing in it.
   await withSandbox(drive, "sweep-too-big", async (code) => {
@@ -190,7 +190,7 @@ test("⛔ a listing this run could not finish stops the sweep rather than shorte
 
 // ── the compare-and-swap ──────────────────────────────────────────────────────────────────────
 
-test("⛔ an entry another device restores mid-write is not purged, even though it was announced", async () => {
+test("an entry another device restores mid-write is not purged, even though it was announced", async () => {
   // A run may do less than it said it would and must never do more. Replaying a fixed list of ids
   // onto the version that won would drop a file somebody just took back out of the trash.
   await withSandbox(drive, "sweep-race", async (code) => {
@@ -216,7 +216,7 @@ test("⛔ an entry another device restores mid-write is not purged, even though 
 
 // ── the machine-readable answer ───────────────────────────────────────────────────────────────
 
-test("⛔ exactly one JSON object is printed, whichever path the run takes", async () => {
+test("exactly one JSON object is printed, whichever path the run takes", async () => {
   // Two objects on one stream is worse than none: a caller reading the first is told `changed:
   // false` about a run that went on to change the list.
   await withSandbox(drive, "sweep-json-yes", async (code) => {
@@ -246,7 +246,7 @@ test("⛔ exactly one JSON object is printed, whichever path the run takes", asy
   });
 });
 
-test("⛔ an empty trash costs no round trip to the item listing", async () => {
+test("an empty trash costs no round trip to the item listing", async () => {
   await withSandbox(drive, "sweep-nothing", async (code) => {
     await drive.serve(code, [entry({ id: "live", name: "keep.txt" })]);
     drive.objects = ["live"];

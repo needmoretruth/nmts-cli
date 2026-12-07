@@ -1,11 +1,11 @@
 // `nmts wallet` from the outside: what it prints, what it never prints, and what it exits.
 //
-// ⛔ THE CHAIN IS SUPPLIED, NOT REACHED FOR. A test that read a live chain could not run offline,
+// The chain is supplied, not reached for. A test that read a live chain could not run offline,
 //    would answer differently every day, and — the part that matters here — could never be asked
 //    for the answers this command exists to handle: a node that refuses, and a zero nobody can
 //    vouch for. Every one of those is a branch that decides what a person is told about money.
 //
-// ⛔ AND THE NMTS KEY IS REAL. It is generated for the run and belongs to nobody, but every
+// And the NMTS key is real. It is generated for the run and belongs to nobody, but every
 //    key below is derived from it by the same engine the product uses, so the test that nothing
 //    secret is printed can compare against the ACTUAL key rather than against a placeholder.
 
@@ -102,7 +102,7 @@ const FULL = { [SUI_COIN_TYPE]: 1_500_000_000n, [walCoinType("mainnet")]: 42n };
 
 // ── the address, offline ──────────────────────────────────────────────────────────────────────
 
-test("⛔ `wallet address` answers from the NMTS key alone and opens no chain", async () => {
+test("`wallet address` answers from the NMTS key alone and opens no chain", async () => {
   await withAccount("wallet-address", async (code) => {
     const out = collect();
     assert.equal(await wallet("address", { write: out.write, openChain: noChain() }), 0);
@@ -119,14 +119,14 @@ test("`wallet address --json` is one wallet's address and its number, and nothin
     const out = collect();
     assert.equal(await wallet("address", { json: true, write: out.write, openChain: noChain() }), 0);
     const parsed: unknown = JSON.parse(out.lines.join(""));
-    // ⛔ THE NUMBER IS PART OF THE ANSWER: one NMTS key opens a wallet at every index, so
+    // The number is part of the answer: one NMTS key opens a wallet at every index, so
     //    an address without its number does not say which wallet it is. Still no network field —
     //    nothing was looked up anywhere.
     assert.deepEqual(parsed, { address: await walletAddress(code), index: 0 });
   });
 });
 
-test("⛔ `wallet address --index N` prints THAT wallet, offline, and a bad number is refused", async () => {
+test("`wallet address --index N` prints THAT wallet, offline, and a bad number is refused", async () => {
   await withAccount("wallet-address-index", async (code) => {
     const out = collect();
     assert.equal(await wallet("address", { json: true, index: "3", write: out.write, openChain: noChain() }), 0);
@@ -135,7 +135,7 @@ test("⛔ `wallet address --index N` prints THAT wallet, offline, and a bad numb
     const third = await walletAddress(code, 3);
     assert.deepEqual(JSON.parse(out.lines.join("")), { address: third, index: 3 });
     assert.notEqual(third, await walletAddress(code));
-    // ⛔ A number that is not one is a command line to fix, never rounded to a neighbour.
+    // A number that is not one is a command line to fix, never rounded to a neighbour.
     for (const bad of ["-1", "1.5", "x"]) {
       await assert.rejects(
         wallet("address", { index: bad, write: () => undefined, openChain: noChain() }),
@@ -165,15 +165,15 @@ test("it prints the address, the network and both balances", async () => {
   });
 });
 
-test("⛔ which network the run is on decides which coin it asks about", async () => {
+test("which network the run is on decides which coin it asks about", async () => {
   // A tool that asked one network's WAL coin type on the other would report every wallet on that
   // network as holding no WAL — as a fact, not as a failure.
   //
-  // ⛔ WHAT IS COMPARED IS THE TWO ANSWERS, NOT EITHER ONE AGAINST THE TABLE THEY CAME FROM.
+  // What is compared is the two answers, not either one against the table they came from.
   //    Asserting "it asked for `walCoinType(network)`" reads well and proves nothing: the
   //    expectation is built by the same function the command called, so a table that answered the
   //    same string for every network would move both halves together and stay green. Measured —
-  //    that version of this test did not go red when the lookup was broken on purpose.
+  //    that version of this test did not fail when the lookup was broken on purpose.
   const asked: Record<string, string> = {};
   for (const network of ["mainnet", "testnet"] as const) {
     await withAccount(`wallet-coin-${network}`, async () => {
@@ -220,7 +220,7 @@ test("--json carries the exact total as a string and the same value as a person 
 
 // ── a number nobody has ───────────────────────────────────────────────────────────────────────
 
-test("⛔ a balance that could not be read is said so, is not a zero, and exits non-zero", async () => {
+test("a balance that could not be read is said so, is not a zero, and exits non-zero", async () => {
   await withAccount("wallet-unread", async () => {
     const out = collect();
     const fake = chain(FULL, { refuse: [walCoinType("mainnet")] });
@@ -233,7 +233,7 @@ test("⛔ a balance that could not be read is said so, is not a zero, and exits 
   });
 });
 
-test("⛔ the same, machine-readable: read is false and there is no number to mistake", async () => {
+test("the same, machine-readable: read is false and there is no number to mistake", async () => {
   await withAccount("wallet-unread-json", async () => {
     const out = collect();
     const fake = chain(FULL, { refuse: [SUI_COIN_TYPE] });
@@ -251,7 +251,7 @@ test("⛔ the same, machine-readable: read is false and there is no number to mi
   });
 });
 
-test("⛔ a zero for a coin type the chain does not know reaches the person as a gap, not as empty", async () => {
+test("a zero for a coin type the chain does not know reaches the person as a gap, not as empty", async () => {
   await withAccount("wallet-unknown-coin", async () => {
     const out = collect();
     // The measured hazard: a Sui node answers a balance of 0 for a coin type that does not exist,
@@ -269,7 +269,7 @@ test("⛔ a zero for a coin type the chain does not know reaches the person as a
 
 // ── what never comes out ──────────────────────────────────────────────────────────────────────
 
-test("⛔ nothing this command prints carries the NMTS key or the wallet's private key", async () => {
+test("nothing this command prints carries the NMTS key or the wallet's private key", async () => {
   await withAccount("wallet-secrets", async (code) => {
     const glue = await loadCrypto();
     const derived = glue.kdf_derive(glue.account_code_parse(code));

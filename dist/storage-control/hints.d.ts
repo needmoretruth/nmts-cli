@@ -10,7 +10,7 @@ export interface StorageHints {
     /**
      * The whole refusal for a cut that would keep nothing or everything.
      *
-     * ⚠ A FUNCTION BECAUSE THE NUMBER IS THE CHAIN'S: `limit` is the resource's own size, already in
+     * A function because the number is the chain's: `limit` is the resource's own size, already in
      *   the units a person reads, or its own number of epochs. What the refusal calls the thing that
      *   was too big — a flag, a field — is the caller's to say.
      */

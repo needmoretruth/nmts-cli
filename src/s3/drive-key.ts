@@ -1,13 +1,13 @@
 // Which S3 keys a drive can hold, and when two keys are the same key.
 //
-// ⛔ A KEY IS A PATH IN A DRIVE, AND NOT EVERY S3 KEY IS ONE. S3 takes any bytes up to 1,024 of
+// A key is a path in a drive, and not every S3 key is one. S3 takes any bytes up to 1,024 of
 //    them; a drive has folders and names, so `/x`, `a//b`, `a/./b` and a name made of control
 //    characters have nowhere to go. Stored anyway, they came back under a different key — `/x`
 //    listed as `x` — and the gateway answered 500 "stored but not shown" for a file it had paid
 //    for, which a client retries, paying again each time. So they are refused BEFORE the body is
 //    read, with a 400 a client does not retry.
 //
-// ⛔ TWO SPELLINGS OF ONE NAME ARE ONE KEY. The drive folds names to Unicode NFC when it compares
+// Two spellings of one name are one key. The drive folds names to Unicode NFC when it compares
 //    them — macOS writes `café` decomposed and a browser composed — so a key is compared the same
 //    way here. Compared byte for byte instead, an upload to the other spelling was "free", stored
 //    beside the file a person sees as the same one, or replaced it without asking whether its bytes
@@ -40,7 +40,7 @@ function hasControl(text: string): boolean {
  * Refuse a key this drive cannot hold as the path it names. A key ending in `/` is a folder marker
  * and is judged as the folder it names.
  *
- * ⛔ EVERY CHECK IS ON THE KEY ALONE, so this runs before the body is read and before any list is.
+ * Every check is on the key alone, so this runs before the body is read and before any list is.
  */
 export function checkKey(key: string): void {
   if (Buffer.byteLength(key, "utf8") > MAX_KEY_BYTES) {

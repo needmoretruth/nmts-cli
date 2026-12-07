@@ -1,32 +1,32 @@
 // `nmts rebuild` — building a file list for an account that has none.
 //
-// ⛔ IT IS ITS OWN COMMAND, AND IT ASKS. Rebuilding WRITES: it seals a new file list and puts it on
+// It is its own command, and it asks. Rebuilding WRITES: it seals a new file list and puts it on
 //    the server, and from then on that account's names are placeholders on every device. Doing
 //    that as a side effect of `ls` would mean somebody who pointed this tool at the wrong account
 //    — a mistyped variable, a second code on the same machine — would come back to an account that
 //    had been rebuilt without anybody deciding to. So it is a verb somebody types, and a run
 //    without `--yes` reports exactly what would happen and changes nothing.
 //
-// ⛔ AND IT IS NOT A ONCE-PER-MACHINE AGREEMENT. Those fit a capability — this machine may spend,
+// And it is not a once-per-machine agreement. Those fit a capability — this machine may spend,
 //    this machine may hold the code unsealed. What is being decided here is not "may this tool
 //    ever rebuild" but "is THIS account, today, the one whose list is missing", and an answer
 //    given once for every future account on this machine is not an answer to that question.
 //
-// ⛔ TWO THINGS STOP IT FROM WRITING OVER A LIST, and they fail differently on purpose:
+// Two things stop it from writing over a list, and they fail differently on purpose:
 //      · it reads the list first, and an account that has one is refused before the account is
 //        listed at all;
 //      · the write itself declares `base_seq: null`, which the server accepts only while no list
 //        exists — so a list that appears while this runs comes back as a refusal rather than as a
 //        replacement.
 //
-// ⛔ AND IT DOES NOT SEAL A PAIRING IT HAS NOT CHECKED. Every key the server hands back is tried
+// And it does not seal a pairing it has not checked. Every key the server hands back is tried
 //    against its own row's first sealed part before the list is written; a key that does not open
 //    its file is left off the entry and reported by id. Only an account where NOT ONE key opened
 //    is a failure — that is a wrong key set, and going ahead would seal a list that opens nothing.
 //    One file whose aggregator was down is not that, and refusing the whole rebuild over it would
 //    leave somebody with no list at all.
 //
-// ⚠ A THIRD CASE IS NOT A MISSING LIST AT ALL: this machine has a record of a list for this
+// A third case is not a missing list at all: this machine has a record of a list for this
 //   account and the server now says there is none. That is a list that WENT missing — the shape a
 //   server would take to make a device throw away its real names — so it stops, and `--force` is
 //   how somebody who knows their list was genuinely lost goes ahead anyway.
@@ -101,12 +101,12 @@ export async function rebuild(options: RebuildOptions = {}): Promise<number> {
     });
   }
 
-  // ⚠ A LARGE ACCOUNT IS TWO WHOLE LISTINGS, a hundred rows at a time, and a person watching a
+  // A large account is two whole listings, a hundred rows at a time, and a person watching a
   //   command that says nothing for a minute concludes it has hung. Every thousandth row is often
   //   enough to show movement and rare enough not to bury what comes after it. The machine-readable
   //   run stays silent: its output is one object, and a progress line on that stream would break it.
   let announced = 0;
-  // ⛔ THE CHECKER HOLDS THIS ACCOUNT'S DATA KEY until `done()`, so every path out of the read —
+  // The checker holds this account's data key until `done()`, so every path out of the read —
   //    including a refusal from the listing — has to reach it.
   let checker: AccountKeyCheck | null = null;
   let verify = options.verify;
@@ -153,7 +153,7 @@ export async function rebuild(options: RebuildOptions = {}): Promise<number> {
     return 0;
   }
 
-  // ⛔ NOT ONE KEY OPENED ITS OWN FILE, and at least one row had a key to try. That is not a bad
+  // Not one key opened its own file, and at least one row had a key to try. That is not a bad
   //    afternoon on the network — it is a key set that belongs to something else, and sealing it
   //    would put a list on the server whose every entry names bytes it cannot open.
   if (built.verified === 0 && built.keyless < built.entries.length) {
@@ -225,7 +225,7 @@ function describe(say: (line: string) => void, built: RebuiltList): void {
 /**
  * Which keys were shown to open their own file, and which were not.
  *
- * ⛔ THE UNVERIFIED ONES ARE NAMED, one line each. A count alone would say "some of your files came
+ * The unverified ones are named, one line each. A count alone would say "some of your files came
  *    back without a key" and leave nobody able to act on it; the id is what `nmts ls` shows and
  *    what a second run can be compared against.
  */

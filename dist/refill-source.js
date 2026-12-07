@@ -1,20 +1,20 @@
 // Taking a file that credits paid for and handing it back as something a wallet can pay for:
 // finding it in the sealed list, and getting its plaintext onto this machine once.
 //
-// ⛔ WHY IT IS A DOWNLOAD AND A RE-SEAL RATHER THAN A MOVE. Storage on the network is bought for
+// Why it is a download and a re-seal rather than a move. Storage on the network is bought for
 //    particular bytes under a particular blob id, and the treasury owns the storage under a
 //    credit-paid part. Nothing on the chain can transfer that object to somebody's own wallet, and
 //    nothing in NMTS can re-point an existing part at storage bought elsewhere. So the only honest
 //    shape is: read the file out, seal it again, buy storage for the new sealing, and let the old
 //    file go to the trash — which is what `put --pay wallet --from <path>` does.
 //
-// ⛔ THE PLAINTEXT LANDS IN THIS TOOL'S OWN DIRECTORY, NOT IN THE SYSTEM TEMPORARY ONE. It is
+// The plaintext lands in this tool's own directory, not in the system temporary one. It is
 //    somebody's decrypted file; `/tmp` is world-listable on every machine this runs on, and a name
 //    other accounts can see is a name they can watch for. The config directory is 0700 where the
 //    platform honours it, the file itself is 0600 (`fileSink`), and it is removed on every path out
 //    including the failing ones.
 //
-// ⚠ IT IS A COPY ON DISK FOR AS LONG AS THE UPLOAD TAKES, and that is the price of not holding a
+// It is a copy on disk for as long as the upload takes, and that is the price of not holding a
 //   whole file in memory. A caller who cannot pay it should download and upload by hand, which is
 //   the same two acts with the copy in a place they chose.
 import { mkdirSync, rmSync } from "node:fs";
@@ -31,7 +31,7 @@ import { BINARY_NAME } from "./product.js";
 /**
  * The live file a drive path names, with the place the replacement goes.
  *
- * ⛔ A FOLDER, A TRASHED FILE AND A FILE WITH NO KEY ARE ALL REFUSED HERE, before anything is
+ * A folder, a trashed file and a file with no key are all refused here, before anything is
  *    priced. Each one would fail later, after a price had been quoted and possibly after money had
  *    moved, and the third would fail in the worst place of all: the download.
  */
@@ -68,7 +68,7 @@ export function findOriginal(entries, path) {
 /**
  * Read one file out of the account and leave it on this machine, checked.
  *
- * ⛔ THE SAME READ `nmts get` MAKES, including the whole-file hash. A re-upload that sealed bytes
+ * The same read `nmts get` makes, including the whole-file hash. A re-upload that sealed bytes
  *    the download had not proved would replace a good file with a corrupt one and put the good one
  *    in the trash — the one outcome this command must never produce.
  */
@@ -104,7 +104,7 @@ export async function downloadForRefill(input) {
  * Give the new file the old one's name and put the old one in the trash — after the upload, in one
  * write.
  *
- * ⛔ WHY IT IS A SECOND WRITE AND NOT AN OVERWRITE ON THE COMMIT. `collision.ts` refuses to let a
+ * Why it is a second write and not an overwrite on the commit. `collision.ts` refuses to let a
  *    per-run answer of "overwrite" take effect while this machine is in the default mode, on
  *    purpose: a program passing a flag must not be able to destroy a file. That rule is not worked
  *    around here. The upload lands as an ordinary addition — numbered beside the original if the
@@ -112,12 +112,12 @@ export async function downloadForRefill(input) {
  *    across and the original trashed. A person named the file they were replacing; nothing here
  *    decides that for anybody.
  *
- * ⛔ AND THE ORDER IS THE ONE THE WHOLE TOOL KEEPS: the new file is committed first, so a failure
+ * And the order is the one the whole tool keeps: the new file is committed first, so a failure
  *    anywhere in this step leaves both files in the drive rather than neither. Running the same
  *    command again is not the repair for that — the file is already there under a numbered name —
  *    so what a failure here costs is a rename somebody does by hand, never bytes.
  *
- * ⚠ IT IS DECIDED AGAIN ON EVERY ATTEMPT of the compare-and-swap, which is what makes it safe to
+ * It is decided again on every attempt of the compare-and-swap, which is what makes it safe to
  *   replay: a list where another device already trashed the original, or where this run's own
  *   earlier attempt already renamed the new file, produces no intent for that half.
  */
@@ -135,7 +135,7 @@ export async function settleRefill(input, original, newItemId) {
         }
         return intents;
     });
-    // ⛔ THE SERVER IS TOLD LAST, and a 404 there is "already in that state" (`item-trash.ts`). Until
+    // The server is told last, and a 404 there is "already in that state" (`item-trash.ts`). Until
     //    this line the original is a live row the account still holds — which is the harmless
     //    direction: it is restorable, it still expires on its own, and `nmts rm` finishes the job.
     await setTrashed(input.server, input.apiKey, original.entry.id, true);

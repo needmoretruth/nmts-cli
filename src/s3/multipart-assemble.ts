@@ -1,6 +1,6 @@
 // Joining the pieces of an upload into one file, and holding it to the checksum the finish named.
 //
-// ⛔ THE CHECKSUM ON A FINISH IS THE WHOLE OBJECT'S, NOT THE FINISH'S BODY. `x-amz-checksum-*` on
+// The checksum on a finish is the whole object's, not the finish's body. `x-amz-checksum-*` on
 //    `CompleteMultipartUpload` is what the client says the assembled object comes to — and it used
 //    to be checked against the XML of the part list, which it never matches, so a client that sent
 //    one could never finish. S3 knows two kinds:
@@ -8,7 +8,7 @@
 //        joined, and a file that does not match is not stored.
 //      · `COMPOSITE` (S3's default for a finish): a checksum of the pieces' own checksums, joined in
 //        order, with `-N` after it. It is checked from the checksums each piece arrived with, when
-//        every chosen piece arrived with one of that kind; ⚠ when any did not, there is nothing to
+//        every chosen piece arrived with one of that kind; when any did not, there is nothing to
 //        check it against here, and it is accepted without being checked — the pieces themselves
 //        were each held to whatever their own requests promised.
 

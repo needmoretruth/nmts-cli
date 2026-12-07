@@ -15,7 +15,7 @@ export interface DocumentOptions {
 /**
  * The three verbs, dispatched from one module.
  *
- * ⛔ ONE ENTRY POINT BECAUSE THEY ARE ONE SUBJECT — the documents this service publishes — and
+ * One entry point because they are one subject — the documents this service publishes — and
  *    because every command in `main.ts` is loaded only when it is the command being run. Three
  *    entries there would be three imports to keep in step for one file.
  */

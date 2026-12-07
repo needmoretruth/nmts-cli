@@ -33,7 +33,7 @@ export declare function isLive(index: ManifestIndex, entry: ManifestEntry): bool
  * files all sit inside folders, and counting entries of any kind offers a download to a drive of
  * empty folders — one that can only answer "there is nothing to download".
  *
- * ⚠ Trashed files are excluded on purpose. They are still stored and still paid for, but export
+ * Trashed files are excluded on purpose. They are still stored and still paid for, but export
  * writes the live drive, so a drive whose every file is in the trash has nothing to export.
  */
 export declare function hasLiveFile(index: ManifestIndex): boolean;
@@ -111,6 +111,6 @@ export interface DriveTotals {
 }
 /**
  * Whole-drive counts. Exact, because the list is complete by construction.
- * ⚠ A hidden preview picture is not counted: the totals describe what the lists show.
+ * A hidden preview picture is not counted: the totals describe what the lists show.
  */
 export declare function totalsOf(index: ManifestIndex): DriveTotals;

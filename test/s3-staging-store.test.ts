@@ -1,7 +1,7 @@
 // The staging a gateway shares between every drive it builds: whose an upload is, which drive
 // finishes it, and what is left on disk when nobody comes back for it.
 //
-// ⛔ WHY THIS FILE EXISTS. The staging used to be carried from the first drive a bucket was given
+// Why this file exists. The staging used to be carried from the first drive a bucket was given
 //    to every drive built after it, and the store it finished through was that first drive's. With
 //    a delegation token that expires, every finish after the first quarter of an hour was refused;
 //    with a bucket handed to another user, that user's uploads were stored in the first user's
@@ -36,7 +36,7 @@ function recording(who: string, into: string[]): StoreFile {
   };
 }
 
-test("⛔ a finish is stored through the drive the bucket has now, not the one the upload began under", async () => {
+test("a finish is stored through the drive the bucket has now, not the one the upload began under", async () => {
   const root = mkdtempSync(join(tmpdir(), "nmts-staging-store-"));
   const store = createStagingStore(root);
   const stored: string[] = [];
@@ -49,7 +49,7 @@ test("⛔ a finish is stored through the drive the bucket has now, not the one t
   assert.deepEqual(stored, ["second:big.bin:all of it"]);
 });
 
-test("⛔ a bucket handed to another account has no uploads of the first, and their pieces go", async () => {
+test("a bucket handed to another account has no uploads of the first, and their pieces go", async () => {
   const root = mkdtempSync(join(tmpdir(), "nmts-staging-store-"));
   const store = createStagingStore(root);
   const stored: string[] = [];
@@ -68,7 +68,7 @@ test("⛔ a bucket handed to another account has no uploads of the first, and th
   await assert.rejects(alice.complete(id, "secret.bin", [{ partNumber: 1, etag: tag }]), { code: "NoSuchUpload" });
 });
 
-test("⛔ buckets do not see each other's uploads", async () => {
+test("buckets do not see each other's uploads", async () => {
   const store = createStagingStore(mkdtempSync(join(tmpdir(), "nmts-staging-store-")));
   const stored: string[] = [];
   const one = store.view("one", { store: recording("one", stored) });
@@ -79,7 +79,7 @@ test("⛔ buckets do not see each other's uploads", async () => {
   await one.abort(id, "k");
 });
 
-test("⛔ one bucket may keep only so many uploads open, and the one past it is SlowDown", async () => {
+test("one bucket may keep only so many uploads open, and the one past it is SlowDown", async () => {
   const store = createStagingStore(mkdtempSync(join(tmpdir(), "nmts-staging-store-")), { maxUploadsPerBucket: 2 });
   const view = store.view("acme", { store: recording("x", []) });
   await view.begin("a", META);
@@ -93,7 +93,7 @@ test("⛔ one bucket may keep only so many uploads open, and the one past it is 
   await store.view("other", { store: recording("x", []) }).begin("a", META);
 });
 
-test("⛔ an abort that arrives while a finish is storing waits for it, and never removes what it reads", async () => {
+test("an abort that arrives while a finish is storing waits for it, and never removes what it reads", async () => {
   const root = mkdtempSync(join(tmpdir(), "nmts-staging-store-"));
   const store = createStagingStore(root);
   let release: () => void = () => undefined;
@@ -126,7 +126,7 @@ test("⛔ an abort that arrives while a finish is storing waits for it, and neve
   assert.equal(Reflect.get(Object(await abort), "code"), "NoSuchUpload");
 });
 
-test("⛔ close waits for a finish that is still storing", async () => {
+test("close waits for a finish that is still storing", async () => {
   const store = createStagingStore(mkdtempSync(join(tmpdir(), "nmts-staging-store-")));
   let done = false;
   const view = store.view("acme", {
@@ -145,9 +145,9 @@ test("⛔ close waits for a finish that is still storing", async () => {
   await finishing;
 });
 
-// ⛔ A RESTART FORGETS EVERY UPLOAD; THE DIRECTORY DOES NOT. What the process that crashed left is
+// A restart forgets every upload; the directory does not. What the process that crashed left is
 //    somebody's plaintext, and only reading the directory itself finds it.
-test("⛔ the directory is swept of what this gateway's names made and nobody touched for a day — and only that", async () => {
+test("the directory is swept of what this gateway's names made and nobody touched for a day — and only that", async () => {
   const root = mkdtempSync(join(tmpdir(), "nmts-staging-store-"));
   const old = new Date(Date.now() - UPLOAD_LIFETIME_MS - 60_000);
   const abandoned = join(root, uploadDirName("0".repeat(32)));

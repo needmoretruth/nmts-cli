@@ -1,6 +1,6 @@
 // What a request names: its bucket and key, in the path or in the host, and the sub-resource it asks about.
 //
-// ⛔ A QUESTION ABOUT A FILE IS NOT THE FILE. Before this, `GET ?acl` answered the file's bytes,
+// A question about a file is not the file. Before this, `GET ?acl` answered the file's bytes,
 //    `PUT ?tagging` stored the tagging XML AS the file, and `DELETE ?tagging` sent the file to the
 //    trash. Every one of those is checked here against a writable drive, where the damage is real.
 
@@ -35,7 +35,7 @@ test("the bucket's location is us-east-1, and versioning was never turned on", a
   assert.match(await versioning.text(), /<VersioningConfiguration xmlns="[^"]+"\/>/);
 });
 
-test("⛔ GET ?acl on a file is refused, not answered with the file", async () => {
+test("GET ?acl on a file is refused, not answered with the file", async () => {
   const res = await send(HOST, "GET", "/mine/notes/secret-plans.txt?acl");
   assert.equal(res.status, 501);
   const body = await res.text();
@@ -44,7 +44,7 @@ test("⛔ GET ?acl on a file is refused, not answered with the file", async () =
   assert.doesNotMatch(body, /keep this/);
 });
 
-test("⛔ PUT ?tagging stores nothing, and DELETE ?tagging trashes nothing", async () => {
+test("PUT ?tagging stores nothing, and DELETE ?tagging trashes nothing", async () => {
   const stores = drive.stores.length;
   const tagged = await send(HOST, "PUT", "/mine/notes/secret-plans.txt?tagging", {
     body: Buffer.from("<Tagging><TagSet/></Tagging>"),
@@ -78,7 +78,7 @@ test("parameters that are not sub-resources do not stop a read", async () => {
   assert.equal(await res.text(), "keep this");
 });
 
-test("⛔ a malformed percent-encoding in the path is 400 InvalidURI, not a 500", async () => {
+test("a malformed percent-encoding in the path is 400 InvalidURI, not a 500", async () => {
   const res = await send(HOST, "GET", "/mine/bad%E0%A4%A");
   assert.equal(res.status, 400);
   assert.match(await res.text(), /<Code>InvalidURI<\/Code>/);
@@ -107,7 +107,7 @@ test("a host that is the base itself, or another host, is path style", async () 
   assert.deepEqual(values(listing.body, "Name"), ["mine"]);
 });
 
-test("⛔ the log names the operation and the status, never a key or a prefix", async () => {
+test("the log names the operation and the status, never a key or a prefix", async () => {
   lines.length = 0;
   await send(HOST, "GET", "/mine/notes/secret-plans.txt");
   await send(HOST, "GET", "/mine?list-type=2&prefix=notes%2Fsecret");

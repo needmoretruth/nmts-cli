@@ -1,10 +1,10 @@
 // What a person is told when a public-code door refuses — one table, read by `nmts public-code …`
 // and by `nmts share`.
 //
-// ⛔ IT TRANSLATES ONLY WHAT IT KNOWS. A refusal whose code is not in this table is handed on as
+// It translates only what it knows. A refusal whose code is not in this table is handed on as
 //    the server sent it (`ServerError`, with the server's own advice), not reworded into a guess.
 //
-// ⚠ THE NUMBERS COME FROM THE REFUSAL WHEN IT CARRIES THEM (`details.cap`) and from the account's
+// The numbers come from the refusal when it carries them (`details.cap`) and from the account's
 //   list otherwise — the server's ceiling, not a copy of it kept here.
 import { ServerError } from "./api.js";
 import { NmtsError } from "./errors.js";
@@ -64,7 +64,7 @@ export function notLiveCode(index) {
 /**
  * The server holds a code this key does not derive at that number.
  *
- * ⛔ THE BIGGER FACT, NOT "THE WRITE FAILED". Codes come from the NMTS key, so a different one means
+ * The bigger fact, not "the write failed". Codes come from the NMTS key, so a different one means
  *    this machine holds a different account's key than the credential beside it.
  */
 export function differentCode() {

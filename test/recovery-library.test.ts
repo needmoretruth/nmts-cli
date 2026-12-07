@@ -1,10 +1,10 @@
 // The recovery list as a library (`./recovery`, spec 2026-09-20 unit B).
 //
-// ⛔ THE COMMAND AND THE LIBRARY HAND OUT ONE FILE. With the clock and the engine's randomness held
+// The command and the library hand out one file. With the clock and the engine's randomness held
 //    still, `nmts recovery-list` and `makeRecoveryList` are run over the same account and their bytes
 //    compared. A shell that re-assembled anything — a header field, a newline — fails here.
 //
-// ⛔ AND THE NUMBER IS THE HIGHER OF TWO. The server's narrow read and this machine's memory, plus
+// And the number is the higher of two. The server's narrow read and this machine's memory, plus
 //    one; a server older than the read falls back to the memory alone.
 
 import { strict as assert } from "node:assert";
@@ -63,12 +63,12 @@ test("the next number beats the server's and this machine's, whichever is higher
     await recordRecoveryList(account, { seq: made.seq, capturedAt: made.capturedAt });
     assert.equal(fake.recordedSeq, 6);
 
-    // ⚠ A server older than the narrow read: the memory alone carries the number on.
+    // A server older than the narrow read: the memory alone carries the number on.
     fake.narrowRead = false;
     assert.equal(await readRecoveryCopy(account), null);
     assert.equal(await nextRecoverySeq(account), 7);
 
-    // ⛔ THE SAME FILE, THE SAME TEXT, 0600 — the host's state writes where `node:fs` used to.
+    // The same file, the same text, 0600 — the host's state writes where `node:fs` used to.
     const counter = join(configDir(), `recovery-seq-${account.accountId}.json`);
     assert.equal(readFileSync(counter, "utf8"), `${JSON.stringify({ seq: 6 }, null, 2)}\n`);
     assertModeWhereEnforced(counter, 0o600, "the counter was not written 0600");

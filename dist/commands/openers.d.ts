@@ -16,7 +16,7 @@ export declare function openers(verb: string | undefined, args: ParsedArgs, opti
 /**
  * The wallet this command line names, and which account of it to open.
  *
- * ⚠ THE ADDRESS IS THE KEY FILE'S OWN. It is not an option: an address typed beside a key file is
+ * The address is the key file's own. It is not an option: an address typed beside a key file is
  *   two answers to one question, and the message a person signs carries whichever of them is
  *   right only by luck.
  */

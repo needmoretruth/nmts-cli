@@ -139,7 +139,7 @@ test("--dry-run says what it would cost and exits 0 with nothing signed", async 
   });
 });
 
-test("⛔ a short wallet or the chain's refusal ends the run before the signature", async () => {
+test("a short wallet or the chain's refusal ends the run before the signature", async () => {
   await withAccount("storage-buy-short", async () => {
     writeWalletGrant(parseWalletGrant({ days: "7", scope: "storage" }, new Date(AT), "t"));
     const sign = signer();
@@ -153,7 +153,7 @@ test("⛔ a short wallet or the chain's refusal ends the run before the signatur
   });
 });
 
-test("⛔ a size that is not a positive number of bytes, or no size, is refused before the chain is read", async () => {
+test("a size that is not a positive number of bytes, or no size, is refused before the chain is read", async () => {
   await withAccount("storage-buy-size", async () => {
     const reads = chain();
     for (const size of [undefined, "0", "lots"]) {

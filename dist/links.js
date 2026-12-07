@@ -5,11 +5,11 @@
 // file key that row holds, and it is in the part after `#` that no server is sent. The shapes (link
 // text, the sealed document) are the browser's own, copied byte for byte into `shared/`.
 //
-// ⛔ MAKING ONE SENDS NO SECRET. Every value in the request is an envelope made here: the file key
+// Making one sends no secret. Every value in the request is an envelope made here: the file key
 //    under `S`, the document and the digest under the file key (§5.4's two re-seals), and `S` under
 //    this account's dataKey so the owner can print the same link again (`list`).
 //
-// ⛔ OPENING ONE ASKS FOR THE TOKEN AND NOTHING ELSE, with no session: whoever holds the link opens
+// Opening one asks for the token and nothing else, with no session: whoever holds the link opens
 //    the file. The pieces are read from Walrus as for any download, and the whole file is checked
 //    against the digest the owner sealed before anything is delivered.
 import { request, ServerError } from "./api.js";

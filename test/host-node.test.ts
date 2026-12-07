@@ -1,10 +1,10 @@
 // The Node host sits the contract both hosts sit, and keeps the file names it promised.
 //
-// ⛔ THE CONTRACT IS `src/host-contract.ts`, AND THE SDK'S BROWSER TEST RUNS THE SAME FUNCTION.
+// The contract is `src/host-contract.ts`, and the SDK's browser test runs the same function.
 //    Two tests written separately would drift, and the way that drift shows up is a half-finished
 //    upload that resumes on a laptop and starts again in a browser.
 //
-// ⛔ THE FILE NAMES ARE THE OTHER HALF, and they are the half a person notices. A home directory
+// The file names are the other half, and they are the half a person notices. A home directory
 //    holding an unfinished upload and a kept file list was written by an earlier version of this
 //    tool; a host that spelled the keys differently would leave every one of those unread, and
 //    nothing would report it — the account would simply look like a machine that had never seen it.
@@ -74,7 +74,7 @@ test("what the host writes is private to this account, and lands whole or not at
     const path = join(dir, "uploads", "k9.bin");
     assert.ok(existsSync(path));
     if (modesAreEnforced()) assert.equal(statSync(path).mode & 0o777, 0o600);
-    // ⛔ NOTHING IS LEFT BESIDE IT. The write goes to a scratch name and is renamed over; a scratch
+    // Nothing is left beside it. The write goes to a scratch name and is renamed over; a scratch
     //    file left behind would hold the same sealed bytes under a name nothing ever cleans up.
     await state.write("uploads/k9.bin", new Uint8Array([4, 5, 6]));
     assert.deepEqual(await state.keys("uploads/"), ["uploads/k9.bin"]);

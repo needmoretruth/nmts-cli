@@ -1,7 +1,7 @@
 // `nmts extend` — what the wallet holds against what the extension costs, before anything is
 // agreed to (`extend-budget.ts`).
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. A shortfall discovered after the signature costs the chain
+// What these are written to catch. A shortfall discovered after the signature costs the chain
 //    fee for a transaction that bought nothing; a shortfall refused only after the agreement teaches
 //    a person to grant signing in order to read a balance; and an unread balance drawn as zero
 //    refuses a purchase the wallet can afford. The fee is a measured number or an honest "could
@@ -30,8 +30,8 @@ const opts = (
   extra: Partial<Parameters<typeof extend>[1]> = {},
 ): Parameters<typeof extend>[1] => extendOpts(drive, out, extra);
 
-test("⛔ a wallet short of the price is refused with both numbers, before the agreement and before any signature", async () => {
-  // ⛔ NO `wallet` GRANT IN THIS SANDBOX — so a refusal here with exit 4 (not 5, "waiting on a
+test("a wallet short of the price is refused with both numbers, before the agreement and before any signature", async () => {
+  // No `wallet` grant in this sandbox — so a refusal here with exit 4 (not 5, "waiting on a
   //    person") proves the shortfall was found before the agreement was asked for.
   await withSandbox(drive, "extend-short-wal", async (code) => {
     await servePhoto(drive, code);
@@ -50,7 +50,7 @@ test("⛔ a wallet short of the price is refused with both numbers, before the a
   });
 });
 
-test("⛔ a wallet short of SUI for the measured fee is refused the same way", async () => {
+test("a wallet short of SUI for the measured fee is refused the same way", async () => {
   await withSandbox(drive, "extend-short-sui", async (code) => {
     await servePhoto(drive, code);
     const sign = refuseToSign("a wallet with no gas reached the signer");
@@ -66,7 +66,7 @@ test("⛔ a wallet short of SUI for the measured fee is refused the same way", a
   });
 });
 
-test("⛔ a balance that could not be read is said as unread, never as zero, and does not stop the purchase", async () => {
+test("a balance that could not be read is said as unread, never as zero, and does not stop the purchase", async () => {
   await withWalletAgreed(drive, "extend-unread", async (code) => {
     await servePhoto(drive, code);
     const sign = recordingSigner();

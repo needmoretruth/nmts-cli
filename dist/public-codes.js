@@ -1,16 +1,16 @@
 // An account's public codes on the server: reading them, publishing the next one, revoking one.
 //
-// ⛔ NO TERMINAL HERE. `nmts public-code …`, `nmts share` and the library's `publicCodes` all come
+// No terminal here. `nmts public-code …`, `nmts share` and the library's `publicCodes` all come
 //    through these functions, so the three answer the same account the same way; what a person is
 //    told about a refusal is the command's business (`commands/public-code-manage.ts`), and a
 //    program gets the server's own `ServerError` with its code to branch on.
 //
-// ⛔ THE NEXT NUMBER IS THE HIGHEST EVER PLUS ONE, revoked ones included, and nothing is guessed
+// The next number is the highest ever plus one, revoked ones included, and nothing is guessed
 //    beyond that: the server answers which number it wanted when it refuses one (`INDEX_NOT_NEXT`),
 //    and a number whose code was revoked once — by this account before it was erased and made again
 //    from the same key — is refused for ever, so publishing walks past it.
 //
-// ⚠ THE DEFAULT CODE IS NOT STORED ANYWHERE. It is the lowest-numbered live one, read
+// The default code is not stored anywhere. It is the lowest-numbered live one, read
 //   off the list every time.
 import { request, ServerError } from "./api.js";
 import { fromBase64Url, toBase64Url } from "./bytes.js";
@@ -85,12 +85,12 @@ function proofOf(accountProof) {
  * Publish this key's code at `from` (default: the next number), revoking `replace` in the same
  * request when it is given. Walks past numbers the server says were revoked, up to `PUBLISH_TRIES`.
  *
- * ⛔ THE IDENTITY IS DERIVED HERE AND NOWHERE ELSE. There is no form of this that takes an identity
+ * The identity is derived here and nowhere else. There is no form of this that takes an identity
  *    from a caller: what goes to the server is what this key makes at that number.
  */
 export async function publishCode(crypt, code, door, from, replace) {
     let index = requireCodeIndex(from);
-    // ⛔ ONE RING for the walk: the key's derivation runs once, not once per number tried.
+    // One ring for the walk: the key's derivation runs once, not once per number tried.
     const ring = shareKeyRing(crypt, code);
     const refusedAsRevoked = new Set();
     try {
@@ -122,7 +122,7 @@ export async function publishCode(crypt, code, door, from, replace) {
                 // Another device made one in between: the server says which number it wants now.
                 const wanted = error.details["next"];
                 if (error.code === "INDEX_NOT_NEXT" && typeof wanted === "number" && wanted !== index) {
-                    // ⚠ A server that wants a number it also refuses as revoked would send this back and forth.
+                    // A server that wants a number it also refuses as revoked would send this back and forth.
                     if (refusedAsRevoked.has(wanted))
                         throw noNextNumber(wanted);
                     index = requireCodeIndex(wanted);
@@ -155,7 +155,7 @@ export async function ensureLiveCode(crypt, code, door, onPublish) {
  * Whether the code at `address` is on the server's revoked list — or null when the list could not
  * be read (offline, rate-limited, an older server), which is "unknown", not "live".
  *
- * ⛔ ASKED BY BUCKET, NEVER BY CODE. The server keeps SHA-256 of each revoked address; this fetches
+ * Asked by bucket, never by code. The server keeps SHA-256 of each revoked address; this fetches
  *    every mark whose hex starts with the same digit as this address's mark (one of sixteen) and
  *    compares here. A question about one code would tell the server who is dealing with whom — the
  *    thing a handover exists not to tell it. Needs no credential.

@@ -16,6 +16,7 @@ import { VERSION } from "../src/product.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, sealFile, sealFileList } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 /** Every request the fake received: its path, and what it said in `x-nmts-client`. */
 const seen: { path: string; client: string | undefined }[] = [];
@@ -46,7 +47,7 @@ const fake: Server = createServer((req, res) => {
   }
   json(200, { ok: true });
 });
-await new Promise<void>((resolve) => fake.listen(0, "127.0.0.1", resolve));
+await listenLocal(fake);
 const address = fake.address();
 if (address === null || typeof address !== "object") throw new Error("fake server did not bind");
 const BASE = `http://127.0.0.1:${address.port}`;

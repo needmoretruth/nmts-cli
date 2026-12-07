@@ -1,16 +1,16 @@
 // The Model Context Protocol, spoken over stdin/stdout, with no library.
 //
-// ⛔ WHY NO SDK. This package promises that a separate licence can be arranged, and that promise is
+// Why no SDK. This package promises that a separate licence can be arranged, and that promise is
 //    only true while every line of it is ours to license. Each dependency is a copy of somebody
 //    else's copyright riding along — a check enforces that they are all permissive, but the surface
 //    here is small enough that not adding one is simply better. MCP over stdio is JSON-RPC 2.0 in
 //    newline-delimited JSON; that is the whole transport.
 //
-// ⛔ STDOUT IS THE WIRE. Anything printed there that is not a protocol message corrupts the session
+// Stdout is the wire. Anything printed there that is not a protocol message corrupts the session
 //    — the client sees a parse error and the tools vanish. So nothing in this file writes to stdout
 //    except `send`, and everything a person should read goes to stderr. A test holds that line.
 //
-// ⚠ WHAT THIS IS NOT: it is not a sandbox. A tool call here can read the account's file list and
+// What this is not: it is not a sandbox. A tool call here can read the account's file list and
 //   write a file into the directory the person chose when they started the server. It cannot reach
 //   anywhere else on disk, and it cannot make or revoke a key — those need a person at a browser.
 import { createInterface } from "node:readline";
@@ -41,7 +41,7 @@ export interface ToolDefinition {
 /**
  * Protocol versions this server knows how to speak.
  *
- * ⛔ Ordered newest first. If the client asks for one of these it gets that one back; if it asks
+ * Ordered newest first. If the client asks for one of these it gets that one back; if it asks
  *    for anything else it gets the newest we know, which is what the specification says to do —
  *    guessing that an unknown version is compatible is how a session half-works.
  */
@@ -94,7 +94,7 @@ export async function handle(
 
   switch (request.method) {
     case "initialize": {
-      // ⛔ `clientInfo` IS NOT READ HERE, ON PURPOSE. It changes nothing about the answer, and this
+      // `clientInfo` is not read here, on purpose. It changes nothing about the answer, and this
       //    function is pure so that the whole protocol can be tested without pipes. Who connected
       //    is a fact about the SESSION, so `serve` reads it out of the same request — see
       //    `clientOf` below.
@@ -124,12 +124,12 @@ export async function handle(
       const name = request.params?.["name"];
       const tool = tools.find((t) => t.name === name);
       if (tool === undefined) return fail(METHOD_NOT_FOUND, `no tool named ${String(name)}`);
-      // ⛔ THE SCHEMA IS CHECKED HERE, ONCE, FOR EVERY TOOL. It used to be advertised and never
+      // The schema is checked here, once, for every tool. It used to be advertised and never
       //    enforced: anything that was not an object became `{}` and everything else went straight
       //    through, so a tool declaring `dry_run: boolean` was handed the STRING "true" and its
       //    `=== true` test read it as false — a request for a price became a paid upload. Checking
       //    in each tool would be the same four checks written twenty times, and the twentieth would
-      //    forget. ⛔ A wrong argument is REFUSED, never repaired: guessing what `"true"` meant is
+      //    forget. A wrong argument is REFUSED, never repaired: guessing what `"true"` meant is
       //    deciding on the caller's behalf which branch spends money.
       const raw = request.params?.["arguments"];
       const args = raw === undefined ? {} : raw;
@@ -146,10 +146,10 @@ export async function handle(
           typeof args === "object" && args !== null && !Array.isArray(args) ? { ...args } : {};
         return reply({ content: [{ type: "text", text: await tool.run(checked) }] });
       } catch (error) {
-        // ⛔ A failed TOOL is not a failed SESSION. The model is told what went wrong and can try
+        // A failed TOOL is not a failed SESSION. The model is told what went wrong and can try
         //    something else; a JSON-RPC error would look to some clients like the server broke.
         //
-        // ⛔ AND IT IS TOLD WHAT TO DO NEXT. This used to send `error.message` alone, which threw
+        // And it is told what to do next. This used to send `error.message` alone, which threw
         //    away the one line the refusal carries for exactly this reader — the model here has no
         //    terminal to look at and no other source. Forty of the server's fifty-six refusals
         //    carry that line, and none of them reached this path until 2026-08-30. `renderError`
@@ -161,7 +161,7 @@ export async function handle(
       }
     }
     default:
-      // ⛔ An unknown NOTIFICATION is silence, not an error: a client is allowed to send ones we
+      // An unknown NOTIFICATION is silence, not an error: a client is allowed to send ones we
       //    have never heard of, and answering would put an unasked-for message on the wire.
       if (id === undefined) return null;
       return fail(METHOD_NOT_FOUND, `unknown method ${request.method}`);
@@ -179,11 +179,11 @@ export interface ClientSighting {
 /**
  * Who is on the other end, read out of an `initialize` request. `null` for anything else.
  *
- * ⛔ THE NAME IS KEPT EVEN WHEN IT MATCHES NOTHING. A client calling itself something we have never
+ * The name is kept even when it matches nothing. A client calling itself something we have never
  *    heard of is a fact somebody can act on; turning it into `null` throws away the only evidence
  *    that would let a person work out what is talking to them.
  *
- * ⚠ Hermes is the one host that sends no name of its own — the Python SDK's default arrives
+ * Hermes is the one host that sends no name of its own — the Python SDK's default arrives
  *   instead — so it is looked for in the shape of the parent process, and only where that can be
  *   read. On every other platform Hermes is simply not recognised.
  */
@@ -199,7 +199,7 @@ export function clientOf(request: unknown, readParent = hermesFromParent): Clien
 /**
  * What the client said it can do, read out of the same `initialize` request.
  *
- * ⛔ SEPARATE FROM `clientOf` ON PURPOSE. Who is connected and what it can do are different
+ * Separate from `clientOf` on purpose. Who is connected and what it can do are different
  *    questions with different consumers, and the first one is deliberately kept usable even when
  *    the client names itself nothing.
  */
@@ -218,7 +218,7 @@ export interface ServeOptions {
   onClient?: (client: ClientSighting) => void;
   /**
    * Called once per `initialize`, with the way to ask this client a question — or `null` when it
-   * declared no way to ask. ⛔ It arrives here rather than in `ToolContext` because it cannot exist
+   * declared no way to ask. It arrives here rather than in `ToolContext` because it cannot exist
    * until the client has spoken, and the tools are built before that.
    */
   onAsker?: (asker: Asker) => void;
@@ -227,7 +227,7 @@ export interface ServeOptions {
 /** Read newline-delimited JSON-RPC from `input` until it ends, answering on `output`. */
 export async function serve(options: ServeOptions): Promise<void> {
   const lines = createInterface({ input: options.input, crlfDelay: Infinity });
-  // ⛔ IDS WE SEND ARE IN OUR OWN NAMESPACE. JSON-RPC scopes ids per direction, so a client
+  // IDS we send are in our own namespace. JSON-RPC scopes ids per direction, so a client
   //    numbering its requests 1, 2, 3 says nothing about ours. The prefix makes a stray answer
   //    obviously ours to whoever is reading a transcript.
   let asked = 0;
@@ -258,7 +258,7 @@ export async function serve(options: ServeOptions): Promise<void> {
       const resolve = waiting.get(parsed.id);
       if (resolve !== undefined) {
         waiting.delete(parsed.id);
-        // ⛔ An `error` answer resolves with `undefined` rather than throwing. The caller reads
+        // An `error` answer resolves with `undefined` rather than throwing. The caller reads
         //    "not an accept" out of that, which is the same no it gives for every other shape it
         //    cannot read — one refusal path instead of two.
         resolve("result" in parsed ? parsed.result : undefined);
@@ -270,13 +270,13 @@ export async function serve(options: ServeOptions): Promise<void> {
       options.onClient?.(client);
       options.onAsker?.(askerFor(capabilitiesOf(parsed), send));
     }
-    // ⛔ THE LOOP DOES NOT WAIT FOR THE TOOL, AND THAT IS NOT AN OPTIMISATION. This server now
+    // The loop does not wait for the tool, and that is not an optimisation. This server now
     //    asks the client questions from inside a tool call (`mcp-ask.ts`), and the answer arrives
     //    as another line on this same pipe. Awaiting the tool here would mean the loop cannot read
     //    the answer until the tool finishes, and the tool cannot finish until the answer is read —
     //    a deadlock that no test of the pieces would find, because each piece is correct.
     //
-    // ⛔ REPLIES MAY THEREFORE COME BACK OUT OF ORDER, WHICH JSON-RPC ALLOWS: every reply carries
+    // Replies may therefore come back out of order, which JSON-RPC allows: every reply carries
     //    the id it answers. Nothing here shares state between calls, so two in flight cannot see
     //    each other.
     const job = handle(parsed, options.tools, options.info)
@@ -291,7 +291,7 @@ export async function serve(options: ServeOptions): Promise<void> {
     running.add(job);
     void job.finally(() => running.delete(job));
   }
-  // ⛔ THE INPUT ENDING IS NOT THE SESSION ENDING. A client that closes the pipe with a tool still
+  // The input ending is not the session ending. A client that closes the pipe with a tool still
   //    running gets its answer written before this returns; dropping it would lose work already
   //    done, and in the paid tools that means work already charged for.
   await Promise.all(running);

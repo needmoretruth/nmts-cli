@@ -1,16 +1,16 @@
 // What a wallet holds in storage — the free resources, ordered and judged, without a screen.
 //
-// ⛔ EVERYTHING HERE IS A READ. What the storage network sells is size and time, not a file;
+// Everything here is a read. What the storage network sells is size and time, not a file;
 //    deleting a file from the network returns the remaining time to the wallet that bought it, and
 //    that is what this lists. Splitting, joining and handing one over are next door in
 //    `reshape.ts`, because each of them signs.
 //
-// ⛔ "NONE" AND "COULD NOT READ" ARE DIFFERENT ANSWERS, and this file is where that is kept: the
+// "None" and "could not read" are different answers, and this file is where that is kept: the
 //    reader throws rather than answering an empty list, and `readOrRefuse` turns that into one
 //    refusal with the chain's own cause in it. Flattening the two would draw a wallet full of
 //    storage as a wallet with none, on the screen somebody decides what to buy from.
 //
-// ⛔ AND THE JUDGEMENT IS THE BROWSER'S, not a second copy of it: `shared/lib/storage-control/plan.ts`
+// And the judgement is the browser's, not a second copy of it: `shared/lib/storage-control/plan.ts`
 //    is copied byte for byte from the browser and says what "usable" means and in what order these
 //    are shown. Nothing here reaches for `node:`.
 import { NmtsError } from "../errors.js";
@@ -31,7 +31,7 @@ export async function listStorage(input, read = defaultRead, hints = {}) {
 /**
  * The one refusal for a chain that did not answer.
  *
- * ⛔ IT IS NOT AN EMPTY LIST. Holding no resource is normal; failing to read is a reason to look
+ * It is not an empty list. Holding no resource is normal; failing to read is a reason to look
  *    again, and the chain's own words are carried so that whoever reads it knows which it was.
  */
 export async function readOrRefuse(read, hints = {}) {
@@ -53,7 +53,7 @@ async function defaultRead(network, address) {
 /**
  * Bytes as a person reads them: binary units, two decimals, whole bytes below a KiB.
  *
- * ⚠ HERE RATHER THAN BESIDE THE SCREEN THAT PRINTS THEM, because the refusals in `reshape.ts` name
+ * Here rather than beside the screen that prints them, because the refusals in `reshape.ts` name
  *   a resource's size too, and a refusal that said `4294967296` about a resource a listing calls
  *   `4.00 GiB` would be two spellings of one number in front of the same person.
  */

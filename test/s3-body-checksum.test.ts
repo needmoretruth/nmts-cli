@@ -1,6 +1,6 @@
 // The five S3 checksums, held to values nobody in this repository computed.
 //
-// ⛔ THREE SOURCES, NONE OF THEM OURS. The CRC parameter sets' published check values over
+// Three sources, none of them ours. The CRC parameter sets' published check values over
 //    "123456789"; the values the AWS SDK for JavaScript v3 put in its trailers for one sentence
 //    (the same captures `s3-body-clients.test.ts` replays); and the CRC32C in the AWS
 //    documentation's trailing-checksum example. Two of the CRCs are written by hand in
@@ -57,7 +57,7 @@ test("a checksum fed in pieces equals the checksum of the whole", () => {
   }
 });
 
-test("⛔ a checksum value is taken only as canonical base64 of its algorithm's length", () => {
+test("a checksum value is taken only as canonical base64 of its algorithm's length", () => {
   assert.equal(parseChecksumValue("crc32", "61DMag==")?.toString("hex"), "eb50cc6a");
   assert.equal(parseChecksumValue("crc32", "61DMag"), null, "padding left off");
   assert.equal(parseChecksumValue("crc32", "61DMah=="), null, "not canonical");

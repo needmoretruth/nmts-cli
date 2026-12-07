@@ -1,6 +1,6 @@
 // `put --pay wallet --sui-key-file <file>`: a wallet this NMTS key does not derive pays (L338 · D27).
 //
-// ⛔ WHAT MUST HOLD. The address priced is the key file's address (the review names it and every
+// What must hold. The address priced is the key file's address (the review names it and every
 //    balance is read for it), the signature is that key's over the bytes it was handed, a key file
 //    other users can read is refused before anything is read, and two payers in one run are refused.
 import { strict as assert } from "node:assert";
@@ -54,7 +54,7 @@ test("it signs with that key, over exactly the bytes it was handed", async () =>
   assert.equal(key.toSuiAddress(), keypair.toSuiAddress());
 });
 
-test("⛔ a key file other users can read is refused, and its contents are not quoted", { skip: !modesAreEnforced() }, () => {
+test("a key file other users can read is refused, and its contents are not quoted", { skip: !modesAreEnforced() }, () => {
   const open = join(dir, "open.key");
   writeFileSync(open, `${keypair.getSecretKey()}\n`);
   chmodSync(open, 0o644);
@@ -67,7 +67,7 @@ test("⛔ a key file other users can read is refused, and its contents are not q
   });
 });
 
-test("⛔ two payers in one run, and a key file without --pay wallet, are refused before anything is sent", async () => {
+test("two payers in one run, and a key file without --pay wallet, are refused before anything is sent", async () => {
   for (const [extra, why] of [
     [{ pay: "wallet", wallet: "2", suiKeyFile: KEY }, /--wallet names one of this key's wallets/],
     [{ pay: undefined, suiKeyFile: KEY }, /--sui-key-file only applies with --pay wallet/],

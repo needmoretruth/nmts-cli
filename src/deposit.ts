@@ -1,17 +1,17 @@
 // How many credits an upload sets aside on the file it uploads — the rule, in one place.
 //
-// ⛔ IT IS A CHOICE, AND THE TOOL ALWAYS SENDS IT. A credit-paid upload holds a deposit against
+// It is a choice, and the tool always sends it. A credit-paid upload holds a deposit against
 //    the chain fee of any later operation on that file (releasing its storage early, or reshaping
 //    it): the fee is converted to credits and taken from that deposit, at least one credit, and
 //    whatever is left comes back when the storage period ends. The number is chosen per upload,
 //    from 0 to `DEPOSIT_CREDITS_MAX`, and an account's own default lives in the sealed file list.
 //
-// ⚠ ZERO IS A REAL ANSWER, NOT A MISTAKE. A file with no deposit still releases — it just pays
+// Zero is a real answer, not a mistake. A file with no deposit still releases — it just pays
 //   twice the same fee out of the balance at that moment, and is refused when the balance cannot
 //   cover that. Withholding the option would be safety that shackles; the cost is said instead,
 //   at the moment it is chosen and again in the price the upload prints.
 //
-// ⛔ THE REFUSAL HAPPENS BEFORE ANYTHING IS SENT. A number outside the range is a command line to
+// The refusal happens before anything is sent. A number outside the range is a command line to
 //    fix, not a request to make: rounding it into range would spend money on an amount nobody
 //    typed, and asking the server would cost a round trip to learn about a typo.
 
@@ -31,7 +31,7 @@ export const DEPOSIT_CREDITS_DEFAULT = DEPOSIT_DEFAULT_CREDITS;
 /**
  * What `--deposit <n>` asked for, or undefined when it was not given.
  *
- * ⛔ WHOLE CREDITS ONLY. A deposit is a number of credits the ledger moves, and there is no such
+ * Whole credits only. A deposit is a number of credits the ledger moves, and there is no such
  *    thing as half of one; `--deposit 1.5` is refused rather than rounded, because rounding picks
  *    an amount for somebody who was already being specific.
  */
@@ -60,7 +60,7 @@ export function depositDefaultOf(settings: AccountSettings | undefined): number 
     : DEPOSIT_CREDITS_DEFAULT;
 }
 
-/** ⛔ The wallet buys its own storage, so there is no treasury deposit to set aside against it. */
+/** The wallet buys its own storage, so there is no treasury deposit to set aside against it. */
 export function refuseDepositWithWallet(asked: string | number | undefined): void {
   if (asked === undefined || asked === "") return;
   throw new NmtsError("--deposit only applies when credits pay: the wallet buys its own storage.", {
@@ -72,7 +72,7 @@ export function refuseDepositWithWallet(asked: string | number | undefined): voi
 /**
  * What the price says about the deposit, under the line that names the credits.
  *
- * ⚠ ONE SENTENCE FOR 0 AND NONE OF THE USUAL HEDGING. It is the one answer whose cost lands later
+ * One sentence for 0 and none of the usual hedging. It is the one answer whose cost lands later
  *   and somewhere else — on a release, out of the balance — so it is said where the choice shows.
  *
  * `files` is how many files this run puts the deposit on: absent for one file, a count for a

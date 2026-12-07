@@ -2,33 +2,33 @@
 // wallet the NMTS key derives instead of by credits, the sealed bytes pushed, the file named in
 // the account's sealed list.
 //
-// ⛔ WHY THIS IS NOT IN `commands/`. Paying for storage from somebody's own coins existed only as
+// Why this is not in `commands/`. Paying for storage from somebody's own coins existed only as
 //    `nmts put --pay wallet`, and a command cannot be called from a library: it parses arguments,
 //    prints, asks a person and exits. Everything below takes its inputs as values and reports
 //    through a return value and thrown `NmtsError`s, which is what lets the SDK — and somebody's
 //    own server — pay for an upload from their own coins without inheriting a terminal.
 //
-// ⛔ IT PRICES BEFORE IT SIGNS, ALWAYS, in the order `extend` set: the parts are planned, the chain
+// It prices before it signs, always, in the order `extend` set: the parts are planned, the chain
 //    quotes each part in WAL and the relay's tip in SUI, the register transaction is dry-run for
 //    its fee, both balances are read — and only then is `onReview` told the numbers, a known
 //    shortfall refused, and `agree` given its say. A dry run stops at the review and never loads
 //    the signing module.
 //
-// ⛔ `agree` IS THE ONE GATE BETWEEN A PROGRAM AND SOMEBODY'S WALLET, and it is a parameter
+// `agree` is the one gate between a program and somebody's wallet, and it is a parameter
 //    because who may say yes differs: the command holds the review against this machine's wallet
 //    agreement, and a library call IS the agreement, made by the caller who wrote the call.
 //    Everything before it is a read.
 //
-// ⛔ THE SERVER IS TOLD THE STORAGE IS THE PERSON'S BY SAYING NOTHING ELSE. `POST /v1/items` forces
+// The server is told the storage is the person's by saying nothing else. `POST /v1/items` forces
 //    treasury ownership only on a part that names a certified reservation; a wallet-paid part names
 //    none and carries the blob object and the end epoch instead, exactly as the browser's own
 //    wallet-paid commit does (`upload-steps.ts`).
 //
-// ⛔ A HELD RESOURCE IS OFFERED, NEVER CHOSEN FOR THE CALLER — the owner's rule for storage
+// A held resource is offered, never chosen for the caller — the owner's rule for storage
 //    resources. Without `storage` this buys new storage and the review counts the free resources
 //    the wallet holds; with it the review says in bytes what is cut free or bound with the file.
 //
-// ⚠ NO SPENDING LEDGER AND NO GIFT LIVE HERE. Both are the command's: the ledger counts what one
+// No spending ledger and no gift live here. Both are the command's: the ledger counts what one
 //   machine signed under one agreement, and a standing gift is a choice a person made in their own
 //   account. A library that kept either would be deciding for a caller who never asked it to.
 
@@ -69,7 +69,7 @@ export const WALLET_SHORT = "WALLET_SHORT";
 
 /** The account this upload belongs to, and how it seals. */
 export interface WalletPutContext {
-  /** ⛔ The NMTS key. It seals the file AND derives the wallet that pays. It is never written down. */
+  /** The NMTS key. It seals the file AND derives the wallet that pays. It is never written down. */
   code: string;
   apiKey: string;
   server: string;
@@ -88,18 +88,18 @@ export interface WalletPutContext {
   /**
    * Which of this key's wallets pays, by index (0 = the first one).
    *
-   * ⛔ THE CALLER RESOLVES IT, BEFORE ANYTHING IS PRICED. It is the account's own number, kept in
+   * The caller resolves it, before anything is priced. It is the account's own number, kept in
    *    the sealed file list (`wallet-pay-index.ts`), and a library that guessed at it here would
    *    price one address and sign with another.
    *
-   * ⚠ Ignored when `payer` names a wallet this key does not derive — see below.
+   * Ignored when `payer` names a wallet this key does not derive — see below.
    */
   wallet: number;
   /**
    * A wallet OUTSIDE this tool that pays instead: somebody's browser extension, a hardware wallet,
    * a remote signer.
    *
-   * ⛔ IT IS THE ADDRESS, HERE, BECAUSE THIS IS WHERE THE PRICE IS MEASURED. Everything below reads
+   * It is the address, here, because this is where the price is measured. Everything below reads
    *    one address — the quote's sender, both balances, the measured register fee, the review, and
    *    the sentence that says where to send coins — and that address has to be the one that will
    *    sign. Absent, it is the wallet `wallet` names, exactly as before; present, the `sign` seam
@@ -128,11 +128,11 @@ export interface WalletPutSeams {
   storage?: string | undefined;
   /** Stop at the review. Nothing is sealed, signed or sent, and no signer is even loaded. */
   dryRun?: boolean | undefined;
-  /** ⚠ A SEAM, NOT AN OPTION — what the chain is asked. */
+  /** A seam, not an Option — what the chain is asked. */
   readChain?: ((network: Network, relayUrl: string) => WalletUploadReads | Promise<WalletUploadReads>) | undefined;
-  /** ⛔ SEPARATE FROM THE READS so a caller can prove the review stops before this. */
+  /** Separate from the reads so a caller can prove the review stops before this. */
   sign?: { register: SignBlobRegister; certify: SignBlobCertify } | undefined;
-  /** ⚠ SEAMS, NOT OPTIONS — the storage-network protocol and the server calls. */
+  /** Seams, not options — the storage-network protocol and the server calls. */
   protocol?:
     | ((network: Network, bodyBytes: number, onSent: (sent: number, total: number) => void) => BlobProtocol & { relayUrl: string })
     | undefined;
@@ -143,7 +143,7 @@ export interface WalletPutSeams {
   onStep?: ((step: FileUploadStep) => void) | undefined;
   /** Told the numbers the moment they are known — before the dry run returns and before a refusal. */
   onReview?: ((review: WalletPutReview) => void) | undefined;
-  /** ⛔ THE GATE. Throwing here stops the upload with nothing signed. See the module header. */
+  /** The gate. Throwing here stops the upload with nothing signed. See the module header. */
   agree?: ((review: WalletPutReview) => void) | undefined;
   /** Told what left the wallet, after each signature. */
   onSpend?: ((spend: Spend) => void) | undefined;
@@ -196,7 +196,7 @@ export type WalletPutOutcome =
 /**
  * Price, agree, sign, upload and record ONE file, paid from the wallet the NMTS key derives.
  *
- * ⛔ THE SIGNING MODULE IS LOADED ONLY AFTER `agree` HAS RETURNED. A dry run and a refusal never
+ * The signing module is loaded only after `agree` has returned. A dry run and a refusal never
  *    bring the code that can spend into memory.
  */
 export async function walletPut(
@@ -226,7 +226,7 @@ export async function walletPut(
   }
   const epochs = chooseUploadEpochs(seams.epochs, window);
   const endEpoch = window.clock.current + epochs;
-  // ⛔ THE RIDE IS PLANNED BEFORE THE PRICE: a riding list makes the quilt what is registered, so
+  // The ride is planned before the price: a riding list makes the quilt what is registered, so
   //    the quilt is quoted, reviewed, checked and told to the ledger (`upload-recovery-patch.ts`).
   //    The file is quoted too: a list that cannot ride after all sends it, for less than agreed.
   const range = plan[0];
@@ -235,7 +235,7 @@ export async function walletPut(
   const quiltLen = riding?.quiltLen ?? null, lens = quiltLen === null ? sealedLens : [quiltLen];
   const quoted = await reads.quoteParts(quiltLen === null ? sealedLens : [quiltLen, ...sealedLens], epochs);
   const quotes = quoted.slice(0, lens.length);
-  // ⛔ THE ADDRESS THAT IS PRICED IS THE ADDRESS THAT SIGNS — the same wallet the rail carries,
+  // The address that is priced is the address that signs — the same wallet the rail carries,
   //    whether that is a number this key derives or a wallet the caller holds the key to.
   const address = ctx.payer?.address ?? (await walletAddress(ctx.code, ctx.wallet));
 
@@ -257,7 +257,7 @@ export async function walletPut(
     const encoded = await reads.encodedLength(address, firstLen);
     storage = pickResource(storageAsk, resources, encoded, window.clock.current, endEpoch, firstQuote.writeFrost);
   } else {
-    // ⚠ A read that fails is null, not zero: this number only offers a choice, and losing it must
+    // A read that fails is null, not zero: this number only offers a choice, and losing it must
     //   not lose the upload.
     heldResources = await reads.readStorage(address).then(
       (rows) => rows.filter((r) => statusOf(r, window.clock.current) === "usable").length,
@@ -294,7 +294,7 @@ export async function walletPut(
   };
   seams.onReview?.(review);
   if (seams.dryRun === true) return { kind: "review", review };
-  // ⛔ A WALLET KNOWN TO BE SHORT IS REFUSED BEFORE THE AGREEMENT IS ASKED FOR (`extend-budget.ts`).
+  // A wallet known to be short is refused before the agreement is asked for (`extend-budget.ts`).
   //    As the refusal a program branches on: `WALLET_SHORT`, where a credit shortfall carries the
   //    server's own code.
   if (budget.shortfall !== null) {
@@ -351,7 +351,7 @@ export async function walletPut(
     dataKey.fill(0);
   }
   const now = Date.now();
-  // ⛔ FROM `result.entry`, NOT FROM THIS CALL. The key that opens the stored bytes is the key they
+  // From `result.entry`, not from this call. The key that opens the stored bytes is the key they
   //    were sealed with, which on a resume belongs to the call that sealed them.
   const added = await addEntry({
     server: ctx.server,
@@ -372,7 +372,7 @@ export async function walletPut(
       ...(file.thumbOf !== undefined ? { thumbOf: file.thumbOf } : {}),
     },
   });
-  // ⛔ ONLY NOW, AND EVERY PART — the same order the credit rail keeps and for the same reason: a
+  // Only now, and every part — the same order the credit rail keeps and for the same reason: a
   //    paid-for file the list does not name is invisible, and the records are what let a second
   //    call finish the job without signing again.
   await forgetUpload(result.fileKey, result.parts);

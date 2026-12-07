@@ -1,13 +1,13 @@
 // The order a listing comes out in — the browser drive's rule, written out again here.
 //
-// ⛔ IT IS A TRANSCRIPTION, AND THAT IS THE WHOLE POINT. One account is read in a browser and from
+// It is a transcription, and that is the whole point. One account is read in a browser and from
 //    this tool, often minutes apart. If `--sort size` here and the size order there disagreed
 //    about two files of equal size, or about where folders sit, somebody comparing the two screens
 //    has no way to tell which of them is lying about their own drive — both are complete, exact
 //    listings of the same sealed list. So the rules below are the ones the NMTS web drive sorts
 //    by, transcribed in full.
 //
-// ⛔ TRANSCRIBED RATHER THAN IMPORTED. Nothing in this package reads the browser tree: that tree
+// Transcribed rather than imported. Nothing in this package reads the browser tree: that tree
 //    is React-bound and built by a different toolchain, and this tool has to keep running when it
 //    is packaged on its own. What holds the two together is that the rule is small enough to write
 //    down completely — which is what the block below does.
@@ -29,12 +29,12 @@
 //      order the sort gave them. That is the only thing pinning is for, and it has to hold under
 //      every key and both directions or it means nothing.
 //
-// ⚠ A FOLDER HAS NO SIZE OF ITS OWN — the sealed list stores 0 — so sorting folders by size sorts
+// A folder has no size of its own — the sealed list stores 0 — so sorting folders by size sorts
 //   them by name. That is the honest outcome rather than a gap: a folder's weight is known only by
 //   walking it, and inventing one to sort by would be a fabricated number in a column of measured
 //   ones.
 //
-// ⚠ ONE DIFFERENCE THAT IS NOT A DIFFERENCE. The browser compares an RFC3339 string; the sealed
+// One difference that is not a difference. The browser compares an RFC3339 string; the sealed
 //   list holds milliseconds and this compares those. They order the same instants — the string
 //   form is zero-padded and in UTC, so text order is chronological order — and they tie on the
 //   same rows, because equal milliseconds render as one equal string.
@@ -45,7 +45,7 @@ export const SORT_KEYS = ["name", "size", "date"];
 /**
  * One of the three keys, or the refusal that names all three.
  *
- * ⛔ IT IS CHECKED BEFORE ANYTHING IS FETCHED. A misspelled key is a wrong command line, not a
+ * It is checked before anything is fetched. A misspelled key is a wrong command line, not a
  *    failing account, and an agent that read "could not list your files" after typing `--sort
  *    largest` would go looking at the account. Exit 2 says the same thing every other bad option
  *    in this tool says.

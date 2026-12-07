@@ -1,23 +1,23 @@
 // The recovery list riding in a wallet upload — the command line's and the SDK's copy of what the
 // browser does in `web/src/lib/recovery/network-copy.ts` (spec 2026-09-20 unit B · NCF-3 §2.5).
 //
-// ⛔ WHY IT RIDES IN THE SAME UPLOAD. A quilt's blob id is a hash of its contents, so a list written
+// Why it rides in the same upload. A quilt's blob id is a hash of its contents, so a list written
 //    afterwards could not name the quilt it is in, and one written before the next upload would
 //    describe every file but the one it rode with — for somebody who uploads once, all of them.
 //    NRM-3's own-quilt placement says "my patch is called X, in the quilt you found me in"; the
 //    standalone recovery program finds the list by the patch name the NMTS key derives and the
 //    wallets it derives, with no server anywhere in the picture.
 //
-// ⛔ IT NEVER FAILS AN UPLOAD. Whatever goes wrong before the bytes leave — the switch unreadable,
+// It never fails an upload. Whatever goes wrong before the bytes leave — the switch unreadable,
 //    the list not reconciling, a proof refused — is reported through `onProblem` and the file goes
 //    up as its own blob, as it would have with the switch off. The person asked for a file to be
 //    stored; the copy is a passenger.
 //
-// ⛔ ONE PART, UNDER 64 MiB, NEW STORAGE. A file of several parts has no single quilt to ride in, and
+// One part, under 64 MiB, NEW STORAGE. A file of several parts has no single quilt to ride in, and
 //    the browser draws the same line. A held storage resource was sized for the file alone, and a
 //    quilt is a little larger — so a reused resource uploads without the passenger.
 //
-// ⛔ PLANNED BEFORE THE PRICE. Storage is bought for the bytes the register signature names, and a
+// Planned before the price. Storage is bought for the bytes the register signature names, and a
 //    quilt is larger than the file in it. So the decision to ride, and the quilt's length, come
 //    before the quote — the browser's order (`web/src/lib/upload/quilt-session.ts`: encode, quote,
 //    check the funds). `plan` lays the quilt out with the file's length in zeros and a list with
@@ -25,7 +25,7 @@
 //    the quilt laid out after agreement is the same size. If it is not — the account changed in
 //    between — the file goes up alone, which costs less than was agreed, never more.
 //
-// ⛔ A RESUME DOES NOT RE-QUILT. The rail keeps the bytes it was given; the record here says those
+// A resume does not re-quilt. The rail keeps the bytes it was given; the record here says those
 //    bytes were a quilt and where the file sits inside it, so a second run prices that quilt and
 //    reports the same patch.
 
@@ -199,11 +199,11 @@ export function rideRecoveryList(ctx: RideContext): RecoveryRide {
         { identifier: agreed.identifier, name: entry.name, parentId: entry.parentId, size: entry.plaintextLen, streamPlaintextLen: input.part.plaintextLen, dekWrapped: entry.dekWrapped, contentHashCt: entry.contentHashCt },
         input.sealed,
       );
-      // ⛔ THE PRICE AGREED WAS FOR THIS LENGTH. Any other quilt goes unregistered.
+      // The price agreed was for this length. Any other quilt goes unregistered.
       if (laid.quilt.length !== agreed.quiltLen) throw new Error("the file list changed while this upload was being priced");
       quilt = laid.quilt;
       ride = { identifier: agreed.identifier, startIndex: laid.mine.startIndex, endIndex: laid.mine.endIndex, seq: laid.seq, streamLen: input.sealed.length, quiltLen: quilt.length };
-      // ⛔ NOTED BEFORE THE BYTES LEAVE. Skipping a number breaks nothing; reusing one is the defect.
+      // Noted before the bytes leave. Skipping a number breaks nothing; reusing one is the defect.
       await noteOfferedSeq(ctx.account.accountId, laid.seq);
       await host().state.write(rideKey(input.key), new TextEncoder().encode(JSON.stringify(ride)));
     } catch (error) {
@@ -220,7 +220,7 @@ export function rideRecoveryList(ctx: RideContext): RecoveryRide {
       try {
         await recordRecoveryList(ctx.account, { seq: r.seq, blobId: r.quiltId });
       } catch (error) {
-        // ⚠ The bytes ARE on the storage network and the recovery program finds them without us.
+        // The bytes ARE on the storage network and the recovery program finds them without us.
         //   What is missing is the account screen's note, so it is said and nothing else.
         say(`The recovery list went up with the file, and the server did not record it: ${why(error)}. The recovery program finds it without the server.`);
       }
@@ -235,10 +235,10 @@ export function rideRecoveryList(ctx: RideContext): RecoveryRide {
 /**
  * The ride for one wallet upload, planned for its one part: the ride, and the length to price.
  *
- * ⚠ THE PROOF IS `authSecret` — what every sign-in sends and the proof header carries. The caller
+ * The proof is `authSecret` — what every sign-in sends and the proof header carries. The caller
  *   already holds the code for the upload itself, so building it here asks nothing new of anybody.
  *
- * ⚠ THE FILE IS READ ONCE MORE, to find its records (a resume prices what the first run stored). A
+ * The file is read once more, to find its records (a resume prices what the first run stored). A
  *   ride is a file of one part under 64 MiB, so nothing larger is read twice.
  */
 export async function planWalletRide(

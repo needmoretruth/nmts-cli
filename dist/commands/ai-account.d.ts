@@ -11,7 +11,7 @@ export interface AiAccountOptions {
 /**
  * `nmts ai-account <verb>`.
  *
- * ⛔ THE BARE WORD LISTS, AND THAT IS THE SAFE HALF ON PURPOSE. A command whose bare form created
+ * The bare word lists, and that is the safe half on purpose. A command whose bare form created
  *    something would make `ai-account` a thing somebody runs to find out what it does.
  */
 export declare function aiAccount(verb: string | undefined, args: ParsedArgs): Promise<number>;
@@ -19,7 +19,7 @@ export declare function list(options?: AiAccountOptions): Promise<number>;
 /**
  * Make one.
  *
- * ⛔ THE KEY IS PRINTED ONCE AND IS NOT STORED ANYWHERE. It is what the AI is given; this machine
+ * The key is printed once and is not stored anywhere. It is what the AI is given; this machine
  *    goes on being the account it already was. It can be derived again from this account's key and
  *    the place, which is the one thing that makes printing it here safe to have missed.
  */
@@ -27,7 +27,7 @@ export declare function create(asked: string | undefined, options?: AiAccountOpt
 /**
  * Erase one.
  *
- * ⛔ IT IS THE SAME ERASURE THE ACCOUNT ITSELF WOULD RUN — the row, the files, the keys, the shares
+ * It is the same erasure the account itself would run — the row, the files, the keys, the shares
  *    in both directions — and nothing undoes it. The typed sentence is `delete-account`'s, because
  *    it is the same act aimed at a different account.
  */

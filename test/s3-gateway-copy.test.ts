@@ -1,9 +1,9 @@
 // `CopyObject`: a file this gateway can read, stored again at another key — or in another bucket.
 //
-// ⛔ A COPY USED TO STORE AN EMPTY FILE. The request is a PUT with no body and a header naming the
+// A copy used to store an empty file. The request is a PUT with no body and a header naming the
 //    source; read as an upload it is an upload of nothing, and it was answered 200.
 //
-// ⛔ THE SOURCE BUCKET IS ASKED ABOUT LIKE THE DESTINATION. A copy is a read; a pair held to one
+// The source bucket is asked about like the destination. A copy is a read; a pair held to one
 //    bucket must not be able to read another's file by copying it into its own.
 
 import { strict as assert } from "node:assert";
@@ -47,7 +47,7 @@ test("the source may be percent-encoded, without a leading slash, and in another
   assert.equal(mine.textAt("from-them.jpg"), "a photo");
 });
 
-test("⛔ a pair held to one bucket cannot copy out of another — nor learn whether it exists", async () => {
+test("a pair held to one bucket cannot copy out of another — nor learn whether it exists", async () => {
   const before = mine.stores.length;
   const res = await copy("/mine/stolen.jpg", "theirs/shared/photo.jpg", {}, HELD);
   assert.equal(res.status, 403);
@@ -63,7 +63,7 @@ test("a source that is not there is NoSuchKey or NoSuchBucket", async () => {
   assert.match(await (await copy("/mine/x", "just-a-bucket")).text(), /<Code>InvalidArgument<\/Code>/);
 });
 
-test("⛔ a copy of one version is refused: this gateway keeps none", async () => {
+test("a copy of one version is refused: this gateway keeps none", async () => {
   const res = await copy("/mine/v.pdf", "mine/docs/report.pdf?versionId=abc");
   assert.equal(res.status, 501);
 });
@@ -79,9 +79,9 @@ test("a copy onto itself with REPLACE stores nothing and answers the file as it 
   assert.equal(plain.status, 400, "a copy onto itself that changes nothing is S3's InvalidRequest");
 });
 
-// ⚠ The refusal is an upload's, 409 `InvalidRequest`: only the fetched bytes can decide it, and it
+// The refusal is an upload's, 409 `InvalidRequest`: only the fetched bytes can decide it, and it
 //   is decided inside the first keep-alive interval, before any 200 has begun (`long-answer.ts`).
-test("⛔ a copy onto a taken key follows the drive's overwrite rule, like any upload", async () => {
+test("a copy onto a taken key follows the drive's overwrite rule, like any upload", async () => {
   const res = await copy("/mine/docs/report.pdf", "theirs/shared/photo.jpg");
   assert.equal(res.status, 409);
   const body = await res.text();
@@ -98,7 +98,7 @@ test("what the client said about the copy reaches the store only when it replace
   assert.deepEqual(mine.stores.at(-1)?.meta, { storageClass: null, contentType: "text/plain" });
 });
 
-test("⛔ copying into a part is refused rather than storing an empty part", async () => {
+test("copying into a part is refused rather than storing an empty part", async () => {
   const begun = await send(HOST, "POST", "/mine/big.bin?uploads=");
   const uploadId = values(await begun.text(), "UploadId")[0] ?? "";
   const res = await copy(`/mine/big.bin?partNumber=1&uploadId=${uploadId}`, "mine/docs/report.pdf");

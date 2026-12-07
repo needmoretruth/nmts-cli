@@ -1,17 +1,17 @@
 // The wallet an NMTS key derives: its address, and what a chain says it holds.
 //
-// ⛔ NOTHING HERE SIGNS OR SPENDS, AND NOTHING HERE HANDS OUT A KEY. The only secret this module
+// Nothing here signs or spends, and nothing here hands out a key. The only secret this module
 //    touches is the 32-byte wallet seed; it lives for the length of one address computation and is
 //    wiped on every path out, failures included. No function returns a seed, a private key or a
 //    keypair, so a later caller cannot reach one without deciding to add one.
 //
-// ⛔ THE DERIVATION IS THE ENGINE'S, NOT THIS FILE'S. `wallet_seed_for` is the same WebAssembly
+// The derivation is the engine's, not this file's. `wallet_seed_for` is the same WebAssembly
 //    function the browser app calls, off the same wallet root, at the same index — so the address
 //    printed here is the address the account already has. A second derivation written in
 //    TypeScript would be free to drift from the first, and the way that surfaces is somebody
 //    funding an address their account cannot spend from.
 //
-// ⛔ A BALANCE THAT COULD NOT BE READ IS NOT ZERO. On a screen the two look identical; they mean
+// A balance that could not be read is not zero. On a screen the two look identical; they mean
 //    opposite things — "this wallet is empty" and "nobody here knows". Every result below says
 //    which of the two it is, and a caller has to open the result to get at a number at all.
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
@@ -21,11 +21,11 @@ import { NmtsError } from "./errors.js";
 /**
  * The wallet this NMTS key opens by itself, when nobody has said which one.
  *
- * ⛔ IT IS WALLET 0 BECAUSE THAT IS THE ONE EVERY ACCOUNT STARTS WITH. Every wallet, including this
+ * It is wallet 0 because that is the one every account starts with. Every wallet, including this
  *    one, comes out of `wallet_seed_for` — there is no special case for the first — so the index is
  *    the whole of the difference between one wallet of this key and another.
  *
- * ⚠ IT IS THE OFFLINE ANSWER, NOT THE PAYING ONE (2026-09-16). `nmts wallet address` asks
+ * It is the offline answer, not the paying one (2026-09-16). `nmts wallet address` asks
  *   nothing of anybody and so cannot know which wallet the account pays from; every command that
  *   SPENDS reads that number out of the sealed file list first (`wallet-pay-index.ts`) and refuses
  *   rather than falling back here — paying from the wrong wallet is not a thing to guess at.
@@ -44,13 +44,13 @@ export const SUI_COIN_TYPE = "0x2::sui::SUI";
 /**
  * The storage network's coin, per chain.
  *
- * ⛔ A WRONG VALUE HERE READS AS AN EMPTY WALLET RATHER THAN AS A FAULT. Measured against the
+ * A wrong value here reads as an empty wallet rather than as a fault. Measured against the
  *    public mainnet node this tool reads from, 2026-08-24: asking for a coin type that does not
  *    exist answers `totalBalance: "0"` — the same answer a real empty balance gives. That
  *    measurement is why `readBalances` never reports a zero WAL balance without first asking the
  *    chain whether it has heard of the type at all; see `ChainReader.knowsCoinType`.
  *
- * ⚠ THIS IS A SECOND COPY. The browser app carries the same two strings for the same reason, and
+ * This is a second copy. The browser app carries the same two strings for the same reason, and
  *   no machine holds the two level — this package deliberately imports nothing from that tree.
  *   What keeps them honest is the check above: a copy that went stale stops answering zero and
  *   starts saying it could not be read.
@@ -66,12 +66,12 @@ export function walCoinType(network) {
 /**
  * The Sui address of one 32-byte wallet seed.
  *
- * ⛔ IT IS THE SDK'S COMPUTATION, NOT ONE WRITTEN HERE. An address is BLAKE2b-256 over a scheme
+ * It is the SDK's computation, not one written here. An address is BLAKE2b-256 over a scheme
  *    byte and the public key; hand-rolling that would put a second answer in the world for a
  *    question that must have exactly one, and the failure would be silent — a well-formed address
  *    nobody can spend from.
  *
- * ⚠ THE KEYPAIR HOLDS THE SECRET AND CANNOT BE WIPED. `@mysten/sui` keeps the key inside its own
+ * The keypair holds the secret and cannot be wiped. `@mysten/sui` keeps the key inside its own
  *   object, with no method that clears it; the same is true in the browser's worker. What is
  *   controlled here is lifetime: it is built, asked one question, and dropped, and the caller's
  *   copy of the seed is zeroed. Nothing retains it.
@@ -89,7 +89,7 @@ export function addressFromSeed(seed) {
  * it is looked up on is a separate question from what it is called.
  */
 export async function walletAddress(code, index = BUILT_IN_WALLET_INDEX) {
-    // ⛔ The one refusal text for a malformed code lives in `account.ts`. Checking here means a typo
+    // The one refusal text for a malformed code lives in `account.ts`. Checking here means a typo
     //    fails the same way it fails everywhere else in this tool rather than as an engine error.
     await assertUsableCode(code);
     const glue = await loadCrypto();
@@ -98,12 +98,12 @@ export async function walletAddress(code, index = BUILT_IN_WALLET_INDEX) {
         bytes = glue.account_code_parse(code);
     }
     catch {
-        // ⛔ Unreachable in practice — the same parser accepted this input a line ago. It is caught
+        // Unreachable in practice — the same parser accepted this input a line ago. It is caught
         //    anyway because the alternative is an engine message going out verbatim, and an engine
         //    message about a code can carry the code (see `errors.ts`).
         throw new NmtsError("The NMTS key could not be read on this machine.", { exitCode: 1 });
     }
-    // ⛔ THIS BUFFER IS EVERY KEY IN THE ACCOUNT, not just the wallet root: the sign-in secret, the
+    // This Buffer is every key in the account, not just the wallet root: the sign-in secret, the
     //    key that opens the files, the key that opens the file list. It is wiped below along with
     //    everything sliced out of it, on the failing paths as well as the good one.
     const derived = glue.kdf_derive(bytes);
@@ -118,7 +118,7 @@ export async function walletAddress(code, index = BUILT_IN_WALLET_INDEX) {
 /**
  * The NMTS key wallet's address, from a buffer the caller already holds.
  *
- * ⛔ IT TAKES KEY MATERIAL AND RETURNS A STRING. `derived` belongs to the caller and is left
+ * It takes key material and returns a string. `derived` belongs to the caller and is left
  *    alone; the two secrets this function makes — the wallet root it slices out and the seed the
  *    engine expands from it — are wiped before it returns, on the failing path as well as the
  *    good one. Neither one leaves.
@@ -143,11 +143,11 @@ function reasonOf(error) {
 /**
  * Read both balances, keeping "could not be read" apart from "empty" in every branch.
  *
- * ⚠ THE REASON A READ FAILED IS SAFE TO PRINT, and that is worth saying because in this tool it
+ * The reason a read failed is safe to print, and that is worth saying because in this tool it
  *   usually is not (`errors.ts`). Nothing secret is in one of these requests: what goes out is a
  *   public address and a coin type, so what comes back cannot quote a secret.
  *
- * ⛔ ONE COIN'S FAILURE DOES NOT TAKE THE OTHER DOWN. They are separate requests about separate
+ * One coin's failure does not take the other down. They are separate requests about separate
  *   coins, and an answer for one of them is worth more than a matching pair of silences.
  */
 export async function readBalances(reader, walType) {
@@ -155,7 +155,7 @@ export async function readBalances(reader, walType) {
     return { sui, wal };
 }
 async function readSui(reader) {
-    // ⛔ NO COIN-TYPE CHECK FOR THIS ONE, and the asymmetry is deliberate: `0x2::sui::SUI` is the
+    // No coin-type check for this one, and the asymmetry is deliberate: `0x2::sui::SUI` is the
     //    chain's own coin, named by the chain rather than by this build, so a zero here is a zero.
     try {
         return { read: true, baseUnits: await reader.totalOf(SUI_COIN_TYPE) };
@@ -192,7 +192,7 @@ export async function readCoinOfType(reader, coinType, name) {
         };
     }
     catch (error) {
-        // ⛔ A FAILED CHECK IS NOT A CONFIRMED ZERO. Reporting the zero anyway would be reporting a
+        // A failed check is not a confirmed zero. Reporting the zero anyway would be reporting a
         //    number whose one supporting question went unanswered.
         return { read: false, why: `the balance came back as zero and could not be confirmed: ${reasonOf(error)}` };
     }
@@ -200,7 +200,7 @@ export async function readCoinOfType(reader, coinType, name) {
 /**
  * Base units as a person reads them — the exact value, never rounded.
  *
- * ⛔ NOT `toFixed`, NOT A SHORTENED FORM. A wallet holding 0.000000004 SUI is not holding "0.00",
+ * Not `toFixed`, not a shortened form. A wallet holding 0.000000004 SUI is not holding "0.00",
  *    and money that reads as zero when it is not is the one rounding error nobody forgives. The
  *    fractional part is trimmed of trailing zeros only, which removes nothing that was there.
  *

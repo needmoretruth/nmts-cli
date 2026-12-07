@@ -26,7 +26,7 @@ export type Lookup = {
 /**
  * Ask which release is newest.
  *
- * ⛔ THE REDIRECT IS THE ANSWER, so it is not followed. `releases/latest` replies with the address
+ * The redirect is the answer, so it is not followed. `releases/latest` replies with the address
  *    of the tagged page and an empty body; following it would download a page this has no use for.
  */
 export declare function lookupLatest(url?: string): Promise<Lookup>;

@@ -40,7 +40,7 @@ export declare function requireCategory(given: string | undefined): string;
 /**
  * The narrowing, checked against the category it was given with.
  *
- * ⚠ It is optional everywhere, and stays optional here: somebody who does not know which one
+ * It is optional everywhere, and stays optional here: somebody who does not know which one
  *   applies must be able to send anyway.
  */
 export declare function checkSub(category: string, given: string | undefined): string | null;

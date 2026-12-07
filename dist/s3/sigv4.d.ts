@@ -10,7 +10,7 @@ export interface GatewayCredential {
     /**
      * The only buckets this pair may touch. Absent means every bucket the gateway serves.
      *
-     * ⛔ IT IS WHAT KEEPS ONE CUSTOMER'S KEY OFF ANOTHER CUSTOMER'S BUCKET. A gateway in front of
+     * It is what keeps one customer's key off another customer's bucket. A gateway in front of
      *    many accounts hands each caller its own pair, and without this every pair would open every
      *    account the resolver knows.
      */
@@ -64,7 +64,7 @@ export declare function verifySignature(request: IncomingRequest, credential: Ga
 /**
  * The whole check, against every pair a gateway answers to: which one signed, and whether it did.
  *
- * ⚠ THE THREE REFUSALS ARE DIFFERENT ON PURPOSE. "No signature at all", "a key this gateway does
+ * The three refusals are different on purpose. "No signature at all", "a key this gateway does
  *   not have" and "a signature that does not hold" are three different things for whoever is
  *   reading a client's logs, and none of them says anything about what is in the drive.
  */

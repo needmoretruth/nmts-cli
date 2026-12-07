@@ -1,6 +1,6 @@
 // `nmts logout` — remove the stored NMTS key from this machine.
 //
-// ⚠ WHAT IT DOES NOT DO. It removes a file. It does not end any session on the server, and it
+// What it does not do. It removes a file. It does not end any session on the server, and it
 //    cannot reach a copy of the code that has already been read by something else on this machine.
 //    Saying "logged out" without saying that would suggest a revocation that did not happen.
 

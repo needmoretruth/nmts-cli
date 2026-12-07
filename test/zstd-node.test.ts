@@ -1,10 +1,10 @@
 // The zstd encoder this program hands to the file-list codec (NCF-3 §6.3.4, flag 0x02).
 //
-// ⛔ THE ROUND TRIP GOES THROUGH THE SHARED CODEC, not through `zlib` twice. What matters is not
+// The round trip goes through the shared codec, not through `zlib` twice. What matters is not
 //    that Node can compress — it is that a document this program writes carries the flag the format
 //    names and comes back as the same entries, because the other half of the product reads it.
 //
-// ⛔ AND THE BOUND IS TESTED FROM THE OUTSIDE. A decompressor that quietly returned a SHORTER list
+// And the bound is tested from the outside. A decompressor that quietly returned a SHORTER list
 //    would be the one failure this format may never have, so the assertion is that a frame claiming
 //    more than the caller allows is REFUSED — never truncated to fit.
 
@@ -39,7 +39,7 @@ test("a chunk written by this program says zstd, and comes back as the entries i
   );
 });
 
-test("⛔ a frame that claims more than the caller allows is refused, not cut down to size", async () => {
+test("a frame that claims more than the caller allows is refused, not cut down to size", async () => {
   registerNodeZstd();
   const codec = zstdCodec();
   assert.ok(codec !== null, "nothing registered an encoder");
@@ -54,7 +54,7 @@ test("⛔ a frame that claims more than the caller allows is refused, not cut do
   );
   assert.ok(refused instanceof Error, "a frame far over the bound was expanded anyway");
 
-  // ⛔ And the same frame inside its bound still opens. Without this the test above would pass for
+  // And the same frame inside its bound still opens. Without this the test above would pass for
   //    an encoder that refuses everything.
   const out = await codec.decompress(frame, plain.length);
   assert.equal(out.length, plain.length);

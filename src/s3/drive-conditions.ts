@@ -2,11 +2,11 @@
 // a finish, a copy's destination or a delete, and the four `x-amz-copy-source-if-*` on a copy's
 // source.
 //
-// ⛔ A CONDITION THIS GATEWAY CANNOT HONOUR IS REFUSED WITH 501, NEVER IGNORED. A client that sends
+// A condition this gateway cannot honour is refused with 501, never ignored. A client that sends
 //    `If-None-Match: *` is relying on it to stop two writers overwriting each other; answering 200
 //    while ignoring it tells that client the one thing that did not happen.
 //
-// ⛔ JUDGED AGAINST THE LIST READ INSIDE THE KEY'S LOCK (`drive-lock.ts`), where the drive decides
+// Judged against the list read inside the key's lock (`drive-lock.ts`), where the drive decides
 //    the write. A check made earlier, on a list cached for seconds, only lets an answer that is
 //    already known keep its own status; it is never the one that decides.
 
@@ -58,7 +58,7 @@ const CONDITIONAL = ["if-match", "if-none-match", "if-modified-since", "if-unmod
 /**
  * Refuse a request that carries a condition, for an operation that honours none.
  *
- * ⚠ `UploadPart`, `CreateMultipartUpload`, `AbortMultipartUpload` and `DeleteObjects` take no
+ * `UploadPart`, `CreateMultipartUpload`, `AbortMultipartUpload` and `DeleteObjects` take no
  *   conditions in S3 either; a client that sends one anyway is told so rather than answered as if
  *   it had held.
  */
@@ -139,7 +139,7 @@ export function copySourceConditionOf(req: IncomingMessage): CopySourceCondition
 /**
  * Whether a copy's source meets its conditions. Throws 412 when it does not.
  *
- * ⚠ S3'S PAIRINGS: a matching `if-match` copies whatever `if-unmodified-since` says, and a failing
+ * S3'S PAIRINGS: a matching `if-match` copies whatever `if-unmodified-since` says, and a failing
  *   `if-none-match` refuses whatever `if-modified-since` says — each tag condition, when present,
  *   decides in place of its date.
  */

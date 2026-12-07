@@ -1,8 +1,8 @@
 // Finding the wallets an NMTS key has already used — the scan every HD wallet does, and where it
-// stops. ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
+// stops. PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
 // self-contained English.
 //
-// ⛔ PURE, AND THAT IS THE WHOLE POINT. One NMTS key derives a wallet at every index (NCF-3 §1.3),
+// Pure, and that is the whole point. One NMTS key derives a wallet at every index (NCF-3 §1.3),
 //    so "which of them exist" is not a question anybody can answer by looking: nothing is
 //    registered anywhere, and an unused wallet and a wallet nobody has funded yet are the same
 //    thing. The answer is a WALK — ask about one number, then the next — and the only real decision
@@ -10,7 +10,7 @@
 //    chain, no fetch and no clock in it; the browser and the `nmts` command each bring their own
 //    `probe` and get the same answer out.
 //
-// ⛔ WHY IT STOPS AT ALL. The index space is unbounded, so a walk that asked for proof of absence
+// Why it stops at all. The index space is unbounded, so a walk that asked for proof of absence
 //    would never end. Stopping after a run of unused wallets is what every HD wallet does (the
 //    convention BIP-44 §Address gap limit wrote down), and the cost of the rule is stated rather
 //    than hidden: a wallet funded further out than the gap is NOT found by a scan. It is not lost —
@@ -19,7 +19,7 @@
 /**
  * How many unused wallets in a row end the walk.
  *
- * ⛔ TWENTY, THE SAME NUMBER EVERY OTHER WALLET USES. Somebody who has funded a wallet in another
+ * Twenty, the same number every other wallet uses. Somebody who has funded a wallet in another
  *    tool and comes looking for it here has been taught what a scan finds by that tool; a different
  *    number here would make the same key look like it holds different wallets in two programs.
  */
@@ -38,7 +38,7 @@ export interface WalletScan {
  * about a chain and this file has none: a balance in either coin, or any transaction the address
  * has ever been in.
  *
- * ⚠ A PROBE THAT FAILS SHOULD THROW, not answer `false`. "Nobody could ask" and "nothing is there"
+ * A probe that fails should throw, not answer `false`. "Nobody could ask" and "nothing is there"
  *   are opposite facts, and answering the second for the first would quietly end the walk early and
  *   report a wallet with money in it as one that does not exist.
  */
@@ -54,7 +54,7 @@ export type WalletProbe = (index: number) => Promise<boolean>;
  *   · past those, the walk keeps going as long as it keeps finding wallets in use, and ends after
  *     `gap` unused ones in a row.
  *
- * ⚠ THE RUN CARRIES OVER from the made wallets into the walk past them. A list of thirty wallets
+ * The run carries over from the made wallets into the walk past them. A list of thirty wallets
  *   nobody ever funded is thirty unused answers, and starting the count again at the end of it
  *   would ask for twenty more that nobody has any reason to expect anything from.
  */
@@ -81,7 +81,7 @@ export async function discoverWallets(
 /**
  * How far a walk can reach as it stands — the number a progress line counts towards.
  *
- * ⛔ IT MOVES, because the walk's end moves: finding a wallet in use buys another `gap` questions
+ * It moves, because the walk's end moves: finding a wallet in use buys another `gap` questions
  *    past it. A progress line drawn against the number the walk STARTED with would sit at "20/20"
  *    while the walk kept going, which reads as a screen that has stopped answering.
  */

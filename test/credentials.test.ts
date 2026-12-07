@@ -1,5 +1,5 @@
 // What this file is for: the credentials file is the only place this tool writes a secret, so
-// every test here is chosen to go RED for one specific way that could go wrong — not to describe
+// every test here is chosen to fail for one specific way that could go wrong — not to describe
 // what the code does.
 
 import { strict as assert } from "node:assert";

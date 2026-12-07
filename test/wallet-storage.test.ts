@@ -82,7 +82,7 @@ test("none is said as none, and --json carries each status", async () => {
   });
 });
 
-test("⛔ a chain that did not answer is a refusal, and an unread clock drops the judgement but not the list", async () => {
+test("a chain that did not answer is a refusal, and an unread clock drops the judgement but not the list", async () => {
   await withAccount("wallet-storage-down", async () => {
     const failure = await walletStorage({
       network: "testnet",

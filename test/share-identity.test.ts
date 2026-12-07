@@ -1,13 +1,12 @@
-// The account's sharing identity, derived in this tool and checked against itself.
+// The account's sharing identity (NCF-4 §5), derived in this tool and checked against itself.
 //
-// ⛔ THE OFFSETS ARE THE WHOLE RISK, AND THIS FILE DOES NOT HOLD THEM. Three of the five secrets
-//    behind a sharing identity are slices of one derived buffer. A shifted offset does not throw —
-//    it derives a DIFFERENT identity, and shares sent to this account then do not open. But every
-//    check available HERE uses the same table on both sides, so it stays green while being wrong:
-//    two of the three shifts were measured green before this comment was written.
-//    ▶ The offsets are pinned in `web/test/cli-kdf-offsets.test.ts`, against the browser's table,
-//      which is where the numbers actually come from. What this file proves is that the engine's
-//      whole sharing surface is reachable from Node, and that the payload commitment bites.
+// The offsets are the whole risk, and this file does not hold them. Every share identity grows from the 32-byte
+//    `shareIdRoot` slice of one derived buffer. A shifted offset does not throw: it derives a DIFFERENT identity, and
+//    shares sent to this account then do not open. The offsets are pinned in `web/test/cli-kdf-offsets.test.ts`,
+//    against the browser's table. What this file proves is that the engine's whole sharing surface is reachable from
+//    Node, that code 0's address is the one the derivation writes, and that the payload commitment bites.
+//
+// Each identity build signs with slh-DSA (about a second), so a test builds each identity once.
 
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
@@ -15,152 +14,80 @@ import { test } from "node:test";
 import { DERIVED, loadCrypto } from "../src/crypto.ts";
 import { generateCode } from "./helpers.ts";
 
-async function derivedFor(code: string) {
+const IDENTITY_LEN = 38781;
+const ENVELOPE_LEN = 1801;
+
+async function codeKeys(code: string, index = 0) {
   const crypt = await loadCrypto();
   const buffer = crypt.kdf_derive(crypt.account_code_parse(code));
-  const slice = (range: readonly [number, number]) => buffer.slice(range[0], range[1]);
-  return { crypt, buffer, slice };
+  const root = buffer.slice(DERIVED.shareIdRoot[0], DERIVED.shareIdRoot[1]);
+  const seeds = crypt.share_id_seeds(root, index);
+  const identity = crypt.share_public_key_at(seeds, index);
+  const address = crypt.share_address_at(seeds.subarray(64), index);
+  const derivedAddress = buffer.slice(DERIVED.shareAddress[0], DERIVED.shareAddress[1]);
+  root.fill(0);
+  buffer.fill(0);
+  return { crypt, seeds, identity, address, derivedAddress };
 }
 
-test("the identity built from the three seeds fingerprints to the derived address", async () => {
-  // ⚠ Pins the SIGNING seed only — the address is a fingerprint of the signing half. Measured:
-  //   shifting that one turns this red; shifting the other two does not.
-  const { crypt, buffer, slice } = await derivedFor(await generateCode());
-  const identity = crypt.share_public_key(
-    slice(DERIVED.shareKemSeed),
-    slice(DERIVED.shareAuthSecret),
-    slice(DERIVED.shareSigSeed),
-  );
-  assert.equal(identity.length, 4989, "the published bundle has one fixed length");
-  assert.deepEqual(
-    Array.from(crypt.share_address_of(identity)),
-    Array.from(slice(DERIVED.shareAddress)),
-    "a shifted seed offset would publish an identity under an address nobody can reach",
-  );
-  buffer.fill(0);
-});
-
-test("the identity is the same every time — a second device publishes the same bytes", async () => {
-  // ⛔ NOT A STYLE POINT (NCF-3 §5.1). The self-signature uses the deterministic signing variant.
-  //    If it were hedged, every machine would derive a different bundle from the same code, and
-  //    the server takes the FIRST one forever — locking the account out of its own second device.
+test("code 0's identity fingerprints to the address the derivation writes, and is the same on every device", async () => {
   const code = await generateCode();
-  const first = await derivedFor(code);
-  const second = await derivedFor(code);
-  const of = (d: Awaited<ReturnType<typeof derivedFor>>) =>
-    Array.from(
-      d.crypt.share_public_key(
-        d.slice(DERIVED.shareKemSeed),
-        d.slice(DERIVED.shareAuthSecret),
-        d.slice(DERIVED.shareSigSeed),
-      ),
-    );
-  assert.deepEqual(of(first), of(second));
-  first.buffer.fill(0);
-  second.buffer.fill(0);
-});
-
-test("a share wrapped to this account opens again — the whole flow runs in this tool", async () => {
-  // ⚠ THIS DOES NOT PIN THE OFFSETS, and saying it did would be the worst shape a test can have.
-  //   Wrapping to yourself uses the same seeds on both sides, so three shifted offsets stay
-  //   internally consistent and it opens anyway — measured: shifting the key-agreement seed or the
-  //   sender secret by four bytes left this green. What it DOES prove is that every step is
-  //   reachable from Node with the vendored engine, and that the commitment below bites.
-  //   The offsets are held by `web/test/cli-kdf-offsets.test.ts`, against the browser's own table.
-  const { crypt, buffer, slice } = await derivedFor(await generateCode());
-  const identity = crypt.share_public_key(
-    slice(DERIVED.shareKemSeed),
-    slice(DERIVED.shareAuthSecret),
-    slice(DERIVED.shareSigSeed),
-  );
-  const address = slice(DERIVED.shareAddress);
-  const dek = crypt.generate_dek();
-  const itemId = "01hq2x9s7k4m8n0p2q4r6t8v0w";
-  const nameCt = new Uint8Array(73).fill(4);
-  const digestCt = new Uint8Array(104).fill(5);
-
-  const envelope = crypt.share_wrap_dek(
-    slice(DERIVED.shareAuthSecret),
-    slice(DERIVED.shareSigSeed),
-    identity,
-    address,
-    dek,
-    itemId,
-    nameCt,
-    digestCt,
-  );
-  assert.equal(envelope.length, 1240, "the envelope has one fixed length");
+  const a = await codeKeys(code);
+  assert.equal(a.identity.length, IDENTITY_LEN, "the published bundle has one fixed length");
+  assert.equal(a.identity[0], 0x02, "version 2 is NCF-4");
+  assert.deepEqual(Array.from(a.crypt.share_address_of(a.identity)), Array.from(a.address));
   assert.deepEqual(
-    Array.from(crypt.share_claimed_sender(envelope)),
-    Array.from(address),
-    "the envelope names who it claims to be from",
+    Array.from(a.address),
+    Array.from(a.derivedAddress),
+    "the derive buffer's address region is code 0's NCF-4 address",
   );
-  const opened = crypt.share_unwrap_dek(
-    slice(DERIVED.shareKemSeed),
-    slice(DERIVED.shareAuthSecret),
-    slice(DERIVED.shareSigSeed),
-    identity,
-    envelope,
-    itemId,
-    nameCt,
-    digestCt,
-  );
-  assert.deepEqual(Array.from(opened), Array.from(dek), "the file key came back");
-  dek.fill(0);
-  buffer.fill(0);
+  // Deterministic in every byte (NCF-4 §5.2): the server keeps the first bundle it is given, so a second device
+  //    must publish the same one.
+  const b = await codeKeys(code);
+  assert.deepEqual(Array.from(a.identity), Array.from(b.identity));
+  a.seeds.fill(0);
+  b.seeds.fill(0);
 });
 
-test("⛔ the three sealed values are hashed into the wrapping key — changing one closes it", async () => {
-  // The length-prefixed commitment is what stops a server rewriting the name a share arrived with.
-  const { crypt, buffer, slice } = await derivedFor(await generateCode());
-  const identity = crypt.share_public_key(
-    slice(DERIVED.shareKemSeed),
-    slice(DERIVED.shareAuthSecret),
-    slice(DERIVED.shareSigSeed),
-  );
-  const address = slice(DERIVED.shareAddress);
+test("a share wrapped between two accounts opens, and the three sealed values are bound into it", async () => {
+  const alice = await codeKeys(await generateCode());
+  const bob = await codeKeys(await generateCode(), 3);
+  const { crypt } = alice;
+  assert.notDeepEqual(Array.from(alice.address), Array.from(bob.address), "two accounts do not share an identity");
   const dek = crypt.generate_dek();
   const itemId = "01hq2x9s7k4m8n0p2q4r6t8v0w";
   const nameCt = new Uint8Array(73).fill(4);
   const digestCt = new Uint8Array(104).fill(5);
-  const envelope = crypt.share_wrap_dek(
-    slice(DERIVED.shareAuthSecret), slice(DERIVED.shareSigSeed), identity, address,
-    dek, itemId, nameCt, digestCt,
-  );
+  const envelope = crypt.share_wrap_dek_as(alice.seeds, 0, bob.identity, bob.address, dek, itemId, nameCt, digestCt);
+  assert.equal(envelope.length, ENVELOPE_LEN, "the envelope has one fixed length");
+  assert.deepEqual(Array.from(crypt.share_claimed_sender(envelope)), Array.from(alice.address));
+  const opened = crypt.share_unwrap_dek_as(bob.seeds, 3, alice.identity, envelope, itemId, nameCt, digestCt);
+  assert.deepEqual(Array.from(opened), Array.from(dek), "the file key came back");
+
   const tampered = new Uint8Array(nameCt);
   tampered[0] = 9;
-  assert.throws(() =>
-    crypt.share_unwrap_dek(
-      slice(DERIVED.shareKemSeed), slice(DERIVED.shareAuthSecret), slice(DERIVED.shareSigSeed),
-      identity, envelope, itemId, tampered, digestCt,
-    ),
-  );
+  assert.throws(() => crypt.share_unwrap_dek_as(bob.seeds, 3, alice.identity, envelope, itemId, tampered, digestCt));
   assert.throws(
-    () =>
-      crypt.share_unwrap_dek(
-        slice(DERIVED.shareKemSeed), slice(DERIVED.shareAuthSecret), slice(DERIVED.shareSigSeed),
-        identity, envelope, "01hq2x9s7k4m8n0p2q4r6t8v0x", nameCt, digestCt,
-      ),
+    () => crypt.share_unwrap_dek_as(bob.seeds, 3, alice.identity, envelope, "01hq2x9s7k4m8n0p2q4r6t8v0x", nameCt, digestCt),
     "a different item id must not open it",
   );
-  dek.fill(0);
-  buffer.fill(0);
-});
-
-test("two accounts do not share an identity", async () => {
-  const a = await derivedFor(await generateCode());
-  const b = await derivedFor(await generateCode());
-  assert.notDeepEqual(
-    Array.from(a.slice(DERIVED.shareAddress)),
-    Array.from(b.slice(DERIVED.shareAddress)),
+  assert.throws(
+    () => crypt.share_unwrap_dek_as(bob.seeds, 0, alice.identity, envelope, itemId, nameCt, digestCt),
+    "the wrong code number must not open it",
   );
-  a.buffer.fill(0);
-  b.buffer.fill(0);
+  assert.throws(
+    () => crypt.share_wrap_dek_as(alice.seeds, 0, bob.identity, alice.address, dek, itemId, nameCt, digestCt),
+    "a bundle that does not fingerprint to the asked address is refused before anything is encrypted to it",
+  );
+  dek.fill(0);
+  alice.seeds.fill(0);
+  bob.seeds.fill(0);
 });
 
 test("a typed address round-trips, and a mistyped one is refused here rather than at the server", async () => {
-  const { crypt, buffer, slice } = await derivedFor(await generateCode());
-  const address = slice(DERIVED.shareAddress);
+  const crypt = await loadCrypto();
+  const buffer = crypt.kdf_derive(crypt.account_code_parse(await generateCode()));
+  const address = buffer.slice(DERIVED.shareAddress[0], DERIVED.shareAddress[1]);
   const typed = crypt.share_address_display(address);
   assert.deepEqual(Array.from(crypt.share_address_parse(typed)), Array.from(address));
 

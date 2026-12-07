@@ -21,7 +21,7 @@ export declare function readBudget(reads: ExtendReads, input: {
     epochs: number;
     priceFrost: bigint;
 }): Promise<Budget>;
-/** The budget as the machine-readable answer carries it. ⚠ Base units are strings — see `Facts`. */
+/** The budget as the machine-readable answer carries it. Base units are strings — see `Facts`. */
 export declare function budgetFacts(b: Budget): {
     wallet: string;
     walletWal: string | null;

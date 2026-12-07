@@ -1,20 +1,20 @@
 // `nmts losses` — the storage bought with this account's credits that the chain no longer knows.
 //
-// ⛔ IT REPORTS, IT DOES NOT REPAIR. Once the chain has stopped serving a storage object nothing
+// It reports, it does not repair. Once the chain has stopped serving a storage object nothing
 //    this tool or the server does brings the bytes back, and the row is the record of a purchase
 //    that produced nothing. What the command is for is that somebody finds out from us rather
 //    than from a download that stops coming back.
 //
-// ⛔ THERE IS NO FILE NAME AND THERE CANNOT BE ONE. The answer names on-chain STORAGE OBJECTS; the
+// There is no file name and there cannot be one. The answer names on-chain STORAGE OBJECTS; the
 //    pairing that would resolve one to a file is server-side, has no route, and the drive's own
 //    list is sealed with a key the server never sees. Printing a guessed name would be worse than
 //    printing none, so the line prints the public object id and says why that is all there is.
 //
-// ⚠ AN EMPTY LIST IS NOT "NOTHING IS GONE". The daily round samples fifty objects at random, so an
+// An empty list is not "nothing is gone". The daily round samples fifty objects at random, so an
 //   object nobody has drawn yet has not been asked about. The route's own note says a client must
 //   not print the second sentence, and the wording here does not.
 //
-// ⛔ THE THREE ACTS ARE ONE COMMAND BECAUSE THEY ARE ONE SUBJECT, and exactly one of them runs per
+// The three acts are one command because they are one subject, and exactly one of them runs per
 //    call. Re-checking asks the chain the same question the daily round asks, now. Dismissing is a
 //    person saying they have read the line — see the mode check below, which is the reason this
 //    command imports the autonomy module at all.
@@ -51,7 +51,7 @@ type RecheckResult = "found" | "still_missing" | "unread";
 /**
  * The refusal for an id this account holds no line for.
  *
- * ⛔ ONE TEXT FOR BOTH ARMS. The server answers 404 to a re-check and to a dismiss for the same
+ * One text for both arms. The server answers 404 to a re-check and to a dismiss for the same
  *    reason — the account does not hold that loss — and two wordings for one cause is how a caller
  *    ends up branching on which command it happened to run.
  */
@@ -82,7 +82,7 @@ function rowsOf(answer: unknown): LossRow[] {
         nextStep: `Nothing was changed. A newer version of this tool may understand it.`,
       });
     }
-    // ⚠ A flag that did not arrive as a boolean is read as false, and that is the only place here
+    // A flag that did not arrive as a boolean is read as false, and that is the only place here
     //   where a missing field is filled in: both mean "this line carries no extra sentence", and
     //   the sentences they add are additions to a line that is already correct without them.
     return {
@@ -173,7 +173,7 @@ export async function losses(options: LossesOptions = {}): Promise<number> {
 
   const answer = await request(session.server, "/v1/storage-loss", { token: session.apiKey });
   if (options.json === true) {
-    // ⛔ THE SERVER'S OBJECT, UNCHANGED. A reader of this arm is reading the route, and a shape
+    // The server's object, unchanged. A reader of this arm is reading the route, and a shape
     //    rewritten here would be a second wire to keep in step with the first.
     say(JSON.stringify(answer));
     return 0;

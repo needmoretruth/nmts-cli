@@ -1,15 +1,15 @@
 // `nmts public-code list · new · revoke` — the account's numbered public codes.
 //
-// ⛔ WHAT IS PRINTED IS WHAT THIS KEY DERIVES, CHECKED AGAINST WHAT THE SERVER HOLDS. Each code is
+// What is printed is what this key derives, checked against what the server holds. Each code is
 //    derived here at its number and compared with the server's address; a difference stops the
 //    command with the bigger fact (`differentCode`), because a person gives these out and a code the
 //    key does not make is somebody else's.
 //
-// ⛔ REVOKING NEVER HAPPENS WITHOUT A YES. `revoke` and `new --replace` are the one high act here
+// Revoking never happens without a yes. `revoke` and `new --replace` are the one high act here
 //    (`risk.ts` "public-code.revoke"); the question names the code, and without a terminal it is
 //    `--yes` or nothing.
 //
-// ⚠ THE CEILINGS ARE THE SERVER'S. Three live codes, one for a Platform user, and a daily number
+// The ceilings are the server's. Three live codes, one for a Platform user, and a daily number
 //   that is smaller for an agent: this prints what the server answered and does not keep a copy.
 import { toBase64Url } from "../bytes.js";
 import { loadCrypto } from "../crypto.js";

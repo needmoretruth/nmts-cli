@@ -1,10 +1,10 @@
 // `nmts heavy wallet` and `nmts heavy fund <USDFC>` — the EVM wallet this NMTS key derives for NMTS
 // Heavy's self-paid road (developer mode): what it holds, and filling its Filecoin Pay deposit.
 //
-// ⛔ `wallet` READS AND NEVER SIGNS. The address is computed offline from the key (`heavy-evm.ts`);
+// `wallet` reads and never signs. The address is computed offline from the key (`heavy-evm.ts`);
 //    the balances are read from the chain with the address alone, so no key is even derived.
 //
-// ⛔ `fund` SIGNS AND SPENDS, with `wallet send`'s rules: the review first, nothing without `--yes`,
+// `fund` signs and spends, with `wallet send`'s rules: the review first, nothing without `--yes`,
 //    the wallet agreement at scope `all`, and Calibration only — refused before anything is read
 //    where no storage company is listed. The deposit and the operator approval are one call of the
 //    Synapse SDK (`payments.fundSync`, which is what `storage.prepare(…).transaction.execute` runs),
@@ -90,7 +90,7 @@ async function heavyFund(amountRaw: string | undefined, args: ParsedArgs, io: He
   const say = io.write ?? ((line: string) => process.stdout.write(`${line}\n`));
   const index = evmIndexOf(args.index);
   const { code, network } = await where(args);
-  // ⛔ BEFORE ANYTHING IS READ: no listed company on this chain means nothing to fund for.
+  // Before anything is read: no listed company on this chain means nothing to fund for.
   const chain = selfPayChain(network);
   const { formatUnits, parseUnits } = await import("viem");
   let amount: bigint;

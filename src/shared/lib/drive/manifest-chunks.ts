@@ -1,5 +1,5 @@
 // The CHUNKED file list — NCF-3 §6.3, format version 2.
-// ⚠ PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
+// PUBLISHED — copied byte-for-byte into the `nmts` command-line package; keep comments
 // self-contained English.
 //
 // The index stays where the single sealed list was; the entries move into immutable chunks of at
@@ -318,7 +318,7 @@ export async function decodeChunk(body: Uint8Array): Promise<ManifestChunkDoc> {
 /**
  * The reader's one door: sealed plaintext → whichever version it turned out to be.
  *
- * ⚠ A version-1 body is inflated twice — once here to read `v`, once by `decodeManifest`. That is
+ * A version-1 body is inflated twice — once here to read `v`, once by `decodeManifest`. That is
  * deliberate rather than a duplicate validator: version 1's rules live in one place and stay
  * there. The cost is bounded and self-extinguishing, because the first save after a version-1 load
  * converts the account (§6.3.6) and no later read takes this branch.

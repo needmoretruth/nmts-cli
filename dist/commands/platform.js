@@ -1,15 +1,15 @@
 // `nmts platform` — the two things a business does from a terminal.
 //
-// ⛔ THE KEY PAIR IS MADE HERE AND REGISTERED SOMEWHERE ELSE. Making it needs nothing but a random
+// The key pair is made here and registered somewhere else. Making it needs nothing but a random
 //    source; registering it needs a signed-in person, because attaching a standing credential to
 //    an account is a decision a session alone may not make. So `keygen` does the half a terminal
 //    can do and `register` says, in one sentence, where the other half is.
 //
-// ⛔ THE PRIVATE HALF IS NEVER PRINTED. It goes into a file only its owner can read and nowhere
+// The private half is never printed. It goes into a file only its owner can read and nowhere
 //    else — not to stdout, not into a message, not into the run log. What this command puts on the
 //    screen is the PUBLIC half, which is what gets pasted into the browser.
 //
-// ⛔ AND THE FILE IS NEVER REPLACED. `--force` does not open it: the file it would overwrite may
+// And the file is never replaced. `--force` does not open it: the file it would overwrite may
 //    hold the only copy of a key a business is already registered under, and replacing it locks
 //    that business out of its own door with nothing able to bring the key back.
 import { spawnSync } from "node:child_process";
@@ -48,7 +48,7 @@ function keygen(out, say) {
     say(`Public key: ${keys.publicKey}`);
     say(`Written to: ${path}`);
     if (!modesAreEnforced()) {
-        // ⚠ THIS FILE LANDS WHEREVER THE COMMAND WAS RUN, which may be a shared folder — unlike the
+        // This file lands wherever the command was run, which may be a shared folder — unlike the
         //   stored NMTS key, which lives under the user's own profile. So on Windows the mode is not
         //   merely reported as absent: the file is cut off from the folder's permissions.
         say(restrictToCurrentUser(path)
@@ -62,10 +62,10 @@ function keygen(out, say) {
 /**
  * Windows only: drop the inherited entries and grant the current account alone.
  *
- * ⛔ `icacls`, NOT A HAND-ROLLED ACL. It ships with every supported Windows, and this is the shape
+ * `icacls`, not a hand-rolled acl. It ships with every supported Windows, and this is the shape
  *    OpenSSH asks of a private key there. One invocation does both halves, so there is no moment
  *    with the inheritance gone and nobody granted.
- * ⚠ A FAILURE IS REPORTED, NOT THROWN: the pair is already written and is the only copy, so the
+ * A failure is reported, not thrown: the pair is already written and is the only copy, so the
  *   command must still print the public half and say plainly what protects the file.
  */
 function restrictToCurrentUser(path) {
@@ -86,7 +86,7 @@ function restrictToCurrentUser(path) {
 /**
  * Say where registering happens, and stop.
  *
- * ⛔ EXIT 2, WHICH IS "THE COMMAND LINE WAS WRONG" AND NOT "IT FAILED". An agent that read this as
+ * Exit 2, which is "the command line was wrong" and not "it failed". An agent that read this as
  *    a transient failure would try it again; the code says the request cannot be made this way at
  *    all, whatever the arguments are.
  */
@@ -128,22 +128,22 @@ function targetFor(out) {
 /**
  * Write the pair, readable by nobody else.
  *
- * ⚠ `wx` FAILS IF THE NAME APPEARED SINCE THE CHECK ABOVE, which is the point of using it rather
+ * `wx` fails if the name appeared since the check above, which is the point of using it rather
  *   than trusting that check: between the two, something else may have written there.
  *
- * ⚠ ON WINDOWS THE MODE IS IGNORED; `keygen` restricts the file afterwards with `icacls` and says
+ * On Windows the mode is ignored; `keygen` restricts the file afterwards with `icacls` and says
  *   which of the two happened.
  */
 function writeKeyFile(path, keys) {
     mkdirSync(resolve(path, ".."), { recursive: true, mode: 0o700 });
-    // ⚠ The field names are the ones the library takes, so the parsed file goes straight into a
+    // The field names are the ones the library takes, so the parsed file goes straight into a
     //   client without a program in the middle renaming anything.
     const text = `${JSON.stringify({ publicKey: keys.publicKey, privateKey: keys.privateKey }, null, 2)}\n`;
     try {
         writeFileSync(path, text, { mode: 0o600, flag: "wx" });
     }
     catch (error) {
-        // ⛔ THE CAUSE IS NAMED AND THE KEY IS NOT. The errno line carries the path and never the
+        // The cause is named and the key is not. The errno line carries the path and never the
         //    contents, so it is safe to pass on.
         throw new NmtsError(`The key pair could not be written to ${path}.`, {
             exitCode: 1,

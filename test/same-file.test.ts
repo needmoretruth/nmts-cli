@@ -1,12 +1,12 @@
 // What this file pins: **the rule that asks whether the file arriving at a key is the file already
 // there — by content, not by name.**
 //
-// ⛔ WHY THE RULE CHANGED (owner directive 2026-08-25). The gateway used to decline a taken key on
+// Why the rule changed (owner directive 2026-08-25). The gateway used to decline a taken key on
 //    the strength of the NAME. A backup program's whole job is to send the same names every night,
 //    so every run failed on every file already stored — and a sync tool records a 409 as a failure,
 //    which is the wrong word for "it is already there".
 //
-// ⛔ THE HASH IS SEALED, AND THIS TEST SEALS IT THE WAY THE PRODUCT DOES rather than restating what
+// The hash is sealed, and this test seals it the way the product does rather than restating what
 //    the reader expects. A test that built the ciphertext from the reader's own assumptions would
 //    only prove the reader agrees with itself. What is sealed here goes from the NMTS key
 //    through the real engine, with the domain separator the format registry names.
@@ -63,7 +63,7 @@ test("nothing there and no recorded hash are different answers", async () => {
   assert.equal(compare(null, h), "unknown");
 });
 
-test("⭐ the sealed hash opens with this account's key and is compared against a real file", async () => {
+test("the sealed hash opens with this account's key and is compared against a real file", async () => {
   const code = await generateCode();
   const path = fileHolding("e", "hello from a sync tool\n");
   const hash = await hashOfFile(path);
@@ -73,7 +73,7 @@ test("⭐ the sealed hash opens with this account's key and is compared against 
   assert.equal(compare(opened, await hashOfFile(fileHolding("f", "hello from a sync tool"))), "differs");
 });
 
-test("⛔ a hash sealed by another account is an error, not an absence", async () => {
+test("a hash sealed by another account is an error, not an absence", async () => {
   const mine = await generateCode();
   const theirs = await generateCode();
   const sealed = await sealHash(theirs, await hashOfFile(fileHolding("g", "x")));
@@ -98,9 +98,9 @@ test("the refusal tells the two cases apart, and the gateway recognises both", (
   assert.equal(isKeyConflict(new Error("something else")), false);
 });
 
-// ── Finding the key in the file list (⭐ this is the function the command actually calls) ─────────
+// ── Finding the key in the file list (this is the function the command actually calls) ─────────
 //
-// ⛔ The tests above pin "are these hashes equal". This one pins "does it find the right file",
+// The tests above pin "are these hashes equal". This one pins "does it find the right file",
 //    which is a different failure: a perfect comparison against the WRONG entry passes silently and
 //    lets an upload through.
 const NOW = 1_700_000_000_000;
@@ -113,7 +113,7 @@ const fileRow = (id: string, name: string, parentId: string | null, size: number
   ...(hashCt === undefined ? {} : { contentHashCt: hashCt }),
 });
 
-test("⭐ it finds that key in the file list and compares against THAT file's hash", async () => {
+test("it finds that key in the file list and compares against THAT file's hash", async () => {
   const code = await generateCode();
   const path = fileHolding("h", "the readme, exactly as stored\n");
   const other = fileHolding("i", "something else entirely\n");
@@ -141,7 +141,7 @@ test("a file in the trash does not hold its key", async () => {
   assert.equal(await verdictForKey(entries, "gone.txt", code, path), "free");
 });
 
-test("⛔ an older file with no recorded hash is 'unknown', never 'same'", async () => {
+test("an older file with no recorded hash is 'unknown', never 'same'", async () => {
   const code = await generateCode();
   const path = fileHolding("k", "x\n");
   const entries: ManifestEntry[] = [fileRow("i8", "old.txt", null, 2)];

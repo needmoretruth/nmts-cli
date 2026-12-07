@@ -29,7 +29,7 @@ export declare function answerFor(error: unknown): S3Answer;
  * Why this response failed, for whoever runs the gateway: undefined when it did not, or when its
  * client was told everything there was.
  *
- * ⛔ NEVER A KEY. The request's path, and each of its segments, is taken out of the reason, since a
+ * Never a key. The request's path, and each of its segments, is taken out of the reason, since a
  *    failure's words may quote the file it was about and the log never names a file.
  */
 export declare function failureReasonOf(res: ServerResponse): string | undefined;
@@ -42,7 +42,7 @@ export declare function refuse(res: ServerResponse, status: number, code: string
 /**
  * Answer whatever was thrown, if the response can still carry an answer.
  *
- * ⛔ A RESPONSE THAT HAS BEGUN IS DESTROYED, NOT ENDED. Its status and length went out already; a
+ * A response that has begun is destroyed, not ended. Its status and length went out already; a
  *    clean end after a short body is what every client files away as a whole file.
  */
 export declare function failWith(res: ServerResponse, error: unknown, resource: string): void;

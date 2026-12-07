@@ -1,6 +1,6 @@
 // Reading part of a file: from the stored part a range starts in, not from the file's first byte.
 //
-// ⛔ WHY THIS EXISTS. An S3 client fetches a large object as many ranges at once — eight MiB each,
+// Why this exists. An S3 client fetches a large object as many ranges at once — eight MiB each,
 //    ten at a time — and a reader that decrypted every range from the file's first byte made a 1 GB
 //    file cost about 64 GB of reads, with the late ranges timing out. Every part of a file is its own
 //    sealed stream, so the parts wholly before a range can be left out: their headers (72 bytes
@@ -8,14 +8,14 @@
 //    Inside that part the read starts at the part's first chunk and stops at the chunk the range
 //    ends in, because the sequential opener is the one this tool's engine surface offers.
 //
-// ⛔ WHAT A RANGE IS CHECKED AGAINST. Every chunk it keeps is authenticated under the file's key.
+// What a range is checked against. Every chunk it keeps is authenticated under the file's key.
 //    Every part it touches — the ones it leaves out included — has its header's key commitment
 //    checked and its sealed position compared with the position it is used in, so authentic bytes
 //    cannot be answered from the wrong place. The whole-file digest needs every byte from the first,
 //    so it is checked only when nothing was left out and the range runs to the file's end; that is
 //    the one range the whole-file path checked before, and it still is.
 //
-// ⚠ ONLY FOR A SINK THAT NAMES A WINDOW AND CAN BE TOLD WHAT WAS LEFT OUT (`PlaintextSink.window`
+// Only for a sink that names a window and can be told what was left out (`PlaintextSink.window`
 //   with `skip`). Every other sink goes through `download.ts` exactly as before.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { checkedHeader, fetchPart, openPart } from "./download-part.js";
@@ -44,11 +44,11 @@ function disagree(what) {
 /**
  * Deliver `window` of the file to `sink`, reading only the parts it falls in.
  *
- * ⛔ THE SINK IS COMMITTED IN ONE PLACE AND ABANDONED ON EVERY OTHER WAY OUT, as in `download.ts`.
+ * The sink is committed in one place and abandoned on every other way out, as in `download.ts`.
  */
 export async function collectWindow(crypt, ordered, dek, expected, size, chain, read, sink, window) {
     const hasher = sha256.create();
-    // ⚠ True until a part is left out: the digest is of every byte, and then it can no longer be had.
+    // True until a part is left out: the digest is of every byte, and then it can no longer be had.
     let whole = true;
     let at = 0;
     const total = ordered.length;

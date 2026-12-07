@@ -1,12 +1,12 @@
 // The record this tool keeps of what it did.
 //
-// ⛔ THE TEST THAT MATTERS MOST IS THE ONE WHERE WRITING FAILS. A full disk, a read-only home
+// The test that matters most is the one where writing fails. A full disk, a read-only home
 //    directory and a config directory owned by somebody else are all ordinary, and none of them
 //    is a reason for a command that worked to report a failure. That is a silent regression: the
 //    log is a convenience nobody watches, so a throw from it would surface as `nmts get` failing
 //    for a reason nobody could reproduce.
 //
-// ⛔ AND THE ONE WHERE IT GETS BIG. The cap is what keeps this file from being a thing somebody
+// And the one where it gets big. The cap is what keeps this file from being a thing somebody
 //    has to clean up, and a trim that cut at a byte offset would leave half a JSON object at the
 //    top of it for ever.
 
@@ -76,7 +76,7 @@ test("one run is one line: the command, its arguments, what came back and what f
   });
 });
 
-test("⛔ what is written is redacted, in the arguments and in what the server said", async () => {
+test("what is written is redacted, in the arguments and in what the server said", async () => {
   await inSandbox("redacted", async () => {
     const key = `nmts_ak1_Abcdefghijkl_${"x".repeat(43)}`;
     noteRequest("POST", `/v1/x?token=${key}`, 401, `the key ${key} was revoked`);
@@ -101,7 +101,7 @@ test("the value of an option that must not be written goes in both spellings", (
   assert.deepEqual(safeArgs(["--message=hello"]), ["--message=[message]"]);
 });
 
-test("⛔ the no-run-log switch, when set, writes nothing at all", async () => {
+test("the no-run-log switch, when set, writes nothing at all", async () => {
   await inSandbox("off", async () => {
     process.env["NMTS_NO_RUN_LOG"] = "1";
     noteRequest("GET", "/v1/manifest", 200);
@@ -111,7 +111,7 @@ test("⛔ the no-run-log switch, when set, writes nothing at all", async () => {
   });
 });
 
-test("⛔ a log that cannot be written does not fail the command", async () => {
+test("a log that cannot be written does not fail the command", async () => {
   const blocker = join(testConfigDir("runlog-blocked"), "notadir");
   const before = process.env["NMTS_CONFIG_DIR"];
   mkdirSync(testConfigDir("runlog-blocked"), { recursive: true });
@@ -132,7 +132,7 @@ test("⛔ a log that cannot be written does not fail the command", async () => {
   }
 });
 
-test("⛔ the file is capped, the oldest whole lines go, and no half line is left", async () => {
+test("the file is capped, the oldest whole lines go, and no half line is left", async () => {
   await inSandbox("rotation", async () => {
     // Each run carries about four kibibytes, so a hundred of them is well past the cap.
     const bulky = "x".repeat(4000);

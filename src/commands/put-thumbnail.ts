@@ -9,7 +9,7 @@
 //   on this machine's PATH (one second in, 512 px on the long side). Without either the video is
 //   still stored, and the output says why it went alone.
 //
-// ⚠ ONE JSON LINE PER COMMAND, as everywhere in this tool: with `--json` both runs are captured and
+// One JSON line per command, as everywhere in this tool: with `--json` both runs are captured and
 //   printed as the video's object with the picture's under `thumbnail`.
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, stat } from "node:fs/promises";
@@ -113,7 +113,7 @@ async function pictureFor(
   for (const at of ["1", "0"]) {
     try {
       await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-ss", at, "-i", resolve(videoPath), "-frames:v", "1", "-vf", scale, "-q:v", "5", out]);
-      // ⚠ Past the end, ffmpeg exits 0 having written nothing — only a file with bytes is a frame.
+      // Past the end, ffmpeg exits 0 having written nothing — only a file with bytes is a frame.
       if ((await stat(out).catch(() => null))?.size) return { path: out, cleanup };
     } catch (error) {
       if (isMissing(error)) {

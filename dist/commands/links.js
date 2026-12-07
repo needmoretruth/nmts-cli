@@ -2,10 +2,10 @@
 // account holds, across all its files, and the two ways to cut them (NCF-3 §5.8), so a person who
 // handed out many links can take them all back without going file by file.
 //
-// ⛔ THE SERVER NAMES FILES BY ID. The path beside each link comes from this account's own sealed
+// The server names files by ID. The path beside each link comes from this account's own sealed
 //    file list, opened here; a link whose file is not in that list prints `(not in the file list)`.
 //
-// ⛔ `revoke-all` IS ONE REQUEST, ALL OR NONE. It sits beside `link revoke` in the gate's `low` tier:
+// `revoke-all` is one request, all or none. It sits beside `link revoke` in the gate's `low` tier:
 //    it only takes something back, and no copy already downloaded is reached.
 import { buildIndex, fullPathOf } from "../drive-paths.js";
 import { NmtsError } from "../errors.js";

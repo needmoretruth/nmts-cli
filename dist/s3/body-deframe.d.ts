@@ -7,7 +7,7 @@ import { type ChecksumAlgorithm } from "./checksum.ts";
  * size 0 ends the data; after it comes `\r\n` (chunk-signed), or trailer lines `name:value\r\n` --
  * followed, when chunk-signed, by `x-amz-trailer-signature:<64 hex>\r\n` -- and a last `\r\n`.
  *
- * ⚠ LENIENT IN EXACTLY ONE PLACE: the body may end without the final empty line once the last
+ * Lenient in exactly one place: the body may end without the final empty line once the last
  *   chunk and every promised trailer are in. The AWS SDK for JavaScript sends `0\r\n` and nothing
  *   more when it has no checksum to add; the bytes and their checks are complete by then, and a
  *   refusal would be over a line that carries nothing.

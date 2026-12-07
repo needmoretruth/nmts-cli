@@ -1,6 +1,6 @@
 // The four things every command that talks to the server needs, resolved once.
 //
-// ⛔ IT IS ONE FUNCTION SO THE REFUSALS ARE ONE TEXT. Each command used to resolve the code, the
+// It is one function so the refusals are one text. Each command used to resolve the code, the
 //    key, the server and the network for itself, which is four chances for one of them to word
 //    the "you have no API key" refusal differently — and that refusal is the single most likely
 //    thing a new user of this tool will see.
@@ -14,7 +14,7 @@ import { resolveServer } from "./server.js";
 /**
  * The API key, or the one refusal for not having one.
  *
- * ⛔ IT IS ITS OWN FUNCTION BECAUSE ONE COMMAND NEEDS THE KEY AND NOT THE CODE. `verify` asks the
+ * It is its own function because one command needs the key and not the code. `verify` asks the
  *    server about the account and opens no file, so making it resolve an NMTS key would refuse
  *    a run over a credential it never uses — and wording that refusal a second time is exactly how
  *    two texts for one problem start.

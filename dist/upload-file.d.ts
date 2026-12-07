@@ -7,7 +7,7 @@ export declare const READ_CHUNK_BYTES: number;
 /**
  * Where the plaintext comes from.
  *
- * ⛔ A SEAM, NOT A CONVENIENCE. The tests drive every branch of a multi-part upload — including
+ * A seam, not a convenience. The tests drive every branch of a multi-part upload — including
  *    the ones that resume after a part was paid for — without a file and without a network. A
  *    module that opened the path itself could only be tested by writing gigabytes to a disk.
  */
@@ -39,7 +39,7 @@ export interface FileUploadInput {
      * How coarsely the file's LAST part is rounded up before sealing, and the billing unit that
      * decides how much of that rounding is free.
      *
-     * ⛔ THE ACCOUNT'S CHOICE, NOT THIS TOOL'S. A stored stream states in the clear the length it was
+     * The account's choice, not this tool's. A stored stream states in the clear the length it was
      *    sealed from, so without this the exact byte length of everything this tool uploads is
      *    legible to anybody who fetches it from the storage network. Rounding differently from the
      *    browser would be worse than not rounding: it would say which program uploaded the file.
@@ -52,7 +52,7 @@ export interface FileUploadInput {
      * How many credits this file sets aside as a deposit, 0 to 64. Absent on the wallet rail, which
      * buys its own storage and has no treasury deposit to set aside against it.
      *
-     * ⛔ ONE NUMBER FOR THE WHOLE FILE, sent with every part's reservation, because the deposit is a
+     * One number for the whole file, sent with every part's reservation, because the deposit is a
      *    property of the FILE the person chose it for — not of how many parts it happened to need.
      */
     depositCredits?: number;
@@ -61,7 +61,7 @@ export interface FileUploadInput {
      * Who buys ONE part and gets its bytes onto the network. Absent = the credit rail
      * (`buyAndPushPart`); the wallet rail (`upload-wallet.ts`) supplies its own.
      *
-     * ⛔ A SEAM SO THERE IS ONE FILE DRIVER. Sealing, the reservation key, the resume of a file
+     * A seam so there is one file driver. Sealing, the reservation key, the resume of a file
      *    already committed and the one-commit-per-file rule are the same whoever pays; a second
      *    driver for the wallet would be a second place for those to drift.
      */
@@ -87,7 +87,7 @@ export type FileUploadStep = {
 /**
  * Upload one file and return what the caller must write into the account's file list.
  *
- * ⛔ IT DOES NOT WRITE THE FILE LIST, and the caller must — before clearing the records. A
+ * It does not write the file list, and the caller must — before clearing the records. A
  *    committed file the list does not name is invisible and, to the person, indistinguishable from
  *    one that never uploaded.
  */
@@ -99,7 +99,7 @@ export declare function fileKeyOf(dataKey: Uint8Array, source: PlaintextSource, 
 /**
  * The part's bytes, followed by zeros up to the length it will declare.
  *
- * ⛔ ZEROS APPENDED TO THE PLAINTEXT, NOT BYTES TACKED ONTO THE STORED STREAM. A stream's header is
+ * Zeros appended to the plaintext, not bytes tacked onto the stored stream. A stream's header is
  *    authenticated but not encrypted, so padding added after sealing would leave the real length
  *    legible in the header of a public object — which is the exact thing this is for.
  */

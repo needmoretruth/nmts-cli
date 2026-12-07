@@ -185,7 +185,7 @@ test("every captured aws-chunked upload is verified and decoded to the file its 
   }
 });
 
-test("⛔ every captured aws-chunked upload with one byte of the file changed is BadDigest", async () => {
+test("every captured aws-chunked upload with one byte of the file changed is BadDigest", async () => {
   for (const capture of CAPTURES) {
     const changed = capture.body.replace("quick", "quack");
     assert.notEqual(changed, capture.body);
@@ -195,7 +195,7 @@ test("⛔ every captured aws-chunked upload with one byte of the file changed is
   }
 });
 
-test("⛔ a captured trailer with its checksum changed is refused", async () => {
+test("a captured trailer with its checksum changed is refused", async () => {
   const trailed = CAPTURES.filter((c) => c.headers["x-amz-trailer"] !== undefined);
   assert.equal(trailed.length, CAPTURES.length);
   for (const capture of trailed) {

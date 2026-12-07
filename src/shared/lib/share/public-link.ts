@@ -5,11 +5,11 @@
 // builds and reads that text, and the small document sealed beside the link that tells the reader
 // the file's real length (and, when the owner chose to show it, its name).
 //
-// ⛔ THE DOCUMENT IS THE §5.4 SHARE DOCUMENT, not a new format. A link that shows the name seals the
+// The document is the §5.4 share document, not a new format. A link that shows the name seals the
 //    same bytes a private share does (`shared-file-info.ts`); one that hides it leaves the `name`
 //    key out and keeps `size`, because the size is what takes size padding back off.
 //
-// ⚠ IT IS COPIED VERBATIM INTO THE CLI (`deploy/gen-cli-shared.mjs`), so it depends on nothing and
+// It is copied verbatim into the CLI (`deploy/gen-cli-shared.mjs`), so it depends on nothing and
 //   both programs read and write the same link.
 
 /** The path segment every public link lives under. */

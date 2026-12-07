@@ -1,11 +1,11 @@
 // Handing a file's bytes to whatever is reading this program's stdout, instead of to the disk.
 //
-// ⛔ THIS EXISTS SO THAT READING A FILE DOES NOT MEAN LEAVING ONE. Everything else in this tool
+// This exists so that reading a file does not mean leaving one. Everything else in this tool
 //    works to keep plaintext in as few places as possible, and until this was here an agent that
 //    wanted to read one stored note had to write that note to the disk first — a copy nobody asked
 //    for, in a directory nobody chose, that outlives the read.
 //
-// ⛔ A WHOLE FILE OR NOTHING — AND ON THIS PATH THAT STILL MEANS HOLDING IT. The disk path no
+// A whole file or nothing — and on this path that still means holding it. The disk path no
 //    longer does: a download is written as it is decrypted, under a temporary name, and renamed
 //    into place only once the whole-file digest matches, so it is bounded by one part rather than
 //    by the file. A pipe has no rename. A byte handed to a reader cannot be taken back, and a
@@ -14,14 +14,14 @@
 //    which is why this takes a buffer and not a stream. The ceiling that comes with that, and the
 //    refusal above it, are in `download-sink.ts` (`stdoutSink`).
 //
-// ⛔ A TERMINAL IS NOT A PIPE, AND THIS TELLS THEM APART. See `readableOnATerminal`.
+// A terminal is not a pipe, and this tells them apart. See `readableOnATerminal`.
 import { NmtsError } from "./errors.js";
 /** What `--out` is spelled as when the file goes to stdout. The spelling every tool shares. */
 export const STDOUT_TARGET = "-";
 /**
  * Whether these bytes can go to a terminal without the terminal acting on them.
  *
- * ⛔ A TERMINAL EXECUTES WHAT IT IS SENT. An escape sequence stored in a file can retitle the
+ * A terminal executes what it is sent. An escape sequence stored in a file can retitle the
  *    window, blank the screen, change what the reader's next keystrokes mean, and on terminals
  *    that answer queries it can put text of its choosing into their next command line. So the
  *    question is not "will this look like rubbish" — it is "does this contain instructions", and
@@ -29,10 +29,10 @@ export const STDOUT_TARGET = "-";
  *    and gets a different answer: a program reading this is expected to handle whatever it asked
  *    for, and refusing binary there would make the whole option useless.
  *
- * ⚠ Tab, newline and carriage return are the three control characters that mean in a terminal
+ * Tab, newline and carriage return are the three control characters that mean in a terminal
  *   exactly what they mean in a text file, so they pass.
  *
- * ⚠ Bytes that are not well-formed UTF-8 fail too, and not for tidiness: what a terminal does with
+ * Bytes that are not well-formed UTF-8 fail too, and not for tidiness: what a terminal does with
  *   a broken sequence is its own business, and this is somebody else's terminal.
  */
 export function readableOnATerminal(bytes) {
@@ -57,7 +57,7 @@ export function processStdout() {
     return {
         isTerminal: process.stdout.isTTY === true,
         write: (bytes) => new Promise((resolve, reject) => {
-            // ⛔ WAITED FOR, NOT FIRED AND FORGOTTEN. On a pipe Node's stdout is asynchronous: a
+            // Waited for, not fired and forgotten. On a pipe Node's stdout is asynchronous: a
             //    caller that returned as soon as `write` did could not tell a full disk from a
             //    finished write, and would report success for bytes that never arrived.
             process.stdout.write(bytes, (error) => {
@@ -93,10 +93,10 @@ export async function handOver(bytes, to) {
         const code = error instanceof Error && "code" in error ? Reflect.get(error, "code") : null;
         if (code === "EPIPE")
             return false;
-        // ⛔ Named, and never reported as success. Some of the file may already have gone; what is
+        // Named, and never reported as success. Some of the file may already have gone; what is
         //    certain is that the whole file did not, and the exit code has to say so.
         //
-        // ⚠ The cause is safe to interpolate, and that is worth saying because `errors.ts` explains
+        // The cause is safe to interpolate, and that is worth saying because `errors.ts` explains
         //   how it usually is not: a stream's failure is its own errno line (`write ENOSPC`), which
         //   never quotes the bytes it was handed.
         throw new NmtsError(`The file could not be handed over: ${error instanceof Error ? error.message : String(error)}`, {

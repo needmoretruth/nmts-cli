@@ -16,7 +16,7 @@ const gateway = createGateway({ credentials: [CREDENTIAL], bucketOf: (name) => (
 const HOST = await listening(gateway);
 after(() => gateway.close());
 
-test("⛔ a file a browser would run is sandboxed and never sniffed, on GET and on HEAD", async () => {
+test("a file a browser would run is sandboxed and never sniffed, on GET and on HEAD", async () => {
   for (const method of ["GET", "HEAD"]) {
     const res = await send(HOST, method, "/drive/page.html");
     await res.text();
@@ -30,7 +30,7 @@ test("⛔ a file a browser would run is sandboxed and never sniffed, on GET and 
   assert.equal(part.headers.get("content-security-policy"), "sandbox");
 });
 
-test("⛔ a presigned link chooses the type and the disposition it is answered with", async () => {
+test("a presigned link chooses the type and the disposition it is answered with", async () => {
   const url = presign("GET", "/drive/page.html", HOST, CREDENTIAL, new Date(), 60, {
     "response-content-type": "application/octet-stream",
     "response-content-disposition": 'attachment; filename="page.html"',
@@ -53,7 +53,7 @@ test("the same parameters work on a header-signed request, which is signed too",
   assert.equal(res.headers.get("content-disposition"), "inline");
 });
 
-test("⛔ a response-* value no header can carry is refused, not written or thrown", async () => {
+test("a response-* value no header can carry is refused, not written or thrown", async () => {
   const url = presign("GET", "/drive/page.html", HOST, CREDENTIAL, new Date(), 60, {
     "response-content-disposition": "attachment\r\nset-cookie: a=b",
   });

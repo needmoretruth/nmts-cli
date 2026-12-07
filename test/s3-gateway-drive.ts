@@ -1,10 +1,10 @@
 // The stub drives the gateway tests are driven against, and the two ways of talking to a gateway.
 //
-// ⚠ `readOnly` stubs the file bytes and nothing else. What the account really holds and how it is
+// `readOnly` stubs the file bytes and nothing else. What the account really holds and how it is
 //   decrypted is tested where that code lives; in those files the question is whether the protocol
 //   in front of it is right.
 //
-// ⛔ `fakeDrive` IS AN ACCOUNT, NOT A WRITER. It is handed to the real `createDriveSource`, so the
+// `fakeDrive` is an account, not a writer. It is handed to the real `createDriveSource`, so the
 //    tests that write go through the same-file rule, the overwrite rule and the list read again for
 //    the tag — the code `nmts s3` and the SDK both run. Its hashes are sealed with a real NMTS key,
 //    the way an upload seals them, so "the same bytes" is decided by the real reader.
@@ -28,6 +28,7 @@ import type { ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { applyIntents, type ManifestIntent } from "../src/shared/lib/drive/manifest-ops.ts";
 import { generateCode } from "./helpers.ts";
 import { sign } from "./s3-sign.ts";
+import { listenLocal } from "./local-server.ts";
 
 export const CREDENTIAL = newCredential();
 export const CONTENT = Buffer.from("the bytes of a file that lives in the drive");
@@ -134,7 +135,7 @@ export async function fakeDrive(): Promise<FakeDrive> {
     listWrites.count += 1;
     entries.splice(0, entries.length, ...applyIntents(entries, intents));
   };
-  // ⛔ THE REAL RULES, NOT A COPY OF THEM: a folder already there (compared as names are) is the
+  // The real rules, not a copy of them: a folder already there (compared as names are) is the
   //    folder, a file in the way refuses, and a name the trash holds is still taken.
   const folderNamed = (parent: string | null, name: string): ManifestEntry | undefined => {
     const there = entries.find(
@@ -277,7 +278,7 @@ export async function fakeDrive(): Promise<FakeDrive> {
 
 /** Listen on a free loopback port and answer the host a client puts in its requests. */
 export async function listening(server: Server): Promise<string> {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const bound = server.address();
   if (bound === null || typeof bound !== "object") throw new Error("the gateway is not on a port");
   return `127.0.0.1:${bound.port}`;

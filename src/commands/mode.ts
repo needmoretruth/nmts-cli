@@ -1,12 +1,12 @@
 // `nmts mode` — how much an agent driving this tool may decide without asking.
 //
-// ⛔ A PERSON SWITCHES IT, AT A TERMINAL. Turning a mode on refuses when stdin is not a terminal —
+// A person switches it, at a terminal. Turning a mode on refuses when stdin is not a terminal —
 //    the way an agent's subprocess usually arrives — prints the whole explanation first, and takes
 //    one answer: y for the two auto modes, a typed sentence for skip-permissions. Turning it off is
 //    one line from anywhere. Short for the person, closed to the program: that is the shape the owner
 //    asked for (2026-09-06).
 //
-// ⛔ `nmts mode explain <mode>` PRINTS THE EXPLANATION AND CHANGES NOTHING. It exists so an agent that
+// `nmts mode explain <mode>` prints the explanation and changes nothing. It exists so an agent that
 //    recommends a mode can show the person exactly what it is, rather than its own summary.
 
 import {
@@ -78,7 +78,7 @@ export async function mode(
     });
   }
 
-  // ⛔ OFF IS ONE LINE FROM ANYWHERE. Making the safe direction harder than the risky one is how
+  // Off is one line from anywhere. Making the safe direction harder than the risky one is how
   //    somebody leaves it on.
   if (next === "default") {
     setMode("default", VERSION, now());

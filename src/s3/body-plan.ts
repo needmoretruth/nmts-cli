@@ -2,7 +2,7 @@
 // the object's size, and every digest and checksum the bytes will be held to. One of the parts of
 // `body.ts`; only it and its other parts import this.
 //
-// ⚠ WHAT DECIDES THE FRAMING IS THE SIGNED PAYLOAD HASH, not `content-encoding`. The hash is inside
+// What decides the framing is the signed payload hash, not `content-encoding`. The hash is inside
 //   the signature and says exactly one thing; `content-encoding` is often unsigned and may list
 //   several codings. A body that says `aws-chunked` while the signature declares a plain payload is
 //   refused, because reading it either way would be guessing which half of the request lied.
@@ -100,7 +100,7 @@ export function planOf(
     const length = lengthOf(headerOf(req, "content-length"));
     const decoded = lengthOf(headerOf(req, "x-amz-decoded-content-length"));
     if (length === null || decoded === null) return invalid("a length header is not a whole number of bytes");
-    // ⛔ TWO LENGTHS THAT DISAGREE ARE REFUSED, NOT RESOLVED. A plain body has one length; a request
+    // Two lengths that disagree are refused, not resolved. A plain body has one length; a request
     //    that states two different ones has lied in one of them, and taking either would be judging
     //    the bytes against a number the client may not have meant.
     if (length !== undefined && decoded !== undefined && length !== decoded) {
@@ -112,7 +112,7 @@ export function planOf(
     }
     size = declared;
   } else {
-    // ⛔ REQUIRED, AS S3 REQUIRES IT. `content-length` of a framed body counts the framing, so
+    // Required, as S3 requires it. `content-length` of a framed body counts the framing, so
     //    without this the object's size is unknown until the last chunk -- and the one check that
     //    catches a body cut short at a chunk boundary is the count against it.
     const decoded = lengthOf(headerOf(req, "x-amz-decoded-content-length"));
@@ -138,7 +138,7 @@ export function planOf(
     contentMd5 = bytes;
   }
 
-  // ⛔ AN UNKNOWN CHECKSUM IS REFUSED, NOT SKIPPED. A client that sent one believes it is being
+  // An unknown checksum is refused, not skipped. A client that sent one believes it is being
   //    checked; passing the upload would be telling it so.
   const headerChecksums = new Map<ChecksumAlgorithm, Buffer>();
   for (const [name, raw] of Object.entries(req.headers)) {

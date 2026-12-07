@@ -1,6 +1,6 @@
 // The XML of the two listings a multipart upload has: its pieces, and the uploads still open.
 //
-// ⚠ BOTH ARE READ FROM WHAT THIS GATEWAY STAGED, not from the drive. An upload in pieces is not a
+// Both are read from what this gateway staged, not from the drive. An upload in pieces is not a
 //   file until it is finished, so nothing about it is in the account's file list yet.
 
 import { escapeXml, HEAD, NS, out, OWNER } from "./xml.ts";

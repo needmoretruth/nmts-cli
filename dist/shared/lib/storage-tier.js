@@ -1,7 +1,7 @@
 // WHICH TIER a person picks, and which storage network that tier means — the one place the two
 // are tied together.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // A TIER IS A PRODUCT NAME; A NETWORK IS WHAT IS UNDERNEATH. A person chooses "NMTS Standard" or

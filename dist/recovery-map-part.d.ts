@@ -35,7 +35,7 @@ export interface ManifestPart {
      * What the stored stream's header DECLARES, when the part was padded and that is larger.
      * Absent means it was not padded. New in NRM-4.
      *
-     * ⛔ THE TWO NUMBERS STAY APART so that "the parts sum to exactly `size`" keeps its exact
+     * The two numbers stay apart so that "the parts sum to exactly `size`" keeps its exact
      *    strength. Folded into one, the check softens to "at least", which accepts any size below
      *    the real one: the file comes back short and nothing says so.
      */

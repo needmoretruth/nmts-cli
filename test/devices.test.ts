@@ -1,7 +1,7 @@
 // `nmts devices` against a real local server: what it lists, what it refuses to invent, and the
 // one thing it must never print.
 //
-// ⛔ THE SEALED NAME IS THE POINT OF THE LAST TEST. The server holds the device name as ciphertext
+// The sealed name is the point of the last test. The server holds the device name as ciphertext
 //    under a key derived from the NMTS key, and this command runs on an API key that cannot
 //    open it. Printing the base64 would be printing noise while implying it meant something, and
 //    a reader would take it for an identifier.
@@ -45,7 +45,7 @@ test("every signed-in device is listed, with when it was used and when it runs o
     assert.match(screen, /last used {3}2026-09-04T18:30:00Z/);
     assert.match(screen, /runs out {4}2026-10-01T10:00:00Z/);
     assert.match(screen, /2 signed in/);
-    // ⛔ THE SEALED BYTES ARE NOT ON THE SCREEN. They are not a name and not an identifier.
+    // The sealed bytes are not on the screen. They are not a name and not an identifier.
     assert.ok(!screen.includes("c2VhbGVk"), "the sealed device name was printed");
   });
 });

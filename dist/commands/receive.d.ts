@@ -8,7 +8,7 @@ export interface ReceiveOptions {
      * A DIRECTORY to write into, keeping the sender's name — for callers that must not let a name
      * from somewhere else choose a path.
      *
-     * ⛔ IT IS NOT `out` WITH A SLASH. `out` is a full path the caller picked; this one says "the
+     * It is not `out` with a slash. `out` is a full path the caller picked; this one says "the
      *    name is theirs, the place is mine", and the name is reduced to its last segment and checked
      *    against this directory before anything opens. A sender who calls their file
      *    `../../.ssh/authorized_keys` has picked a legal name for a file and must not thereby pick a

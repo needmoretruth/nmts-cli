@@ -9,7 +9,7 @@ export type StorageOp = "split" | "merge" | "transfer";
 /**
  * One request, in the values it is made of rather than in what anybody typed.
  *
- * ⚠ `keepEpochs` IS A COUNT AND THE CHAIN TAKES AN EPOCH. The resource keeps its first
+ * `keepEpochs` is a count and the chain takes an epoch. The resource keeps its first
  *   `keepEpochs` epochs; which absolute epoch that is depends on where it starts, which is a fact
  *   read from the chain below rather than one a caller should have to work out.
  */
@@ -65,7 +65,7 @@ export interface StorageOpPlan {
 /**
  * Judge one request against the resources this wallet actually holds.
  *
- * ⛔ EVERY REFUSAL HAPPENS HERE, BEFORE THE CHAIN IS ASKED ANYTHING. Letting the contract refuse it
+ * Every refusal happens here, before the chain is asked anything. Letting the contract refuse it
  *    instead leaves somebody having paid gas with no idea why — the rule the browser's own
  *    judgement (`shared/lib/storage-control/plan.ts`) was written for.
  */
@@ -79,7 +79,7 @@ export interface StorageOpReview {
     currentEpoch: number | null;
     /**
      * The chain fee the dry run measured, in MIST — or null when it could not be measured.
-     * ⛔ NEVER ZERO FOR "UNKNOWN": the fee is charged with the signature either way.
+     * Never zero for "unknown": the fee is charged with the signature either way.
      */
     feeMist: bigint | null;
 }
@@ -95,21 +95,21 @@ export type ReshapeOutcome = {
 /** Whose resources these are: the wallet that holds them, and the key that derives it. */
 export interface ReshapeContext {
     network: Network;
-    /** ⛔ The NMTS key. It never leaves this process: it derives the wallet and nothing else. */
+    /** The NMTS key. It never leaves this process: it derives the wallet and nothing else. */
     code: string;
     /** Which of this key's wallets holds the resources. */
     wallet: number;
     /** That wallet's address — read, priced and signed with as one. */
     address: string;
 }
-/** The chain, the signature, and the two places a caller gets a word in. ⚠ Seams, not options. */
+/** The chain, the signature, and the two places a caller gets a word in. Seams, not options. */
 export interface ReshapeSeams {
     reads?: ((network: Network) => StorageOpsReads) | undefined;
-    /** ⛔ SEPARATE FROM THE READS so a test can prove the review stops before this. */
+    /** Separate from the reads so a test can prove the review stops before this. */
     sign?: SignStorageOp | undefined;
     /** Told once the change is priced, and before anything is signed. */
     onReview?: ((review: StorageOpReview) => void) | undefined;
-    /** ⛔ THE GATE. Throwing here stops the run with nothing signed. */
+    /** The gate. Throwing here stops the run with nothing signed. */
     agree?: ((review: StorageOpReview) => void) | undefined;
     /** Stop at the review. Nothing is signed and no signer is even loaded. */
     dryRun?: boolean | undefined;

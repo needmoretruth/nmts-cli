@@ -6,6 +6,6 @@ export declare function sameKey(key: string): string;
  * Refuse a key this drive cannot hold as the path it names. A key ending in `/` is a folder marker
  * and is judged as the folder it names.
  *
- * ⛔ EVERY CHECK IS ON THE KEY ALONE, so this runs before the body is read and before any list is.
+ * Every check is on the key alone, so this runs before the body is read and before any list is.
  */
 export declare function checkKey(key: string): void;

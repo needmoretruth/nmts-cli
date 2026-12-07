@@ -1,10 +1,10 @@
 // `nmts rebuild` — building a file list back out of the rows the server still holds.
 //
-// ⛔ EVERY ASSERTION READS THE SEALED LIST THE TOOL ACTUALLY SENT, or the requests it actually
+// Every assertion reads the sealed list the tool actually sent, or the requests it actually
 //    made. What the command printed is the least trustworthy thing here: a rebuild that leaves
 //    files out prints a cheerful count and exits 0 either way.
 //
-// ⛔ AND THE TWO WORST OUTCOMES ARE TESTED DIRECTLY. A rebuild that lands on top of an existing
+// And the two worst outcomes are tested directly. A rebuild that lands on top of an existing
 //    list replaces somebody's real names with placeholders, permanently. A rebuild built from a
 //    listing that stopped early seals a list missing the files it never reached, after which every
 //    device agrees those files do not exist while the account goes on paying for them.
@@ -27,7 +27,7 @@ after(() => fake.close());
 /**
  * A key check that answers "yes" without looking.
  *
- * ⚠ EVERY TEST BELOW BUT THE LAST TWO IS ABOUT SOMETHING ELSE — paging, refusals, the trash, what
+ * Every test below but the last two is about something else — paging, refusals, the trash, what
  *   is written. The fake server's rows carry made-up key strings and no stored bytes, so the real
  *   check has nothing to open; a stub keeps those tests measuring what they were written to
  *   measure. The check itself is proved against a fake storage network in
@@ -54,7 +54,7 @@ const puts = (): string[] => fake.calls.filter((c) => c.startsWith("PUT "));
 
 // ── it never lands on top of a list ───────────────────────────────────────────────────────────
 
-test("⛔ an account that HAS a file list is refused before anything is read or written", async () => {
+test("an account that HAS a file list is refused before anything is read or written", async () => {
   await withAccount(fake, "rebuild-has-list", async (code) => {
     await fake.serve(code, [entry({ id: "a", name: "budget.xlsx" })]);
     fake.items = [row({ id: "a" })];
@@ -64,13 +64,13 @@ test("⛔ an account that HAS a file list is refused before anything is read or 
     assert.equal(error.exitCode, 4);
     assert.match(error.message, /already has a file list/);
     assert.equal(fake.written.length, 0, "it wrote over a list that already existed");
-    // ⛔ Not one PUT. The server's own refusal would also have stopped this, but a tool that has to
+    // Not one PUT. The server's own refusal would also have stopped this, but a tool that has to
     //    be saved by the server is a tool that would overwrite a list the day the server forgets to.
     assert.deepEqual(puts(), [], "it tried to write anyway and was only stopped by the server");
   });
 });
 
-test("⛔ and the server refuses too, for a list that appears while a rebuild is running", async () => {
+test("and the server refuses too, for a list that appears while a rebuild is running", async () => {
   // The client's own check happens before the account is listed; this is the other half — the
   // write itself declares "I believe there is no list", which the server accepts only while that
   // is true. Called directly, because the race it covers cannot be timed from outside.
@@ -93,7 +93,7 @@ test("⛔ and the server refuses too, for a list that appears while a rebuild is
 
 // ── it never shortens the account ─────────────────────────────────────────────────────────────
 
-test("⛔ a listing longer than one rebuild will read stops it, rather than sealing a short list", async () => {
+test("a listing longer than one rebuild will read stops it, rather than sealing a short list", async () => {
   await withAccount(fake, "rebuild-truncated", async () => {
     fake.items = [row({ id: "a" }), row({ id: "b" })];
     fake.pageSize = 1;
@@ -108,7 +108,7 @@ test("⛔ a listing longer than one rebuild will read stops it, rather than seal
   });
 });
 
-test("⛔ a listing that repeats its page marker stops it too", async () => {
+test("a listing that repeats its page marker stops it too", async () => {
   await withAccount(fake, "rebuild-stuck-cursor", async () => {
     fake.items = [row({ id: "a" }), row({ id: "b" })];
     fake.pageSize = 1;
@@ -155,7 +155,7 @@ test("the account comes back with its keys, hashes, dates, sizes and its trash �
     assert.equal(live.name, "recovered-aaaaaaaa");
 
     const trashed = written.find((e) => e.id === "cccccccc-1111-2222-3333-444444444444");
-    assert.ok(trashed, "⛔ the trash was dropped: those files are still stored and still restorable");
+    assert.ok(trashed, "the trash was dropped: those files are still stored and still restorable");
     assert.equal(trashed.deletedAt, Date.parse("2026-08-20T09:00:00Z"), "it lost when it was thrown away");
   });
 });
@@ -178,7 +178,7 @@ test("two files whose ids begin alike do not end up sharing one name", async () 
 
 // ── it is offered, not imposed ────────────────────────────────────────────────────────────────
 
-test("⛔ nothing is written without --yes, and the run says what would be lost", async () => {
+test("nothing is written without --yes, and the run says what would be lost", async () => {
   await withAccount(fake, "rebuild-asks", async () => {
     fake.items = [row({ id: "aaaaaaaa-1111-2222-3333-444444444444" })];
     fake.trashed = [row({ id: "cccccccc-1111-2222-3333-444444444444", deleted_at: "2026-08-20T09:00:00Z" })];
@@ -204,7 +204,7 @@ test("an account the server holds nothing for is not rebuilt into an empty list"
   });
 });
 
-test("⛔ a list this machine has seen, and the server now denies, is not treated as a missing one", async () => {
+test("a list this machine has seen, and the server now denies, is not treated as a missing one", async () => {
   await withAccount(fake, "rebuild-vanished", async (code) => {
     // A read records what this machine saw. Then the list is gone from the server — which is also
     // exactly what a server emptying somebody's account would look like.
@@ -275,7 +275,7 @@ test("the counts say how many keys opened their own file, and name the ones that
   });
 });
 
-test("⛔ an account where NOT ONE key opened its own file is refused rather than sealed", async () => {
+test("an account where NOT ONE key opened its own file is refused rather than sealed", async () => {
   // A wholly wrong key set is a different thing from one unreachable aggregator: sealing it would
   // put a list on the server naming every file and opening none of them.
   await withAccount(fake, "rebuild-key-none", async () => {

@@ -1,6 +1,6 @@
 // `nmts push` — a whole directory into the drive.
 //
-// ⛔ THE UPLOAD ITSELF IS SEAMED OUT. What is worth testing here is everything AROUND it: which
+// The upload itself is seamed out. What is worth testing here is everything AROUND it: which
 //    files are chosen, which are skipped, what is priced, and what a run says after it stops half
 //    way. Every one of those needs a failure that costs no money to produce, and driving the real
 //    spending path to get one would be testing `upload-file.test.ts` a second time.
@@ -18,12 +18,13 @@ import { SERVER_ENV_VAR } from "../src/server.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, openFileList, sealFileList } from "./helpers.ts";
 import { chunkFake } from "./fake-chunks.ts";
+import { listenLocal } from "./local-server.ts";
 
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
 
 let served: { seq: number; ct: string } | null = null;
 let writes = 0;
-// ⛔ The chunk routes answer here too: their address begins with the index's, so without this a
+// The chunk routes answer here too: their address begins with the index's, so without this a
 //    chunk write would be counted as an index write and every save would race itself.
 const chunks = chunkFake();
 
@@ -56,7 +57,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("no port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -109,7 +110,7 @@ function recorder(): { sent: string[]; send: (one: PlannedFile, parentId: string
 /**
  * Put a list on the server, as the NEXT version of what is there.
  *
- * ⚠ It names the version it was built on, exactly as a real device's would. Serving different
+ * It names the version it was built on, exactly as a real device's would. Serving different
  *   bytes at the same version is what the tool calls a fork, and it refuses — correctly.
  */
 async function serveEntries(code: string, entries: ManifestEntry[]): Promise<void> {
@@ -139,7 +140,7 @@ test("a directory goes up with its shape, and the folders are made", async () =>
   });
 });
 
-test("⛔ files already in the drive are not sent a second time", async () => {
+test("files already in the drive are not sent a second time", async () => {
   // Without this a second run pays for everything again, and — because this tool never replaces a
   // file — the drive fills with numbered copies of what is already there.
   await sandbox("push-again", async ({ code, tree }) => {
@@ -168,7 +169,7 @@ test("⛔ files already in the drive are not sent a second time", async () => {
   });
 });
 
-test("⛔ it stops at the first failure and says what is already paid for", async () => {
+test("it stops at the first failure and says what is already paid for", async () => {
   await sandbox("push-stop", async ({ tree }) => {
     for (const name of ["a.txt", "b.txt", "c.txt"]) writeFileSync(join(tree, name), name);
     const sent: string[] = [];
@@ -192,7 +193,7 @@ test("⛔ it stops at the first failure and says what is already paid for", asyn
   });
 });
 
-test("⛔ names beginning with a dot are left alone unless asked for", async () => {
+test("names beginning with a dot are left alone unless asked for", async () => {
   // A directory of source code carries credentials in exactly those files, and an upload goes to a
   // public storage network.
   await sandbox("push-hidden", async ({ tree }) => {

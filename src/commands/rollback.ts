@@ -1,24 +1,24 @@
 // `nmts rollback` — putting the version of the file list that came before back as the current one.
 //
-// ⛔ IT EXISTS FOR ONE SITUATION: the current list will not open, or opens as something that is
+// It exists for one situation: the current list will not open, or opens as something that is
 //    not this account's drive. A list that cannot be opened presents a full account as an empty
 //    one, and the natural response to an empty account is to upload everything a second time. The
 //    server retains the version each write replaced for exactly that day.
 //
-// ⛔ IT DOES NOT READ THE CURRENT LIST, AND THAT IS THE POINT. Every other command here opens the
+// It does not read the current list, and that is the point. Every other command here opens the
 //    sealed blob before it does anything; this one moves bytes the server is holding from one
 //    place to another. A rollback that refused because the current list would not open would
 //    refuse in the only case it is for.
-//    ⚠ It does open the OLDER one, far enough to read the names of the chunks it is made of and no
+//    It does open the OLDER one, far enough to read the names of the chunks it is made of and no
 //      further (`namedChunks`). Bytes that will not open answer "no chunks", which is exactly the
 //      request this command has always made — so nothing it used to handle is refused now.
 //
-// ⛔ WHAT IT COSTS: the newer version's additions leave the list. The BYTES are untouched — the
+// What it costs: the newer version's additions leave the list. The BYTES are untouched — the
 //    server still holds every row, the storage is still bought, and `nmts rebuild` finds files no
 //    list names — but a name, a folder and the key that opens a file live in the list and nowhere
 //    else, so a file added after the version being restored comes back nameless or not at all.
 //
-// ⛔ SO IT IS A PERSON'S ACT, IN EVERY MODE. This is not a decision about spending or about risk
+// So it is a person's act, in every mode. This is not a decision about spending or about risk
 //    that a person can hand to an agent in advance: it is a judgement that the drive somebody can
 //    see is wrong, and nothing an unattended program reads can tell it that. There is no MCP tool
 //    either, so this is the only door and it is shut from both sides.
@@ -83,7 +83,7 @@ export async function rollback(options: RollbackOptions = {}): Promise<number> {
   if (current.state === "absent") throw nothingRetained();
 
   if (options.yes !== true) {
-    // ⛔ THE UNCONFIRMED ANSWER SAYS WHAT WOULD HAPPEN IN ITS OWN WORDS, never in the words the
+    // The unconfirmed answer says what would happen in its own words, never in the words the
     //    finished act uses. A caller that read `restored_seq` off a run that changed nothing would
     //    report a rollback that never happened.
     if (options.json === true) {
@@ -105,14 +105,14 @@ export async function rollback(options: RollbackOptions = {}): Promise<number> {
     return 5;
   }
 
-  // ⛔ THE OLDER INDEX'S CHUNKS ARE NAMED AGAIN, and nothing is uploaded. At format version 2 the
+  // The older index's chunks are named again, and nothing is uploaded. At format version 2 the
   //    entries live in chunks the index names by hash; the server frees a chunk no current or
   //    retained index names, so a write that named none would put back an index whose contents it
   //    had just thrown away. The chunks themselves are already there — the server kept what the
   //    retained version names — which is why this is a list of names and not an upload.
   const refs = await namedChunks(session.code, previous.ct);
 
-  // ⛔ THE SAME COMPARE-AND-SWAP EVERY OTHER WRITE USES, and it is not retried. A conflict here
+  // The same compare-and-swap every other write uses, and it is not retried. A conflict here
   //    means somebody wrote the list while this ran, so what would be replaced is no longer the
   //    version this run showed the person — and re-applying it would roll back a version they
   //    never saw.

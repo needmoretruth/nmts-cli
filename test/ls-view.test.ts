@@ -1,12 +1,12 @@
 // What `nmts ls` SHOWS and in WHAT ORDER — `--find`, `--sort`, `--desc` — against a real local
 // server, with lists sealed by the engine like every other suite here.
 //
-// ⛔ THE TWO NEW WAYS OF SHOWING LESS ARE HELD TO THE TRASH RULE. A listing that quietly omits
+// The two new ways of showing less are held to the trash rule. A listing that quietly omits
 //    things is how somebody concludes a file is gone, so a narrowed listing has to say it narrowed
 //    and a reordered one has to keep every row. Both are asserted on the printed text, not only on
 //    `--json`: the text is what a person reads.
 //
-// ⛔ AND A WRONG OPTION MUST COST NO ROUND TRIP. `drive.calls` is what proves it — an assertion on
+// And a wrong Option must cost no round trip. `drive.calls` is what proves it — an assertion on
 //    the exit code alone would pass just as well for a version that fetched the whole account
 //    first and only then noticed the command line was unusable.
 
@@ -29,7 +29,7 @@ const opts = (out: { write: (line: string) => void }) => ({
 /**
  * The paths in a `--json` listing, in the order they were printed.
  *
- * ⚠ Narrowed rather than asserted: a listing that changes shape must fail here, in the test that
+ * Narrowed rather than asserted: a listing that changes shape must fail here, in the test that
  *   reads it, instead of quietly becoming a list of `undefined` that every case still passes.
  */
 function pathsOf(lines: readonly string[]): string[] {
@@ -52,14 +52,14 @@ const refusal = async (run: Promise<unknown>): Promise<NmtsError> => {
 
 // ── --find ────────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ --find keeps the folders on the way to a match, and drops the ones holding none", async () => {
+test("--find keeps the folders on the way to a match, and drops the ones holding none", async () => {
   await withSandbox(drive, "ls-find", async (code) => {
     await drive.serve(code, [
       folder({ id: "d1", name: "photos" }),
       folder({ id: "d2", name: "2026", parentId: "d1" }),
       entry({ id: "f1", name: "beach.jpg", parentId: "d2" }),
       entry({ id: "f2", name: "notes.txt" }),
-      // ⛔ A FOLDER WHOSE OWN NAME MATCHES AND HOLDS NOTHING. It is not a result: the query names
+      // A folder whose own name matches and holds nothing. It is not a result: the query names
       //    files, and printing this row would be an empty folder nobody asked about.
       folder({ id: "d3", name: "beachwear" }),
     ]);
@@ -82,14 +82,14 @@ test("--find matches whatever the case, and the listing says how much it left ou
     const text = out.lines.join("\n");
     assert.match(text, /photos\/Beach\.jpg/, "a differently-cased name must still match");
     assert.ok(!text.includes("notes.txt"), "a file that does not match was listed");
-    // ⛔ A NARROWED LISTING SAYS SO. Without these two lines the table above cannot be told apart
+    // A narrowed listing says so. Without these two lines the table above cannot be told apart
     //    from a drive that holds three fewer things than it does.
     assert.match(text, /Without --find this listing would also have shown 2 other files/);
     assert.match(text, /folders holding none are not listed/);
   });
 });
 
-test("⛔ --find with nothing to look for is refused before the account is touched", async () => {
+test("--find with nothing to look for is refused before the account is touched", async () => {
   await withSandbox(drive, "ls-find-empty", async () => {
     const failure = await refusal(ls({ ...opts(collect()), find: "   " }));
     assert.equal(failure.exitCode, 2);
@@ -128,7 +128,7 @@ test("--find searches the drive, not the trash, and says the trash was left out 
 
 // ── --sort · --desc ───────────────────────────────────────────────────────────────────────────
 
-test("⛔ --sort puts folders above files and orders each group; --desc is the exact reverse", async () => {
+test("--sort puts folders above files and orders each group; --desc is the exact reverse", async () => {
   await withSandbox(drive, "ls-sort", async (code) => {
     await drive.serve(code, [
       folder({ id: "d1", name: "zoo" }),
@@ -174,7 +174,7 @@ test("the default order is still whole paths ascending, and --desc reverses that
   });
 });
 
-test("⛔ a key this cannot sort by is refused before the account is touched", async () => {
+test("a key this cannot sort by is refused before the account is touched", async () => {
   await withSandbox(drive, "ls-sort-unknown", async () => {
     const failure = await refusal(ls({ ...opts(collect()), sort: "largest" }));
     assert.equal(failure.exitCode, 2);

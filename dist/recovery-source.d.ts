@@ -17,8 +17,8 @@ export interface SourcePart {
     /**
      * What this part's stored header DECLARES — the plaintext length behind `sealed_len`.
      *
-     * ⚠ DERIVED HERE, NOT SENT: the server is told what a part occupies and nothing about the file
-     *   behind it. ⛔ NOT the file's own length either — a padded part declares more than the file
+     * Derived here, not sent: the server is told what a part occupies and nothing about the file
+     *   behind it. NOT the file's own length either — a padded part declares more than the file
      *   holds, and the real per-part lengths come from `keepLengths`.
      */
     streamPlaintextLen: number;
@@ -46,7 +46,7 @@ export interface SourceWalkOptions {
 /**
  * Read every page of the dump, oldest cursor first.
  *
- * ⛔ A REPEATED CURSOR IS A REFUSAL, NOT A LOOP. The cursor is server-issued and strictly
+ * A repeated cursor is a refusal, not a loop. The cursor is server-issued and strictly
  *    increasing, but a bug — or a hand-edited answer — that repeated one would spin here forever
  *    with nothing to show for it.
  */

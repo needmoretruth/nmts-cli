@@ -1,6 +1,6 @@
 // Where a downloaded file's plaintext goes WHILE it is still being produced.
 //
-// ⛔ THE PROMISE THAT WAS KEPT BY BUFFERING IS NOW KEPT HERE. Until now `download.ts` held every
+// The Promise that was kept by buffering is now kept here. Until now `download.ts` held every
 //    decrypted byte, checked the whole-file digest the account had sealed, and only then handed a
 //    finished array to a caller that wrote it out. That is why a half-right file never appeared
 //    under a real name. It also meant a file that could be uploaded — uploads go part by part and
@@ -9,11 +9,11 @@
 //    DESTINATION instead: a file lands under a temporary name and is renamed into place only after
 //    the digest matches, and a failure takes the temporary file with it.
 //
-// ⛔ A SINK MUST NOT KEEP THE ARRAY IT IS HANDED. The caller zeroes each run of plaintext as soon
+// A sink must not keep the Array it is handed. The caller zeroes each run of plaintext as soon
 //    as `write` resolves, so a sink that stored the reference would hold a buffer full of zeroes
 //    and write them out. Copy, or finish with the bytes before resolving.
 //
-// ⛔ ONLY THE SHAPE IS HERE. The two destinations this tool ships — a file on a disk, and whatever
+// Only the shape is here. The two destinations this tool ships — a file on a disk, and whatever
 //    is reading its stdout — are both Node's, and they live in `download-sink-node.ts`. What is
 //    left is the contract, which is what a caller in a browser implements to hand a download to a
 //    `Blob`, an element or a stream of its own.
@@ -29,7 +29,7 @@ export interface PlaintextSink {
   /**
    * The file's real length, from the sealed list, BEFORE a single stored part is fetched.
    *
-   * ⛔ A destination that cannot take a file this size refuses HERE, where nothing has been read
+   * A destination that cannot take a file this size refuses HERE, where nothing has been read
    *    from the network and nothing has been written. Discovering it half way through means the
    *    refusal costs a download that was never going to be delivered.
    */
@@ -49,7 +49,7 @@ export interface PlaintextSink {
    * A destination that keeps only SOME of the file — an HTTP range — says which bytes, inclusive.
    * Absent (or null) is the whole file, which is every sink but one.
    *
-   * ⚠ WITH `skip`, AND ONLY WITH IT, a reader may leave out whole stored parts that end before
+   * With `skip`, and only with it, a reader may leave out whole stored parts that end before
    *   `start`, and stop reading once `end` is written: a late range then costs the parts it falls
    *   in rather than every part before it. A sink that names a window must still cut what it is
    *   given, because a reader is free to hand it everything.

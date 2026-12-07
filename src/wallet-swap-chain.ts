@@ -3,10 +3,10 @@
 // itself is NOT a live read — see the block above `checkedBluefinBinding`. The quotes live next door
 // in `wallet-swap-quote.ts`; both files read, and only `wallet-sign.ts` signs.
 //
-// ⛔ ONE BUILDER FOR THE FEE AND THE SIGNATURE. `estimateFee` and `wallet-sign.ts` both call
+// One builder for the fee and the signature. `estimateFee` and `wallet-sign.ts` both call
 //    `swapTransaction`, so the fee printed is the fee of the transaction that is then signed.
 //
-// ⛔ THE SHAPES ARE THE BROWSER'S, CALL FOR CALL. DeepBook: `pool::swap_exact_base_for_quote` when the
+// The shapes are the browser's, call for call. DeepBook: `pool::swap_exact_base_for_quote` when the
 //    coin going in is the pool's first coin (base), `swap_exact_quote_for_base` when it is the second,
 //    with an EMPTY DEEP coin so the fee comes off the input coin, and all THREE outputs (base, quote,
 //    DEEP) sent back to the signer — Move cannot drop a coin, so a forgotten one aborts the whole
@@ -19,7 +19,7 @@
 //    read off the Exchange object's own type. The ids come from `shared/lib/wallet/venue-ids.ts`,
 //    copied byte-for-byte from the browser.
 //
-// ⛔ OUR SHARE IS ZERO. No NMTS address, no fee argument, no output of ours in any of the three.
+// Our share is zero. No NMTS address, no fee argument, no output of ours in any of the three.
 
 import { coinWithBalance, Transaction, type TransactionObjectArgument } from "@mysten/sui/transactions";
 import { TESTNET_WALRUS_PACKAGE_CONFIG } from "@mysten/walrus";
@@ -201,7 +201,7 @@ function fieldOf(json: unknown, name: string): unknown {
   return isRecord(json) ? json[name] : undefined;
 }
 
-// ⛔ THE PACKAGE IS PINNED, AND AN RPC CANNOT CHANGE IT (2026-09-07; until then this read Bluefin's
+// The package is pinned, and an RPC cannot change it (2026-09-07; until then this read Bluefin's
 //    UpgradeCap on chain and preferred whatever it named over the pinned id). The node we read is an
 //    unauthenticated public node, and the SAME server that would answer "the live package is X" also
 //    answers the simulation that was supposed to validate X — so one lying mirror could have had a
@@ -211,7 +211,7 @@ function fieldOf(json: unknown, name: string): unknown {
 //    is therefore a release of this tool — bump the id in `shared/lib/wallet/venue-ids.ts` (the
 //    browser's file, copied byte-for-byte) — exactly as DeepBook has always worked here.
 //
-// ⛔ WHAT IS LEFT OF THE VERSION CHECK: it can only REFUSE. Bluefin's quote function takes no
+// What is left of the version check: it can only REFUSE. Bluefin's quote function takes no
 //    GlobalConfig and so skips the version check, which is why a stale package quotes a healthy number
 //    and then aborts the swap (measured 2026-08-03: the original package quotes ~27.4 WAL for 1 SUI
 //    while its `config::verify_version` aborts with 1001). Asking the chain about the PINNED package

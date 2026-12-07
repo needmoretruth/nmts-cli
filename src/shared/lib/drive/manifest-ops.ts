@@ -1,4 +1,4 @@
-// Drive edits expressed as INTENT, and how an intent lands on a list. ⚠ PUBLISHED — copied
+// Drive edits expressed as INTENT, and how an intent lands on a list. PUBLISHED — copied
 // byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // WHY INTENT AND NOT BYTES: the sealed list is written with compare-and-swap on its version, so a
@@ -59,7 +59,7 @@ export type ManifestIntent =
   /**
    * Drop receipts the server's listing has confirmed gone.
    *
-   * ⛔ ONLY REVOKED RECEIPTS ARE DROPPED. An active receipt whose row is missing is the entire
+   * Only revoked receipts are dropped. An active receipt whose row is missing is the entire
    * point of keeping receipts — pruning it would erase the warning instead of showing it — and
    * the restriction is also what makes this intent safe to replay onto a list where the address
    * was just re-shared.
@@ -239,7 +239,7 @@ function withShares(
  * The account settings' own vocabulary — the padding rule, one settings edit, and how an edit
  * lands — comes back out of `manifest-settings-patch.ts`, beside the fields it names.
  *
- * ⛔ RE-EXPORTED RATHER THAN MOVED AWAY. Every caller in both packages spells it `manifest-ops`,
+ * Re-exported rather than moved away. Every caller in both packages spells it `manifest-ops`,
  *    and a settings patch IS one of this file's intents as far as they are concerned. It moved
  *    because the settings write path had grown into the file's ceiling (`check:size`), and
  *    splitting it puts each rule beside the field it is about.
@@ -300,7 +300,7 @@ function patchOne(
   id: string,
   patch: (e: ManifestEntry) => ManifestEntry,
 ): readonly ManifestEntry[] {
-  // ⚠ FOUND BY VALUE, NOT BY INDEX. `entries[at]` after a `findIndex` is provably present and the
+  // Found by value, not by index. `entries[at]` after a `findIndex` is provably present and the
   //    compiler cannot know it — which is fine here and NOT fine in the copy of this file that
   //    ships inside the `nmts` command, where `noUncheckedIndexedAccess` is on. Reaching for the
   //    element itself needs no assertion in either build.

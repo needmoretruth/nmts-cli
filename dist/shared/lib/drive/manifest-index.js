@@ -66,7 +66,7 @@ export function isLive(index, entry) {
  * files all sit inside folders, and counting entries of any kind offers a download to a drive of
  * empty folders — one that can only answer "there is nothing to download".
  *
- * ⚠ Trashed files are excluded on purpose. They are still stored and still paid for, but export
+ * Trashed files are excluded on purpose. They are still stored and still paid for, but export
  * writes the live drive, so a drive whose every file is in the trash has nothing to export.
  */
 export function hasLiveFile(index) {
@@ -236,7 +236,7 @@ export function filesWithLabel(index, label) {
 }
 /**
  * Whole-drive counts. Exact, because the list is complete by construction.
- * ⚠ A hidden preview picture is not counted: the totals describe what the lists show.
+ * A hidden preview picture is not counted: the totals describe what the lists show.
  */
 export function totalsOf(index) {
     const totals = {

@@ -1,15 +1,15 @@
 // Every act this tool performs, and the risk tier it carries — the one table the gate reads.
 //
-// ⛔ WHY ONE TABLE (owner, 2026-09-06). Before it, each command decided for itself whether to ask,
+// Why one table (owner, 2026-09-06). Before it, each command decided for itself whether to ask,
 //    whether a mode may run it and whether a person had to be present, and no two decided the same
 //    way. Now a command names its ACT and the tier does the rest: `gate.ts` refuses, asks or waves
 //    through by tier and mode, the same way every time, and the instructions can describe the rule
 //    in one table instead of once per command.
 //
-// ⛔ AN ACT IS FINER THAN A COMMAND. `devices` reads; `devices --sign-out` ends a session. The tier
+// An act is finer than a command. `devices` reads; `devices --sign-out` ends a session. The tier
 //    belongs to what is DONE, so `actOf` looks at the flags and operands, not only the command word.
 //
-// ⛔ EVERY COMMAND THE ENTRY POINT KNOWS HAS AN ACT, and a test holds the two lists together: a
+// Every command the entry point knows has an act, and a test holds the two lists together: a
 //    command that reaches `main.ts` without a row here fails the build, because a command with no
 //    tier is a command nobody decided about.
 //
@@ -111,12 +111,12 @@ export const ACTS = {
     "key.list": { tier: "none" },
     "key.new": { tier: "medium", what: "Make a new API key for this machine." },
     "key.revoke": { tier: "medium", what: "Revoke an API key. Whatever used it stops working." },
-    // ⛔ MEDIUM, BESIDE `key.new`, AND NOT `high`. It writes a long-lived secret to this disk, which
+    // Medium, beside `key.new`, and not `high`. It writes a long-lived secret to this disk, which
     //    is more than a read; but the pair opens nothing until a person registers the public half in
     //    a browser, nothing is spent, and the file is never replaced — so it is not the tier that
     //    waits for an unlock.
     "platform.keygen": { tier: "medium", what: "Make a business key pair and write its private half to a file on this disk." },
-    // ⛔ MEDIUM, BESIDE `key.new` AND `key.revoke`, AND FOR THE SAME REASONS. Adding an opener makes
+    // Medium, beside `key.new` and `key.revoke`, and for the same reasons. Adding an opener makes
     //    a standing way into the account that outlives the run — wider than a key, because what it
     //    opens is the files; removing one stops something that may be in use. Neither spends, and
     //    neither reaches a third party, which is where `high` begins.
@@ -129,14 +129,14 @@ export const ACTS = {
     "public-code.publish": { tier: "medium", what: "Publish this account's public code so other accounts can send files to it." },
     "public-code.new": { tier: "medium", what: "Make a new public code for this account." },
     "losses.dismiss": { tier: "medium", what: "Put this loss notice down. It will not be shown again." },
-    // ⛔ MEDIUM AND NOT HIGH. It moves value, so it is not `low`; but it moves it INSIDE one person's
+    // Medium and not high. It moves value, so it is not `low`; but it moves it INSIDE one person's
     //    own family of accounts — nothing reaches a third party, nothing is spent, and the same
     //    command in the other direction puts it back. `high` is where a stranger or the chain is.
     "credits.transfer": { tier: "medium", what: "Move credits to another account of your own." },
     rebuild: { tier: "medium", what: "Build a file list from the server's rows and write it as this account's list." },
     // ── high: locked until a person unlocks, asked on every run ──
     share: { tier: "high", lock: "share", what: "Give another account this file.", asksItself: true },
-    // ⛔ THE SAME ACT AS `share`, behind the same unlock — it gives another account this file — and it
+    // The same act as `share`, behind the same unlock — it gives another account this file — and it
     //    cannot be taken back at all, because no row exists to delete.
     "handover.make": {
         tier: "high",
@@ -144,7 +144,7 @@ export const ACTS = {
         what: "Give another account this file in a handover file. It cannot be taken back.",
         asksItself: true,
     },
-    // ⛔ THE SAME UNLOCK AS `share`: it gives the file to whoever holds the link, account or not.
+    // The same unlock as `share`: it gives the file to whoever holds the link, account or not.
     "link.make": {
         tier: "high",
         lock: "share",
@@ -155,7 +155,7 @@ export const ACTS = {
     extend: { tier: "high", lock: "wallet", what: "Sign a transaction that spends WAL from the wallet.", standing: true },
     "put.wallet": { tier: "high", lock: "wallet", what: "Sign a transaction that spends WAL and SUI from the wallet.", standing: true },
     "push.wallet": { tier: "high", lock: "wallet", what: "Sign transactions that spend WAL and SUI from the wallet.", standing: true },
-    // ⛔ NMTS HEAVY'S SELF-PAID ROAD (developer mode) SITS BESIDE THE WALLET ROADS: it signs Filecoin
+    // NMTS heavy's self-paid road (developer mode) SITS BESIDE THE WALLET ROADS: it signs Filecoin
     //    transactions from this key's EVM wallet and spends that wallet's deposit, under the same lock.
     "put.evm": { tier: "high", lock: "wallet", what: "Sign Filecoin storage payments in USDFC from the EVM wallet this key derives.", standing: true },
     "push.evm": { tier: "high", lock: "wallet", what: "Sign Filecoin storage payments in USDFC from the EVM wallet this key derives.", standing: true },
@@ -168,12 +168,12 @@ export const ACTS = {
     "whoami.reveal": { tier: "high", lock: "reveal", what: "Print the NMTS key on this screen." },
     kit: { tier: "high", lock: "kit", what: "Write the NMTS key into a recovery kit file on this disk." },
     create: { tier: "high", what: "Create a new account under the Terms in force.", asksItself: true },
-    // ⛔ BESIDE `create`, BECAUSE IT IS THE SAME ACT aimed at a new account: it makes an account under
+    // Beside `create`, because it is the same act aimed at a new account: it makes an account under
     //    the Terms in force, and the acceptance recorded for it is this caller's own. It does not ask
     //    itself — there is no version for anybody to type, so the gate takes the yes.
     "ai-account.create": { tier: "high", what: "Make a new account for an AI to work in, under the Terms in force." },
     "accept-terms.accept": { tier: "high", what: "Accept a new version of the Terms for this account.", asksItself: true },
-    // ⛔ HIGH, AND EVERY ROAD TO IT IS THIS ACT — `public-code new --replace` too. Nothing brings a
+    // High, and every road to it is this act — `public-code new --replace` too. Nothing brings a
     //    revoked code back, and whoever holds it can no longer send to this account through it. It
     //    asks itself because the question names the code — and never without a yes.
     "public-code.revoke": {
@@ -183,7 +183,7 @@ export const ACTS = {
     },
     // ── ultra-high: permanent destruction ──
     "delete-account": { tier: "ultra-high", what: "Erase this account's server record, permanently.", asksItself: true },
-    // ⛔ THE SAME ERASURE, AIMED AT AN ACCOUNT THIS ONE MADE — the row, the files, the keys and the
+    // The same erasure, aimed at an account this one made — the row, the files, the keys and the
     //    shares in both directions. It types the same sentence `delete-account` does.
     "ai-account.delete": {
         tier: "ultra-high",
@@ -198,10 +198,10 @@ export const ACTS = {
         asksItself: true,
     },
     "wallet.donate": { tier: "high", lock: "donate", what: "Send a gift to the developer from the wallet.", asksItself: true },
-    // ⛔ READING THE HALL IS `none` AND LISTING A NAME IS `medium`. The read signs nothing and asks
+    // Reading the hall is `none` and listing a name is `medium`. The read signs nothing and asks
     //    nobody's wallet a question; setting a name PUBLISHES a name beside an address on a public
     //    page, which is undone by one more run of the same command but cannot be unseen.
-    // ⛔ `list` READS; `use` WRITES — it changes which address every later payment leaves from, on
+    // `list` reads; `use` writes — it changes which address every later payment leaves from, on
     //    every device. Low rather than high because it signs nothing and moves nothing, and running
     //    it again puts the old number back.
     "wallet.use": { tier: "low", what: "Change which of this key's wallets pays for storage." },
@@ -209,7 +209,7 @@ export const ACTS = {
     "wallet.hall.set": { tier: "medium", what: "Publish this name beside your wallet's address in the gift hall of fame." },
     "wallet.storage.reshape": { tier: "high", lock: "wallet", what: "Cut or join a storage resource the wallet holds. A signed transaction.", asksItself: true },
     "wallet.storage.give": { tier: "high", lock: "wallet", what: "Hand a storage resource to another address. Signed, and not undoable.", asksItself: true },
-    // ⛔ BOTH SPEND WAL. Until 2026-11-11 `buy` fell through to the bare `wallet` read, tier none, so
+    // Both spend WAL. Until 2026-11-11 `buy` fell through to the bare `wallet` read, tier none, so
     //    an auto mode ran a WAL purchase without the gate knowing a payment was coming.
     "wallet.storage.buy": { tier: "high", lock: "wallet", what: "Buy a storage resource with WAL from the wallet. Signed, and not undoable.", asksItself: true },
     "wallet.storage.extend": { tier: "high", lock: "wallet", what: "Extend a user's files with WAL from the wallet. Signed, and not undoable.", asksItself: true },
@@ -240,7 +240,7 @@ export function actOf(args) {
                     return "wallet.storage.extend";
                 return what === "transfer" ? "wallet.storage.give" : what === "split" || what === "merge" ? "wallet.storage.reshape" : "wallet";
             }
-            // ⛔ `hall` READS UNTIL A NAME IS NAMED. `--name` and `--remove` both write the listing, so
+            // `hall` reads until a name is named. `--name` and `--remove` both write the listing, so
             //    both land on the act that publishes; the bare command is a read like `wallet` itself.
             if (sub === "hall")
                 return args.name !== undefined || args.remove ? "wallet.hall.set" : "wallet.hall";
@@ -266,7 +266,7 @@ export function actOf(args) {
         case "losses":
             return args.dismiss !== undefined ? "losses.dismiss" : "losses";
         case "public-code":
-            // ⚠ `--save [file]` first: its operand is a file name, not one of the verbs below.
+            // `--save [file]` first: its operand is a file name, not one of the verbs below.
             if (args.save)
                 return "public-code";
             if (sub === "list")
@@ -305,7 +305,7 @@ export function actOf(args) {
 /**
  * The hook `main.ts` calls once per run: find the act, pass it through the gate, and when the
  * gate itself has taken the yes, hand the command a `--yes` so it does not ask twice.
- * ⚠ The gate is loaded only when there is an act: this file is on every run's path
+ * The gate is loaded only when there is an act: this file is on every run's path
  *    (`check:cli-startup`), and the gate reaches the consent and prompt modules.
  */
 export async function gateArgs(args) {

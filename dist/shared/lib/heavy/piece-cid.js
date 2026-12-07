@@ -1,6 +1,6 @@
 // The Filecoin piece id (PieceCID, FRC-0069) of one sealed part.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // WHAT IT IS. A PieceCID names bytes by the root of a binary Merkle tree over their FR32-padded form,
@@ -8,10 +8,10 @@
 // bytes it received against it, and the chain records it. We do not implement the tree: it comes
 // from `@filoz/synapse-core/piece`, the library the Filecoin Onchain Cloud tooling itself uses.
 //
-// ⛔ LOADED ONLY WHEN SOMEBODY STORES ON FILECOIN. The library is imported dynamically on first use,
+// Loaded only when somebody stores on Filecoin. The library is imported dynamically on first use,
 //    so a program (or a browser page) that never touches NMTS Heavy never loads it.
 //
-// ⚠ THE BYTES ARE READ ONCE MORE. Computing the id is a full pass over the part (seconds for half a
+// The bytes are read once more. Computing the id is a full pass over the part (seconds for half a
 //   gigabyte); uploading is a second pass. The id is needed before the upload starts, because the
 //   server places the part only once it knows exactly what the part is.
 /** Bytes a single Filecoin piece may carry at least, and at most (the storage companies' limit). */

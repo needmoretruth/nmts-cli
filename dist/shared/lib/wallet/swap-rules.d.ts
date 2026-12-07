@@ -22,7 +22,7 @@ export declare function directionOf(inCoin: SwapCoin, outCoin: SwapCoin): SwapDi
  */
 export declare function normalizeCoinType(coinType: string): string | null;
 /**
- * Which of the three coins a full coin type is, or null. ⛔ THE WHOLE TYPE DECIDES, package address
+ * Which of the three coins a full coin type is, or null. The whole type decides, package address
  * included — never the symbol. Anyone can publish a coin called "USDC"; only Circle's package
  * address makes it USDC. `types` is the network's own table of the three exact types.
  */
@@ -141,7 +141,7 @@ export declare function combineFeeBps(first: number | null, second: number | nul
 /**
  * DeepBook's EFFECTIVE fee rate, measured — there is no constant to read. The same amount is
  * quoted in two modes: fee taken from the input coin (the mode used, needs no DEEP) and fee paid in
- * DEEP; the difference is what the input mode kept. ⛔ Outputs alone must not be subtracted:
+ * DEEP; the difference is what the input mode kept. Outputs alone must not be subtracted:
  * DeepBook rounds to its lot size and each mode leaves a different remainder, so output per unit
  * ACTUALLY SPENT is compared (25 WAL measured 0.40% the naive way and 0.127% this way, matching a
  * 100 SUI trade where rounding vanishes). Integer arithmetic throughout.

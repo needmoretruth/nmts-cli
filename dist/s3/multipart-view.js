@@ -1,7 +1,7 @@
 // One bucket's uploads in pieces, as the drive the bucket has now sees them. One of the parts of
 // `staging.ts`, which holds what is shared by every bucket; only it imports this.
 //
-// ⛔ EVERY OPERATION ASKS WHOSE THE BUCKET IS NOW. An upload remembers the account it began under,
+// Every operation asks whose the bucket is now. An upload remembers the account it began under,
 //    and the drive handing out this view says which account it is; when the two differ the bucket
 //    has been given to somebody else, and the upload is gone for this caller — refused as
 //    `NoSuchUpload`, and its pieces removed, the first time anybody asks about it.
@@ -24,10 +24,10 @@ function bare(etag) {
  * A new upload id: the millisecond it began, a sequence within that millisecond, then randomness,
  * all hex, 32 characters (`multipart-sweep.ts` reads the directory name by that shape).
  *
- * ⛔ SORTED BY TIME AS A STRING. `ListMultipartUploads` resumes after an id, and S3 lists one key's
+ * Sorted by time as a string. `ListMultipartUploads` resumes after an id, and S3 lists one key's
  *    uploads by when they began; an id that sorts the same way lets a listing resume after an id
  *    even once that upload is gone, without skipping the key's later ones.
- * ⛔ STRICTLY INCREASING, not only by the millisecond (2026-11-08). Two uploads begun in the same
+ * Strictly increasing, not only by the millisecond (2026-11-08). Two uploads begun in the same
  *    millisecond used to sort by their random tail, so half the time the later one sorted first and
  *    a listing resumed after the earlier one skipped it — seen on a fast macOS runner, where the
  *    test's two `begin` calls landed in one millisecond. The sequence breaks the tie in order, and a
@@ -64,7 +64,7 @@ export function bucketView(book, bucket, account) {
         if (upload === undefined || upload.bucket !== bucket)
             throw noSuchUpload();
         if (upload.owner !== (await ownerNow())) {
-            // ⛔ The bucket answers to another account now. The upload is not theirs to finish, list or
+            // The bucket answers to another account now. The upload is not theirs to finish, list or
             //    see, and the pieces are nobody's any more.
             await book.drop(uploadId, upload);
             throw noSuchUpload();
@@ -121,7 +121,7 @@ export function bucketView(book, bucket, account) {
             });
             return uploadId;
         },
-        // ⛔ EACH PIECE IS ITS OWN FILE, and nothing is appended: a real client sends them concurrently
+        // Each piece is its own file, and nothing is appended: a real client sends them concurrently
         //    and out of order (measured from rclone: 1, 3, 2), and sends one again when a connection
         //    drops. The piece is only counted once its bytes are in AND the body's rules held.
         async part(uploadId, key, partNumber, body) {
@@ -203,7 +203,7 @@ export function bucketView(book, bucket, account) {
                 return await finishing;
             }
             catch (error) {
-                // ⛔ The pieces stay — see the top of `staging.ts` — unless the upload was dropped meanwhile.
+                // The pieces stay — see the top of `staging.ts` — unless the upload was dropped meanwhile.
                 if (upload.finishing === finishing)
                     upload.finishing = null;
                 if (inFlight.get(uploadId) !== upload)
@@ -216,7 +216,7 @@ export function bucketView(book, bucket, account) {
         },
         async abort(uploadId, key) {
             const upload = await opened(uploadId, key);
-            // ⛔ A FINISH IN PROGRESS IS WAITED FOR, NOT CUT SHORT. Its store is reading the joined file
+            // A finish in progress is waited for, not cut short. Its store is reading the joined file
             //    out of this directory; removing it underneath stored a truncated file, or failed a finish
             //    the client had every reason to think would work. Once it has settled, a finish that
             //    worked means there is nothing left to abort — S3's `NoSuchUpload` — and one that failed

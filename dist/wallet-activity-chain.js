@@ -1,6 +1,6 @@
 // The live read behind `nmts wallet activity`: the chain's list for one address.
 //
-// ⛔ READ ONLY. The same gRPC client `wallet-chain.ts` reads balances with, and the browser's own
+// Read only. The same gRPC client `wallet-chain.ts` reads balances with, and the browser's own
 //    question (`shared/lib/wallet/address-history.ts`); nothing here builds or signs a transaction.
 //    Imported lazily, only when no seam was supplied.
 import { FETCH } from "./commands/wallet-activity.js";

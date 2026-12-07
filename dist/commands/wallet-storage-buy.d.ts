@@ -14,7 +14,7 @@ export interface StorageBuyOptions {
     /** `--wallet N`: which wallet pays and receives it, this run only. */
     wallet?: string | undefined;
     now?: number;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. */
+    /** Seams, not options — no flag reaches them. */
     readActiveWallet?: () => Promise<number>;
     buyReads?: BuySeams["reads"];
     signStorage?: SignStorageOp;

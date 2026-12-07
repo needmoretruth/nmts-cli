@@ -1,10 +1,10 @@
 // `nmts rollback` — the version before, put back as the current one.
 //
-// ⛔ THE BYTES THAT LAND ARE THE ONES THE SERVER WAS RETAINING, and that is what is asserted: the
+// The bytes that land are the ones the server was retaining, and that is what is asserted: the
 //    list this run wrote is opened with the engine and compared against the older version's
 //    entries. A command that wrote anything else would print the same sentence.
 //
-// ⛔ AND BOTH REFUSALS ARE HERE. One is a person's act being asked for by a mode; the other is an
+// And both refusals are here. One is a person's act being asked for by a mode; the other is an
 //    account with nothing to go back to, where the wrong answer is to write something.
 
 import { strict as assert } from "node:assert";
@@ -70,7 +70,7 @@ test("with --yes the retained version becomes the current one, and the sentence 
         "the list does not name.",
     ]);
 
-    // ⛔ The list that landed is the older one, opened with the engine rather than believed.
+    // The list that landed is the older one, opened with the engine rather than believed.
     const written = await drive.lastWritten(code);
     assert.deepEqual(written.map((e) => e.id), ["a"]);
   });
@@ -85,7 +85,7 @@ test("--json says which version came back and which one it replaced", async () =
   });
 });
 
-test("⛔ the unconfirmed answer never uses the words the finished act uses", async () => {
+test("the unconfirmed answer never uses the words the finished act uses", async () => {
   await withSandbox(drive, "rollback-json-asks", async (code) => {
     await twoVersions(code);
     const out = collect();
@@ -108,7 +108,7 @@ test("a retained list in parts goes back named, and not one part is uploaded", a
 
     assert.equal(await rollback({ ...opts(collect()), yes: true }), 0);
 
-    // ⛔ THE NAMES TRAVEL, THE BYTES DO NOT. The server keeps what the retained index names, so a
+    // The names travel, the bytes do not. The server keeps what the retained index names, so a
     //    rollback has nothing to upload — but a write that named nothing would let the server free
     //    the very chunks it just put back, and the restored list would open into a drive missing
     //    files.

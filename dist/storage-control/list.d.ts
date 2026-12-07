@@ -11,7 +11,7 @@ export type StorageStatus = "lapsed" | "notYet" | "usable";
 /** One resource, with where it stands. */
 export interface StorageItem extends StorageResource {
     /**
-     * ⛔ NULL IS "THE EPOCH COULD NOT BE READ", never "lapsed". Which epoch the network is in is a
+     * Null is "the epoch could not be read", never "lapsed". Which epoch the network is in is a
      *    fact only the chain has, and guessing it would mark a resource somebody paid for as over.
      */
     status: StorageStatus | null;
@@ -29,7 +29,7 @@ export interface StorageListing {
 /**
  * How the resources are read.
  *
- * ⚠ A SEAM, NOT AN OPTION — no flag and no caller argument reaches it. A test that talked to a live
+ * A seam, not an Option — no flag and no caller argument reaches it. A test that talked to a live
  *   storage network could not run offline and could never be asked to hold a lapsed resource.
  */
 export type ReadWalletStorage = (network: Network, address: string) => Promise<StorageRead>;
@@ -41,14 +41,14 @@ export declare function listStorage(input: {
 /**
  * The one refusal for a chain that did not answer.
  *
- * ⛔ IT IS NOT AN EMPTY LIST. Holding no resource is normal; failing to read is a reason to look
+ * It is not an empty list. Holding no resource is normal; failing to read is a reason to look
  *    again, and the chain's own words are carried so that whoever reads it knows which it was.
  */
 export declare function readOrRefuse(read: () => Promise<StorageRead>, hints?: StorageHints): Promise<StorageRead>;
 /**
  * Bytes as a person reads them: binary units, two decimals, whole bytes below a KiB.
  *
- * ⚠ HERE RATHER THAN BESIDE THE SCREEN THAT PRINTS THEM, because the refusals in `reshape.ts` name
+ * Here rather than beside the screen that prints them, because the refusals in `reshape.ts` name
  *   a resource's size too, and a refusal that said `4294967296` about a resource a listing calls
  *   `4.00 GiB` would be two spellings of one number in front of the same person.
  */

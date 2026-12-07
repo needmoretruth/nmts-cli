@@ -1,12 +1,12 @@
 // The wire format of the two Platform credentials, held to fixed bytes.
 //
-// ⛔ THE EXPECTED VALUES ARE LITERALS, NOT WHAT THE CODE PRODUCES TODAY. A test that signed with
+// The expected values are literals, not what the code produces today. A test that signed with
 //    the module and verified with the module would pass over any change to the layout at all —
 //    and the layout is what a server written in another language has to agree with, byte for byte.
 //    So the message is spelled out here a second time, by hand, from the format itself, and the
 //    finished credential is frozen as a string.
 //
-// ⛔ AND THE KEY IS FIXED. Ed25519 signing is deterministic, so one seed and one message have
+// And the key is fixed. Ed25519 signing is deterministic, so one seed and one message have
 //    exactly one signature: any drift in the context string, the separators, the digest spelling
 //    or the field order turns these red.
 
@@ -49,7 +49,7 @@ test("a private key answers one public key, and it is the curve's", () => {
   assert.notEqual(made.privateKey, generateBusinessKeys().privateKey, "two pairs came out the same");
 });
 
-test("⛔ a business signature covers the context, the moment, the nonce, the method, the path and the body", () => {
+test("a business signature covers the context, the moment, the nonce, the method, the path and the body", () => {
   const body = utf8(`{"pubkey":"x"}`);
   // Spelled out from the format rather than taken from the module: newline-separated fields, the
   // nonce as the text that travels, the method upper-cased, and the body as lower-case hex SHA-256.
@@ -105,7 +105,7 @@ test("a GET signs the digest of no body at all", () => {
   );
 });
 
-test("⛔ a different body, method, path, moment or nonce is a different signature", () => {
+test("a different body, method, path, moment or nonce is a different signature", () => {
   const base = { accountId: BUSINESS, privateKey: PRIVATE_KEY, method: "POST", path: "/p1/users", at: 99, nonce: NONCE };
   const one = signBusinessRequest({ ...base, body: utf8("one") });
   for (const other of [
@@ -119,7 +119,7 @@ test("⛔ a different body, method, path, moment or nonce is a different signatu
   }
 });
 
-test("⛔ the query string is signed as it is sent — not dropped, not put in order", () => {
+test("the query string is signed as it is sent — not dropped, not put in order", () => {
   // `GET /p1/users?after=…&limit=…` reads its page from the query, so a signature over the bare
   // path would let whoever carries the request ask for a different page under the same credential.
   const target = "/p1/users?after=AQEBAQEBAQEBAQEBAQEBAQ&limit=2";
@@ -134,7 +134,7 @@ test("⛔ the query string is signed as it is sent — not dropped, not put in o
   }
 });
 
-test("⛔ two identical requests in the same second are two credentials", () => {
+test("two identical requests in the same second are two credentials", () => {
   // The whole reason the nonce exists: Ed25519 is deterministic and the moment is whole seconds,
   // so without a drawn nonce the second of these would be the first, byte for byte.
   const same = { accountId: BUSINESS, privateKey: PRIVATE_KEY, method: "GET", path: "/p1/business", at: 99 } as const;
@@ -146,7 +146,7 @@ test("⛔ two identical requests in the same second are two credentials", () => 
   assert.equal(fromBase64Url(nonce).length, 16);
 });
 
-test("⛔ a delegation token signs the payload bytes that travel, and says what it may do", () => {
+test("a delegation token signs the payload bytes that travel, and says what it may do", () => {
   const token = mintDelegation({
     business: BUSINESS,
     user: USER,
@@ -174,7 +174,7 @@ test("⛔ a delegation token signs the payload bytes that travel, and says what 
     s: 3,
     n: NONCE,
   });
-  // ⚠ The context is in front of the payload with one newline; verifying over the bare payload
+  // The context is in front of the payload with one newline; verifying over the bare payload
   //   would be a token any context could claim.
   assert.deepEqual(delegationSigningInput(payload), new Uint8Array([...utf8("nmts/p1/delegation/v1\n"), ...payload]));
   assert.ok(signatureHolds(businessPublicKey(PRIVATE_KEY), delegationSigningInput(payload), signature));
@@ -186,7 +186,7 @@ test("the five scope names are the five bits, and no scope at all is refused", (
   assert.equal(scopeMask(["files_write"]), 2);
   assert.equal(scopeMask(["storage_spend"]), 4);
   assert.equal(scopeMask(["register"]), 8);
-  // ⛔ ERASING FOR GOOD IS ITS OWN BIT AND NOT PART OF `files_write`: a token minted so an app can
+  // Erasing for good is its own bit and not part of `files_write`: a token minted so an app can
   //    upload must not be able to destroy.
   assert.equal(scopeMask(["files_erase"]), 16);
   assert.equal(scopeMask(["files_read", "files_write", "storage_spend", "register", "files_erase"]), 31);
@@ -200,7 +200,7 @@ test("two tokens with the same fields are different strings", () => {
   assert.notEqual(mintDelegation({ ...same }), mintDelegation({ ...same }));
 });
 
-test("⛔ a life longer than thirty days is refused where it is minted", () => {
+test("a life longer than thirty days is refused where it is minted", () => {
   const ask = (ttlSecs: number): string =>
     mintDelegation({ business: BUSINESS, user: USER, privateKey: PRIVATE_KEY, scope: ["files_read"], ttlSecs });
   assert.ok(ask(DELEGATION_MAX_TTL_SECS).startsWith("nmts_dt1_"));
@@ -208,7 +208,7 @@ test("⛔ a life longer than thirty days is refused where it is minted", () => {
   assert.throws(() => ask(0), NmtsError);
 });
 
-test("⛔ a rotation proof names the key it replaces, so it cannot be lifted onto another", () => {
+test("a rotation proof names the key it replaces, so it cannot be lifted onto another", () => {
   const old = businessPublicKey(toBase64Url(new Uint8Array(32).fill(9)));
   const next = PRIVATE_KEY;
   const proof = rotationProof(old, next);
@@ -222,7 +222,7 @@ test("⛔ a rotation proof names the key it replaces, so it cannot be lifted ont
   assert.ok(!signatureHolds(businessPublicKey(next), rotationSigningInput(other), proof));
 });
 
-test("⛔ a refusal about a key never carries the key", () => {
+test("a refusal about a key never carries the key", () => {
   const secret = toBase64Url(new Uint8Array(31).fill(4));
   assert.throws(
     () => signBusinessRequest({ accountId: BUSINESS, privateKey: secret, method: "GET", path: "/p1/business" }),

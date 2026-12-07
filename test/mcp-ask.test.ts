@@ -1,6 +1,6 @@
 // Asking the person, once per share, over the protocol.
 //
-// ⛔ EVERY TEST HERE IS BUILT TO FAIL FOR ONE REASON. The thing being protected is that a file is
+// Every test here is built to fail for one reason. The thing being protected is that a file is
 //    not handed to somebody without a person saying so, and a test that passes for two different
 //    reasons cannot tell you which one broke.
 
@@ -19,7 +19,7 @@ test("only an accept with the box ticked is a yes", () => {
 });
 
 test("every other answer the protocol allows is a no", () => {
-  // ⛔ `decline` and `cancel` mean different things to a server that has something else to offer.
+  // `decline` and `cancel` mean different things to a server that has something else to offer.
   //    This one does not, so both are the same refusal — and an accept with the box left off is
   //    the case a client produces when somebody reads the question and does not agree.
   for (const answer of [
@@ -97,7 +97,7 @@ async function session(
       input.push(`${JSON.stringify({ jsonrpc: "2.0", id: message["id"], result: answer(message) })}\n`);
       return;
     }
-    // ⚠ THE PIPE CLOSES ON THE LAST REPLY, NOT AFTER THE LAST LINE IS PUSHED. A server waiting for
+    // The pipe closes on the last reply, not after the last line is pushed. A server waiting for
     //   an answer to its own question needs the pipe open to receive it, so the test cannot end
     //   the input until the exchange it is testing has come back.
     if (message["id"] === "done") input.push(null);
@@ -145,7 +145,7 @@ test("a tool call asks the client and reads the answer that comes back", async (
 });
 
 test("an answer from the client is not mistaken for a malformed request", async () => {
-  // ⛔ THIS IS WHY THE ROUTING EXISTS. Before it, every answer the client sent came back marked
+  // This is why the routing exists. Before it, every answer the client sent came back marked
   //    "not a JSON-RPC 2.0 request" — an error on the wire for a message that was perfectly well
   //    formed, and the tool waiting for it never heard anything.
   const written = await session(

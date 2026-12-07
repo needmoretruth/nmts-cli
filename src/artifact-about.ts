@@ -1,7 +1,7 @@
 // WHAT THIS FILE IS · WHAT OPENS IT · WHERE TO GET THAT · WHO WROTE IT — the block every recovery
 // artefact this tool writes carries in its plaintext header.
 //
-// ⛔ WHY IT IS WORTH BYTES. Three artefacts leave this tool and live in an ordinary folder rather
+// Why it is worth bytes. Three artefacts leave this tool and live in an ordinary folder rather
 //    than on the storage network: the recovery list (`.nmtsmap`), this machine's copy of the file
 //    list (`.nmtslist`), and the recovery kit (`.txt`). Nothing around them supplies context — no
 //    address, no account screen, no site. Years later the only question that matters is whether
@@ -9,16 +9,16 @@
 //    product wrote it, which program reads it, where to get that program, and where the format is
 //    written down.
 //
-// ⛔ TWO LAYERS, AND THE SPLIT IS A PRIVACY RULE. This is the PLAINTEXT layer, so it carries only
+// Two layers, and the split is a privacy rule. This is the PLAINTEXT layer, so it carries only
 //    what a reader needs BEFORE opening anything: never a file name, never a count, never a total.
 //    A leaked wrapper must not say what is inside it, or even how much. Everything here is a
 //    constant of the product plus the version of the program that wrote the file.
 //
-// ⚠ EVERY FIELD IS A CLAIM, NEVER A REQUIREMENT. No reader can check them and none should refuse a
+// Every field is a claim, never a requirement. No reader can check them and none should refuse a
 //   file over them — a URL can die and a repository can move. They are here to save a person a
 //   search, not to decide whether a recovery may proceed.
 //
-// ⚠ MIRRORS `web/src/lib/recovery/provenance.ts`, which this package cannot import: the two trees
+// MIRRORS `web/src/lib/recovery/provenance.ts`, which this package cannot import: the two trees
 //   share no code by design. The VALUES are taken from the modules that already own them
 //   (`product.ts`, `recovery-release.ts`) so a rename lands here without a second edit.
 
@@ -36,7 +36,7 @@ export const CRYPTO_SPEC_URL = `${RECOVERY_TOOL_URL}/blob/main/docs/CRYPTO-FORMA
 /**
  * Which build wrote the file.
  *
- * ⚠ A CLAIM, NEVER A REQUIREMENT. It names THIS PROGRAM rather than the site release, because that
+ * A claim, never a requirement. It names THIS PROGRAM rather than the site release, because that
  *   is the field's own contract — what the writer says about itself — and a person holding two
  *   copies of one account's artefacts can then tell which program made each.
  */
@@ -96,7 +96,7 @@ export function artifactAbout(artifact: ArtifactKind): ArtifactAbout {
     spec_url: artifact === "file-list" ? CRYPTO_SPEC_URL : RECOVERY_SPEC_URL,
   };
   if (artifact === "recovery-kit") {
-    // ⛔ Said out loud because this is the artefact that is dangerous to hold. A reader — a person
+    // Said out loud because this is the artefact that is dangerous to hold. A reader — a person
     //    or a program — must be able to tell from the header alone that this file carries the code.
     about.contains = ["account-code", "recovery-list"];
     return about;

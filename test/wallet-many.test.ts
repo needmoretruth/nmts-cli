@@ -1,11 +1,11 @@
 // `nmts wallet list` and `nmts wallet use` — one NMTS key, many wallets, and which of them pays.
 //
-// ⛔ WHY THESE TWO ARE WORTH THEIR OWN FILE. The walk ends by itself, and an end one
+// Why these two are worth their own file. The walk ends by itself, and an end one
 //    wallet too early reports a funded wallet as one that does not exist; the number `use` writes
 //    decides which address every later payment leaves from. Both fail QUIETLY — nothing throws,
 //    a number is simply wrong — so each is driven here with a chain that answers from a table.
 //
-// ⛔ THE CHAIN AND THE SEALED LIST ARE SUPPLIED, NOT REACHED FOR. A test that read a live chain
+// The chain and the sealed list are supplied, not reached for. A test that read a live chain
 //    could never be asked for the answers these commands exist to handle (a node that refuses, a
 //    wallet with history and no balance), and a test that read a live file list would need a
 //    server to hold it.
@@ -86,7 +86,7 @@ test("it lists the wallets this account has made, and marks the one that pays", 
       const address = await walletAddress(code, index);
       assert.match(text, new RegExp(`^${index}\\s+${address}`, "m"), `wallet ${index} is not listed`);
     }
-    // ⛔ ONE ROW SAYS "pays", AND IT IS THE ACCOUNT'S NUMBER — a list that marked none of them, or
+    // One row says "pays", AND IT IS THE ACCOUNT'S NUMBER — a list that marked none of them, or
     //    two of them, would leave the question this screen exists for unanswered.
     assert.equal(out.lines.filter((line) => line.endsWith("pays")).length, 1);
     assert.match(text, new RegExp(`^1\\s+${await walletAddress(code, 1)}.*pays$`, "m"));
@@ -95,7 +95,7 @@ test("it lists the wallets this account has made, and marks the one that pays", 
   });
 });
 
-test("⛔ a funded wallet past the made list is found, and the walk stops after the gap", async () => {
+test("a funded wallet past the made list is found, and the walk stops after the gap", async () => {
   await withAccount("wallet-list-found", async (code) => {
     const far = await walletAddress(code, 4);
     const chain = chainOf({ [far]: 7n });
@@ -121,7 +121,7 @@ test("⛔ a funded wallet past the made list is found, and the walk stops after 
   });
 });
 
-test("⛔ a wallet with history and no balance is in use — an emptied wallet is not a free number", async () => {
+test("a wallet with history and no balance is in use — an emptied wallet is not a free number", async () => {
   await withAccount("wallet-list-history", async (code) => {
     const used = await walletAddress(code, 2);
     const out = collect();
@@ -139,7 +139,7 @@ test("⛔ a wallet with history and no balance is in use — an emptied wallet i
   });
 });
 
-test("⛔ a balance that could not be read is said as that, and the run exits non-zero", async () => {
+test("a balance that could not be read is said as that, and the run exits non-zero", async () => {
   await withAccount("wallet-list-unread", async () => {
     const out = collect();
     const exit = await walletList({
@@ -161,7 +161,7 @@ test("⛔ a balance that could not be read is said as that, and the run exits no
   });
 });
 
-test("⛔ which wallet pays: the flag wins, the account's number is the default, and a bad number is refused", async () => {
+test("which wallet pays: the flag wins, the account's number is the default, and a bad number is refused", async () => {
   // `--wallet N` answers without reading anything — that is what makes it usable when the list
   // cannot be read at all.
   assert.equal(await payingWalletIndex({ wallet: "5", readActiveWallet: async () => 1 }), 5);
@@ -171,7 +171,7 @@ test("⛔ which wallet pays: the flag wins, the account's number is the default,
   }
 });
 
-test("⛔ a file list that cannot be read REFUSES rather than falling back to the first wallet", async () => {
+test("a file list that cannot be read REFUSES rather than falling back to the first wallet", async () => {
   const failure = await payingWalletIndex({
     readActiveWallet: async () => {
       throw new Error("the list did not come back");
@@ -180,7 +180,7 @@ test("⛔ a file list that cannot be read REFUSES rather than falling back to th
     () => null,
     (error: unknown) => error,
   );
-  // ⛔ THE POINT OF THE WHOLE FILE. Falling back to wallet 0 here would sign with a wallet nobody
+  // The point of the whole file. Falling back to wallet 0 here would sign with a wallet nobody
   //    chose, after printing a review naming its address — and with --yes it would spend from it.
   assert.ok(failure instanceof NmtsError, "it fell back instead of refusing");
   assert.match(failure.message, /could not be read/);
@@ -189,7 +189,7 @@ test("⛔ a file list that cannot be read REFUSES rather than falling back to th
 
 // ── choosing the wallet that pays ──────────────────────────────────────────────────────────────
 //
-// ⛔ ASSERTED THROUGH THE SEALED LIST, not through what the command said. The number lives in the
+// Asserted through the sealed list, not through what the command said. The number lives in the
 //    blob or nowhere, and a settings field that is declared but carried by neither direction of
 //    the codec is a defect this format has shipped before: every save dropped it, silently.
 
@@ -211,7 +211,7 @@ test("`wallet use N` writes the number into the sealed list, and the paying side
     assert.match(out.lines.join("\n"), new RegExp(`^Address  ${await walletAddress(code, 2)}$`, "m"));
     assert.equal(drive.written.length, 1, `it wrote the list ${drive.written.length} times`);
 
-    // ⛔ Read back through the blob the tool actually sent — and read by the SAME function every
+    // Read back through the blob the tool actually sent — and read by the SAME function every
     //    spending command uses, so this is the number a payment would leave from.
     assert.equal(await payingWalletIndex({ server: drive.base, network: "testnet" }), 2);
 
@@ -223,7 +223,7 @@ test("`wallet use N` writes the number into the sealed list, and the paying side
   });
 });
 
-test("⛔ a number that is not a number is refused before anything is read or written", async () => {
+test("a number that is not a number is refused before anything is read or written", async () => {
   await withSandbox(drive, "wallet-use-bad", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt" })]);
     for (const bad of [undefined, "", "-1", "two"]) {

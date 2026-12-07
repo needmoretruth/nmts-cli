@@ -1,13 +1,13 @@
 // What signing in asks once, beyond the code itself.
 //
-// ⛔ ASKED AT SETUP BECAUSE THERE IS NOBODY TO ASK LATER (owner 2026-08-25: a backup program has to
+// Asked at setup because there is nobody to ask later (owner 2026-08-25: a backup program has to
 //    settle at the start what to do about a name that is already in use). A question in the middle
 //    of an upload is a question an unattended job never answers, and a job that waits has stopped.
 //
-// ⛔ IT LIVES OUTSIDE `login` SO THE ANSWER-READING IS TESTABLE AND THE COMMAND STAYS ONE THING.
+// It lives outside `login` so the answer-reading is testable and the command stays one thing.
 //    What counts as which answer is in `collision.ts`, which a test can reach without a terminal.
 //
-// ⚠ Silent when nobody is there. A scripted setup gets no question and records no answer, which
+// Silent when nobody is there. A scripted setup gets no question and records no answer, which
 //   reads as the default — rename, which destroys nothing.
 
 import { ANSWER_NUMBER, COLLISION_MEANS, hasChosen, readAnswer, setChoice } from "./collision.ts";
@@ -17,7 +17,7 @@ import { promptLine, stdinIsATerminal } from "./prompt.ts";
 /**
  * The one question setup asks about uploads.
  *
- * ⛔ CALL THIS OUTSIDE `holdTerminal`. Inside it the terminal is in raw mode, where a line prompt
+ * Call this outside `holdTerminal`. Inside it the terminal is in raw mode, where a line prompt
  *    never sees a line.
  */
 export async function askAboutCollisions(say: (line: string) => void): Promise<void> {

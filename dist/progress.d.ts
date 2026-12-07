@@ -26,14 +26,14 @@ export declare class Progress {
 /**
  * A `fetch` that counts the bytes of the request body as they go out.
  *
- * ⛔ THE BODY IS RE-WRAPPED, NOT RE-READ. The bytes are handed to the request as a stream that
+ * The body is re-wrapped, not re-read. The bytes are handed to the request as a stream that
  *    reports each chunk on its way past, so nothing is copied and the count is what actually left
  *    rather than what was queued.
  *
- * ⚠ `duplex: "half"` is required by the fetch specification for a streaming body and Node enforces
+ * `duplex: "half"` is required by the fetch specification for a streaming body and Node enforces
  *   it. Without it the request throws before a single byte is sent.
  *
- * ⛔ IT WRAPS `reachFetch`, NOT THE GLOBAL. Counting the bytes must not be a way around the
+ * It wraps `reachFetch`, not the global. Counting the bytes must not be a way around the
  *    function a caller asked every request to go through — this is the one request in an upload
  *    that carries the file.
  */

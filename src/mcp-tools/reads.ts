@@ -1,6 +1,6 @@
 // The tools that only look: what the account holds, what it is spending, what is about to expire.
 //
-// ⛔ NONE OF THESE COST ANYTHING AND NONE OF THEM WRITE. That is worth stating rather than
+// None of these cost anything and none of them write. That is worth stating rather than
 //    assuming, because it is what makes them safe to call in a loop — an agent working out what to
 //    do next will call them repeatedly, and a surface where "just checking" costs money teaches
 //    the opposite of the habit this tool wants.
@@ -189,12 +189,12 @@ export function readTools(ctx: ToolContext): ToolDefinition[] {
     },
     // ── The documents this service publishes ──────────────────────────────────────────────────
     //
-    // ⛔ THEY ARE HERE BECAUSE AN AGENT IS OFTEN THE ONLY READER. An account driven from a program
+    // They are here because an agent is often the only reader. An account driven from a program
     //    is still governed by the Terms, and is still owed the seven days' warning a notice gives
     //    before a new version takes effect. A surface that could upload but could not read the
     //    notice saying uploads stop on Tuesday is a surface that keeps somebody uninformed.
     //
-    // ⛔ NONE OF THEM SAVES A FILE. Keeping a dated copy is `nmts notices --save`, at a command
+    // None of them saves a file. Keeping a dated copy is `nmts notices --save`, at a command
     //    line, where a person chose the directory — the rule this whole surface is built on.
     {
       name: "nmts_notices",

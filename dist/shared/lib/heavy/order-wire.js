@@ -1,6 +1,6 @@
 // How an NMTS Heavy upload fails, and how it reads what the server and the network hand back.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // The orchestrator (`order-runner.ts`) takes its api from the caller, so it cannot know the caller's

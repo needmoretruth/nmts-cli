@@ -1,6 +1,6 @@
 // The passphrase a NEW seal is made under: where it comes from, and the two rules about it.
 //
-// ⛔ MOVED OUT OF `login.ts` RATHER THAN REWRITTEN (2026-09-20). Every line below was in that file
+// Moved out of `login.ts` rather than rewritten (2026-09-20). Every line below was in that file
 //    and is unchanged; it moved because that file reached the length gate when wallet sign-in
 //    arrived, and this is where the seam already was: `login.ts` decides which of the three shapes
 //    the NMTS key is stored in and what a person is told, and this answers one question inside one
@@ -11,7 +11,7 @@ import { NmtsError } from "../errors.js";
 import { BINARY_NAME } from "../product.js";
 import { promptSecret, stdinIsATerminal } from "../prompt.js";
 /**
- * ⚠ EIGHT, AND NO COMPOSITION RULES. scrypt makes a short passphrase expensive to attack, not
+ * Eight, and no composition rules. scrypt makes a short passphrase expensive to attack, not
  *   safe: four characters is guessed whatever the cost factor. Requiring a digit and a capital
  *   would not change that and would push people to reuse the one they always type.
  */
@@ -19,7 +19,7 @@ const MIN_PASSPHRASE = 8;
 /**
  * A passphrase for a NEW seal: from the environment, or typed twice.
  *
- * ⚠ The environment form is not confirmed, because there is nothing to confirm it against and
+ * The environment form is not confirmed, because there is nothing to confirm it against and
  *   asking would hang. A typo there produces a file whose passphrase nobody knows — which is why
  *   the message below says to keep it, not merely to choose it.
  */

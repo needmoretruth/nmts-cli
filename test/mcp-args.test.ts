@@ -1,6 +1,6 @@
 // The check that stands between a model's arguments and a tool that spends money.
 //
-// ⛔ THE CASE THIS FILE EXISTS FOR is the last one: a tool that declares `dry_run: boolean` being
+// The case this file exists for is the last one: a tool that declares `dry_run: boolean` being
 //    called with the STRING "true". Before this check, that call ran the paid branch, because the
 //    tool tested `args["dry_run"] === true` and a string is not `true`. The caller asked for a
 //    price and was charged. Every other test here is scaffolding around that one.
@@ -77,7 +77,7 @@ test("a value outside a declared set is refused and the set is printed", () => {
   ]);
 });
 
-test("⛔ a boolean sent as the string \"true\" is refused, not treated as false and not as true", () => {
+test("a boolean sent as the string \"true\" is refused, not treated as false and not as true", () => {
   const problems = checkArgs(SCHEMA, { file: "a.txt", dry_run: "true" });
   assert.deepEqual(problems, ["`dry_run` must be boolean, and this call sent string"]);
 });

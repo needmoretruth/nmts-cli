@@ -1,13 +1,13 @@
 // Downloading without holding the file: what streaming must not cost.
 //
-// ⛔ THE POINT OF EVERY TEST HERE IS THE DESTINATION, NOT THE BYTES. Plaintext now moves before the
+// The point of every test here is the destination, not the bytes. Plaintext now moves before the
 //    last chunk has been checked, so the guarantee "a half-right file never appears" is kept by
 //    writing under a temporary name and renaming only after the whole-file digest matches. A
 //    version that streamed straight at the destination would pass a test about the bytes of a
 //    GOOD file and fail every person who ever downloaded a bad one — so the failure cases assert
 //    that nothing is there, INCLUDING the temporary file.
 //
-// ⚠ The multi-part case is built at a small part size on purpose: what has to be exercised is the
+// The multi-part case is built at a small part size on purpose: what has to be exercised is the
 //   path where a file arrives in several parts and several chunks, not the size of a real one.
 //   One part here is deliberately larger than the format's 4 MiB chunk so more than one chunk is
 //   pushed through the decryptor, which is where a streaming bug would live.
@@ -26,6 +26,7 @@ import { type ByteDestination, STDOUT_TARGET } from "../src/stdout.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, sealFile, sealFileList, type SealedFile } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const ITEM_ID = "abcdef12-3456-7890-abcd-ef1234567890";
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
@@ -58,7 +59,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -165,7 +166,7 @@ test("a file bigger than one part, and bigger than one chunk, comes back byte fo
   });
 });
 
-test("⛔ a part that arrives corrupted leaves NO file at the destination — not a partial one", async () => {
+test("a part that arrives corrupted leaves NO file at the destination — not a partial one", async () => {
   await withSandbox("stream-corrupt", async (out, code) => {
     // Two parts: the first is whole and will already have been written when the second fails.
     // That is the case a streaming download can get wrong and a buffering one never could.
@@ -190,7 +191,7 @@ test("⛔ a part that arrives corrupted leaves NO file at the destination — no
   });
 });
 
-test("⛔ a whole file that fails its own hash leaves nothing behind, temporary file included", async () => {
+test("a whole file that fails its own hash leaves nothing behind, temporary file included", async () => {
   await withSandbox("stream-hash", async (out, code) => {
     // Every part decrypts and the parts add up: the ONLY thing wrong is the whole-file digest,
     // which is not known until the last byte has already been written to the temporary file.
@@ -213,7 +214,7 @@ test("⛔ a whole file that fails its own hash leaves nothing behind, temporary 
   });
 });
 
-test("⛔ `--out -` still refuses bytes a terminal would act on, and writes no file", async () => {
+test("`--out -` still refuses bytes a terminal would act on, and writes no file", async () => {
   await withSandbox("stream-terminal", async (out, code) => {
     await serve(code, "shot.png", await sealFile(code, [NOT_TEXT]), NOT_TEXT.length);
     const taken: Uint8Array[] = [];
@@ -237,7 +238,7 @@ test("⛔ `--out -` still refuses bytes a terminal would act on, and writes no f
   });
 });
 
-test("⛔ `--out -` refuses a file above what it can prove before sending, before it reads a byte", async () => {
+test("`--out -` refuses a file above what it can prove before sending, before it reads a byte", async () => {
   const taken: Uint8Array[] = [];
   const sink = stdoutSink({ isTerminal: false, write: async (bytes) => void taken.push(bytes) }, 1_000);
 
@@ -249,7 +250,7 @@ test("⛔ `--out -` refuses a file above what it can prove before sending, befor
   sink.expect(900);
 });
 
-test("⛔ a part on a network this build cannot read is refused before anything is fetched", async () => {
+test("a part on a network this build cannot read is refused before anything is fetched", async () => {
   await withSandbox("stream-early", async (out, code) => {
     const plain = pattern(50_000, 7);
     await serve(code, "n.bin", await sealFile(code, [plain]), plain.length);

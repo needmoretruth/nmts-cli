@@ -1,6 +1,6 @@
 // The public-link doors (NCF-3 §5.8), answered for a test: make, list, cut, and the public read.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-drive.ts`.
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-drive.ts`.
 //    The public read carries no credential and the other three do, exactly as the server draws it,
 //    so a fake that answered the read to a bearer could not fail for a tool that sent one.
 

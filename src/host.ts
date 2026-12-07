@@ -1,24 +1,24 @@
 // The five things this package cannot do by itself, in one register — so that everything else in
 // it is code that runs anywhere a `fetch` does.
 //
-// ⛔ A REGISTER, NOT A BRANCH. Nothing below asks which runtime it is in. The entry point that a
+// A register, not a branch. Nothing below asks which runtime it is in. The entry point that a
 //    program imports puts a host in here — `index.ts` registers the Node one, the SDK's `/browser`
 //    entry registers a browser one — and every portable module afterwards asks for the one that is
 //    there. A `typeof window === "undefined"` test in each of the modules instead would be the
 //    same decision made twenty times, and the twenty-first is the one that gets it wrong on a
 //    runtime nobody was thinking about.
 //
-// ⛔ FIVE, AND THEY ARE THE WHOLE LIST. Loading the engine, keeping state, reading the
+// Five, and they are the whole list. Loading the engine, keeping state, reading the
 //    environment, saying how far along something is, and having a zstd encoder: those are what a
 //    browser cannot do the way Node does. Anything a sixth entry would be asked to carry is a sign
 //    that a module is doing something it should be handed instead.
 //
-// ⛔ STATE IS ASYNCHRONOUS. A browser's store is a database with transactions and there is no
+// State is asynchronous. A browser's store is a database with transactions and there is no
 //    honest way to read one without waiting. Node's is a file and could have stayed synchronous;
 //    making it look synchronous in a browser would take a worker and a shared buffer to fake, and
 //    a fake that blocks the page is worse than the `await` it saves.
 //
-// ⛔ NO `node:` IMPORT MAY EVER APPEAR IN THIS FILE, or in anything it reaches. `portable.ts` is
+// No `node:` import may ever appear in this file, or in anything it reaches. `portable.ts` is
 //    the entry that promises it and `test/portable-closure.test.ts` is what holds the promise.
 
 import { NmtsError } from "./errors.ts";
@@ -32,7 +32,7 @@ export interface EngineHost {
   /**
    * The engine, made once and kept.
    *
-   * ⛔ THE SHAPE CHECK IS NOT THE HOST'S. `crypto.ts` runs `isCryptoGlue` over whatever comes
+   * The shape check is not the host's. `crypto.ts` runs `isCryptoGlue` over whatever comes
    *    back, so both hosts pass the same gate and a build that renamed an export is named at load
    *    time whichever runtime met it.
    */
@@ -42,12 +42,12 @@ export interface EngineHost {
 /**
  * What this installation keeps between runs, as bytes under a key.
  *
- * ⛔ KEYS ARE `<area>/<name>`, and the area is what a reader of the key can see at a glance:
+ * Keys are `<area>/<name>`, and the area is what a reader of the key can see at a glance:
  *    `manifest/…` is a kept file list, `chunks/…` a copy of one of its chunks, `uploads/…` a
  *    reservation a half-finished upload can be resumed from, `runlog` this machine's record of
  *    what it did, `collision` and `autonomy` the two answers a person gave at setup.
  *
- * ⛔ NOTHING HERE IS A CACHE THE ACCOUNT DEPENDS ON. Every reader treats "no bytes" as "fetch it
+ * Nothing here is a cache the account depends on. Every reader treats "no bytes" as "fetch it
  *    again", so a host whose store is empty, full or unavailable is a slower program and never a
  *    broken one.
  */
@@ -68,7 +68,7 @@ export interface StateHost {
 /**
  * Filling the file-list codec's zstd register (NCF-3 §6.3.4). Safe to call more than once.
  *
- * ⛔ IT IS AWAITED. Both hosts fetch their encoder rather than carrying it — Node's `zlib` and a
+ * It is Awaited. Both hosts fetch their encoder rather than carrying it — Node's `zlib` and a
  *    WebAssembly build respectively — and a list read that did not wait for it would fall back to
  *    gzip for a frame the browser wrote in zstd.
  */
@@ -84,7 +84,7 @@ export interface Host {
   /**
    * A named value from the environment, or undefined.
    *
-   * ⚠ A PAGE HAS NO ENVIRONMENT, so the addresses a variable would have carried — the relay, the
+   * A page has no environment, so the addresses a variable would have carried — the relay, the
    *   Sui endpoint, the aggregators — arrive as options on the client, and the browser host
    *   answers those three under the same variable names and undefined to everything else. Asking
    *   through here rather than `process.env` is what lets one module do both without knowing which
@@ -95,7 +95,7 @@ export interface Host {
    * Every variable this process is holding, for the one caller that needs the VALUES rather than
    * one of them: `redact.ts` labels them out of a report before it is written down.
    *
-   * ⚠ A BROWSER ANSWERS AN EMPTY LIST, which is the truth rather than a stub: a page holds no
+   * A browser answers an empty list, which is the truth rather than a stub: a page holds no
    *   environment, so there is nothing of that kind to take out of a report.
    */
   envEntries(): { name: string; value: string }[];
@@ -130,7 +130,7 @@ export function hostIsRegistered(): boolean {
 /**
  * The host for this runtime.
  *
- * ⛔ IT REFUSES RATHER THAN GUESSING. A program that imported `@needmoretruth/nmts-cli/portable`
+ * It refuses rather than guessing. A program that imported `@needmoretruth/nmts-cli/portable`
  *    and registered nothing has one thing wrong with it, and naming that is worth more than a
  *    default host that half-works and fails somewhere further in.
  */

@@ -1,4 +1,4 @@
-/** The fixed, greppable prefix. `ak1` is the format version. ⚠ Must match what the server issues. */
+/** The fixed, greppable prefix. `ak1` is the format version. Must match what the server issues. */
 export declare const KEY_PREFIX = "nmts_ak1_";
 /** base64url over 9 random bytes. PUBLIC — this is the handle the account screen lists. */
 export declare const KEY_HANDLE_LEN = 12;
@@ -7,7 +7,7 @@ export declare const KEY_LEN: number;
 /**
  * What a string turns out to be.
  *
- * ⛔ NO VARIANT CARRIES THE VALUE. A shape that held the offending string would be a credential in
+ * No variant carries the value. A shape that held the offending string would be a credential in
  *    every error message built from it, which is the hole `errors.ts` spends a paragraph on.
  */
 export type KeyShape = {
@@ -21,7 +21,7 @@ export type KeyShape = {
 /**
  * Decide what a string is, without touching the network.
  *
- * ⛔ PARSED BY FIXED OFFSETS, NEVER BY SPLITTING ON `_`. The base64url alphabet contains `_`, so
+ * Parsed by fixed offsets, never by splitting on `_`. The base64url alphabet contains `_`, so
  *    splitting cuts the string in a place that depends on its random bytes: the same code would
  *    accept one key and mangle the next. The Rust side says the same thing in the same words.
  */
@@ -31,7 +31,7 @@ export type KeyOffer = "secret-file" | "env" | "terminal";
 /**
  * What `login` decided about the API key.
  *
- * ⛔ FOUR CASES AND NOT A NULLABLE STRING. "No key at all" and "the key that was already here" are
+ * Four cases and not a nullable string. "No key at all" and "the key that was already here" are
  *    different things to a person setting this tool up for the first time: one of them means every
  *    command that talks to the server is about to refuse, and that is the sentence they need. A
  *    single `string | undefined` would compile everywhere and say nothing.
@@ -70,7 +70,7 @@ export declare function keySourceName(from: KeyOffer): string;
 /**
  * Work out which key this machine should end up with, checking any new one before it is written.
  *
- * ⛔ A KEY ALREADY HERE IS NEVER REPLACED BY A RUN THAT DID NOT SAY SO. `login` is a command about
+ * A key already here is never replaced by a run that did not say so. `login` is a command about
  *    the NMTS key; a person re-sealing their code with a new passphrase, on a machine where an
  *    old variable is still set in some shell profile, has not asked for their working key to be
  *    swapped for whatever that variable holds. Silently overwriting it would break every agent on

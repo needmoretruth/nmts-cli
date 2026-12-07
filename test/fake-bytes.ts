@@ -1,17 +1,17 @@
 // The two doors a DOWNLOAD needs, answered for a test: the storage network's blobs, and the soft
 // delete that takes a file off the drive.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-drive.ts`, and
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-drive.ts`, and
 //    that file is two lines under the gate. The seam is the one the product draws — these two are
 //    the only doors in the suite that carry BYTES rather than JSON.
 //
-// ⛔ THE BLOBS ARE SERVED UNDER THE AGGREGATOR'S PATH, which is the same `/v1/blobs/<id>` the real
+// The blobs are served under the aggregator's path, which is the same `/v1/blobs/<id>` the real
 //    aggregators answer, so a test points `NMTS_AGGREGATOR` at this server and the product's own
 //    reader runs unchanged. Nothing here decrypts or checks anything: what a test proves is that
 //    the tool refuses or accepts what an aggregator hands it, so the fake must be able to hand over
 //    exactly what it was given.
 //
-// ⛔ AND THE SOFT DELETE IS RECORDED RATHER THAN SWALLOWED. `setTrashed` treats 404 as "already in
+// And the soft delete is recorded rather than swallowed. `setTrashed` treats 404 as "already in
 //    that state", so a fake with no route at all lets an overwrite pass while the server is never
 //    told — the one failure this door exists to catch.
 

@@ -1,7 +1,7 @@
 // The three document routes the site serves, as the site serves them — split out of
 // `fake-drive.ts`, which `check:size` measures.
 //
-// ⛔ IT ANSWERS ONLY THE ADDRESSES THAT EXIST, and it sends the headers that carry the answer's
+// It answers only the addresses that exist, and it sends the headers that carry the answer's
 //    meaning: `Content-Disposition` is where the file name comes from, and a fake that omitted it
 //    could not fail for a tool that invented one. The 404 for an unknown notice has an EMPTY body,
 //    exactly as `web/src/app/api/notices/[id]/route.ts` does — a fake that answered a JSON refusal
@@ -73,7 +73,7 @@ export function serveDocuments(method: string, url: string, res: ServerResponse)
     const id = decodeURIComponent(pathname.slice("/api/notices/".length));
     const found = NOTICE_TEXT[id];
     if (found === undefined) {
-      // ⛔ EMPTY, exactly as the route answers it. There is no code to read here, which is why the
+      // EMPTY, exactly as the route answers it. There is no code to read here, which is why the
       //    tool reads the status.
       res.writeHead(404);
       res.end();

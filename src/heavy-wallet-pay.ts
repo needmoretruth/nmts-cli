@@ -2,15 +2,15 @@
 // be read, the wallet's balances held against that price, and the WAL sent only once every part is
 // stored.
 //
-// ⛔ SHARED BY THIS TOOL AND THE SDK. What differs between them — a person reading the price under a
+// Shared by this tool and the SDK. What differs between them — a person reading the price under a
 //    standing wallet agreement, or a program whose call is the agreement — is three hooks, so the
 //    order in which money can move is written once.
 //
-// ⛔ THE PRICE SIGNED IS THE PRICE QUOTED. The order is opened once under one idempotency key and the
+// The price signed is the price quoted. The order is opened once under one idempotency key and the
 //    run reopens it under the same key; a price that changed between the two is a refusal, not a
 //    signature.
 //
-// ⛔ A KNOWN SHORTFALL STOPS THE RUN BEFORE ANYTHING IS SEALED. An order the wallet cannot pay leaves
+// A known shortfall stops the run before anything is sealed. An order the wallet cannot pay leaves
 //    storage companies holding bytes nobody pays for, and counts against the day's unpaid orders.
 
 import { NmtsError } from "./errors.ts";
@@ -48,7 +48,7 @@ export interface HeavyWalletInput {
   approve?: ((quote: HeavyWalletQuote) => void) | undefined;
   /** Told once the WAL has left. */
   onPaid?: ((spent: { walFrost: bigint; suiMist: bigint }) => void) | undefined;
-  /** ⚠ Seams, not options: the chain's reads and the transfer's signature, for tests. */
+  /** Seams, not options: the chain's reads and the transfer's signature, for tests. */
   reads?: SendReads | undefined;
   sign?: ((shape: TransferShape) => Promise<string>) | undefined;
 }

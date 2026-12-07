@@ -1,7 +1,7 @@
 // `nmts handover make` → `nmts handover open`, against a local server that plays both the NMTS API
 // and a Walrus aggregator. No fetch mocking: the wire and the crypto are what is tested.
 //
-// ⛔ THE PROPERTY WORTH THE HARNESS: opening a handover file tells the NMTS server nothing about it
+// The property worth the harness: opening a handover file tells the NMTS server nothing about it
 //    and needs no API key. The key is taken out of the environment before every open, every request
 //    the recipient's run makes is recorded, and the only ones allowed are aggregator reads and the
 //    public revoked list by one-hex-digit bucket — never a question naming one code. The file
@@ -29,6 +29,7 @@ import { shareKeysAt } from "../src/share-codes.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { publicCodeFileName } from "../src/shared/lib/share/handover-format.ts";
 import { assertModeWhereEnforced, generateCode, grantConsents, sealFile, sealFileList } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const ITEM_ID = "3f2b1a90-0000-4000-8000-000000000001";
 const REAL = new TextEncoder().encode("the contents that were handed over, outside NMTS");
@@ -88,7 +89,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;

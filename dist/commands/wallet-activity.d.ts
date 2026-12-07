@@ -20,7 +20,7 @@ export interface WalletActivityOptions {
     /**
      * Where the transactions come from.
      *
-     * ⚠ A SEAM, NOT AN OPTION: no flag reaches it. A test that talked to a live chain could not run
+     * A seam, not an Option: no flag reaches it. A test that talked to a live chain could not run
      *   offline and could never be asked to fail on purpose.
      */
     queryChain?: (network: Network, address: string) => Promise<ActivityFetch>;

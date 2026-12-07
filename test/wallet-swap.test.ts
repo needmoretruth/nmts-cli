@@ -1,7 +1,7 @@
 // `nmts wallet swap` — the review comes before the signature, both venues are quoted when none is
 // chosen and the run stops there, the slippage arithmetic is the browser's, an extreme quote is
 // refused, a storage-only agreement is refused, and --yes signs the reviewed shape and grows the
-// ledger. ⛔ No chain, no wallet, no money: every read and the signature go through seams.
+// ledger. No chain, no wallet, no money: every read and the signature go through seams.
 
 import { strict as assert } from "node:assert";
 
@@ -28,7 +28,7 @@ import {
   withAccount,
 } from "./wallet-swap-fixtures.ts";
 
-test("⛔ without --venue both venues are quoted side by side and the run stops: neither is a default", async () => {
+test("without --venue both venues are quoted side by side and the run stops: neither is a default", async () => {
   await withAccount("wallet-swap-both", async () => {
     const out = collect();
     const sign = refuseToSign();
@@ -52,7 +52,7 @@ test("⛔ without --venue both venues are quoted side by side and the run stops:
   });
 });
 
-test("⛔ with --venue the review is printed — quote, minimum from the shared arithmetic, fees, market check — and nothing is signed without --yes", async () => {
+test("with --venue the review is printed — quote, minimum from the shared arithmetic, fees, market check — and nothing is signed without --yes", async () => {
   await withAccount("wallet-swap-review", async () => {
     const out = collect();
     const sign = refuseToSign();
@@ -90,7 +90,7 @@ test("⛔ with --venue the review is printed — quote, minimum from the shared 
   });
 });
 
-test("⛔ an extreme is refused even with --yes; --accept-extremes is a person's act", async () => {
+test("an extreme is refused even with --yes; --accept-extremes is a person's act", async () => {
   await withAccount("wallet-swap-extremes", async () => {
     writeWalletGrant(parseWalletGrant({ days: "7", scope: "all" }, new Date(AT), "t"));
     const sign = refuseToSign();
@@ -119,7 +119,7 @@ test("⛔ an extreme is refused even with --yes; --accept-extremes is a person's
   });
 });
 
-test("⛔ --yes still needs a wallet agreement with scope all", async () => {
+test("--yes still needs a wallet agreement with scope all", async () => {
   await withAccount("wallet-swap-grant", async () => {
     const quiet = { ...FIRST_WALLET, write: () => undefined, network: "mainnet", venue: "deepbook", yes: true, readChain: () => reads(), readPrices: PRICES, now: AT };
     assert.equal((await refusal(walletSwap(["SUI", "1"], { ...quiet, sign: refuseToSign() }))).exitCode, 5);
@@ -168,11 +168,11 @@ test("with --yes and an agreement, the signed shape is what was reviewed, max ke
 
 // ── which wallet swaps ─────────────────────────────────────────────────────────────────────────
 //
-// ⛔ THE REVIEW AND THE SIGNATURE ARE HELD TOGETHER. A number that reached only one of them would
+// The review and the signature are held together. A number that reached only one of them would
 //    print an address a person checked and swap the coins of another wallet, and nothing on the
 //    screen would say so.
 
-test("⛔ --wallet N swaps that wallet's coins: the review names the number and the same one signs", async () => {
+test("--wallet N swaps that wallet's coins: the review names the number and the same one signs", async () => {
   await withAccount("wallet-swap-flag", async (code) => {
     writeWalletGrant(parseWalletGrant({ days: "7", scope: "all" }, new Date(AT), "t"));
     const sign = recordingSigner();
@@ -227,12 +227,12 @@ test("on testnet the rail is the official facility: SUI→WAL only, no venue, no
 
 // ── Which package a person signs into (2026-09-07) ───────────────────────────────────────────
 //
-// ⛔ Until this date the binding was RESOLVED from Bluefin's UpgradeCap over a public mirror RPC and
+// Until this date the binding was RESOLVED from Bluefin's UpgradeCap over a public mirror RPC and
 //    the chain-supplied id was preferred over the pinned one, with a simulation from the SAME server
 //    as its only validation. One lying mirror was therefore enough to have a person sign
 //    `gateway::swap_assets` into the attacker's package with their own coin as the argument. These two
 //    tests hold the rule that replaced it: the pinned id is the only one, and the version check can
-//    only refuse. ⛔ No chain: the RPC is a fake, and it lies on purpose.
+//    only refuse. No chain: the RPC is a fake, and it lies on purpose.
 
 const PINNED_BINDING = {
   packageId: "0x" + "a1".repeat(32),
@@ -270,7 +270,7 @@ test("the Bluefin binding is the PINNED package, even when the RPC names another
   assert.deepEqual(rpc.asked, [`${PINNED_BINDING.packageId}::config::verify_version`]);
 });
 
-test("⛔ a refused version check ends in refusal: there is no second address to fall back to", async () => {
+test("a refused version check ends in refusal: there is no second address to fall back to", async () => {
   const rpc = fakeRpc({ refuses: true });
   await assert.rejects(checkedBluefinBinding(PINNED_BINDING, rpc), /version check refused/);
   assert.equal(rpc.asked.length, 1, "it asked about a second address after the refusal");

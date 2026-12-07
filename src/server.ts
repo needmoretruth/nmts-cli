@@ -1,6 +1,6 @@
 // Which NMTS server this run talks to.
 //
-// ⚠ THERE IS ONE REAL SERVER AND IT IS NOT A SETTING PEOPLE SHOULD NEED. The override exists for
+// There is one real server and it is not a setting people should need. The override exists for
 //    development against a local stack, not as a knob to tune. It is read from an argument or the
 //    environment rather than stored, so a credentials file cannot silently point a later run
 //    somewhere else than the run that wrote it.
@@ -17,7 +17,7 @@ export { SERVER_ENV_VAR } from "./env-vars.ts";
 /**
  * Resolve the server for this run: an explicit argument, then the environment, then the default.
  *
- * ⛔ Refuses anything that is not http(s). A credential is sent to whatever this returns, so a
+ * Refuses anything that is not http(s). A credential is sent to whatever this returns, so a
  *    typo that lands on another scheme must stop here rather than somewhere further in.
  */
 export function resolveServer(explicit?: string | undefined): string {

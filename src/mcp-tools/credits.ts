@@ -1,17 +1,17 @@
 // Moving credits between two accounts of one person's own family — the account they made, and
 // every account made under it.
 //
-// ⛔ IT CANNOT REACH ANYONE ELSE, and the description says so before the first call. The server
+// It cannot reach anyone else, and the description says so before the first call. The server
 //    refuses a recipient outside the family and answers an account that does not exist in exactly
 //    the same words, so this tool cannot be used to find out which identifiers are real — and a
 //    model that read the refusal as "wrong identifier, try another" would be walking the account
 //    space one guess at a time.
 //
-// ⛔ IT IS REVERSIBLE AND THAT IS WHY IT IS MEDIUM RATHER THAN HIGH. Nothing is spent, nothing
+// It is reversible and that is why it is medium rather than high. Nothing is spent, nothing
 //    leaves the person's own accounts, and the same call the other way puts it back. What it is
 //    NOT is `low`: it moves value, and the person should know it happened.
 //
-// ⚠ IT NEEDS THE ACCOUNT'S HUMAN CHECK TO BE LIVE, the same as the free trial. The command asks
+// It needs the account's human check to be live, the same as the free trial. The command asks
 //   about that first and the refusal names `nmts verify`, which is a person's act — so a model
 //   that meets it must hand it to somebody rather than retry.
 
@@ -43,7 +43,7 @@ export function creditTools(ctx: ToolContext): ToolDefinition[] {
               "It has to be an account of this family. Not a public code and not an NMTS key.",
           },
           credits: {
-            // ⚠ NO `minimum` HERE. The transport enforces only the keywords `mcp-args.ts` knows,
+            // No `minimum` here. The transport enforces only the keywords `mcp-args.ts` knows,
             //   and a schema keyword nothing enforces is a promise the surface does not keep —
             //   so the floor is checked in `run`, where it is real.
             type: "integer",

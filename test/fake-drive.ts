@@ -1,14 +1,14 @@
 // A drive the tool can really talk to: the sealed file list, the item rows, and the expiry answer.
 //
-// ⛔ IT ENFORCES THE COMPARE-AND-SWAP, like the harness the trash tests use. A fake that accepts
+// It enforces the compare-and-swap, like the harness the trash tests use. A fake that accepts
 //    every write cannot fail for a defect in the retry path, and the retry path is where a sweep
 //    decides all over again whether the entries it announced are still due.
 //
-// ⛔ AND IT PAGES `/v1/objects`, because "the server still holds this row" is read from that
+// And it pages `/v1/objects`, because "the server still holds this row" is read from that
 //    listing and a reader that stops at the first page would call every later row erased. A test
 //    that cannot put an id on page two cannot fail for that.
 //
-// ⚠ NOTHING HERE ANSWERS A ROUTE THE SERVER DOES NOT HAVE. The addresses below are the ones the
+// Nothing here answers a route the server does not have. The addresses below are the ones the
 //   real API registers; a fake that answered anything would prove the tool agrees with the test.
 
 import { strict as assert } from "node:assert";
@@ -26,25 +26,26 @@ export type { ExpiringRow, LossRow, RecheckResult, SentShareRow } from "./fake-r
 import type { ExpiringRow, LossRow, RecheckResult, SentShareRow } from "./fake-rows.ts";
 export { collect, entry, folder, withSandbox } from "./fake-sandbox.ts";
 import { sealed } from "./fake-sandbox.ts";
-// ⛔ The site's own `/api/*` addresses answer here too, from a file of their own: they are a
+// The site's own `/api/*` addresses answer here too, from a file of their own: they are a
 //    different server surface with different headers, and `check:size` measures this one.
 import { serveDocuments } from "./fake-docs.ts";
-// ⛔ The ACCOUNT's own doors (the key mint, the device list) answer from a file of their own too.
+// The ACCOUNT's own doors (the key mint, the device list) answer from a file of their own too.
 import { resetAccount, serveAccount } from "./fake-account.ts";
-// ⛔ And the two PERMANENT doors, from a file of their own for the same reason.
+// And the two PERMANENT doors, from a file of their own for the same reason.
 import { resetAiAccounts, serveAiAccounts } from "./fake-ai-accounts.ts";
 import { resetBytes, serveBytes } from "./fake-bytes.ts";
 import { refuseByDelegationTable } from "./fake-delegation.ts";
 import { resetErase, serveErase } from "./fake-erase.ts";
 import { resetLinks, serveLinks } from "./fake-links.ts";
-// ⛔ And the four OPENER doors, from a file of their own for the same reason. Three of them refuse
+// And the four OPENER doors, from a file of their own for the same reason. Three of them refuse
 //    a credential that comes without the account code's proof; the fourth takes none and answers
 //    raw bytes, exactly as the server does.
 import { resetOpeners, serveOpeners } from "./fake-openers.ts";
-// ⛔ And the Platform's BUSINESS doors, which are the one surface here that is not under `/v1`.
+// And the Platform's BUSINESS doors, which are the one surface here that is not under `/v1`.
 import { resetPlatform, servePlatform } from "./fake-platform.ts";
-// ⛔ And the account's PUBLIC-CODE doors, which keep the numbering and ceiling rules.
+// And the account's PUBLIC-CODE doors, which keep the numbering and ceiling rules.
 import { resetPublicCodes, servePublicCodes } from "./fake-public-codes.ts";
+import { listenLocal } from "./local-server.ts";
 
 export interface FakeDrive {
   readonly base: string;
@@ -69,14 +70,14 @@ export interface FakeDrive {
   /**
    * Make recording an extension fail.
    *
-   * ⛔ THE ONE FAILURE THIS HARNESS HAS TO BE ABLE TO PRODUCE. By the time that call is made the
+   * The one failure this harness has to be able to produce. By the time that call is made the
    *    storage is already bought, so what the tool says here decides whether somebody pays twice.
    */
   extendRecordFails: boolean;
   /**
    * The rows `GET /v1/storage-loss` answers with, newest first.
    *
-   * ⛔ HELD HERE RATHER THAN ANSWERED FROM A CONSTANT, because the two writes act on this list: a
+   * Held here rather than answered from a constant, because the two writes act on this list: a
    *    re-check that finds the object takes its row off, and a dismiss takes one off, and a fake
    *    whose list never changed could not fail for a tool that reported either as having happened
    *    when it had not.
@@ -87,7 +88,7 @@ export interface FakeDrive {
   /**
    * Every share this account has sent, across all files.
    *
-   * ⛔ THE ROUTE FILTERS BY `item_id` AND SO DOES THIS. A fake that answered the whole list
+   * The route filters by `item_id` and so does this. A fake that answered the whole list
    *    whatever was asked could not fail for a tool that forgot to name the file, and the answer
    *    would look right for the one-file tests that are most of them.
    */
@@ -109,7 +110,7 @@ export interface FakeDrive {
   /**
    * Put a list on the server as the version the current one REPLACED.
    *
-   * ⛔ RETAINED SEPARATELY, exactly as the server retains it: `GET /v1/manifest/previous` answers
+   * Retained separately, exactly as the server retains it: `GET /v1/manifest/previous` answers
    *    from its own row and is absent for an account that has only ever written once. A write
    *    through this harness moves the version it replaced here too, so a test can reach the same
    *    state by either road.
@@ -157,7 +158,7 @@ export async function startFakeDrive(): Promise<FakeDrive> {
       res.end(JSON.stringify(body));
     };
 
-    // ⛔ FIRST: a delegation token meets the server's own table before any door answers it.
+    // FIRST: a delegation token meets the server's own table before any door answers it.
     if (refuseByDelegationTable(method, url, req, res)) return;
     if (serveDocuments(method, url, res)) return;
     if (serveAccount(method, url, req, res)) return;
@@ -169,9 +170,9 @@ export async function startFakeDrive(): Promise<FakeDrive> {
     if (servePlatform(method, url, req, res)) return;
     if (servePublicCodes(method, url, req, res)) return;
 
-    // ⛔ BEFORE THE ONES BELOW, because those match on a prefix and these addresses begin with it.
+    // Before the ones below, because those match on a prefix and these addresses begin with it.
     if (chunks.route(method, url, req, res)) return;
-    // ⛔ BEFORE THE ONE BELOW, because that one matches on a prefix and this address begins with
+    // Before the one below, because that one matches on a prefix and this address begins with
     //    it. A fake that answered the current list here would make a rollback look like a no-op.
     if (method === "GET" && url === "/v1/manifest/previous") {
       if (previous === null) return json(200, { state: "absent" });
@@ -271,7 +272,7 @@ export async function startFakeDrive(): Promise<FakeDrive> {
       req.on("end", () => {
         const body: unknown = raw === "" ? {} : JSON.parse(raw);
         const id: unknown = typeof body === "object" && body !== null ? Reflect.get(body, "blob_object_id") : null;
-        // ⛔ 404 UNLESS THIS ACCOUNT ALREADY HOLDS THE LOSS, exactly as the route does it: without
+        // 404 unless this account already holds the loss, exactly as the route does it: without
         //    that the real one would be a free chain oracle, and a fake that answered anything
         //    could not fail for a tool that asked about an id it was never shown.
         if (typeof id !== "string" || !state.losses.some((l) => l.blob_object_id === id)) {
@@ -300,15 +301,8 @@ export async function startFakeDrive(): Promise<FakeDrive> {
     return json(404, { error: { code: "NOT_FOUND", message: "no such route" } });
   });
 
-  // ⛔ NO IDLE CLOSE (2026-09-07). Node closes a kept-alive socket after 5 s of silence; under a loaded
-  //    full run the gap between two tests in one file can pass that, and the next POST then meets the
-  //    close mid-flight and comes back as `fetch failed` ("Could not reach …"). Seen twice in the
-  //    check chain, never in the file alone. A test server has no reason to time anything out.
-  server.keepAliveTimeout = 0;
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address();
-  if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
-  const base = `http://127.0.0.1:${address.port}`;
+  // No idle close: see local-server.ts, where the reason now lives for every test server.
+  const base = await listenLocal(server);
 
   return {
     base,
@@ -351,7 +345,7 @@ export async function startFakeDrive(): Promise<FakeDrive> {
     async otherDeviceWrites(code: string, entries: ManifestEntry[]): Promise<void> {
       const held = served;
       assert.ok(held !== null, "nothing is being served, so nothing can be raced");
-      // ⚠ It names the version it was built on, exactly as a real device's would: the fork check
+      // It names the version it was built on, exactly as a real device's would: the fork check
       //   refuses a list that does not, and a fixture that skipped it would test a shape the tool
       //   will never meet.
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(held.ct));

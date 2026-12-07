@@ -1,12 +1,12 @@
 // The `Content-Type` a GET answers, guessed from the key.
 //
-// ⚠ GUESSED BECAUSE IT IS NOT KEPT. The file list holds a name, a size and two times, and nothing a
+// Guessed because it is not kept. The file list holds a name, a size and two times, and nothing a
 //   client sent beside the bytes. A type from the extension is what a browser loading an image
 //   through a presigned link, or a framework serving a stylesheet, needs to see; a file whose
 //   extension is not below is `application/octet-stream`, which every client treats as bytes.
 
 /**
- * ⛔ A MAP, NOT AN OBJECT LITERAL. Looked up in a plain object, `a.constructor` found the function
+ * A map, not an object literal. Looked up in a plain object, `a.constructor` found the function
  *    every object inherits and answered it as the file's type.
  */
 const BY_EXTENSION: ReadonlyMap<string, string> = new Map([

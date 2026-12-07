@@ -4,16 +4,16 @@
 // written once in `shared/lib/drive/rebuild-verify.ts`, which the browser and this tool share
 // byte-for-byte. This file is only HOW this tool answers the question for one row.
 //
-// ⛔ IT READS 72 BYTES PER FILE, NOT A FILE. NCF-3 §4.2 puts a key commitment in the part header
+// It reads 72 bytes per file, not a file. NCF-3 §4.2 puts a key commitment in the part header
 //    and `StreamDecryptor` checks it in constant time before any chunk is touched, so constructing
 //    a decryptor over the header ALONE is the whole answer — no ciphertext, no tag, no chunk. The
 //    read is the ordinary aggregator read `nmts get` uses, with a byte range on it.
 //
-// ⛔ NOTHING NEW IS ASKED OF THE SERVER. `GET /v1/items/{id}/parts` is the descriptor a download
+// Nothing new is asked of the server. `GET /v1/items/{id}/parts` is the descriptor a download
 //    already fetches; it is asked here WITHOUT `?for=download`, because nothing is being
 //    downloaded and the counter behind that flag is for bytes people actually take.
 //
-// ⛔ A FAILURE IS A VERDICT, NOT A REFUSAL. A dead aggregator, a part on a storage network this
+// A failure is a verdict, not a refusal. A dead aggregator, a part on a storage network this
 //    build cannot read, a row the server describes strangely: each one leaves that file's key off
 //    the rebuilt list and says why. None of them may stop the rebuild — an account left un-rebuilt
 //    is worse than one rebuilt with a few keys withheld, and both are far better than a list that
@@ -27,7 +27,7 @@ export function accountKeyCheck(input) {
     const [from, to] = DERIVED.dataKey;
     const derived = crypt.kdf_derive(crypt.account_code_parse(input.accountCode));
     const dataKey = derived.slice(from, to);
-    // ⛔ The whole derivation — every other key this account has — is wiped immediately. Only the
+    // The whole derivation — every other key this account has — is wiped immediately. Only the
     //    32 bytes that open wrapped file keys are kept, and only until `done()`.
     derived.fill(0);
     return {
@@ -42,12 +42,12 @@ async function checkOne(input, dataKey, item) {
         return { ok: false, reason: "no-key" };
     let header;
     try {
-        // ⚠ The address is written out as a literal because the gate that compares this tool's
+        // The address is written out as a literal because the gate that compares this tool's
         //   addresses against the server's registered routes reads literals.
         const described = asParts(await request(input.server, `/v1/items/${encodeURIComponent(item.id)}/parts`, {
             token: input.apiKey,
         }));
-        // ⛔ FOUND BY ITS NUMBER, NOT BY ITS POSITION. The order the rows arrive in is the server's
+        // Found by its number, not by its position. The order the rows arrive in is the server's
         //    choice, and not trusting the server's arrangement is the entire point of this check.
         const first = described.parts.find((p) => p.part_index === 0);
         if (first === undefined)
@@ -58,7 +58,7 @@ async function checkOne(input, dataKey, item) {
         });
     }
     catch {
-        // Every way the bytes did not arrive. ⛔ Not `wrong-key`: reporting a pair as wrong because an
+        // Every way the bytes did not arrive. Not `wrong-key`: reporting a pair as wrong because an
         // aggregator was down would tell somebody their file is unopenable when it is not.
         return { ok: false, reason: "unreadable" };
     }

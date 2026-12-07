@@ -3,17 +3,17 @@
 // asking the server for their identity. The byte layouts are fixed by the format specification
 // (NCF-3 §5.6 and §5.7); this module is the JSON around them, and nothing else.
 //
-// ⛔ NO CRYPTOGRAPHY HERE, AND NO IMPORTS. Everything that needs a key or a hash happens in the
+// No cryptography here, and no imports. Everything that needs a key or a hash happens in the
 //    caller — the browser's crypto worker, or the command-line tool's engine. This module only
 //    builds and reads the text, so both programs refuse the same files for the same reasons. It is
 //    copied byte for byte into the command-line package.
 //
-// ⛔ IT REFUSES EXACTLY WHAT §5.6 AND §5.7 SAY A READER REFUSES, and nothing else. The specification
+// It refuses exactly what §5.6 and §5.7 say a reader refuses, and nothing else. The specification
 //    lists every refusal (the size cap, the closed key sets, the `note` shape, the version rule, the
 //    network, the lengths, canonical base64url); a refusal added here and not there makes two
 //    readers of one published format disagree about one file.
 //
-// ⚠ THE ITEM ID IS COMPARED AS WRITTEN. §5.3 lowercases it before binding, so "ABC" and "abc" bind
+// The item ID is compared as written. §5.3 lowercases it before binding, so "ABC" and "abc" bind
 //   the same. A reader that accepted "ABC" would show text different from what was bound, so an item
 //   id that is not already lowercase is refused here.
 /** Wire values of the handover file. Fixed forever once a file carries them. */
@@ -39,10 +39,11 @@ export const HANDOVER_NOTE = [
 ];
 /** Size caps on the whole text, checked before it is parsed (§5.6, §5.7). */
 export const MAX_HANDOVER_FILE_BYTES = 1024 * 1024;
-export const MAX_PUBLIC_CODE_FILE_BYTES = 8 * 1024;
+/** 64 KiB: an NCF-4 identity is 38,781 bytes, 51,708 characters of base64url. */
+export const MAX_PUBLIC_CODE_FILE_BYTES = 64 * 1024;
 /** Exact byte lengths the specification fixes. */
-const IDENTITY_LEN = 4989;
-const ENVELOPE_LEN = 1240;
+const IDENTITY_LEN = 38781;
+const ENVELOPE_LEN = 1801;
 const DIGEST_ENVELOPE_LEN = 104;
 const SHA256_LEN = 32;
 /** nonce(24) + commitment(32) + tag(16): the smallest sealed value, with an empty plaintext. */
@@ -217,7 +218,7 @@ export function encodePublicCodeFile(file) {
 /**
  * Read a public code file's text. Throws `HandoverFormatError`.
  *
- * ⚠ This checks the SHAPE only. Whether `identity` really fingerprints to `code` is the engine's
+ * This checks the SHAPE only. Whether `identity` really fingerprints to `code` is the engine's
  *   question, and a caller must ask it before sealing anything to the identity.
  */
 export function decodePublicCodeFile(text) {

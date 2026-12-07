@@ -1,6 +1,6 @@
 // A GET for part of a file, or only if it changed — and the type a file is answered with.
 //
-// ⛔ A RANGE IS EXACTLY THOSE BYTES, OR THE WHOLE FILE, OR 416. Download managers, video players and
+// A range is exactly those bytes, or the whole file, or 416. Download managers, video players and
 //    `rclone mount` read files in windows; a gateway that answered every range with the whole file
 //    made each window cost the file, and one that answered it wrong made a file that opens and is
 //    wrong.
@@ -47,7 +47,7 @@ test("an open range runs to the end, and a suffix range is the last n bytes", as
   assert.equal(await past.text(), TEXT.slice(20), "an end past the file is the file's end");
 });
 
-test("⛔ a range that starts past the end is 416 with the size, so the client can ask again", async () => {
+test("a range that starts past the end is 416 with the size, so the client can ask again", async () => {
   const res = await get("letters.txt", { range: "bytes=36-40" });
   assert.equal(res.status, 416);
   assert.equal(res.headers.get("content-range"), `bytes */${TEXT.length}`);
@@ -63,7 +63,7 @@ test("several ranges, or a range written wrong, are the whole file with 200", as
   }
 });
 
-test("⭐ the reader stops once the range is out, rather than fetching the rest for nobody", async () => {
+test("the reader stops once the range is out, rather than fetching the rest for nobody", async () => {
   const before = drive.delivered.writes;
   const res = await get("letters.txt", { range: "bytes=0-5" });
   assert.equal(await res.text(), TEXT.slice(0, 6));

@@ -1,7 +1,7 @@
 // The bytes of an upload as the object will hold them: whatever framing the client wrapped them in
 // taken off, and every integrity promise the request made checked before anything is stored.
 //
-// ⛔ ONE PLACE FOR EVERY WAY A BODY CAN ARRIVE. A plain body with a hex digest, `UNSIGNED-PAYLOAD`,
+// One place for every way a body can arrive. A plain body with a hex digest, `UNSIGNED-PAYLOAD`,
 //    a presigned URL, and the three `aws-chunked` forms (chunk-signed, chunk-signed with a trailer,
 //    unsigned with a trailer) all end here and leave as the same shape. The protocol layer never
 //    reads `content-encoding` or a trailer itself; a second reader would be a second place for the
@@ -9,11 +9,11 @@
 //    `body-deframe.ts` (the framing and its signatures) and `body-measure.ts` (digests and
 //    checksums) are this module's parts, and nothing else imports them.
 //
-// ⛔ `verified` IS THE GATE, NOT A REPORT. The stream can be spooled while it arrives, but nothing
+// `verified` is the gate, not a report. The stream can be spooled while it arrives, but nothing
 //    may be stored until `verified` resolves: a digest, a chunk signature or a checksum can only be
 //    judged once the last byte is in.
 //
-// ⛔ THE STREAM NEVER FAILS; `verified` DOES. When the body turns out to be wrong halfway, `verified`
+// The stream never fails; `verified` does. When the body turns out to be wrong halfway, `verified`
 //    rejects first and the stream then simply ends, early. A caller that spools and awaits
 //    `verified` alongside therefore always sees the refusal with its S3 status and code, instead of
 //    a stream error it would have to translate -- or, worse, a short file and a success.
@@ -25,7 +25,7 @@ export { BodyRefusal } from "./body-plan.js";
 /**
  * Decode one request body, or say at once why it cannot be.
  *
- * ⚠ THE STREAM MUST BE READ. It is fed as the request arrives and pauses the request when nobody
+ * The stream must be read. It is fed as the request arrives and pauses the request when nobody
  *   reads it, so a caller that awaits `verified` without consuming `stream` waits forever.
  */
 export function decodeBody(req, verdict, options = {}) {
@@ -42,7 +42,7 @@ export function decodeBody(req, verdict, options = {}) {
         accept = resolve;
         reject = fail;
     });
-    // ⚠ Whoever awaits `verified` still sees the refusal; this only keeps an unawaited one -- a caller
+    // Whoever awaits `verified` still sees the refusal; this only keeps an unawaited one -- a caller
     //   that gave up on the upload already -- from being reported as an unhandled rejection.
     verified.catch(() => undefined);
     const refuse = (refusal) => {

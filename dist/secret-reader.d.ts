@@ -9,7 +9,7 @@ export type SecretStep = {
 /**
  * Accumulates typed bytes into a secret.
  *
- * ⛔ `wipe()` is separate from `take()` on purpose: the caller reads the value and only then
+ * `wipe()` is separate from `take()` on purpose: the caller reads the value and only then
  *    clears the buffer. Doing both in one step is what produced the NUL-run defect this file
  *    exists to make impossible.
  */

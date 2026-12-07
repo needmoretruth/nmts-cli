@@ -3,7 +3,7 @@ import { type DriveObject } from "./listing.ts";
 /**
  * The headers a file is answered with.
  *
- * ⛔ A FILE IS NEVER A PAGE OF THE GATEWAY'S ORIGIN. A business serves its users' files from its own
+ * A file is never a page of the gateway's origin. A business serves its users' files from its own
  *    host, often through presigned links a browser opens, and a file named `.html` or `.svg` is
  *    answered with a type a browser runs. `Content-Security-Policy: sandbox` makes whatever it runs
  *    run in an origin of its own, with no scripts and no reach into the host's cookies or storage;

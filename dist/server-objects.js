@@ -1,16 +1,16 @@
 // Every row the NMTS server holds for an account, live or trashed — read with nothing but the
 // account's credential.
 //
-// ⛔ `/v1/objects` AND NOT `/v1/items?deleted=true`. The trash listing stops at the retention window,
+// `/v1/objects` and not `/v1/items?deleted=true`. The trash listing stops at the retention window,
 //    so a row that is past thirty days and not yet erased is missing from it. `/v1/objects` is the
 //    reconciliation view: every row of the account, with no window on it, and no name — the layer a
 //    caller without the NMTS key can use (`api/src/routes/items.rs`, `list_objects`).
 //
-// ⛔ ONE PAGER FOR EVERY CALLER. `nmts sweep`, `rebuild` and an operator keeping a user's files alive
+// One pager for every caller. `nmts sweep`, `rebuild` and an operator keeping a user's files alive
 //    all walk this listing; three copies of the cursor loop were three places to disagree about what
 //    an unreadable row means.
 //
-// ⚠ The two calls are written out rather than built from a variable so that the gate comparing this
+// The two calls are written out rather than built from a variable so that the gate comparing this
 //   tool's addresses against the server's routes (`check:cli-routes`) can see them both. It reads
 //   literal strings.
 import { request } from "./api.js";
@@ -20,7 +20,7 @@ export const MAX_OBJECT_PAGES = 200;
 /**
  * Every row the server holds for the account `token` speaks for.
  *
- * ⛔ A ROW THIS CANNOT READ IS A REFUSAL. Skipping one would shrink the set of things the server is
+ * A row this cannot read is a refusal. Skipping one would shrink the set of things the server is
  *    known to hold, which each caller then acts on as if it were whole.
  */
 export async function serverObjects(base, token) {

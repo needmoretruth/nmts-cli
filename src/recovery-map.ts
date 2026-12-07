@@ -1,17 +1,17 @@
 // The RECOVERY LIST DOCUMENT — the exact JSON shape that gets sealed, and nothing else.
 //
-// ⛔ THIS FORMAT HAS TWO INDEPENDENT IMPLEMENTATIONS AND THIS IS A THIRD WRITER. The browser
+// This format has two independent implementations and this is a third writer. The browser
 //    writes it (`web/src/lib/recovery/manifest-doc.ts`), the standalone recovery program reads it
 //    in Rust (`crypto/src/manifest.rs`), and the authority both answer to is
 //    `docs/RECOVERY-MANIFEST.md` §2. A writer that drifts is not discovered by a failing test — it
 //    is discovered years later, by somebody who has nothing left but this file.
 //
-// ⛔ FIELD NAMES ARE snake_case AND THAT IS NOT THIS CODEBASE'S STYLE. They are the wire format.
+// Field names are snake_case AND THAT IS NOT THIS CODEBASE'S STYLE. They are the wire format.
 //
-// ⛔ NOTHING HERE TOUCHES A KEY. Callers hand in file keys and content hashes already opened and
+// Nothing here touches a key. Callers hand in file keys and content hashes already opened and
 //    re-encoded as base64url; opening them is the builder's job, one layer up.
 //
-// ⚠ RESTATED FROM THE BROWSER'S ENCODER, WHICH THIS PACKAGE CANNOT IMPORT — the two trees share no
+// Restated from the browser's encoder, which this package cannot import — the two trees share no
 //   code by design, and the browser's copy pulls in its own types tree. What is restated is the
 //   SHAPE and the four refusals below; the arithmetic that decides how much of a padded part is
 //   real is not restated at all, because `shared/lib/crypto/size-padding.ts` is a byte-for-byte
@@ -72,7 +72,7 @@ export interface ManifestItem {
   /**
    * When the file was created and last changed, RFC3339.
    *
-   * ⚠ THE ONLY VALUES IN AN ITEM THAT NOTHING CHECKS. Everything else is either sealed under the
+   * The only values in an item that nothing checks. Everything else is either sealed under the
    *   account key or constrained arithmetically by something that is; these two are simply what
    *   the storage layer said. A reader may STAMP them onto restored files and must not order,
    *   compare or decide anything with them.
@@ -102,7 +102,7 @@ export interface ManifestItemInput {
 /** Where the bytes this document points at actually live. */
 export interface StorageDescription {
   network: string;
-  /** ⭐ WHICH chain issued the blob ids — the field that stops a reader guessing between two. */
+  /** WHICH chain issued the blob ids — the field that stops a reader guessing between two. */
   chain: string;
   /** Read endpoints this build was using. HINTS, read after a reader's own defaults. */
   aggregators: readonly string[];
@@ -112,7 +112,7 @@ export interface StorageDescription {
 /**
  * What the document says about ITSELF, sealed with it.
  *
- * ⚠ `totals` IS NOT AN INTEGRITY CHECK and a reader must not treat a disagreement as tampering.
+ * `totals` is not an integrity check and a reader must not treat a disagreement as tampering.
  *   The document is one authenticated envelope. It is for a RE-IMPLEMENTATION, which drops records
  *   it does not recognise and otherwise has no way to notice it read 400 of 412 files.
  */
@@ -152,7 +152,7 @@ export interface BuildRecoveryListDocInput {
 /**
  * Thrown when the input cannot produce a document a recovery tool could use.
  *
- * ⛔ IT IS AN `NmtsError`, NOT A BARE `Error`. Anything that reaches the top of this program as a
+ * It is an `NmtsError`, not a bare `Error`. Anything that reaches the top of this program as a
  *    bare error prints its message with no next step and exits with the generic code — and the
  *    generic code is the one an agent retries. A discrepancy here is never worth retrying: the
  *    server has to change, or the account does. Exit 4 is "the command exists and could not do
@@ -174,7 +174,7 @@ export class RecoveryListProblem extends NmtsError {
 /**
  * The lowest `v` a document holding these items may honestly declare.
  *
- * ⛔ A WRITER STAMPS THIS, NOT THE NEWEST NUMBER IT KNOWS. People already hold copies of the
+ * A writer stamps this, not the newest number it knows. People already hold copies of the
  *    standalone recovery program, and a build only knows the forms that existed when it was made.
  *    Every version number in this format is a CEILING in every published build: a document
  *    declaring a number higher than a build knows is REFUSED, unread. So stamping `4` for no
@@ -254,7 +254,7 @@ export function buildRecoveryListDoc(input: BuildRecoveryListDocInput): Recovery
       ...(it.createdAt ? { created_at: it.createdAt } : {}),
       ...(it.updatedAt ? { updated_at: it.updatedAt } : {}),
       parts: it.parts.map((p, i) => {
-        // ⛔ THE POSITION IS THE VALUE. Taking `part_index` from the array rather than from the
+        // The position is the value. Taking `part_index` from the array rather than from the
         //    caller's field is what makes the two impossible to disagree about in the written
         //    document; a caller that states its own number is checked against the position, because
         //    a disagreement means the order it handed in is not the order it meant.
@@ -312,7 +312,7 @@ export function buildRecoveryListDoc(input: BuildRecoveryListDocInput): Recovery
     prev_manifest_blob_id: input.prevBlobId,
     generated_at: input.generatedAt,
     account_id: input.accountId,
-    // ⛔ Omitted when absent rather than written as null, and NOT a reason to raise `v`: every
+    // Omitted when absent rather than written as null, and NOT a reason to raise `v`: every
     //    field in it is additive and its absence changes no meaning, so the recovery builds
     //    already in people's hands read a document carrying it exactly as one without it.
     ...(input.meta ? { meta: input.meta } : {}),

@@ -1,6 +1,6 @@
 // End-to-end: the real binary, the real exit codes.
 //
-// ⛔ THESE RUN THE PROGRAM, NOT A FUNCTION. Exit codes are how an agent decides whether to retry,
+// These run the program, not a function. Exit codes are how an agent decides whether to retry,
 //    ask, or stop, and a test that calls `run()` directly cannot see the code the process actually
 //    leaves behind — which is the thing that matters.
 
@@ -39,12 +39,12 @@ async function nmts(args: string[], env: Record<string, string> = {}): Promise<R
 /**
  * A config directory of this test's own, optionally with agreements already in it.
  *
- * ⛔ THE AGREEMENTS ARE NEVER SEEDED BY DEFAULT. Handing the code in through the environment asks
+ * The agreements are never seeded by default. Handing the code in through the environment asks
  *    for `plain-env` once, and storing it unsealed asks for `unsafe-code-storage`; a sandbox that
  *    granted both to every test would make the two tests below — the ones that prove the refusal
  *    happens — the only place the difference could be seen, and a wrong default would look green.
  */
-/** ⚠ Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
+/** Not a secret: it locks a throwaway code the engine made for this run and nothing else. */
 const PASS = "correct horse battery staple";
 
 function sandbox(
@@ -70,7 +70,7 @@ test("no arguments prints help and exits 0 — an agent probing the tool learns 
   assert.match(r.stdout, /COMMANDS/);
 });
 
-test("⛔ every command help names is one this version can actually run", async () => {
+test("every command help names is one this version can actually run", async () => {
   // The list this reads used to hold `put`, and these two tests said so out loud so an agent could
   // not discover an unfinished command by guessing at it. `put` shipped, the list emptied, and the
   // tests failed rather than quietly asserting nothing -- which is what they were written to do.
@@ -178,7 +178,7 @@ test("whoami answers offline and says so, so an account id does not read as 'con
     const r = await nmts(["whoami"], { ...s.env, NMTS_ACCOUNT_CODE: code });
     assert.equal(r.code, 0);
     assert.match(r.stdout, /Account id\s+[A-Za-z0-9_-]{22}/);
-    assert.match(r.stdout, /Public code\s+[0-9A-Z]{9}-/);
+    assert.match(r.stdout, /Public code\s+(?:[0-9A-Z]{6}-){8}/);
     assert.match(r.stdout, /Nothing was asked of the server/);
     assert.ok(!r.stdout.includes(code), "whoami printed the NMTS key");
   } finally {
@@ -201,7 +201,7 @@ test("whoami says WHERE the code came from — stored, or only in the environmen
 });
 
 test("verify is wired to the switch: it refuses for want of a key, not as an unknown command", async () => {
-  // ⛔ THE TWO CODES ARE THE POINT. 2 would mean the command name never reached a case and an
+  // The two codes are the point. 2 would mean the command name never reached a case and an
   //    agent should try another spelling; 3 means the command ran and wants a credential.
   const s = sandbox("cli-verify-nokey");
   try {
@@ -213,7 +213,7 @@ test("verify is wired to the switch: it refuses for want of a key, not as an unk
   }
 });
 
-test("⛔ login refuses a mistyped code offline instead of storing it", async () => {
+test("login refuses a mistyped code offline instead of storing it", async () => {
   const s = sandbox("cli-login-typo", "plain-env");
   const code = await generateCode();
   const flipped = (code[0] === "0" ? "1" : "0") + code.slice(1);
@@ -227,18 +227,18 @@ test("⛔ login refuses a mistyped code offline instead of storing it", async ()
   }
 });
 
-test("⛔ the command still runs when it is reached through a symlink, which is how it is installed", async () => {
-  // ⛔ THIS IS WHAT `npm install -g` ACTUALLY DOES. It does not copy the command onto your PATH —
+test("the command still runs when it is reached through a symlink, which is how it is installed", async () => {
+  // This is what `npm install -g` actually does. It does not copy the command onto your PATH —
   //    it puts a symlink there pointing into the installed package. Node then loads the module by
   //    its REAL path, so `import.meta.filename` and `process.argv[1]` are two different strings,
   //    and the guard at the bottom of `main.ts` used to compare them directly.
   //
-  // ⛔ THE FAILURE IT CATCHES IS SILENCE, NOT A CRASH. With that guard, an installed `nmts
+  // The failure it catches is silence, not a crash. With that guard, an installed `nmts
   //    --version` printed nothing and exited 0 — and so did every other command. Exit 0 with no
   //    output is the one failure an agent cannot act on: it reads success. Measured against a real
   //    global install before this test existed, and proved red by comparing the two paths again.
   //
-  // ⚠ IT LINKS THE SOURCE, NOT THE BUILT FILE. `dist/` is not there until somebody builds, and a
+  // It links the source, not the built file. `dist/` is not there until somebody builds, and a
   //   test that quietly passes when the thing it links is missing would be worse than no test.
   //   The mismatch it reproduces is the same one either way: the link's path is not the file's.
   const { mkdtempSync, symlinkSync } = await import("node:fs");

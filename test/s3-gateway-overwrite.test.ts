@@ -1,10 +1,10 @@
 // A drive that replaces: what every S3 client expects a PUT onto a taken key to do.
 //
-// ⛔ THE OLD FILE GOES TO THE TRASH, NOT AWAY. `overwrite: "replace"` stores the new bytes and sends
+// The old file goes to the trash, not away. `overwrite: "replace"` stores the new bytes and sends
 //    what was at the key to the trash for thirty days; identical bytes are still `unchanged`, and
 //    nothing is sent for them. The default — refuse — is `s3-gateway-write.test.ts`.
 //
-// ⛔ AND THE TAG MOVES WITH THE FILE. A listing whose ETag did not change when the file did is how a
+// And the tag moves with the file. A listing whose ETag did not change when the file did is how a
 //    sync tool decides there is nothing to fetch; every answer here is checked against HEAD and the
 //    listing after the write.
 
@@ -45,7 +45,7 @@ test("different bytes at a taken key replace the file, and the old one goes to t
   assert.equal(await listedTag("docs/"), etag);
 });
 
-test("⭐ identical bytes are unchanged under replace too: nothing is sent, and the tag stays", async () => {
+test("identical bytes are unchanged under replace too: nothing is sent, and the tag stays", async () => {
   const before = drive.stores.length;
   const tag = await tagOf("docs/plan.txt");
   const res = await send(HOST, "PUT", "/b/docs/plan.txt", { body: Buffer.from("the second plan\n") });
@@ -60,7 +60,7 @@ test("a file with no recorded hash is replaced rather than refused", async () =>
   assert.equal(drive.textAt("legacy.txt"), "new");
 });
 
-test("⛔ a free key is stored with the overwrite rule, so a file another device just added is not duplicated", async () => {
+test("a free key is stored with the overwrite rule, so a file another device just added is not duplicated", async () => {
   await send(HOST, "PUT", "/b/fresh.txt", { body: Buffer.from("fresh") });
   assert.equal(drive.stores.at(-1)?.replace, true);
   assert.equal(drive.entries.filter((e) => e.name.startsWith("fresh.txt (")).length, 0);

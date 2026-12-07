@@ -1,13 +1,13 @@
 // The two XML documents a client sends this gateway: the keys to delete, and the parts that make a file.
 //
-// ⛔ A SMALL READER, WRITTEN HERE, ON PURPOSE. Both documents are a root, a list of elements and
+// A small reader, written here, on purpose. Both documents are a root, a list of elements and
 //    the text inside them; an XML library brings entity expansion, external references and a
 //    dependency to a tool whose dependency list is auditable in one screen. What this reads is
 //    elements, text, the five named escapes, numeric character references, CDATA and comments.
 //    What it refuses is anything that declares something — a DOCTYPE above all, which is where
 //    "a billion laughs" lives.
 //
-// ⚠ NAMESPACES ARE TOLERATED, NOT CHECKED. `<Delete xmlns="…">` and `<s3:Key>` both read as the
+// Namespaces are tolerated, not checked. `<Delete xmlns="…">` and `<s3:Key>` both read as the
 //   element's local name: clients send the S3 namespace, some send none, and none send another.
 
 import { S3Refusal } from "./answer.ts";
@@ -54,7 +54,7 @@ function decodeText(raw: string): string {
 /**
  * The five named escapes XML defines, and no others.
  *
- * ⛔ A MAP, NOT AN OBJECT LITERAL. Looked up in a plain object, `&constructor;` and `&__proto__;`
+ * A map, not an object literal. Looked up in a plain object, `&constructor;` and `&__proto__;`
  *    found what every object inherits and decoded to a function's source and to `[object Object]`
  *    -- text a well-formed document cannot contain, arriving as a key to delete.
  */

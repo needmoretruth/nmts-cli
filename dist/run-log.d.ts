@@ -32,7 +32,7 @@ export declare const NO_RUN_LOG_ENV_VAR = "NMTS_NO_RUN_LOG";
 /**
  * How much of the log is kept.
  *
- * ⛔ A CAP AND NOT A ROTATION SCHEDULE. This file grows by a few hundred bytes per command and is
+ * A cap and not a rotation schedule. This file grows by a few hundred bytes per command and is
  *    read by one command that sends at most 32 KiB of it, so "the newest quarter of a megabyte" is
  *    both more than anybody attaches and small enough that nobody notices it.
  */
@@ -44,7 +44,7 @@ export declare function runLogIsOff(): boolean;
 /**
  * One request came back. Called from `api.ts`, which is the only place that knows.
  *
- * ⚠ The path is recorded as it was requested, query string and all. Anything secret in it is a
+ * The path is recorded as it was requested, query string and all. Anything secret in it is a
  *   label by the time it lands: `redact` runs over the whole record before it is written.
  */
 export declare function noteRequest(method: string, requested: string, status: number, error?: string): void;
@@ -55,7 +55,7 @@ export declare function forgetRun(): void;
 /**
  * Which word was the command.
  *
- * ⚠ A HEURISTIC, AND IT IS ALLOWED TO BE. This is a record, not a second parser: the real one runs
+ * A heuristic, and it is allowed to be. This is a record, not a second parser: the real one runs
  *   inside `run()` and has already thrown by the time a failed command line reaches here. What it
  *   must not do is pick up the VALUE of an option as the command, which is why it skips them.
  */
@@ -63,7 +63,7 @@ export declare function commandOf(argv: readonly string[]): string;
 /**
  * The argument tokens, with the values that must not be written replaced by their labels.
  *
- * ⛔ BOTH SPELLINGS. `--message x` and `--message=x` are the same option, and a table that covered
+ * Both spellings. `--message x` and `--message=x` are the same option, and a table that covered
  *    one of them would write the other into the file.
  */
 export declare function safeArgs(argv: readonly string[]): string[];

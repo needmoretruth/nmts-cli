@@ -1,6 +1,6 @@
 // Sealing a file for upload — and proving the tool's own reader opens what its writer produced.
 //
-// ⛔ THE ROUND TRIP IS THE POINT. Sealing and opening are written in two different files, against
+// The round trip is the point. Sealing and opening are written in two different files, against
 //    the same frozen format, and neither one is checked by the other at compile time. A test that
 //    only asserted "sealing produced some bytes" would pass on a wrong nonce, a wrong associated
 //    data string and a wrong key -- and the failure would arrive as a file somebody paid to store
@@ -53,7 +53,7 @@ test("what `put` seals is what `get` opens — the same bytes come back", async 
   dataKey.fill(0);
 });
 
-test("⛔ the same file sealed twice does not produce the same bytes", async () => {
+test("the same file sealed twice does not produce the same bytes", async () => {
   // A fresh file key per file, and a fresh nonce inside the stream. Identical ciphertext for
   // identical plaintext would tell the storage network which of its blobs are the same file.
   const code = await generateCode();
@@ -83,7 +83,7 @@ test("the wrapped key does not open under a different account", async () => {
   other.dataKey.fill(0);
 });
 
-test("⛔ the associated data is load-bearing — a file key does not open as a content hash", async () => {
+test("the associated data is load-bearing — a file key does not open as a content hash", async () => {
   const code = await generateCode();
   const { crypt, dataKey } = await keysFor(code);
   const sealed = await sealFile(crypt, dataKey, new Uint8Array([1, 2, 3]));
@@ -120,7 +120,7 @@ test("an empty file is refused rather than sent", async () => {
   dataKey.fill(0);
 });
 
-test("⛔ the sealed length is arithmetic, and the engine agrees with the arithmetic", async () => {
+test("the sealed length is arithmetic, and the engine agrees with the arithmetic", async () => {
   // The price is quoted BEFORE the file is read, from `sealedLenFor` alone. If that arithmetic and
   // the format ever disagreed, every quote would be wrong — and the failure would arrive as a
   // reservation for the wrong number of bytes, after the credits moved. So the real engine is the
@@ -140,7 +140,7 @@ test("⛔ the sealed length is arithmetic, and the engine agrees with the arithm
 });
 
 test("a file in several parts comes back as the file — in order, under one key", async () => {
-  // ⛔ THE PROPERTY THAT MAKES A LARGE UPLOAD SAFE. Each part is its own stream with its own nonce,
+  // The property that makes a large upload safe. Each part is its own stream with its own nonce,
   //    all under ONE file key, and the reader concatenates them. A part sealed under a second key,
   //    or one whose declared placement did not match, would produce a file that is paid for and
   //    unreadable — which is the failure this whole path exists to make impossible.
@@ -170,7 +170,7 @@ test("a file in several parts comes back as the file — in order, under one key
   dataKey.fill(0);
 });
 
-test("⛔ each part's header says where it sits, so one cannot stand in for another", async () => {
+test("each part's header says where it sits, so one cannot stand in for another", async () => {
   const code = await generateCode();
   const { crypt, dataKey } = await keysFor(code);
   const dek = crypt.generate_dek();
@@ -219,7 +219,7 @@ test("a part given more bytes than it declared is refused before it can finish",
 });
 
 test("the default part size is the memory ceiling this tool always had", () => {
-  // ⚠ Growing past one part must not make an upload that worked yesterday run out of memory today.
+  // Growing past one part must not make an upload that worked yesterday run out of memory today.
   assert.equal(DEFAULT_PART_BYTES, 64 * 2 ** 20);
 });
 

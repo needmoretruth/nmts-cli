@@ -1,12 +1,12 @@
 // The certificate from node confirmations, by the rule the chain applies (D51, 2026-11-10).
-// ⛔ WHY NOT THE SDK'S. `WalrusClient.certificateFromConfirmations` (1.2.36) refuses unless more than two
+// Why not the SDK's. `WalrusClient.certificateFromConfirmations` (1.2.36) refuses unless more than two
 //    thirds of the committee's NODES confirmed. The chain counts no nodes: `bls_aggregate::
 //    verify_certificate_and_weight` sums the signers' weight (each member's shard count) and asserts
 //    `is_quorum`, `3 * weight >= 2 * n_shards + 1`. Members hold uneven shard counts (mainnet and testnet),
 //    so a node count waits for confirmations the chain does not need, and on testnet on 2026-11-10 it
 //    refused certificates the chain would have taken (63 of 97 nodes confirmed). The writes stop on the
 //    same shard rule (node-quorum.ts), so the stop and the certificate cannot disagree.
-// ⛔ WHAT IS CHECKED. Each confirmation must carry the exact message the chain will rebuild (intent,
+// What is checked. Each confirmation must carry the exact message the chain will rebuild (intent,
 //    epoch, blob id, persistence) and verify under its member's key; one aggregate check covers the honest
 //    case, and only when it fails is each signature checked alone to drop the bad ones.
 import { bls12_381 } from "@noble/curves/bls12-381.js";

@@ -3,6 +3,20 @@
 Each version's entry is what changed for the person or the program using `nmts`. The product's own
 update history, which covers the site and the server too, is at https://nmts.me/updates.
 
+## 0.63.0 (2026-12-05)
+
+- Sharing uses NMTS's new format, NCF-4. Your public code is signed with two post-quantum signatures and
+  files are sent to it with a stronger post-quantum key exchange. Your public code changes: `nmts` shows
+  the new one, and the old one no longer works. Earlier versions can no longer share or open shares.
+- A public code file can now be up to 64 KiB, because the new public code is about 38 KB.
+
+## 0.62.0 (2026-12-05)
+
+- Reads from the Sui chain now go through every company that answers, in the order they last answered
+  well. One that fails is skipped for a minute or more and comes back by itself when it answers again,
+  so a node that goes down no longer stops `nmts`. A signed transaction is never sent twice.
+- The WebSocket library is 8.23.0, which fixes a memory exhaustion through pong replies.
+
 ## 0.61.1 (2026-11-30)
 
 - Works the same as 0.61.0. That version was tagged, but its Windows check failed, so it was never

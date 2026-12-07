@@ -43,12 +43,12 @@ export declare function readAnswer(answer: ChainAnswer): Executed;
 /**
  * Sign `transaction` with `signer`, execute it once, and read the answer.
  *
- * ⛔ THE WAIT AFTER A SUCCESS is for what happens NEXT — the server told the digest, `nmts wallet`
+ * The wait after a success is for what happens NEXT — the server told the digest, `nmts wallet`
  *    run, the browser's activity list opened — because a node that has not indexed the transaction
  *    yet answers those as if nothing happened. A wait that times out changes nothing about what was
  *    signed, so it is not an error of the transaction.
  *
- * ⚠ A THROW HERE IS NOT PROOF THAT NOTHING HAPPENED: a timeout or a dropped connection after the
+ * A throw here is not proof that nothing happened: a timeout or a dropped connection after the
  *   bytes went out says nothing about whether the transaction executed.
  */
 export declare function signAndRun(client: ClientWithCoreApi, transaction: Transaction, signer: Signer): Promise<Executed>;

@@ -1,16 +1,16 @@
 // The EVM wallets an NMTS key derives (NCF-3 §1.9) — the key the engine hands out, and the address
 // computed from it here.
 //
-// ⛔ THE KEY COMES FROM THE ENGINE, NEVER FROM HERE. `evm_key_for` is the same WebAssembly the
+// The key comes from the engine, never from here. `evm_key_for` is the same WebAssembly the
 //    browser and the recovery tool run, so one NMTS key names one Filecoin address everywhere.
 //    Only the step from a private key to its address is written in TypeScript, because it is the
 //    textbook one (secp256k1 public key → Keccak-256 → last 20 bytes, EIP-55 case) and a test holds
 //    it to the frozen vectors in `crypto/tests/vectors/ncf3-evm.json`.
 //
-// ⛔ EVERY KEY IS WIPED BY WHOEVER ASKED FOR IT. The derivation output holds every key in the
+// Every key is wiped by whoever asked for it. The derivation output holds every key in the
 //    account; it and the wallet root sliced out of it are zeroed here on every path out.
 //
-// ⚠ NO `t410`/`f410` FORM. Neither viem nor the Synapse packages carry a helper for Filecoin's
+// No `t410`/`f410` form. Neither viem nor the Synapse packages carry a helper for Filecoin's
 //   delegated address spelling, and it is not written by hand here — the 0x address is the one the
 //   Filecoin EVM, the Synapse SDK and every EVM wallet read.
 import { secp256k1 } from "@noble/curves/secp256k1.js";
@@ -58,7 +58,7 @@ export function evmAddressOf(privateKey) {
 /**
  * EVM wallet `index`'s private key, from an NMTS key.
  *
- * ⛔ THE CALLER WIPES WHAT COMES BACK — it moves money on Filecoin.
+ * The caller wipes what comes back — it moves money on Filecoin.
  */
 export async function evmKeyOf(code, index) {
     await assertUsableCode(code);
@@ -100,7 +100,7 @@ export async function evmAccountFor(code, index) {
         key.fill(0);
     }
 }
-/** `0x…` for viem, from key bytes. ⚠ The string cannot be wiped; keep it only as long as the call. */
+/** `0x…` for viem, from key bytes. The string cannot be wiped; keep it only as long as the call. */
 export function hexKey(key) {
     return `0x${Array.from(key, (b) => b.toString(16).padStart(2, "0")).join("")}`;
 }

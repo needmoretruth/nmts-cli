@@ -1,7 +1,7 @@
 // Drive one NMTS Heavy upload from start to finish: open the order, place and upload every sealed
 // part, wait until each is stored, pay if the wallet pays, and hand back the parts to commit.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // EVERY EDGE IS INJECTED — the order routes, the sealer, the PieceCID, the upload, the clock and the
@@ -20,7 +20,7 @@
 //   4. return  per file, the parts to commit (`network` 1, `blob_id` = PieceCID, the order and slot,
 //              the copies, and the Filecoin epoch they are kept until).
 //
-// ⛔ A FAILURE STOPS EVERYTHING AND SAYS WHY IN A WORD (`HeavyOrderError.reason`). Nothing is cleaned
+// A failure stops everything and says why in a word (`HeavyOrderError.reason`). Nothing is cleaned
 //    up from here: the server removes whatever an order stored if no file is committed from it within
 //    a day, and gives back the credits for slots that were never stored.
 

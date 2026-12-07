@@ -1,4 +1,4 @@
-// NMF-1 — the on-the-wire form of the sealed file list (CRYPTO-FORMAT-NCF3.md §6). ⚠ PUBLISHED —
+// NMF-1 — the on-the-wire form of the sealed file list (CRYPTO-FORMAT-NCF3.md §6). PUBLISHED —
 // copied byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // This module is ONLY the byte format: entries ⇄ the plaintext that gets sealed. It performs no

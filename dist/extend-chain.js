@@ -1,18 +1,18 @@
 // The chain reads behind `nmts extend`: what a lease says, how far ahead the network sells, and
 // what more epochs cost.
 //
-// ⛔ EVERYTHING HERE IS A READ. Nothing in this file builds a transaction, holds a key or moves an
+// Everything here is a read. Nothing in this file builds a transaction, holds a key or moves an
 //    asset — the signature lives next door in `wallet-sign.ts`, alone, so that the file which can
 //    spend is the smallest one in this tool. What is shared is the client builder below, because
 //    the two must talk to the same chain: a quote read from one network and a payment made on
 //    another is a payment for nothing.
 //
-// ⛔ SPLIT FROM THE COMMAND SO THE COMMAND CAN BE TESTED. `extend-plan.ts` decides what an
+// Split from the command so the command can be tested. `extend-plan.ts` decides what an
 //    extension buys and `commands/extend.ts` decides what to say about it; both are driven by
 //    `node --test` against fakes. A test that needed a live storage network could not run offline,
 //    would answer differently every fortnight, and could never be asked to fail on demand.
 //
-// ⛔ AND NOTHING IS DEFAULTED TO ZERO. A lease that cannot be read, a shape the Move struct does
+// And nothing is defaulted to zero. A lease that cannot be read, a shape the Move struct does
 //    not have, a price the system object will not give — each throws with its reason. A cost of
 //    zero on a screen that asks for money is the one wrong answer nobody would question.
 import { ObjectError } from "@mysten/sui/client";
@@ -32,7 +32,7 @@ export const EXTEND_READ_TIMEOUT_MS = 20_000;
 /**
  * A Walrus-aware client for one network.
  *
- * ⛔ THE NETWORK NAME REACHES THE SDK AS WELL AS THE URL, exactly as it does for an upload. A
+ * The network name reaches the SDK as well as the URL, exactly as it does for an upload. A
  *    mirror pointed at the wrong chain would otherwise be discovered as a refusal from the storage
  *    contract — after a transaction had been signed.
  */
@@ -54,7 +54,7 @@ function numberOf(value) {
 /**
  * One blob's lease, read from the Blob object itself.
  *
- * ⛔ NARROWED FROM `unknown`. The node renders the Move struct as JSON (gRPC and GraphQL alike —
+ * Narrowed from `unknown`. The node renders the Move struct as JSON (gRPC and GraphQL alike —
  *    measured on mainnet 2026-10-21: `size` a string, `storage.end_epoch` a number), and nothing about
  *    that rendering is promised by a type the compiler could check, so every field is read with a test.
  */
@@ -62,7 +62,7 @@ export async function readBlobLease(client, objectId) {
     let fields;
     let holder;
     try {
-        // ⛔ ONE READ FOR THE LEASE AND ITS HOLDER, so the two describe the same version of the object.
+        // One read for the lease and its holder, so the two describe the same version of the object.
         const { object } = await client.core.getObject({ objectId, include: { json: true } });
         fields = object.json ?? null;
         holder = holderOf(object.owner);
@@ -85,7 +85,7 @@ export async function readBlobLease(client, objectId) {
     const size = numberOf(fields["size"]);
     const endEpoch = numberOf(typeof storage === "object" && storage !== null && "end_epoch" in storage ? storage.end_epoch : undefined);
     if (size === null || endEpoch === null) {
-        // ⛔ A shape change in the Move struct surfaces HERE, not as a wrong price downstream.
+        // A shape change in the Move struct surfaces HERE, not as a wrong price downstream.
         throw new NmtsError(`The storage object ${objectId} is not shaped the way this version reads.`, {
             exitCode: 1,
             nextStep: "Nothing was signed and nothing was charged. Update this tool.",
@@ -108,7 +108,7 @@ function holderOf(owner) {
 /**
  * The reads one `nmts extend` run needs, bound to one network.
  *
- * ⚠ THE WINDOW IS `null` RATHER THAN A GUESS when the network cannot be read, exactly as it is for
+ * The window is `null` rather than a guess when the network cannot be read, exactly as it is for
  *   `nmts expiring`: the caller stops. An unread clock and a file in no danger look identical from
  *   outside and are the opposite of each other.
  */
@@ -143,7 +143,7 @@ export function extendReads(network) {
         /**
          * What extending every one of these blobs by `epochs` costs, in FROST (WAL base units).
          *
-         * ⭐ STORAGE ONLY. Extending pays for space over time; the write cost was paid once when the
+         * Storage only. Extending pays for space over time; the write cost was paid once when the
          *    blob was registered and is not charged again. That is why extending is markedly cheaper
          *    than uploading the same bytes afresh, and why `totalCost` is the wrong field here.
          */
@@ -159,7 +159,7 @@ export function extendReads(network) {
             return readBalances(chainReader(net, address), walCoinType(net));
         },
         async estimateGas({ sender, objectIds, epochs }) {
-            // ⛔ THE SAME TRANSACTION `wallet-sign.ts` SIGNS — sender, de-duplicated ids, one fragment per
+            // The same transaction `wallet-sign.ts` signs — sender, de-duplicated ids, one fragment per
             //    blob — so the fee measured is the fee of what would actually be approved. A different
             //    shape here would print a number no transaction ever pays.
             try {

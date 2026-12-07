@@ -1,17 +1,17 @@
 // The chunk half of the two fake servers — `PUT`/`GET /v1/manifest/chunks/{hash}` and the `refs`
 // the index write carries (NCF-3 §6.3).
 //
-// ⛔ IT CHECKS THE NAME AGAINST THE BYTES, exactly as the real route does. That check is what the
+// It checks the name against the bytes, exactly as the real route does. That check is what the
 //    whole format rests on — a chunk is served by hash and a client is told it may keep it forever
 //    — so a fake that stored anything under any name could not fail for a tool that hashed the
 //    wrong thing, which is the easiest mistake to make here (the digest is over the base64url
 //    TRANSPORT STRING, not over the bytes it encodes).
 //
-// ⛔ AND IT REFUSES AN INDEX THAT NAMES A CHUNK IT DOES NOT HOLD, with the code the server uses.
+// And it refuses an index that names a chunk it does not hold, with the code the server uses.
 //    That refusal has a mechanical remedy the tool is supposed to carry out, and a fake that
 //    accepted every index could not fail for a tool that skipped it.
 //
-// ⚠ THE ALLOWANCE IS NOT MODELLED. It is server policy measured against what the chain confirmed,
+// The allowance is not modelled. It is server policy measured against what the chain confirmed,
 //   and nothing in this package can influence it; the tool's job is to report that refusal, which
 //   `api-advice.ts` covers.
 

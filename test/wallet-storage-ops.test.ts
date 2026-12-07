@@ -85,7 +85,7 @@ const base = (out: { write: (line: string) => void }, r = reads(), sign = signer
   now: AT,
   storageReads: r,
   signStorage: sign,
-  // ⚠ There is no server here to hold the sealed file list the wallet number is read from
+  // There is no server here to hold the sealed file list the wallet number is read from
   //   (`wallet-pay-index.ts`), so it is pinned — except where the number itself is the subject.
   readActiveWallet: async (): Promise<number> => 0,
 });
@@ -145,7 +145,7 @@ test("merge: same period joins sizes, touching periods of one size join periods,
   });
 });
 
-test("⛔ the chain's refusal at the dry run ends the run before anything is signed", async () => {
+test("the chain's refusal at the dry run ends the run before anything is signed", async () => {
   await withAccount("storage-dryrun-refused", async () => {
     unlockWallet("all");
     const sign = signer();
@@ -156,7 +156,7 @@ test("⛔ the chain's refusal at the dry run ends the run before anything is sig
   });
 });
 
-test("⛔ transfer needs scope all. A resource the wallet does not hold, or a bad address, is refused before the chain", async () => {
+test("transfer needs scope all. A resource the wallet does not hold, or a bad address, is refused before the chain", async () => {
   await withAccount("storage-transfer", async () => {
     const r = reads();
     const sign = signer();
@@ -179,11 +179,11 @@ test("⛔ transfer needs scope all. A resource the wallet does not hold, or a ba
 
 // ── whose resources these are ──────────────────────────────────────────────────────────────────
 //
-// ⛔ A RESOURCE IS RESHAPED BY THE WALLET THAT HOLDS IT. The number reaches the read, the review
+// A resource is reshaped by the wallet that holds it. The number reaches the read, the review
 //    and the signature, and a run where it reached only some of them would price one wallet's
 //    resource and hand the chain another wallet's signature.
 
-test("⛔ --wallet N works on that wallet: the review names the number and the same one signs", async () => {
+test("--wallet N works on that wallet: the review names the number and the same one signs", async () => {
   await withAccount("storage-wallet-flag", async (code) => {
     unlockWallet("storage");
     const sign = signer();

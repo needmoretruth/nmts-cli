@@ -1,18 +1,18 @@
 // The one thing this tool says before it keeps an NMTS key on a machine.
 //
-// ⛔ WHY IT EXISTS. Handing an agent your NMTS key is handing it the vault: in NMTS every key
+// Why it exists. Handing an agent your NMTS key is handing it the vault: in NMTS every key
 //    is derived from that one code — the file keys and the wallet both — so an agent that leaks it
 //    has leaked everything at once, and the account cannot be re-keyed because the account IS the
 //    code. The owner asked for this to be said out loud (2026-08-23).
 //
-// ⛔ WHY IT SAYS FACTS AND NOT "WE ARE NOT LIABLE". A disclaimer is a contract term, and the Terms
+// Why it says facts and not "we are not liable". A disclaimer is a contract term, and the Terms
 //    of Service in force today do not carry one for this. Printing a term we have not published
 //    would be claiming an agreement that does not exist. A clause covering this is drafted for the
 //    next version of the published Terms; until that version is in force, this text states only
 //    what is verifiably true, which is the part that actually helps somebody decide anyway.
-//    ⛔ When that version ships, the term belongs in the Terms — not here. This stays facts.
+//    When that version ships, the term belongs in the Terms — not here. This stays facts.
 //
-// ⛔ WHY IT IS SHOWN ONCE AND NOT EVERY RUN. A warning printed on every command is a warning
+// Why it is shown once and not every run. A warning printed on every command is a warning
 //    nobody reads, and it would land in the middle of an agent's output forever. It is shown at
 //    the moment the decision is made — when the code is first written to this machine.
 import { PRODUCT_NAME } from "./product.js";

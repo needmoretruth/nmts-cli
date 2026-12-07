@@ -1,10 +1,10 @@
 // `nmts link make|list|revoke|open` — public links (NCF-3 §5.8). The work is in
 // `../links.ts`, which the SDK calls too; this file is the terminal around it.
 //
-// ⛔ `open` NEEDS NO LOGIN. It reads the link, asks the server for the token only, and writes one file
+// `open` needs no login. It reads the link, asks the server for the token only, and writes one file
 //    here — the name the owner showed (its last segment), or `nmts-link-<token>` when it was hidden.
 //
-// ⛔ `make` sits behind the `share` unlock (`risk.ts`), because it gives the file to whoever holds the
+// `make` sits behind the `share` unlock (`risk.ts`), because it gives the file to whoever holds the
 //    link. The gate asks for the yes; the trade-off line is what it shows.
 //
 import { resolve } from "node:path";
@@ -96,7 +96,7 @@ async function fileAt(session, target) {
     return entry;
 }
 async function open(text, options, say) {
-    // ⛔ No session: a link is opened by whoever holds it. Only where to ask and which network to read.
+    // No session: a link is opened by whoever holds it. Only where to ask and which network to read.
     const stored = readCredentialsFile();
     const server = resolveServer(options.server ?? stored?.server);
     const chain = resolveNetwork(server, options.network ?? stored?.network);

@@ -1,17 +1,17 @@
 // Getting one file's bytes back: ask the server where the parts are, read them, open them, check them.
 //
-// ⛔ THE SERVER NEVER SEES THE FILE, AND NOTHING HERE TRUSTS IT WITH ONE. It says which stored
+// The server never sees the file, and nothing here trusts it with one. It says which stored
 //    objects a file is made of and how big the file is; every byte that becomes the file is
 //    decrypted here under a key derived from the NMTS key, and the whole thing is checked
 //    against a hash the account sealed for itself. A server that lies about the parts, or an
 //    aggregator that returns the wrong bytes, produces a refusal — never a quietly wrong file.
 //
-// ⛔ ONLY THE LAST PART MAY BE PADDED. That is the write side's promise (a part carries the bytes
+// Only the last part may be padded. That is the write side's promise (a part carries the bytes
 //    it declares, and only the last is rounded up to hide the true size), and it is what makes the
 //    answer unique: with padding allowed anywhere, several splits would fit the same numbers and a
 //    reader would be guessing which one produced the file. It is checked here rather than assumed.
 //
-// ⛔⭐ THE FILE IS NEVER HELD, AND THE INTEGRITY PROMISE MOVED RATHER THAN WEAKENED. This used to
+// The file is never held, and the integrity Promise moved rather than weakened. This used to
 //    keep every decrypted byte, check the whole-file digest, and hand back a finished array — so
 //    nothing wrong could ever reach a destination. It also meant a file that could be UPLOADED
 //    (part by part, bounded by one part) could not be brought back on a machine smaller than the
@@ -21,7 +21,7 @@
 //    place only after the digest matches, and `--out -` still proves the whole file before it
 //    hands over a byte because a pipe has no rename (`download-sink.ts` carries both arguments).
 //
-// ⛔ WHAT ONE DOWNLOAD COSTS IN MEMORY IS NOW ONE PART PLUS ONE CHUNK, not the file: the sealed
+// What one download costs in memory is now one part plus one chunk, not the file: the sealed
 //    bytes of the part being read (64 MiB by default, whatever `--part-size` the uploader chose),
 //    the engine's own buffer for the chunk it is assembling, and the one chunk of plaintext it
 //    hands back — 4 MiB each in NCF-3. A hundred-gigabyte file costs the same as a hundred-megabyte
@@ -42,7 +42,7 @@ import { NmtsError } from "./errors.js";
 /**
  * Fetch, decrypt and verify one file whose key is ALREADY OPEN.
  *
- * ⛔ SPLIT OUT BECAUSE THERE ARE TWO WAYS TO GET THAT KEY, and only one of them belongs to the
+ * Split out because there are two ways to get that key, and only one of them belongs to the
  *    account holding it. A file this account owns has its key wrapped in its own sealed list; a
  *    file somebody SHARED has its key inside an envelope only this account can open, sealed under
  *    a different separator, and its real length comes from what the sender sealed rather than from
@@ -56,12 +56,12 @@ export async function fetchWithKey(input) {
             nextStep: "Nothing was written. The file list names it, so open the account in a browser and compare.",
         });
     }
-    // ⛔ The server's `size` is a hint; the length the caller was given is the authority.
+    // The server's `size` is a hint; the length the caller was given is the authority.
     const ordered = [...described.parts].sort((a, b) => a.part_index - b.part_index);
     const crypt = await loadCrypto();
     const dek = input.dek;
     const expected = input.expected;
-    // ⚠ A sink that keeps only a window of the file is read from the part the window starts in
+    // A sink that keeps only a window of the file is read from the part the window starts in
     //   (`download-range.ts`); every other sink takes the whole-file path below, unchanged.
     const window = windowOf(input.sink);
     if (window !== null) {
@@ -121,11 +121,11 @@ export async function fetchFile(input) {
  * Read every part, open it as it arrives, pass on exactly what it contributes, and check the
  * whole against a hash before any of it is made visible.
  *
- * ⛔ ONLY THE LAST PART MAY BE PADDED. Every part but the last contributes all of itself; the last
+ * Only the last part may be padded. Every part but the last contributes all of itself; the last
  *    is trimmed to what is left of the file. That is the write side's promise, and it is what
  *    makes the arithmetic have one answer instead of several.
  *
- * ⛔ THE SINK IS COMMITTED IN EXACTLY ONE PLACE — after the parts add up AND the digest matches —
+ * The sink is committed in exactly one place — after the parts add up AND the digest matches —
  *    and abandoned on every other way out of this function. That pairing is the whole of the
  *    integrity guarantee now that bytes move before the last chunk is checked: a reader either
  *    sees the finished file or sees nothing under that name.
@@ -134,7 +134,7 @@ async function collect(crypt, ordered, dek, expected, size, chain, read, sink) {
     const hasher = sha256.create();
     let remaining = size;
     try {
-        // ⛔ Asked before a byte is fetched. A destination that cannot take a file this size says so
+        // Asked before a byte is fetched. A destination that cannot take a file this size says so
         //    now, while "nothing was written" is still free.
         sink.expect(size);
         for (let i = 0; i < ordered.length; i += 1) {
@@ -167,7 +167,7 @@ async function collect(crypt, ordered, dek, expected, size, chain, read, sink) {
         return { byteCount: size, partCount: ordered.length, contentHashChecked: expected !== null, delivered };
     }
     catch (failure) {
-        // ⛔ EVERY way out that is not the commit above leaves nothing behind — a wrong network, a
+        // EVERY way out that is not the commit above leaves nothing behind — a wrong network, a
         //    part that would not open, arithmetic that does not add up, a digest that does not match,
         //    a disk that filled. This is the one place that knows the download did not finish.
         await sink.abandon();

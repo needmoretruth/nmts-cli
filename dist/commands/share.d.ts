@@ -12,7 +12,7 @@ export interface ShareOptions {
 }
 export declare function out(options: ShareOptions): (line: string) => void;
 /**
- * The session as the share doors take it. ⛔ No account proof: an API key is asked for a live
+ * The session as the share doors take it. No account proof: an API key is asked for a live
  * human check on the sending doors, and the commands send exactly what they sent before.
  */
 export declare function shareAccountOf(session: Session, network?: string): ShareAccount;

@@ -2,12 +2,12 @@
 // `--pay wallet`, paid for by the person's own wallet (`put-wallet.ts`, which this file hands off
 // to before anything is read or priced).
 //
-// ⛔ THE COMMAND THAT SPENDS CREDITS. Everything about it is arranged so that is never a
+// The command that spends credits. Everything about it is arranged so that is never a
 //   surprise: `--dry-run` says the price without paying it, the price is printed before the work
 //   starts, and a failure says whether the money already moved. The machinery that keeps a half
 //   finished upload from becoming money that bought nothing is in `upload.ts`.
 //
-// ⛔ THE PLAINTEXT NEVER LEAVES THIS PROCESS. What goes to the storage network is the sealed
+// The plaintext never leaves this process. What goes to the storage network is the sealed
 //   stream; what goes to the server is its length, and a name that is itself inside the account's
 //   sealed file list. Nothing in this file sends a file name anywhere but into that list.
 
@@ -68,7 +68,7 @@ export interface PutOptions extends HeavyFlags {
   /**
    * Who pays for the storage: `credits` (absent) or `wallet`.
    *
-   * ⛔ A VALUE, NOT A FLAG, so that a command line says which money it spends. Everything about the
+   * A value, not a flag, so that a command line says which money it spends. Everything about the
    *    wallet path — the epochs, the review, the agreement, the signatures — is in `put-wallet.ts`.
    */
   pay?: string | undefined;
@@ -108,7 +108,7 @@ export { payerOf, refuseWalletOnlyOptions };
 /**
  * The folder id `--to` names, or null for the root. Refuses rather than guessing.
  *
- * ⛔ IT IS THE SAME LOOKUP EVERY OTHER COMMAND USES. This had its own walk and its own
+ * It is the same lookup every other command uses. This had its own walk and its own
  *    `e.deletedAt` test, which meant it would happily accept a folder whose PARENT was in the
  *    trash and put a paid-for upload somewhere the drive does not show (2026-08-23).
  */
@@ -148,14 +148,14 @@ export async function put(target: string | undefined, options: PutOptions = {}):
   if (options.thumbnail === true || options.thumbnailFile !== undefined) {
     return (await import("./put-thumbnail.ts")).putWithThumbnail(target, options, put);
   }
-  // ⛔ DECIDED BEFORE ANYTHING IS READ. The wallet path prices in WAL and signs; nothing below this
+  // Decided before anything is read. The wallet path prices in WAL and signs; nothing below this
   //    line knows how to do either, and it must not learn.
   if (payerOf(options.pay) === "wallet") {
     refuseDepositWithWallet(options.deposit);
     return (await import("./put-wallet.ts")).putWithWallet(target, options);
   }
   refuseWalletOnlyOptions(options);
-  // ⛔ BEFORE THE FILE IS EVEN MEASURED. A deposit outside the range is a command line to fix, and
+  // Before the file is even measured. A deposit outside the range is a command line to fix, and
   //    a typo that surfaced after the upload would have cost real money to produce.
   const askedDeposit = parseDeposit(options.deposit);
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
@@ -181,7 +181,7 @@ export async function put(target: string | undefined, options: PutOptions = {}):
   const stored = readCredentialsFile();
   const server = resolveServer(options.server ?? stored?.server);
   const network = resolveNetwork(server, options.network ?? stored?.network);
-  // ⛔ THE ROAD BEFORE THE PRICE (D50): on NMTS's own relay the parts are 64 MiB, and the credits
+  // The road before the price (D50): on NMTS's own relay the parts are 64 MiB, and the credits
   //    quoted below are the credits of those parts.
   await chooseUploadRoad({ network, server, apiKey: key.key, credit: true });
   const partSize = partSizeForRoad(partSizeFor(options.partSize));
@@ -197,12 +197,12 @@ export async function put(target: string | undefined, options: PutOptions = {}):
   // The destination AS TYPED, so the reservation key can be worked out before any network call.
   const destination = (options.to ?? "").replace(/^\.?\//, "").replace(/\/$/, "");
 
-  // ⛔ THE ACCOUNT'S OWN LIST IS READ BEFORE THE PRICE IS QUOTED, and that is why `--dry-run` needs
+  // The account's own list is read before the price is quoted, and that is why `--dry-run` needs
   //    the network. The rounding rule that hides a file's true size lives in the sealed list, it
   //    changes how many bytes are stored, and therefore it changes the price. A quote worked out
   //    without it would be right for one account and wrong for the other, which is worse than
   //    being slower.
-  // ⛔ READ BEFORE ANYTHING IS SEALED OR PAID FOR. A misspelt answer that surfaced after the upload
+  // Read before anything is sealed or paid for. A misspelt answer that surfaced after the upload
   //    would have cost real money to produce a message about a typo.
   const asked = parseAsked(options.onCollision);
   const list = await readFileList(server, key.key, resolved.code, identity.accountId);
@@ -211,17 +211,17 @@ export async function put(target: string | undefined, options: PutOptions = {}):
   // the server to pick: the price printed below names it, and a server default could differ.
   const deposit = askedDeposit ?? depositDefaultOf(list.manifest?.settings);
 
-  // ⛔ THE PRICE IS ARITHMETIC, NOT A MEASUREMENT: quoting it by sealing would mean reading and
+  // The price is arithmetic, not a measurement: quoting it by sealing would mean reading and
   //    encrypting a very large file to answer `--dry-run`. Every part rounds up to a whole credit
   //    on its own, exactly as the server charges each reservation, so a file in several parts is
   //    quoted the way it will actually be billed.
   //
-  // ⚠ ONLY THE LAST PART IS ROUNDED UP. The earlier ones are exactly the part size, which is what
+  // Only the last part is rounded up. The earlier ones are exactly the part size, which is what
   //   lets a reader work out where the padding is.
   const { plan, sealedBytes, credits } = planAndPrice(size, partSize, rule);
 
   if (options.dryRun === true) {
-    // ⛔ Nothing above this line touched the network and nothing below it runs. The file was not
+    // Nothing above this line touched the network and nothing below it runs. The file was not
     //    even read — the price is arithmetic on its size, and the server does the same arithmetic.
     if (options.json) {
       say(
@@ -248,15 +248,15 @@ export async function put(target: string | undefined, options: PutOptions = {}):
     return 0;
   }
 
-  // ⛔ ASKED AFTER THE PRICE IS KNOWN AND BEFORE ANYTHING LEAVES. Working the price out is local
+  // Asked after the price is known and before anything leaves. Working the price out is local
   //    and free, so doing it first costs nothing and lets the refusal name a real number instead
   //    of a warning about spending in general. `--dry-run` returns above this line and never asks.
 
-  // ⛔ Resolved from the list read above — which happened BEFORE the money moves, so a rolled-back
+  // Resolved from the list read above — which happened BEFORE the money moves, so a rolled-back
   //    or forked list stops the upload rather than being discovered after it is paid for.
   const parentId = folderIdFor(options.to, list.manifest?.entries ?? []);
 
-  // ⛔ `--json` promises one JSON document and nothing else, so it gets a reporter that says
+  // `--json` promises one JSON document and nothing else, so it gets a reporter that says
   //    nothing. Everything else reports to STDERR, where it cannot land in a redirected answer.
   const progress = new Progress(options.json === true ? silentSink() : stderrSink(), "uploading");
   const protocol = createBlobProtocol(network, sealedBytes, (sent, total) =>
@@ -280,7 +280,7 @@ export async function put(target: string | undefined, options: PutOptions = {}):
       say(`  reading ${size} bytes`);
       return;
     }
-    // ⚠ Only said for a file that HAS several parts. On a one-part file the number is noise.
+    // Only said for a file that HAS several parts. On a one-part file the number is noise.
     const where = step.parts > 1 ? `  [${step.partIndex + 1}/${step.parts}]` : "";
     if (step.step === "sealing") say(`  sealing${where} ${step.bytes} bytes`);
     if (step.step === "resuming") say(`  picking up reservation ${step.ledgerId} (${step.state})${where}`);
@@ -315,14 +315,14 @@ export async function put(target: string | undefined, options: PutOptions = {}):
       onStep,
     });
   } finally {
-    // ⛔ Also on the way out of a failure. A half-written progress line would otherwise sit in
+    // Also on the way out of a failure. A half-written progress line would otherwise sit in
     //    front of the error message, which is the one line that must be readable.
     progress.done();
     dataKey.fill(0);
   }
 
   const now = Date.now();
-  // ⛔ FROM `result.entry`, NOT FROM THIS RUN. The key that opens the stored bytes is the key they
+  // From `result.entry`, not from this run. The key that opens the stored bytes is the key they
   //    were sealed with, which on a resume belongs to the run that sealed them. Writing this run's
   //    key would produce a file that is paid for, present, correctly named and impossible to open.
   const added = await addEntry({
@@ -333,7 +333,7 @@ export async function put(target: string | undefined, options: PutOptions = {}):
     ...(asked !== undefined ? { onCollision: asked } : {}),
     entry: {
       id: result.itemId,
-      // ⚠ The FRESHLY resolved folder, not the record's. The reservation key already covers the
+      // The FRESHLY resolved folder, not the record's. The reservation key already covers the
       //   destination as typed, so both runs asked for the same path — and if that folder has
       //   since been removed, resolving again is what says so instead of writing into a folder id
       //   that no longer exists.
@@ -349,14 +349,14 @@ export async function put(target: string | undefined, options: PutOptions = {}):
     },
   });
   options.onStored?.(result.itemId, added.name);
-  // ⛔ ONLY NOW, AND EVERY PART. Until the entry is in the list the file is paid for and invisible,
+  // Only now, and every part. Until the entry is in the list the file is paid for and invisible,
   //    and the records are the only thing that lets a second run finish the job without spending
   //    again. The order they are forgotten in is `forgetUpload`'s.
   await forgetUpload(result.fileKey, result.parts);
 
-  // ⛔ THE DISPLACED FILE IS TOLD TO THE SERVER ONLY NOW, and only after the new one is in the
+  // The displaced file is told to the server only now, and only after the new one is in the
   //    list. Until this line the person still had the file they started with.
-  // ⚠ A failure here leaves it hidden in this account's trash while the server still counts it as
+  // A failure here leaves it hidden in this account's trash while the server still counts it as
   //   live. That is the harmless direction: it stays restorable, it still expires on its own, and
   //   `nmts rm` on it again finishes the job. The other order — server first — would show a live
   //   file the server has already trashed, which is the one state a person cannot act on.

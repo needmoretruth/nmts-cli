@@ -1,6 +1,6 @@
 // The wallet agreement with a scope, an expiry and ceilings (`wallet-grant.ts`).
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. An agent in `mode auto` giving itself an open-ended wallet
+// What these are written to catch. An agent in `mode auto` giving itself an open-ended wallet
 //    grant; a grant that outlives the month it was given for; an older bare-date record read as
 //    "everything, forever"; a ceiling that is checked after the signature instead of before.
 
@@ -52,7 +52,7 @@ async function refusalAsync(run: () => Promise<unknown>): Promise<NmtsError> {
   assert.fail("it did not refuse");
 }
 
-test("⛔ a wallet agreement needs an expiry, and it is at most 30 days away", () => {
+test("a wallet agreement needs an expiry, and it is at most 30 days away", () => {
   const none = refusal(() => parseWalletGrant({}, AT, "t"));
   assert.equal(none.exitCode, 2);
   assert.match(String(none.nextStep), /--days 7/);
@@ -73,7 +73,7 @@ test("⛔ a wallet agreement needs an expiry, and it is at most 30 days away", (
   assert.match(refusal(() => parseWalletGrant({ days: "3", scope: "everything" }, AT, "t")).message, /--scope must be/);
 });
 
-test("⛔ nothing is agreed to until it is, an older bare-date record counts as nothing, and a run-out grant says when", () => {
+test("nothing is agreed to until it is, an older bare-date record counts as nothing, and a run-out grant says when", () => {
   const dir = isolate();
   try {
     const none = refusal(() => requireWalletGrant("extend", { walFrost: 1n, suiMist: 1n }, AT));
@@ -99,7 +99,7 @@ test("⛔ nothing is agreed to until it is, an older bare-date record counts as 
   }
 });
 
-test("⛔ scope storage does not reach exchanging or sending, and a gift is in no scope at all", () => {
+test("scope storage does not reach exchanging or sending, and a gift is in no scope at all", () => {
   const dir = isolate();
   try {
     writeWalletGrant(parseWalletGrant({ days: "7" }, AT, "t"));
@@ -117,7 +117,7 @@ test("⛔ scope storage does not reach exchanging or sending, and a gift is in n
   }
 });
 
-test("⛔ a ceiling is held against BEFORE the signature, counts what was signed, and says the two numbers", () => {
+test("a ceiling is held against BEFORE the signature, counts what was signed, and says the two numbers", () => {
   const dir = isolate();
   try {
     writeWalletGrant(parseWalletGrant({ days: "7", capWal: "10", capSui: "0.01" }, AT, "t"));

@@ -1,7 +1,7 @@
 // The WALLET rail for ONE part: register (signature one), push the bytes at the relay, certify
 // (signature two) — with the same written-down records the credit rail keeps.
 //
-// ⛔ THE ORDER IS WHAT STANDS BETWEEN AN INTERRUPTION AND MONEY THAT BOUGHT NOTHING, as in
+// The order is what stands between an interruption and money that bought nothing, as in
 //    `upload.ts`:
 //
 //      encode → WRITE IT DOWN → sign register (WAL and the tip leave here) → write it down again
@@ -11,11 +11,11 @@
 //    blob the registration named. After it, so the transaction the relay checks its tip in, and
 //    the blob object the certification names, are not lost with the process.
 //
-// ⛔ NOTHING IS SIGNED TWICE FOR ONE PART. A record carrying a register digest skips the register;
+// Nothing is signed twice for one part. A record carrying a register digest skips the register;
 //    one carrying a certify digest skips everything. That is what makes running the same command
 //    again cost nothing more — the same promise the credit rail makes with a reservation.
 //
-// ⛔ THE SIGNATURES ARE A SEAM. `wallet-sign.ts` is loaded by the command, after the agreement,
+// The signatures are a seam. `wallet-sign.ts` is loaded by the command, after the agreement,
 //    and handed in; the tests hand in recorders and prove that `--dry-run` and a shortfall never
 //    reach them.
 import { fromBase64Url, toBase64Url } from "./bytes.js";
@@ -42,7 +42,7 @@ async function buyAndPushPartWithWallet(ctx, input) {
                 "to start over. Nothing was sent.",
         });
     }
-    // ⛔ THE SAME WALLET FINISHES WHAT IT STARTED. The record names the payer when one was outside
+    // The same wallet finishes what it started. The record names the payer when one was outside
     //    this tool; whoever is paying now has to be the same address, because the blob object and its
     //    storage belong to the wallet that registered them.
     if (existing !== null && (existing.payerAddress ?? null) !== (ctx.payer?.address ?? null)) {
@@ -65,7 +65,7 @@ async function buyAndPushPartWithWallet(ctx, input) {
                 "records to start over. Nothing was sent.",
         });
     }
-    // ⛔ A record another sealing of this file wrote is refused, not resumed (`upload-run.ts`).
+    // A record another sealing of this file wrote is refused, not resumed (`upload-run.ts`).
     refuseOtherSealing(existing, input);
     // ── already certified: nothing left to sign or send ──
     if (existing?.certifyTxDigest !== undefined) {
@@ -80,7 +80,7 @@ async function buyAndPushPartWithWallet(ctx, input) {
         return paidPart((await readReservationRecord(key)) ?? existing, true);
     }
     // ── fresh, or interrupted before the signature ──
-    // ⛔ ONLY BYTES WHOSE PRICE WAS AGREED ARE REGISTERED. Storage is bought for the length the
+    // Only bytes whose price was agreed are registered. Storage is bought for the length the
     //    signature names, and a length nobody quoted would spend what nobody reviewed.
     const quote = ctx.quotes.find((q) => q.sealedLen === sealed.length);
     if (quote === undefined) {
@@ -127,7 +127,7 @@ async function buyAndPushPartWithWallet(ctx, input) {
         parentId: input.entry.parentId,
         ...(ctx.payer === undefined ? {} : { payerAddress: ctx.payer.address }),
     };
-    // ⛔ BEFORE THE SIGNATURE. See the module header.
+    // Before the signature. See the module header.
     await writeReservation(key, record, sealed);
     onStep?.({ step: "reserving" });
     let registered;
@@ -146,7 +146,7 @@ async function buyAndPushPartWithWallet(ctx, input) {
         throw new UploadError({
             phase: "reserve",
             message: why(error),
-            // ⛔ A refusal did not spend more than gas. A request that never got an answer MIGHT have
+            // A refusal did not spend more than gas. A request that never got an answer MIGHT have
             //    registered — the record is on disk either way, and the next run reads the chain's
             //    answer through the same signature path rather than guessing here.
             paid: false,

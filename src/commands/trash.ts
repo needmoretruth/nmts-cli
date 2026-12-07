@@ -1,21 +1,21 @@
 // `nmts rm` and `nmts restore` — the two halves of the trash.
 //
-// ⛔ WHAT THEY DO IS IN `drive-edit.ts`; WHAT IS HERE IS THE TERMINAL. The server rows, the list
+// What they do is in `drive-edit.ts`; what is here is the terminal. The server rows, the list
 //    write and every refusal about the list moved out the day the SDK needed the same two verbs
 //    without one — and the order of the two (row first, list second) is the rule a second copy
 //    would be most likely to get backwards.
 //
-// ⛔ NEITHER OF THESE DESTROYS ANYTHING. `rm` moves everything it is given to the trash, where it
+// Neither of these destroys anything. `rm` moves everything it is given to the trash, where it
 //    stays restorable for thirty days; the endpoint that erases a stored row for good is closed to
 //    an API key and stays closed, so no command here can reach it.
 //
-// ⛔ BOTH TAKE MANY PATHS AND WRITE THE LIST ONCE. Everything named is trashed together or
+// Both take many paths and write the list once. Everything named is trashed together or
 //    nothing is: a run that wrote once per path would be one lost compare-and-swap away from a
 //    drive with half of the deletion in it, and the message would still say the whole run had
 //    happened. The server rows still go one at a time — there is no batch endpoint — which is
 //    why a run that stops half way names how far it got.
 //
-// ⚠ ONE VERB IN THIS TOOL DOES HAVE NO UNDO, AND IT IS DELIBERATELY NOT THESE TWO. `nmts sweep`
+// One verb in this tool does have no undo, and it is deliberately not these two. `nmts sweep`
 //   drops list entries whose thirty days have already run out, which destroys this account's copy
 //   of the key for files the server has already destroyed its own copy of. It is a separate
 //   command, it stops for an answer on every run rather than once per machine, and it can never
@@ -53,12 +53,12 @@ async function run(verb: "rm" | "restore", paths: readonly string[], options: Tr
   }
 
   const session = await openSession(options);
-  // ⛔ WITHOUT `strict`. A person gets a line saying what was already out of the trash and keeps
+  // WITHOUT `strict`. A person gets a line saying what was already out of the trash and keeps
   //    the rest of their run; a program gets a refusal, because it cannot read the line. The
   //    difference is spelled once, where the option is declared.
   const outcome = await trashPaths(session, verb, paths);
 
-  // ⚠ The outcome's own field order IS this output. Nothing is assembled here, so the two can
+  // The outcome's own field order IS this output. Nothing is assembled here, so the two can
   //   never drift into saying different things about the same run.
   if (options.json) {
     say(JSON.stringify(outcome));
@@ -91,7 +91,7 @@ function skippedLine(verb: "rm" | "restore", skipped: readonly string[]): string
 /**
  * The run had nothing to do.
  *
- * ⚠ In practice this is the `restore` case — everything named was already out of the trash.
+ * In practice this is the `restore` case — everything named was already out of the trash.
  *   `rm` reaches it only if every path it resolved was inside another path it resolved, which
  *   cannot happen while the outermost one is always kept.
  */

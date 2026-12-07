@@ -1,10 +1,10 @@
 // `nmts label --rename` and `nmts unlabel --all` — one label changed across the whole account.
 //
-// ⛔ EVERY ASSERTION READS THE SEALED LIST THE TOOL ACTUALLY SENT. A sweep that announced a count
+// Every assertion reads the sealed list the tool actually sent. A sweep that announced a count
 //    and wrote nothing looks identical on the terminal, and these are the two commands where
 //    nobody names the files: the count IS the report.
 //
-// ⛔ AND THE MERGE IS ASSERTED AS ONE COPY. Renaming onto a label a file already wears would
+// And the merge is asserted as one copy. Renaming onto a label a file already wears would
 //    otherwise leave that file wearing the same word twice, which shows a doubled row and counts
 //    the file twice everywhere labels are counted.
 
@@ -42,7 +42,7 @@ test("renaming a label changes it on every file that carries it, and counts them
   });
 });
 
-test("⛔ renaming onto a label a file already wears leaves it with one copy, not two", async () => {
+test("renaming onto a label a file already wears leaves it with one copy, not two", async () => {
   await withSandbox(drive, "sweep-merge", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.txt", labels: ["work", "archive"] })]);
     const out = collect();
@@ -73,7 +73,7 @@ test("taking a label off every file leaves the other labels alone", async () => 
     assert.deepEqual(out.lines, [`Took the label "work" off 2 files.`]);
 
     const written = await drive.lastWritten(code);
-    // ⛔ Absence, not an empty list: the format spells "no labels" by leaving the field out.
+    // Absence, not an empty list: the format spells "no labels" by leaving the field out.
     assert.equal(written.find((e) => e.id === "a")?.labels, undefined);
     assert.deepEqual(written.find((e) => e.id === "b")?.labels, ["tax"]);
   });

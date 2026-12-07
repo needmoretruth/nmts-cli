@@ -1,6 +1,6 @@
 // Upload one sealed part to a Filecoin storage company, straight from this device.
 //
-// ⚠ THIS FILE IS PUBLISHED. It is copied byte-for-byte into the `nmts` command-line package.
+// This file is published. It is copied byte-for-byte into the `nmts` command-line package.
 //   Keep the comments self-contained English, with no pointer only we can follow.
 //
 // THE PROTOCOL — three plain HTTP calls to the company's storage service, no credentials, open CORS:
@@ -12,11 +12,11 @@
 // which carries every contract ABI the tooling knows — measured 2026-09-23 with esbuild: about
 // 160 KB minified, of which 98 KB is that ABI table, for three requests that need none of it.
 //
-// ⛔ THE COMPANY IS UNTRUSTED, AND THAT IS FINE. The bytes are sealed (end-to-end encrypted) before
+// The company is untrusted, and that is fine. The bytes are sealed (end-to-end encrypted) before
 //    they get here, and the company checks them against the PieceCID we name in step 3. Nothing a
 //    company does with this exchange can reveal a file or make the wrong bytes open as the right one.
 //
-// ⛔ NO RETRY IN HERE. Each attempt is a fresh upload session; the caller decides whether a failed
+// No retry in here. Each attempt is a fresh upload session; the caller decides whether a failed
 //    attempt is worth another (`order-runner.ts` does). A half-finished session is simply abandoned.
 export class PieceUploadError extends Error {
     reason;
@@ -68,7 +68,7 @@ export async function uploadPieceToProvider(input) {
     if (created.status !== 201) {
         throw new PieceUploadError("session_refused", `The storage service did not open an upload (HTTP ${created.status}).`, created.status);
     }
-    // ⚠ Readable across origins only when the company exposes it (`Access-Control-Expose-Headers`).
+    // Readable across origins only when the company exposes it (`Access-Control-Expose-Headers`).
     const location = created.headers.get("Location");
     const uuid = location === null ? null : /\/pdp\/piece\/uploads\/([A-Fa-f0-9-]+)/.exec(location)?.[1];
     if (uuid === null || uuid === undefined) {

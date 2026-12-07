@@ -19,7 +19,7 @@ export interface PushOptions extends HeavyFlags {
     pay?: string | undefined;
     /** `--pay wallet`: how many epochs to buy for every file. */
     epochs?: string | number | undefined;
-    /** ⛔ Refused here: a held resource holds ONE blob, and a directory is many. */
+    /** Refused here: a held resource holds ONE blob, and a directory is many. */
     storage?: string | undefined;
     /** `--pay wallet`: which of this key's wallets pays, this run only. Absent = the account's own. */
     wallet?: string | undefined;
@@ -31,7 +31,7 @@ export interface PushOptions extends HeavyFlags {
     /**
      * Send ONE file. The real one seals, buys, uploads and records it.
      *
-     * ⛔ A SEAM, NOT A CONVENIENCE. What is worth testing here is the decisions AROUND the upload —
+     * A seam, not a convenience. What is worth testing here is the decisions AROUND the upload —
      *    which files are skipped, what is priced, and what a run says after it stops half way — and
      *    every one of those needs a failure that costs no money to produce.
      */

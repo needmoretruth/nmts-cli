@@ -1,17 +1,17 @@
 // One local file, from a path to a committed item — however many parts that takes.
 //
-// ⛔ THIS IS WHERE A FILE BECOMES SEVERAL BLOBS. `upload.ts` buys and fills ONE part; this drives
+// This is where a file becomes several blobs. `upload.ts` buys and fills ONE part; this drives
 //    the plan, one part at a time, and then commits them together. Splitting it that way is what
 //    lets a file be larger than memory: the file is read a slice at a time and only one part's
 //    sealed bytes are ever live.
 //
-// ⛔ ONE FILE IS ONE COMMIT. The server derives an item's size from the sum of its parts and
+// One file is one commit. The server derives an item's size from the sum of its parts and
 //    refuses a set whose indices are not a contiguous 0..n, so there is no such thing as
 //    committing half a file. A run that stops between parts has bought and filled storage that
 //    nothing in the account can see yet, and the record on disk is what turns that into a resume
 //    rather than a loss.
 //
-// ⛔ THE FILE IS READ TWICE AND THAT IS DELIBERATE. The first pass computes two things at once —
+// The file is read twice and that is deliberate. The first pass computes two things at once —
 //    the reservation key, and the SHA-256 the account will check the contents against — because
 //    both are needed BEFORE the first part is sealed. The second pass is the sealing itself. The
 //    alternative is holding the file, which is the thing this module exists to avoid.
@@ -46,7 +46,7 @@ export const READ_CHUNK_BYTES = 4 * 2 ** 20;
 /**
  * Where the plaintext comes from.
  *
- * ⛔ A SEAM, NOT A CONVENIENCE. The tests drive every branch of a multi-part upload — including
+ * A seam, not a convenience. The tests drive every branch of a multi-part upload — including
  *    the ones that resume after a part was paid for — without a file and without a network. A
  *    module that opened the path itself could only be tested by writing gigabytes to a disk.
  */
@@ -79,7 +79,7 @@ export interface FileUploadInput {
    * How coarsely the file's LAST part is rounded up before sealing, and the billing unit that
    * decides how much of that rounding is free.
    *
-   * ⛔ THE ACCOUNT'S CHOICE, NOT THIS TOOL'S. A stored stream states in the clear the length it was
+   * The account's choice, not this tool's. A stored stream states in the clear the length it was
    *    sealed from, so without this the exact byte length of everything this tool uploads is
    *    legible to anybody who fetches it from the storage network. Rounding differently from the
    *    browser would be worse than not rounding: it would say which program uploaded the file.
@@ -89,7 +89,7 @@ export interface FileUploadInput {
    * How many credits this file sets aside as a deposit, 0 to 64. Absent on the wallet rail, which
    * buys its own storage and has no treasury deposit to set aside against it.
    *
-   * ⛔ ONE NUMBER FOR THE WHOLE FILE, sent with every part's reservation, because the deposit is a
+   * One number for the whole file, sent with every part's reservation, because the deposit is a
    *    property of the FILE the person chose it for — not of how many parts it happened to need.
    */
   depositCredits?: number;
@@ -98,7 +98,7 @@ export interface FileUploadInput {
    * Who buys ONE part and gets its bytes onto the network. Absent = the credit rail
    * (`buyAndPushPart`); the wallet rail (`upload-wallet.ts`) supplies its own.
    *
-   * ⛔ A SEAM SO THERE IS ONE FILE DRIVER. Sealing, the reservation key, the resume of a file
+   * A seam so there is one file driver. Sealing, the reservation key, the resume of a file
    *    already committed and the one-commit-per-file rule are the same whoever pays; a second
    *    driver for the wallet would be a second place for those to drift.
    */
@@ -115,13 +115,13 @@ export type FileUploadStep =
 /**
  * Upload one file and return what the caller must write into the account's file list.
  *
- * ⛔ IT DOES NOT WRITE THE FILE LIST, and the caller must — before clearing the records. A
+ * It does not write the file list, and the caller must — before clearing the records. A
  *    committed file the list does not name is invisible and, to the person, indistinguishable from
  *    one that never uploaded.
  */
 export async function uploadFile(input: FileUploadInput): Promise<UploadResult> {
   const { dataKey, source, onStep } = input;
-  // ⚠ An empty file is one part that carries nothing — `planFor` says why it is a file at all.
+  // An empty file is one part that carries nothing — `planFor` says why it is a file at all.
   const plan = planFor(source.size, input.partSize);
   onStep?.({ step: "planning", parts: plan.length, partSize: input.partSize });
 
@@ -131,15 +131,15 @@ export async function uploadFile(input: FileUploadInput): Promise<UploadResult> 
   const contentDigest = await hashWhole(source, keyHash);
   const fileKey = finishReservationKey(keyHash, input.name, input.destination);
 
-  // ⛔ FROM HERE TO THE COMMIT, ONE RUN OF THIS FILE AT A TIME in this process (`upload-run.ts`).
+  // From here to the commit, one run of this file at a time in this process (`upload-run.ts`).
   return oneUploadAtATime(fileKey, async () => {
     await dropLeftovers(fileKey, plan.length);
     const runId = await runIdFor(fileKey, plan.length);
 
-    // ⛔ ALREADY COMMITTED STOPS HERE, BEFORE ANY PART IS TOUCHED. A file that got as far as
+    // Already committed stops here, before any part is touched. A file that got as far as
     //    `POST /v1/items` exists and is paid for; all that can still be missing is the account's own
     //    list. Asking the server about every part again would be a round trip per part to learn
-    //    something the record already says. ⚠ Only THIS upload's commit: a record naming another run
+    //    something the record already says. Only THIS upload's commit: a record naming another run
     //    is what an earlier upload of the same file left, and its item is not these bytes.
     const committed = await readItemRecord(fileKey);
     if (committed?.itemId !== undefined && (committed.runId === undefined || committed.runId === runId)) {
@@ -173,9 +173,9 @@ async function uploadParts(
     for (const range of plan) {
       const key = partKey(fileKey, range.partIndex);
       const stored = await readReservationRecord(key);
-      // ⛔ A PART THAT IS WRITTEN DOWN IS NEVER SEALED AGAIN. Its bytes are a particular sealing
+      // A part that is written down is never sealed again. Its bytes are a particular sealing
       //    the treasury may already have paid to register; a fresh one is a different blob.
-      // ⛔ THE LAST PART ONLY. Every reader recovers the parts' real lengths from the file's size
+      // The last part only. Every reader recovers the parts' real lengths from the file's size
       //    and what each stream declares, and that answer is unique only because the earlier parts
       //    are exactly full. Padding one of them would not fail here — it would fail years later,
       //    as a download that wrote padding into the middle of a file.
@@ -200,7 +200,7 @@ async function uploadParts(
           relayUrl: input.relayUrl,
           epochs: input.epochs,
           currentEpoch: input.currentEpoch,
-          // ⚠ The length the STREAM declares, which for a padded last part is more than the file
+          // The length the STREAM declares, which for a padded last part is more than the file
           //   contributes. The list entry keeps the file's real size; this is what was sealed.
           depositCredits: input.depositCredits ?? 0,
           part: { index: range.partIndex, total: plan.length, plaintextLen: sealFrom },
@@ -263,7 +263,7 @@ async function hashWhole(
 /**
  * The file's key and sealed content hash — from a written-down part if there is one.
  *
- * ⛔ A RESUMED RUN MUST NOT MAKE A NEW KEY. Every part of this file was sealed under one key, and
+ * A resumed run must not make a new key. Every part of this file was sealed under one key, and
  *    the bytes already on the network cannot be re-sealed. Unwrapping the recorded one is what
  *    makes the parts still to come belong to the same file.
  */
@@ -308,7 +308,7 @@ async function sealPartOf(
 /**
  * The one part of an empty file that nothing pads: a header and one empty final chunk (NCF-3 §4.1).
  *
- * ⚠ HERE ONLY BECAUSE `sealPart` REFUSES A ZERO LENGTH, from before an empty file could be stored.
+ * Here only because `sealPart` refuses a zero length, from before an empty file could be stored.
  *   The engine seals it as it seals every stream — this opens a session, adds nothing and finishes —
  *   and once `sealPart` takes zero this can go. It is reached only when the account stores exact
  *   sizes: every other rule rounds an empty file up to the room its one credit already bought.
@@ -334,7 +334,7 @@ function sealNothing(
 /**
  * The part's bytes, followed by zeros up to the length it will declare.
  *
- * ⛔ ZEROS APPENDED TO THE PLAINTEXT, NOT BYTES TACKED ONTO THE STORED STREAM. A stream's header is
+ * Zeros appended to the plaintext, not bytes tacked onto the stored stream. A stream's header is
  *    authenticated but not encrypted, so padding added after sealing would leave the real length
  *    legible in the header of a public object — which is the exact thing this is for.
  */
@@ -358,7 +358,7 @@ export { entryOf };
 /**
  * The file list entry a written-down part remembers.
  *
- * ⛔ FROM THE RECORD, NEVER FROM THE RUN. The key that opens the stored bytes is the key they were
+ * From the record, never from the run. The key that opens the stored bytes is the key they were
  *    sealed with. A run that wrote its own freshly generated one into the list would produce a
  *    file that is paid for, present, correctly named and impossible to open.
  */

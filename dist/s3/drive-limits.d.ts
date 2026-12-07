@@ -8,7 +8,7 @@ export declare const RETRY_AFTER_SECONDS = 1;
 /**
  * `SlowDown`, with the wait it names.
  *
- * ⚠ NOT AN `S3Refusal`, which carries no wait: this is read by its `status` (503) and `retryAfter`,
+ * Not an `S3Refusal`, which carries no wait: this is read by its `status` (503) and `retryAfter`,
  *   which is how the answer layer turns any 503 into `SlowDown` with a `Retry-After` header.
  */
 export declare class SlowDown extends Error {
@@ -23,7 +23,7 @@ export declare function checkDeclaredSize(size: number | null, max: number | und
 /**
  * Whether NMTS stores a file with no bytes, which is not the same thing as a folder marker.
  *
- * ⛔ THE ONE PLACE THAT DECIDES IT. The upload path stores an empty file (sealed, it is a header and
+ * The one place that decides it. The upload path stores an empty file (sealed, it is a header and
  *    one empty final chunk, and costs one credit), so an empty object is stored like any other.
  *    Set this to `false` and an empty object is refused before anything is spent, with a 400 a
  *    client does not retry — never handed to a store that would fail with a 500 naming a path.

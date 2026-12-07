@@ -5,7 +5,7 @@ export declare function writeCachedChunk(accountId: string, hash: string, ct: st
 /**
  * Drop every copy this account holds that the given list does not name.
  *
- * ⛔ THIS IS THE BOUND ON THE CACHE, and it is a set rather than a size or an age. A chunk the
+ * This is the bound on the cache, and it is a set rather than a size or an age. A chunk the
  *    current list does not name is a version of the list nobody will ask for again — no timer can
  *    say that, and a size limit would evict a chunk the list still needs while keeping one it
  *    abandoned. Called after every complete read and every successful write, which is exactly when

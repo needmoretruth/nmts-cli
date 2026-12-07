@@ -1,7 +1,7 @@
 /**
  * The roads an upload from this tool can take (D50 · D51, 2026-11-09).
  *
- * ⭐ ORDER (owner, 2026-11-09). Mysten Labs' relay; when it does not answer, the Walrus storage
+ * ORDER (owner, 2026-11-09). Mysten Labs' relay; when it does not answer, the Walrus storage
  *    nodes straight from this machine (`NODE_ROAD`, no relay, no tip); NMTS's own relay last, only
  *    for a part the direct write could not carry. The own relay is a server the owner pays for and
  *    shares with the site, so it is the road taken when nothing else carried the bytes.
@@ -11,17 +11,17 @@
  *    credit ceiling at every size (`credit-tip.ts`, three times Mysten's formula; the chain service
  *    refuses above it), because this road is chosen before the size is known.
  *
- * ⭐ THE TWO LAST ROADS COST THE SAME AND CUT THE SAME. Neither takes a tip, and both send 64 MiB
+ * The two last roads cost the same and cut the same. Neither takes a tip, and both send 64 MiB
  *    parts, so the price shown before the first signature holds whichever of them carries a part,
  *    and the registration a part was bought with serves either.
  *
- * ⛔ WHY. Every upload reached Walrus through Mysten Labs' relay alone; the day it stops answering,
+ * WHY. Every upload reached Walrus through Mysten Labs' relay alone; the day it stops answering,
  *    nobody can upload. NMTS runs the same relay software (Mysten's image, no tip) behind its own
  *    api at `/v1/relay`. This tool asks Mysten's relay once, before anything is priced, and takes
  *    the own road only when that relay refuses or does not answer. A relay the caller or the
  *    environment named is never second-guessed.
  *
- * ⛔ CHOSEN BEFORE THE PRICE. The own relay holds about five times a blob in memory (measured
+ * Chosen before the price. The own relay holds about five times a blob in memory (measured
  *    2026-11-09: 64 MiB → 354 MiB peak), so on that road a file is cut into 64 MiB parts, and the
  *    credits quoted are the credits of those parts. A road chosen after a quote would charge a number
  *    nobody was shown; this module is asked first and the part size follows from its answer.

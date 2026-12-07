@@ -8,16 +8,16 @@ import { out, shareAccountOf } from "./share.js";
 /**
  * `nmts shares --sent <path>` — who ONE file was shared with.
  *
- * ⛔ IT IS THE OTHER DIRECTION OF `shares`, NOT A FILTER ON IT. The inbox answers "what can I
+ * It is the other direction of `shares`, not a filter on it. The inbox answers "what can I
  *    download"; this answers "who can download this", which is the only question a person asking
  *    whether to withdraw a share is actually asking. The server keeps the two in different tables
  *    and gives them different routes, and joining them here would invent a view neither has.
  *
- * ⛔ THE ADDRESS IS PRINTED AS THE SERVER STORED IT. There is no name, no directory and nothing to
+ * The address is printed as the server stored it. There is no name, no directory and nothing to
  *    look one up against — the recipient of a share is an address and nothing else — so a line
  *    that dressed it up as anything friendlier would be inventing an identity.
  *
- * ⚠ IT ONLY READS. Nothing here changes a share, and `unshare <id>` is what takes the id printed
+ * It only reads. Nothing here changes a share, and `unshare <id>` is what takes the id printed
  *   at the end of a line and withdraws it.
  */
 export async function sharesSent(target, options = {}) {
@@ -31,7 +31,7 @@ export async function sharesSent(target, options = {}) {
     const session = await openSession({ server: options.server, network: options.network });
     const { path, itemId, rows } = await sentShares(shareAccountOf(session), target);
     if (options.json) {
-        // ⛔ THE SERVER'S ROWS, UNCHANGED. A reader of this arm is reading the route, and a shape
+        // The server's rows, unchanged. A reader of this arm is reading the route, and a shape
         //    rewritten here would be a second wire to keep in step with the first.
         say(JSON.stringify({ path, item_id: itemId, shares: rows }));
         return 0;
@@ -41,7 +41,7 @@ export async function sharesSent(target, options = {}) {
         return 0;
     }
     say(`${path} is shared with:`);
-    // ⚠ WHICH OF THIS ACCOUNT'S CODES SENT IT is said once any row went from a code other than 0.
+    // Which of this account's codes sent it is said once any row went from a code other than 0.
     const fromShown = rows.some((row) => isRecord(row) && typeof row["from_index"] === "number" && row["from_index"] !== 0);
     for (const row of rows)
         say(sentLine(row, fromShown));

@@ -1,15 +1,15 @@
 // Which program is talking to the NMTS server — the value of `x-nmts-client` on every request.
 //
-// ⛔ WHAT THE SERVER DOES WITH IT, AND NOTHING MORE. It counts, per UTC day, how many accounts used
+// What the server does with it, and nothing more. It counts, per UTC day, how many accounts used
 //    NMTS through the command line, its MCP server and the SDK, and publishes those counts on the
 //    public stats page. It keeps the counts and nothing else: no record of which account sent
 //    which value. It is not authentication and grants nothing — a request with a different value,
 //    or none, is served exactly the same.
 //
-// ⛔ ONLY ON REQUESTS TO THE NMTS SERVER. `api.ts` builds those and is the one place this is read;
+// Only on requests to the NMTS server. `api.ts` builds those and is the one place this is read;
 //    a storage network, an RPC node or a release page never sees it.
 //
-// ⚠ ONE VALUE PER PROCESS. A program that loads this package through the SDK is the SDK, and the
+// One value per process. A program that loads this package through the SDK is the SDK, and the
 //   command-line tool running as an MCP server is the MCP server, for every request either makes.
 import { VERSION } from "./product.js";
 /** The header's name, spelled once. The server's spelling is `api/src/usage/client.rs`. */

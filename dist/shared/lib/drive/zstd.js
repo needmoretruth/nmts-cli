@@ -1,4 +1,4 @@
-// The zstd seam for the chunked file list (NCF-3 §6.3.4, flag 0x02). ⚠ PUBLISHED —
+// The zstd seam for the chunked file list (NCF-3 §6.3.4, flag 0x02). PUBLISHED —
 // copied byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
 // WHY A SEAM AND NOT AN IMPORT. The browser gets zstd from a WebAssembly build it has to fetch,
@@ -17,7 +17,7 @@
 //     level 3 → 2,357,562 B (60.5 %) · 10.3 ms/MiB
 //     level 6 → 2,321,378 B (59.5 %) · 32.9 ms/MiB   ← smallest, and well under 100 ms/MiB
 //
-//   ⚠ The ranking is not a law of zstd — it is a fact about THIS data shape, and it inverts
+//   The ranking is not a law of zstd — it is a fact about THIS data shape, and it inverts
 //   further up: on the same kind of payload, level 10 was measured producing LARGER output than
 //   level 3, in three separate zstd builds. So the level is a measurement, never a guess:
 //   re-measure on real chunks before moving this number, and do not reason about it.

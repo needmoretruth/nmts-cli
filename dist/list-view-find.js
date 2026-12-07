@@ -1,22 +1,22 @@
 // `--find` — which entries a name query leaves in the listing.
 //
-// ⛔ THE QUERY NAMES FILES. A folder is never matched by it, and a folder whose own name contains
+// The query names files. A folder is never matched by it, and a folder whose own name contains
 //    the text is not a result. Somebody searching for `report` wants the files called report, and
 //    a listing that also printed an empty folder called `reports` would be answering a question
 //    nobody asked — worse, it would print a row with nothing under it and no way to tell whether
 //    the folder is empty or whether its contents were filtered away.
 //
-// ⛔ BUT A MATCH KEEPS ITS FOLDERS. `ls` prints whole paths, and the folders on the way to a match
+// But a match keeps its folders. `ls` prints whole paths, and the folders on the way to a match
 //    are part of what that path means; dropping them would leave the listing describing a drive
 //    whose shape is not this account's. So the entries that survive are: every file that matches,
 //    plus every folder between one of those files and the top of the drive.
 //
-// ⛔ WHICH MEANS: UNDER A QUERY, A FOLDER HOLDING NO MATCH IS NOT PRINTED — an empty folder never
+// Which means: under a query, a folder holding no match is not printed — an empty folder never
 //    is, and neither is a full one whose files all fail the query. That omission is deliberate and
 //    it is SAID OUT LOUD by the listing that made it, because a filtered listing that looks like a
 //    full one is exactly how somebody concludes a folder was lost.
 //
-// ⚠ FOLDING, NOT BYTES. Both sides are lowercased through the locale before comparing, which is
+// Folding, not bytes. Both sides are lowercased through the locale before comparing, which is
 //   what makes the search case-insensitive in the alphabets that have cases and harmless in the
 //   ones that do not. The stored name is never touched: it belongs to whoever wrote it.
 import { KIND_FOLDER } from "./drive-paths.js";
@@ -31,7 +31,7 @@ export function nameContains(name, needle) {
 /**
  * Walk from an entry to the top of the drive, marking every folder on the way as one to keep.
  *
- * ⚠ The `seen` set is not defensive tidiness. A list where two folders are each other's parent
+ * The `seen` set is not defensive tidiness. A list where two folders are each other's parent
  *   would loop here forever, and a list is a document that can be rebuilt by any device and any
  *   older build of any of them.
  */

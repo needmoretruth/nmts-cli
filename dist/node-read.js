@@ -1,12 +1,12 @@
 /**
  * Reading straight from the Walrus storage nodes: the last road for a download (D51, 2026-11-09).
  *
- * ⛔ WHY. Every read went through an aggregator, a company's server that asks the nodes for you. On
+ * WHY. Every read went through an aggregator, a company's server that asks the nodes for you. On
  *    the day none of them answers, a file is still on the nodes; this asks them itself, through the
  *    same SDK the uploads use, and decodes the blob here. It is slower and asks many hosts (one per
  *    shard holder), so it runs only after every aggregator failed for a reason other than "not found".
  *
- * ⛔ IN ITS OWN FILE, LOADED ONLY WHEN NEEDED. The SDK and its encoder are large; a `get` that an
+ * In its own file, loaded only when needed. The SDK and its encoder are large; a `get` that an
  *    aggregator served never loads them.
  */
 import { walrus } from "@mysten/walrus";

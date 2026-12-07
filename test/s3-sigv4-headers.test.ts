@@ -1,6 +1,6 @@
 // What a signature has to cover, and what its scope has to say, before the gateway acts on a request.
 //
-// ⛔ THE FIRST TEST IS THE ATTACK. A presigned URL for "upload here" signs only its host; resent
+// The first test is the attack. A presigned URL for "upload here" signs only its host; resent
 //    with an `x-amz-copy-source` header nobody signed, it was answered as a copy of another file --
 //    for a business that presigns for every customer with one pair, a read of any customer's file.
 //    The rest pin down S3's rule (every `x-amz-*` header and `host` signed), the two headers it
@@ -85,7 +85,7 @@ const gateway = createGateway({ credentials: [CREDENTIAL], bucketOf: (name) => (
 const GATEWAY = await listening(gateway);
 after(() => gateway.close());
 
-test("⛔ a presigned upload URL resent with an unsigned x-amz-copy-source is refused, and nothing is copied", async () => {
+test("a presigned upload URL resent with an unsigned x-amz-copy-source is refused, and nothing is copied", async () => {
   const url = presign("PUT", "/drive/upload-here.bin", GATEWAY, CREDENTIAL, new Date(), 600);
   const before = drive.stores.length;
   const res = await raw(GATEWAY, "PUT", url.target, {
@@ -109,7 +109,7 @@ test("⛔ a presigned upload URL resent with an unsigned x-amz-copy-source is re
 
 // ── Which headers must be signed ────────────────────────────────────────────────────────────────
 
-test("⛔ an x-amz-* header outside SignedHeaders is refused in the header form too", () => {
+test("an x-amz-* header outside SignedHeaders is refused in the header form too", () => {
   const signed = sign("PUT", "/drive/a.txt", HOST, CREDENTIAL, WHEN);
   const verdict = check("PUT", "/drive/a.txt", { ...signed.headers, "x-amz-metadata-directive": "REPLACE" });
   assert.equal(codeOf(verdict), "AccessDenied");
@@ -122,7 +122,7 @@ test("⛔ an x-amz-* header outside SignedHeaders is refused in the header form 
   assert.equal(codeOf(check("PUT", "/drive/a.txt", covered.headers)), "ok");
 });
 
-test("⛔ a signature that does not cover host is refused, and so is one that covers nothing", () => {
+test("a signature that does not cover host is refused, and so is one that covers nothing", () => {
   const noHost = signOnly("GET", "/drive/a.txt", BASE, ["x-amz-content-sha256", "x-amz-date"]);
   assert.equal(codeOf(check("GET", "/drive/a.txt", noHost)), "AccessDenied");
   assert.match(messageOf(check("GET", "/drive/a.txt", noHost)), /not signed: host$/);
@@ -155,7 +155,7 @@ test("headers that are not x-amz-* may go unsigned, as S3 allows", () => {
 
 // ── The credential scope ────────────────────────────────────────────────────────────────────────
 
-test("⛔ a scope whose date is empty, short or another day, or whose service is not s3, is refused", () => {
+test("a scope whose date is empty, short or another day, or whose service is not s3, is refused", () => {
   const signed = ["host", "x-amz-content-sha256", "x-amz-date"];
   const cases: ReadonlyArray<readonly [string, Scope, string]> = [
     ["an empty date", { date: "" }, "AuthorizationHeaderMalformed"],
@@ -172,7 +172,7 @@ test("⛔ a scope whose date is empty, short or another day, or whose service is
   assert.equal(codeOf(check("GET", "/drive/a.txt", elsewhere)), "ok");
 });
 
-test("⛔ a presigned URL whose scope is malformed is refused", () => {
+test("a presigned URL whose scope is malformed is refused", () => {
   const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, 60);
   for (const credential of [
     `${CREDENTIAL.accessKeyId}%2F%2Fus-east-1%2Fs3%2Faws4_request`,
@@ -186,14 +186,14 @@ test("⛔ a presigned URL whose scope is malformed is refused", () => {
 
 // ── Session tokens and duplicate pairs ──────────────────────────────────────────────────────────
 
-test("⛔ a session token is refused in the header form, as it is in a presigned URL", () => {
+test("a session token is refused in the header form, as it is in a presigned URL", () => {
   const withToken = sign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, Buffer.alloc(0), { "x-amz-security-token": "session" });
   assert.equal(codeOf(check("GET", "/drive/a.txt", withToken.headers)), "InvalidToken");
   const url = presign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN, 60);
   assert.equal(codeOf(check("GET", url.target, { host: HOST, "x-amz-security-token": "session" })), "InvalidToken");
 });
 
-test("⛔ two pairs with one access key id answer neither", () => {
+test("two pairs with one access key id answer neither", () => {
   const signed = sign("GET", "/drive/a.txt", HOST, CREDENTIAL, WHEN);
   const twin = { ...CREDENTIAL, secretAccessKey: "a-different-secret-for-the-same-id-0000" };
   const verdict = verifyAgainst({ method: "GET", url: "/drive/a.txt", headers: signed.headers }, [CREDENTIAL, twin], NOW);

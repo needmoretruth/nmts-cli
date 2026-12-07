@@ -2,7 +2,7 @@
 // request has been checked, a space while the store runs, then the result -- or an error document
 // -- in that same body, in the shape the AWS SDK for JavaScript v3 reads.
 //
-// ⛔ THE STORE IS HELD SHUT BY THE TEST. "The 200 came before the store finished" is then something
+// The store is held shut by the test. "The 200 came before the store finished" is then something
 //    the test arranges rather than a race it hopes to win, and the keep-alive runs every 20 ms
 //    instead of every 10 seconds so the spaces arrive while it waits.
 
@@ -175,7 +175,7 @@ test("a finish answers 200 at once, keeps the connection alive, and ends with it
   assert.deepEqual(values(text, "Key"), ["slow.bin"]);
 });
 
-test("⛔ a finish whose store fails says so in the 200 body, as an error document the SDK reads as one", async () => {
+test("a finish whose store fails says so in the 200 body, as an error document the SDK reads as one", async () => {
   const { id, list } = await begin("fails.bin");
   drive.failNextStore(Object.assign(new Error("The storage network did not answer."), { status: 502 }));
   const { answer, text } = await whileStoring("POST", `/b/fails.bin?uploadId=${id}`, list, "fails.bin");
@@ -210,7 +210,7 @@ test("a copy answers 200 at once, keeps the connection alive, and ends with its 
   assert.match(values(copied.text, "LastModified")[0] ?? "", /^\d{4}-\d{2}-\d{2}T/);
 });
 
-test("⛔ a copy whose store fails says so in the 200 body, as an error document the SDK reads as one", async () => {
+test("a copy whose store fails says so in the 200 body, as an error document the SDK reads as one", async () => {
   drive.failNextStore(Object.assign(new Error("out of credits"), { code: "CREDITS_SHORT" }));
   const copied = await whileStoring("PUT", "/b/copy-fails.pdf", Buffer.alloc(0), "copy-fails.pdf", {
     "x-amz-copy-source": "b/docs/report.pdf",
@@ -223,7 +223,7 @@ test("⛔ a copy whose store fails says so in the 200 body, as an error document
   assert.equal(drive.textAt("copy-fails.pdf"), undefined);
 });
 
-test("⛔ what can be refused before storing is refused with its own status, not a 200", async () => {
+test("what can be refused before storing is refused with its own status, not a 200", async () => {
   shut();
   try {
     const { id } = await begin("refused.bin");

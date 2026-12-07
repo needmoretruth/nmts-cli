@@ -1,6 +1,6 @@
 // `nmts platform`: what it writes, what it prints, and what it refuses.
 //
-// ⛔ THE ONE THAT MATTERS: the private half is in the file and on no screen. Everything else here
+// The one that matters: the private half is in the file and on no screen. Everything else here
 //    is a shape; this is the promise.
 
 import { strict as assert } from "node:assert";
@@ -20,7 +20,7 @@ function sandbox(): string {
   return mkdtempSync(join(tmpdir(), "nmts-platform-"));
 }
 
-test("⛔ keygen writes both halves to a file only its owner can read, and prints only the public one", () => {
+test("keygen writes both halves to a file only its owner can read, and prints only the public one", () => {
   const dir = sandbox();
   try {
     const out = join(dir, "keys.json");
@@ -43,7 +43,7 @@ test("⛔ keygen writes both halves to a file only its owner can read, and print
   }
 });
 
-test("⛔ a file that is already there is never replaced", () => {
+test("a file that is already there is never replaced", () => {
   const dir = sandbox();
   try {
     const out = join(dir, "keys.json");

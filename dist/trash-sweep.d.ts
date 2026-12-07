@@ -3,7 +3,7 @@ import type { ManifestEntry } from "./shared/lib/drive/manifest-codec.ts";
 /**
  * How long a trashed item stays restorable.
  *
- * ⛔ It must match the browser's `web/src/lib/drive/manifest-views.ts::TRASH_RETENTION_DAYS`, and
+ * It must match the browser's `web/src/lib/drive/manifest-views.ts::TRASH_RETENTION_DAYS`, and
  *    both of those describe the same promise the server enforces on its own rows. A tool that
  *    counted to a different number would either drop an entry whose file the person could still
  *    have restored, or leave one behind for a file whose key the server had already destroyed.
@@ -41,7 +41,7 @@ export interface PurgePlan {
  * set has a key the server has not destroyed, so dropping this side's copy would hide a file that
  * is still stored and still being paid for.
  *
- * ⚠ Folder entries never appear in that set — the server holds no row for a folder — so a folder
+ * Folder entries never appear in that set — the server holds no row for a folder — so a folder
  *   is held back only by the branch rule below, which is exactly when it should be.
  */
 export declare function planPurge(index: ManifestIndex, expired: readonly ManifestEntry[], stillOnServer: ReadonlySet<string>): PurgePlan;

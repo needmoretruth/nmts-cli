@@ -1,7 +1,7 @@
 // `nmts wallet send <SUI|WAL> <amount|max> <address>` — move coins out of the wallet this NMTS
-// key derives, to one address. ⛔ THE ONE COMMAND BESIDES `extend` THAT SIGNS.
+// key derives, to one address. The one command besides `extend` that signs.
 //
-// ⛔ THE ORDER IS THE SAFETY. ① the address and the amount are judged by the browser's own rules
+// The order is the safety. ① the address and the amount are judged by the browser's own rules
 //    (`shared/lib/wallet/send-rules.ts`, copied byte-for-byte) ② both balances are READ, and an
 //    unread one stops the run — it is not zero ③ the exact transfer is dry-run for its fee ④ the
 //    review is printed: the whole address, the amount, the fee, what is left ⑤ without `--yes`
@@ -9,7 +9,7 @@
 //    prompt (`consent.ts`: a command, not a keystroke) ⑥ the wallet agreement is held against
 //    the amount and the fee, scope `all` (`wallet-grant.ts`) ⑦ only then the signature.
 //
-// ⛔ NOT ON THE MCP SURFACE. A model can ask a person to run this; it cannot run it through a tool
+// Not on the MCP surface. A model can ask a person to run this; it cannot run it through a tool
 //    call. Whether an agent may send money on its own is the person's `mode` and `--scope all`
 //    decision at the command line, said in AGENTS.md — not a tool a model finds in a list.
 
@@ -47,13 +47,13 @@ export interface WalletSendOptions {
   feeCap?: string | undefined;
   /** `--wallet N`: which wallet pays, this run only. Absent = the account's own number. */
   wallet?: string | undefined;
-  /** ⚠ A SEAM, NOT AN OPTION — where that number is read from (`wallet-pay-index.ts`). */
+  /** A seam, not an Option — where that number is read from (`wallet-pay-index.ts`). */
   readActiveWallet?: () => Promise<number>;
   /** The instant to measure the wallet agreement against. */
   now?: number;
-  /** ⚠ A SEAM, NOT AN OPTION — no flag reaches it. */
+  /** A seam, not an Option — no flag reaches it. */
   readChain?: (network: Network) => SendReads | Promise<SendReads>;
-  /** ⛔ SEPARATE FROM THE READS so a test can prove the review stops before this. */
+  /** Separate from the reads so a test can prove the review stops before this. */
   sign?: SignTransfer;
 }
 
@@ -85,7 +85,7 @@ export async function walletSend(operands: readonly string[], options: WalletSen
   }
 
   const resolved = await requireAccountCode();
-  // ⛔ WHICH WALLET PAYS, FIRST — everything below is about one address: the balances that are
+  // Which wallet pays, first — everything below is about one address: the balances that are
   //    read, the fee that is measured, the line the review prints, and the key that signs.
   const wallet = await payingWalletIndex(options);
   const address = await walletAddress(resolved.code, wallet);

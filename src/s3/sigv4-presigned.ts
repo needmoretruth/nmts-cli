@@ -1,7 +1,7 @@
 // A presigned URL: the signature read out of the query string instead of an `Authorization` header.
 // One of the parts of `sigv4.ts`; only it imports this.
 //
-// ⛔ WHAT IS READ HERE IS WHERE THE PARTS ARE, NOT WHETHER THEY HOLD. Whether the signature holds is
+// What is read here is where the parts are, not whether they hold. Whether the signature holds is
 //    judged in `sigv4.ts`, by the same code for both forms. Whether the URL is still alive is judged
 //    there too, next to the clock-skew rule it bends.
 
@@ -38,7 +38,7 @@ export function isPresigned(parts: readonly QueryPart[]): boolean {
 /**
  * Read a presigned URL's parts out of its query.
  *
- * ⚠ THE PAYLOAD HASH IS `UNSIGNED-PAYLOAD` UNLESS THE CLIENT SAID OTHERWISE, as a header or --
+ * The payload hash is `UNSIGNED-PAYLOAD` unless the client said otherwise, as a header or --
  *   which is what the AWS SDK for JavaScript does -- as an `X-Amz-Content-Sha256` query parameter.
  *   A presigned URL is made before anybody knows what will be uploaded through it.
  */
@@ -69,7 +69,7 @@ export function presentedFromQuery(request: IncomingRequest, parts: readonly Que
       "a presigned URL needs X-Amz-Credential, X-Amz-Date, X-Amz-Expires, X-Amz-SignedHeaders and X-Amz-Signature",
     );
   }
-  // ⛔ NO SESSION TOKENS. This gateway hands out plain pairs and nothing else, so a URL signed with
+  // No session tokens. This gateway hands out plain pairs and nothing else, so a URL signed with
   //    temporary credentials was not signed with one of them, whatever the signature says.
   if (token !== undefined) {
     return refuse("InvalidToken", "this gateway issues no session tokens, so X-Amz-Security-Token cannot be honoured");

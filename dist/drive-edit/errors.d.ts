@@ -2,7 +2,7 @@ import { NmtsError } from "../errors.ts";
 /**
  * What went wrong, in a word a program can branch on.
  *
- * ⚠ FIVE, AND THEY ARE ABOUT THE LIST. A server refusal arrives as `ServerError` with the server's
+ * Five, and they are about the list. A server refusal arrives as `ServerError` with the server's
  *   own code, and a lost compare-and-swap that never settles arrives as a plain `NmtsError`;
  *   neither is a decision this file made.
  */
@@ -28,7 +28,7 @@ export declare class DriveEditError extends NmtsError {
 /**
  * Run a path lookup, and label whatever it refused as `NOT_FOUND`.
  *
- * ⛔ THE SENTENCE, THE EXIT CODE AND THE NEXT STEP ARE CARRIED THROUGH UNTOUCHED. `drive-paths.ts`
+ * The sentence, the exit code and the next step are carried through untouched. `drive-paths.ts`
  *    words three different failures — nothing there, it is in the trash, it names two things — and
  *    each of them is better than anything this file could say about them. What is added is the one
  *    thing it cannot carry: a code, so a program does not have to read English to know a path did
@@ -38,7 +38,7 @@ export declare function resolving<T>(body: () => T): T;
 /**
  * A new name is a name and not a path.
  *
- * ⛔ REFUSED RATHER THAN SPLIT. A name with a `/` in it is somebody asking for a move while typing
+ * Refused rather than split. A name with a `/` in it is somebody asking for a move while typing
  *    a rename, and quietly doing the move would put the file somewhere they did not look.
  */
 export declare function requireNewName(name: string): string;

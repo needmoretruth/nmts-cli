@@ -4,8 +4,9 @@
 import { strict as assert } from "node:assert";
 import { createServer, type Server } from "node:http";
 import { after, test } from "node:test";
-import { DEFAULT_TIMEOUT_MS, request, ServerError } from "../src/api.ts";
+import { DEFAULT_TIMEOUT_MS, failureCause, request, ServerError } from "../src/api.ts";
 import { NmtsError } from "../src/errors.ts";
+import { listenLocal } from "./local-server.ts";
 
 interface Recorded {
   method: string;
@@ -21,7 +22,7 @@ let respond: (send: (status: number, body: string, contentType?: string) => void
 /**
  * How many of the next requests answer 503 instead of doing what `respond` says.
  *
- * ⛔ A STATUS, NOT A DESTROYED SOCKET. Both mean "try again", and a status is the one a test can
+ * A status, not a destroyed socket. Both mean "try again", and a status is the one a test can
  *    produce reliably — destroying the socket under Node's own fetch is answered by its connection
  *    handling rather than by ours, so the branch never gets reached and the test measures nothing.
  *    The connection-error half of the same question is pinned directly on `isTransient`.
@@ -51,8 +52,8 @@ const server: Server = createServer((req, res) => {
   });
 });
 
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-// ⛔ No cast: `address()` can be a string (a unix socket) or null, and asserting the object shape
+await listenLocal(server);
+// No cast: `address()` can be a string (a unix socket) or null, and asserting the object shape
 //    would turn "the server did not bind" into a confusing port of `undefined` much later.
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
@@ -79,7 +80,7 @@ test("a POST sends JSON and says so", async () => {
   assert.match(String(lastRequest?.headers["content-type"]), /application\/json/);
 });
 
-test("⛔ the token goes in one header and nowhere else — never in the path", async () => {
+test("the token goes in one header and nowhere else — never in the path", async () => {
   replyWith(200, { ok: true });
   const TOKEN = "TOKEN-4Q7X2M";
   await request(BASE, "/v1/thing", { token: TOKEN, method: "POST", body: { a: 1 } });
@@ -107,7 +108,7 @@ test("a refusal comes back as its own code, not as a status number", async () =>
   );
 });
 
-test("⛔ a clearance refusal explains why a command-line tool cannot satisfy it", async () => {
+test("a clearance refusal explains why a command-line tool cannot satisfy it", async () => {
   // The browser answers this by fetching a fresh captcha token. In Node there is nothing to fetch,
   // and retrying posts an empty token — which surfaces as "the API rejects everything".
   replyWith(403, { error: { code: "CLEARANCE_REQUIRED", message: "Human check required." } });
@@ -146,7 +147,7 @@ test("a non-JSON body blames what is in front of the server, not the JSON", asyn
 
 test("an unreachable server says so instead of 'fetch failed'", async () => {
   await assert.rejects(
-    // ⛔ One attempt: what this pins is the SHAPE of a single failure, not the retry policy.
+    // One attempt: what this pins is the SHAPE of a single failure, not the retry policy.
     () => request("http://127.0.0.1:1", "/v1/thing", { timeoutMs: 2000, retryBudgetMs: 0 }),
     (error: unknown) => {
       assert.ok(error instanceof NmtsError);
@@ -156,7 +157,7 @@ test("an unreachable server says so instead of 'fetch failed'", async () => {
   );
 });
 
-test("⛔ a hung request has a deadline — an agent loop must not wait forever", async () => {
+test("a hung request has a deadline — an agent loop must not wait forever", async () => {
   respond = () => {
     /* never answers */
   };
@@ -182,13 +183,13 @@ test("a path that does not start with / is refused, so no absolute URL can redir
 
 // ── Going on across a link that blinks ───────────────────────────────────────────────────────────
 //
-// ⛔ WHAT IS PINNED HERE IS THE SAFETY RULE, not the arithmetic (that is `retry-budget.ts`, which
+// What is pinned here is the safety rule, not the arithmetic (that is `retry-budget.ts`, which
 //    the browser and this package share byte for byte). A read may be repeated because repeating
 //    it is the same request. A write may NOT, unless it carries an idempotency key — a request
 //    that reached the server and died on the way back looks exactly like one that never arrived,
 //    and guessing wrong there spends money twice.
-test("⭐ a read that fails to connect is tried again, and says so while it waits", async () => {
-  // ⛔ An earlier test leaves a server that never answers behind: this is module-level state.
+test("a read that fails to connect is tried again, and says so while it waits", async () => {
+  // An earlier test leaves a server that never answers behind: this is module-level state.
   respond = (send) => send(200, JSON.stringify({ ok: true }));
   const waits: number[] = [];
   failNext = 2;
@@ -198,8 +199,8 @@ test("⭐ a read that fails to connect is tried again, and says so while it wait
   assert.deepEqual(waits, [1, 2], "it waited without telling anybody");
 });
 
-test("⛔ a write with no idempotency key is NOT repeated — an unknown outcome can pay twice", async () => {
-  // ⛔ An earlier test leaves a server that never answers behind: this is module-level state.
+test("a write with no idempotency key is NOT repeated — an unknown outcome can pay twice", async () => {
+  // An earlier test leaves a server that never answers behind: this is module-level state.
   respond = (send) => send(200, JSON.stringify({ ok: true }));
   failNext = 2;
   await assert.rejects(() => request(BASE, "/v1/thing", { method: "POST", body: {} }));
@@ -207,8 +208,8 @@ test("⛔ a write with no idempotency key is NOT repeated — an unknown outcome
   failNext = 0;
 });
 
-test("⭐ a write that carries an idempotency key IS repeated — the server dedupes it", async () => {
-  // ⛔ An earlier test leaves a server that never answers behind: this is module-level state.
+test("a write that carries an idempotency key IS repeated — the server dedupes it", async () => {
+  // An earlier test leaves a server that never answers behind: this is module-level state.
   respond = (send) => send(200, JSON.stringify({ ok: true }));
   failNext = 1;
   const value = await request(BASE, "/v1/thing", {
@@ -220,7 +221,7 @@ test("⭐ a write that carries an idempotency key IS repeated — the server ded
   assert.equal(failNext, 0, "the refusal was not made");
 });
 
-test("⛔ a refusal is an answer — it is not asked again", async () => {
+test("a refusal is an answer — it is not asked again", async () => {
   let attempts = 0;
   respond = (send) => {
     attempts += 1;
@@ -228,4 +229,20 @@ test("⛔ a refusal is an answer — it is not asked again", async () => {
   };
   await assert.rejects(() => request(BASE, "/v1/thing"));
   assert.equal(attempts, 1, "it spent the budget to hear the same no");
+});
+
+test("a network failure names what stopped it, not only 「fetch failed」", async () => {
+  const reset = Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" });
+  assert.equal(failureCause(new TypeError("fetch failed", { cause: reset })), "fetch failed: other side closed (UND_ERR_SOCKET)");
+  const refused = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:9"), { code: "ECONNREFUSED" });
+  assert.equal(failureCause(new TypeError("fetch failed", { cause: refused })), "fetch failed: connect ECONNREFUSED 127.0.0.1:9");
+  assert.equal(failureCause("plain"), "plain");
+  // A real refused port, end to end: the next step carries the code.
+  const closed = createServer();
+  const base = await listenLocal(closed);
+  await new Promise<void>((done) => closed.close(() => done()));
+  await assert.rejects(request(base, "/v1/health"), (error: unknown) => {
+    assert.ok(error instanceof NmtsError && /ECONNREFUSED/.test(error.nextStep ?? ""), String(error instanceof NmtsError ? error.nextStep : error));
+    return true;
+  });
 });

@@ -1,19 +1,19 @@
 // Reading the account's storage dump — every live file and where its bytes are — one page at a time.
 //
-// ⛔ WHY A DUMP AND NOT THE ORDINARY LISTING. The drive listing is per folder and carries no
+// Why a dump and not the ordinary listing. The drive listing is per folder and carries no
 //    storage parts; building a list from it would cost one request per folder plus one per file.
 //    This returns the whole account, parts included, 500 at a time.
 //
-// ⛔ EVERY PAGE CARRIES THE ACCOUNT PROOF. The route's verdict is `NeedsAccountProof`: an API key
+// Every page carries the account proof. The route's verdict is `NeedsAccountProof`: an API key
 //    alone is refused, whatever its permissions. `account-proof.ts` says what the value is, why
 //    sending it is safe, and what it can still do if it is stolen.
 //
-// ⛔ NOTHING HERE TRUSTS THE ANSWER'S SHAPE. It arrives as `unknown` and is narrowed by predicates
+// Nothing here trusts the answer's shape. It arrives as `unknown` and is narrowed by predicates
 //    rather than asserted, because the whole point of the artefact being built from it is that the
 //    server may one day be hostile or broken. A row this cannot read is a refusal, never a skip: a
 //    list quietly missing a file tells somebody they are covered when they are not.
 //
-// ⚠ ITEMS CREATED DURING THE WALK may or may not appear, depending on where their id sorts. That
+// Items created during the walk may or may not appear, depending on where their id sorts. That
 //   is why the caller stamps the moment the walk BEGAN and sends that as the capture time — a file
 //   made while the pages were being read then counts as outside the list rather than falling into
 //   the gap between the two.
@@ -71,7 +71,7 @@ function partOf(value, itemId) {
     const object = optionalStr(value, "sui_object_id");
     if (object !== undefined)
         part.sui_object_id = object;
-    // ⛔ A LIST THAT DOES NOT READ IS A REFUSAL, NOT A SKIP: a Heavy part written without its copies
+    // A list that does not read is a refusal, not a skip: a Heavy part written without its copies
     //    would be refused by every reader, and one written with half of them is a file half-covered.
     if (value["copies"] !== undefined) {
         const copies = readCopies(value["copies"]);
@@ -106,7 +106,7 @@ function itemOf(value) {
 /**
  * Read every page of the dump, oldest cursor first.
  *
- * ⛔ A REPEATED CURSOR IS A REFUSAL, NOT A LOOP. The cursor is server-issued and strictly
+ * A repeated cursor is a refusal, not a loop. The cursor is server-issued and strictly
  *    increasing, but a bug — or a hand-edited answer — that repeated one would spin here forever
  *    with nothing to show for it.
  */
@@ -115,10 +115,10 @@ export async function readAllRecoverySource(options) {
     const seen = new Set();
     let cursor;
     do {
-        // ⚠ `after` IS ALWAYS SPELLED OUT, empty on the first page. The server reads an empty value as
+        // `after` is always spelled out, empty on the first page. The server reads an empty value as
         //   "from the beginning" — and one shape for the address is what lets the route gate read this
         //   call and compare it against what the server actually registers.
-        // ⚠ THE VALUE IS PREPARED OUTSIDE THE ADDRESS, and not for tidiness: `check:cli-routes` reads
+        // The value is prepared outside the address, and not for tidiness: `check:cli-routes` reads
         //   the literal handed to `request` and its reader stops at a quote character, so a `""`
         //   written inside the template would take this call out of the gate's sight entirely — the
         //   exact failure that gate was built for. Proved by breaking the address and watching it go

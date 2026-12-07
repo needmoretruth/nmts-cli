@@ -11,7 +11,7 @@ export interface Environment {
     /**
      * Is root here somebody else on the host?
      *
-     * ⚠ NOT THE SAME QUESTION AS `uid`. A rootless container is uid 0 inside and an ordinary user
+     * Not the same question as `uid`. A rootless container is uid 0 inside and an ordinary user
      *   outside; a rootful one is root in both places. `null` where it cannot be measured.
      */
     rootMapped: boolean | null;
@@ -28,7 +28,7 @@ export interface Environment {
     /**
      * Which agent hosts left a marker in this environment.
      *
-     * ⚠ EVERY ONE OF THESE IS AN ANCESTOR, NOT NECESSARILY THE PARENT — markers are inherited, so a
+     * Every one of these is an ancestor, not necessarily the parent — markers are inherited, so a
      *   tool started by an agent that was itself started by another agent sees both. The direct
      *   parent is only knowable over the protocol, and that lives in the MCP server, not here.
      *   Empty means no marker was found, which includes every host that clears the environment.
@@ -55,7 +55,7 @@ export interface Advice {
 /**
  * What this environment means, in the terms somebody has to decide in.
  *
- * ⛔ WRITTEN FOR AN AGENT TO REPEAT TO A PERSON. Each line is a complete sentence about a fact
+ * Written for an agent to repeat to a person. Each line is a complete sentence about a fact
  *    that was measured here, so passing it along loses nothing. None of it is an instruction
  *    aimed past the reader.
  */

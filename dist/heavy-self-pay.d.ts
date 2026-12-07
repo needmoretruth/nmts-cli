@@ -44,7 +44,7 @@ export interface SelfPayContext {
     providers?: readonly bigint[] | undefined;
     signal?: AbortSignal | undefined;
     onProgress?: ((event: SelfPayProgress) => void) | undefined;
-    /** ⚠ Seams, not options: the storage client and the commit, for tests. */
+    /** Seams, not options: the storage client and the commit, for tests. */
     synapse?: SelfPaySynapse | undefined;
     commit?: typeof commitHeavyItem | undefined;
 }
@@ -77,7 +77,7 @@ export declare function synapseSelfPay(account: Account, chain: FilecoinChain): 
  * BEYOND the lockup — and then the 30-day lockup the storage companies are owed. Counting only the
  * runway wrote a 28-day payment as ending in the epoch it was committed (mainnet, 2026-09-28).
  *
- * ⚠ A RATE OF ZERO HAS NO END (the SDK answers the largest uint256). That only happens when no
+ * A rate of zero has no end (the SDK answers the largest uint256). That only happens when no
  *   piece is being paid for; the lockup alone is written then.
  */
 export declare function expiryFrom(runway: {

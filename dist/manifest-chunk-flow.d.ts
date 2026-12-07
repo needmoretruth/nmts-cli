@@ -49,23 +49,23 @@ export interface ListWriteResult {
 /**
  * Write these entries as version 2: the chunks that changed, then the index that names them all.
  *
- * ⛔ ONLY WHAT CHANGED IS SENT. The packer compares the new entries against the chunks the read
+ * Only what changed is sent. The packer compares the new entries against the chunks the read
  *    handed over and keeps every chunk whose contents came through untouched, so a rename uploads
  *    one chunk instead of the whole list. That is the entire point of this format version.
  *
- * ⚠ A LOST COMPARE-AND-SWAP COMES BACK AS ITSELF. The caller re-reads and re-applies its intent;
+ * A lost compare-and-swap comes back as itself. The caller re-reads and re-applies its intent;
  *   the chunks written by the losing attempt are named by no index and the server sweeps them.
  */
 export declare function writeChunkedList(io: ChunkIO, plan: ListWritePlan): Promise<ListWriteResult>;
 /**
  * The chunk names a sealed index carries, or an empty list when these bytes are not one.
  *
- * ⛔ A ROLLBACK NEEDS THIS AND NOTHING ELSE FROM INSIDE THE LIST. Writing an index back as the
+ * A rollback needs this and nothing else from inside the list. Writing an index back as the
  *    current version without naming its chunks would let the server free them as unreferenced, and
  *    the restored list would open into a drive missing files. So the bytes are opened far enough
  *    to read the names, and no further.
  *
- * ⚠ BYTES THAT WILL NOT OPEN ANSWER "no chunks", which is the request `rollback` has always made.
+ * Bytes that will not open answer "no chunks", which is the request `rollback` has always made.
  *   A list that does not open cannot be told apart from a version-1 one without opening it, and
  *   refusing here would refuse in a case the command used to handle.
  */

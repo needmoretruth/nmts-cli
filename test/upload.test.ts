@@ -1,6 +1,6 @@
 // The credit-paid upload state machine, driven against fakes.
 //
-// ⛔ WHAT THESE TESTS ARE ACTUALLY FOR. Every branch below is a place where an interruption can
+// What these tests are actually for. Every branch below is a place where an interruption can
 //    turn into money that bought nothing. The happy path is one test; the rest are about a retry
 //    finding the reservation it already paid for instead of making a second one.
 //
@@ -19,7 +19,7 @@ import { UploadError } from "../src/upload-wire.ts";
 import { readItemRecord, readReservation, reservationKey, clearReservation } from "../src/upload-store.ts";
 import { BLOB_OF_SEALED, SEALED, apiThat, inputFor, isolate, protocolThat, uploadOnePart } from "./upload-fixture.ts";
 
-test("⛔ a refused reservation keeps the server's code, status and wait, for a program to branch on", async () => {
+test("a refused reservation keeps the server's code, status and wait, for a program to branch on", async () => {
   const dir = isolate();
   try {
     const { api, calls } = apiThat({
@@ -79,7 +79,7 @@ test("the happy path spends once, uploads once and commits once", async () => {
   }
 });
 
-test("⛔ the reservation is written down BEFORE the credits move", async () => {
+test("the reservation is written down BEFORE the credits move", async () => {
   const dir = isolate();
   try {
     let recordAtReserveTime: Awaited<ReturnType<typeof readReservation>> = null;
@@ -139,7 +139,7 @@ test("a retry after a paid reserve asks the server instead of buying again", asy
     const second = apiThat();
     const result = await uploadOnePart(inputFor(second.api, protocolThat(), "k3"));
     assert.equal(result.resumed, true);
-    assert.equal(second.calls.reserve, 0, "⛔ a second reserve would be a second purchase");
+    assert.equal(second.calls.reserve, 0, "a second reserve would be a second purchase");
     assert.equal(second.calls.status, 1, "it asked where the paid reservation stands");
     assert.equal(second.calls.uploaded, 1);
     assert.equal(result.itemId, "item-1");
@@ -178,7 +178,7 @@ test("a retry re-feeds the SAME nonce, so the blob id cannot change under a paid
     assert.deepEqual(
       Array.from(seen[1] ?? []),
       Array.from(new Uint8Array(32).fill(2)),
-      "⛔ the second encode used the stored nonce, not a fresh one",
+      "the second encode used the stored nonce, not a fresh one",
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -202,7 +202,7 @@ test("a reservation that is already certified skips the relay entirely", async (
   }
 });
 
-test("⛔ a dead reservation is KEPT and counted up — clearing it would brick the file forever", async () => {
+test("a dead reservation is KEPT and counted up — clearing it would brick the file forever", async () => {
   // The idempotency key is a pure function of the account, the bytes and the destination, and the
   // server replays a reservation row under its key WHATEVER STATE IT IS IN. A cleared record means
   // the next run rebuilds the same key, is handed the same dead row, is told to start over into
@@ -251,7 +251,7 @@ test("⛔ a dead reservation is KEPT and counted up — clearing it would brick 
   }
 });
 
-test("⛔ the record OUTLIVES the commit — the file list has not been written yet", async () => {
+test("the record OUTLIVES the commit — the file list has not been written yet", async () => {
   const dir = isolate();
   try {
     const { api } = apiThat();
@@ -297,7 +297,7 @@ test("a reservation key is the same for the same account, bytes and destination"
   );
 });
 
-test("⛔ two files with identical content are two uploads, not one", () => {
+test("two files with identical content are two uploads, not one", () => {
   // Without this, putting `copy-of-a.bin` would silently resume `a.bin`'s reservation: report
   // success, spend nothing, and write a SECOND list entry pointing at the FIRST file's item.
   const dataKey = new Uint8Array(32).fill(7);
@@ -314,7 +314,7 @@ test("⛔ two files with identical content are two uploads, not one", () => {
   );
 });
 
-test("⛔ the reservation name is not a bare hash of the file's bytes", () => {
+test("the reservation name is not a bare hash of the file's bytes", () => {
   // A directory of plaintext SHA-256s would be matchable against published hash sets — the very
   // exposure that sealing the content hash exists to avoid.
   const bytes = new Uint8Array([1, 2, 3]);

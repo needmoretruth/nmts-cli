@@ -1,42 +1,26 @@
 // The inbox half of `sharing.ts`: what came in, and taking one of them. Its own file because
 // `check:size` measures the sending half; `./share` re-exports both, so a caller sees one entry.
 //
-// ⛔ RECEIVING FINDS THE ROW IN THE LIST, not by id: the list is what carries the sender's published
+// Receiving finds the row in the list, not by id: the list is what carries the sender's published
 //    identity, and without it the envelope cannot be authenticated. The length written is the one
 //    the sender sealed, never the server's stored size (`commands/receive.ts` says why).
 //
-// ⛔ NO `node:`, NO `Buffer`, NO `process.` — `test/portable-closure.test.ts` walks this file.
+// No `node:`, no `Buffer`, no `process.` — `test/portable-closure.test.ts` walks this file.
 import { request } from "./api.js";
 import { loadCrypto } from "./crypto.js";
 import { fetchWithKey } from "./download.js";
 import { NmtsError } from "./errors.js";
 import { BINARY_NAME } from "./product.js";
-import { openReceived, openSharedDigest, receivedIndex } from "./share.js";
+import { openReceived, openSharedDigest, receivedIndex, receivedPage } from "./share.js";
 import { shareKeyRing } from "./share-codes.js";
-/** The raw rows of `GET /v1/shares/received`, read field by field. */
+/** The rows of `GET /v1/shares/received`, each with its sender's identity. */
 async function receivedRows(account) {
-    const value = await request(account.server, "/v1/shares/received", { token: account.bearer });
-    if (typeof value !== "object" || value === null)
-        throw new NmtsError("The server's answer was not an object.");
-    const rows = Reflect.get(value, "shares");
-    if (!Array.isArray(rows))
-        throw new NmtsError("The server did not list any shares.");
-    const total = Reflect.get(value, "total");
-    return { rows: rows.filter(isRow), total: typeof total === "number" ? total : rows.length };
-}
-function isRow(value) {
-    if (typeof value !== "object" || value === null)
-        return false;
-    for (const name of ["id", "item_id", "dek_share_ct", "name_share_ct", "content_hash_share_ct"]) {
-        if (typeof Reflect.get(value, name) !== "string")
-            return false;
-    }
-    return true;
+    return receivedPage(await request(account.server, "/v1/shares/received", { token: account.bearer }));
 }
 /**
  * Everything shared with this account, each row opened with the code it came to.
  *
- * ⛔ A ROW THAT WILL NOT OPEN IS STILL LISTED, with its reason and no sender. `total` can be larger
+ * A row that will not open is still listed, with its reason and no sender. `total` can be larger
  *    than the list: the server's listing is bounded, and a caller that is not told cannot know.
  */
 export async function receivedShares(account) {
@@ -75,11 +59,7 @@ export async function receiveShare(account, id, sinkFor, read) {
     const crypt = await loadCrypto();
     const ring = shareKeyRing(crypt, account.code);
     try {
-        const answer = await request(account.server, "/v1/shares/received", { token: account.bearer });
-        const rows = typeof answer === "object" && answer !== null ? Reflect.get(answer, "shares") : null;
-        if (!Array.isArray(rows))
-            throw new NmtsError("The server did not list any shares.");
-        const row = rows.find((candidate) => typeof candidate === "object" && candidate !== null && Reflect.get(candidate, "id") === id);
+        const row = (await receivedRows(account)).rows.find((candidate) => candidate.id === id);
         if (row === undefined) {
             throw new NmtsError(`Nothing shared with this account has the id "${id}".`, {
                 exitCode: 4,

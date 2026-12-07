@@ -1,6 +1,6 @@
 // The decisions `put` makes before it spends anything.
 //
-// ⛔ THE PRICE AND THE DESTINATION ARE DECIDED WITHOUT A NETWORK, and that is what makes them
+// The price and the destination are decided without a network, and that is what makes them
 //    testable. Everything below runs against entries in memory.
 
 import { strict as assert } from "node:assert";
@@ -44,7 +44,7 @@ test("a destination is matched by its whole path, not by its last name", () => {
   assert.equal(folderIdFor("/photos/2026/", entries), "f2", "leading and trailing slashes are the same path");
 });
 
-test("⛔ a destination that does not exist stops the upload rather than defaulting to the root", () => {
+test("a destination that does not exist stops the upload rather than defaulting to the root", () => {
   // Silently uploading to the root would put the file somewhere the caller did not ask for, and
   // an agent would have no way to notice -- the upload SUCCEEDED, just not where it said.
   assert.throws(() => folderIdFor("nope", [folder("f1", "photos")]), /No folder at "nope"/);
@@ -70,7 +70,7 @@ test("the taken names are the ones in THAT folder, not the whole drive", () => {
   assert.deepEqual([...namesIn(entries, "f1")], ["other.txt"]);
 });
 
-test("⛔ a name in the trash still counts as taken", () => {
+test("a name in the trash still counts as taken", () => {
   // Restoring it must not land on top of a live file that took its name while it was away.
   const trashed: ManifestEntry = { ...file("i1", "notes.txt"), deletedAt: 5 };
   assert.deepEqual([...namesIn([trashed], null)], ["notes.txt"]);

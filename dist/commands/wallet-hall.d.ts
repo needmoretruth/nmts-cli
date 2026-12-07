@@ -8,7 +8,7 @@ export interface WalletHallOptions {
     remove?: boolean;
     /** `--wallet N`: which wallet signs the name, this run only. Absent = the account's own number. */
     wallet?: string | undefined;
-    /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. They exist so a test never signs for real. */
+    /** Seams, not options — no flag reaches them. They exist so a test never signs for real. */
     readActiveWallet?: () => Promise<number>;
     sign?: SignMessage;
 }
@@ -29,7 +29,7 @@ export interface Hall {
 /**
  * The bytes both sides sign and check, spelled once.
  *
- * ⛔ EXPORTED SO A TEST CAN HOLD IT. What makes this right is not that it looks right but that the
+ * Exported so a test can hold it. What makes this right is not that it looks right but that the
  *    server builds the same four lines; a test that rebuilt them from this function would only
  *    prove the function agrees with itself, so the test writes the four lines out by hand.
  */

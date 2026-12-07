@@ -1,6 +1,6 @@
 // Checking a tool call's arguments against the schema the tool advertised.
 //
-// ⛔ WHY THIS EXISTS: THE SCHEMA WAS DECORATION. Every tool declares an `inputSchema` and the
+// Why this exists: the schema was decoration. Every tool declares an `inputSchema` and the
 //    protocol hands it to the model, but nothing on this side ever compared a call against it. The
 //    transport coerced anything that was not an object to `{}` and passed the rest straight
 //    through, so `required`, the declared types and `additionalProperties: false` were all
@@ -11,12 +11,12 @@
 //    stop, and it is worth a file: the alternative is the same four checks written again inside
 //    every tool, where the twentieth one will forget.
 //
-// ⛔ IT REFUSES; IT DOES NOT REPAIR. A wrong argument is answered with a message naming what was
+// It refuses; it does not repair. A wrong argument is answered with a message naming what was
 //    wrong, never with a guess at what was meant. Coercing `"true"` to `true` would be deciding on
 //    the caller's behalf that they wanted the branch that spends money, which is exactly the
 //    decision that must not be made here. The model can read the refusal and call again.
 //
-// ⚠ IT UNDERSTANDS THE SUBSET THIS TOOL USES, AND SAYS SO WHEN IT DOES NOT. The schemas here are
+// It understands the subset this tool uses, and says so when it does not. The schemas here are
 //   flat objects of scalars and arrays of scalars. A keyword outside that subset is not silently
 //   ignored: `unsupported()` lists what a schema asked for that this checker cannot judge, so a
 //   schema that grows past it fails a test rather than quietly losing its guarantee.
@@ -64,7 +64,7 @@ function declaredType(property) {
 /**
  * Keywords a schema uses that this checker does not enforce.
  *
- * ⛔ THE POINT IS THAT IT IS NOT EMPTY-BY-ASSUMPTION. A checker that silently skips what it does
+ * The point is that it is not empty-by-assumption. A checker that silently skips what it does
  *    not understand still returns "no problems", and a schema that grew a `minimum` or a `oneOf`
  *    would go on being advertised while nothing held it. A test compares this against the real
  *    tool table, so growing a schema past this file turns something red.
@@ -116,7 +116,7 @@ export function checkArgs(schema, args) {
             problems.push(`\`${name}\` is required`);
     }
     for (const [name, value] of Object.entries(args)) {
-        // ⚠ `undefined` cannot come off the wire — JSON has no such value — so a key holding it was
+        // `undefined` cannot come off the wire — JSON has no such value — so a key holding it was
         //   built locally and means "not given". Treating it as given would refuse calls the caller
         //   made correctly.
         if (value === undefined)

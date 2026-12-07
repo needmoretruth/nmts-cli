@@ -18,7 +18,7 @@ export interface CopySourceCondition {
 /**
  * Refuse a request that carries a condition, for an operation that honours none.
  *
- * ⚠ `UploadPart`, `CreateMultipartUpload`, `AbortMultipartUpload` and `DeleteObjects` take no
+ * `UploadPart`, `CreateMultipartUpload`, `AbortMultipartUpload` and `DeleteObjects` take no
  *   conditions in S3 either; a client that sends one anyway is told so rather than answered as if
  *   it had held.
  */
@@ -40,7 +40,7 @@ export declare function copySourceConditionOf(req: IncomingMessage): CopySourceC
 /**
  * Whether a copy's source meets its conditions. Throws 412 when it does not.
  *
- * ⚠ S3'S PAIRINGS: a matching `if-match` copies whatever `if-unmodified-since` says, and a failing
+ * S3'S PAIRINGS: a matching `if-match` copies whatever `if-unmodified-since` says, and a failing
  *   `if-none-match` refuses whatever `if-modified-since` says — each tag condition, when present,
  *   decides in place of its date.
  */

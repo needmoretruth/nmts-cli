@@ -7,7 +7,7 @@ export interface RecoveryAccount {
     readonly code: string;
     readonly accountId: string;
     readonly network: string;
-    /** ⛔ base64url of the code's proof. Held for this call's requests and nothing else. */
+    /** base64url of the code's proof. Held for this call's requests and nothing else. */
     readonly accountProof: string;
 }
 /** The storage-network copy's switch, whether a copy exists, and the list number to beat. */
@@ -19,7 +19,7 @@ export interface RecoveryCopyState {
 /**
  * The switch as the server holds it, or null from a server older than the narrow read.
  *
- * ⚠ NULL ONLY FOR 404 AND 405 — "this server has no such door". Any other refusal is thrown: a
+ * Null only for 404 and 405 — "this server has no such door". Any other refusal is thrown: a
  *   copy switched on and a read that failed are opposite facts, and folding one into the other
  *   would quietly stop uploads carrying the list.
  */
@@ -29,7 +29,7 @@ export declare function setRecoveryCopy(account: RecoveryAccount, on: boolean): 
 /**
  * The number the next list carries: one past the higher of the server's and this machine's own.
  *
- * ⛔ BOTH, NOT EITHER. The server's alone repeats a number whose record was swallowed; this
+ * Both, not either. The server's alone repeats a number whose record was swallowed; this
  *    machine's alone repeats one a browser already wrote (`recovery-seq.ts`).
  */
 export declare function nextRecoverySeq(account: Pick<RecoveryAccount, "server" | "bearer" | "accountId">): Promise<number>;
@@ -66,20 +66,20 @@ export interface MadeRecoveryList {
 /**
  * Read the account, build its recovery list, seal it, and wrap it as the `.nmtsmap` file.
  *
- * ⛔ THE CAPTURE TIME IS STAMPED BEFORE ANYTHING IS READ. The server keeps it to decide which files
+ * The capture time is stamped before anything is read. The server keeps it to decide which files
  *    count as "not in your list yet"; stamped after the walk, a file made during the walk would be
  *    in neither the list nor the count.
  *
- * ⛔ THE DATA KEY IS DERIVED HERE AND WIPED HERE, on every path out, including the failing one.
+ * The data key is derived here and wiped here, on every path out, including the failing one.
  */
 export declare function makeRecoveryList(account: RecoveryAccount, options?: MakeOptions): Promise<MadeRecoveryList>;
 /**
  * Tell the server a list was written, and what number it carries.
  *
- * ⛔ THE ATTEMPT IS REMEMBERED WHETHER OR NOT IT LANDS (`recovery-seq.ts`): a number the server
+ * The attempt is remembered whether or not it lands (`recovery-seq.ts`): a number the server
  *    refused must not be the number the next run offers again.
  *
- * ⛔ A BLOB ID ONLY FOR A STORAGE-NETWORK COPY. Without one the record says `local`, and the server
+ * A blob ID only for a storage-network copy. Without one the record says `local`, and the server
  *    refuses an address beside `local` — a recorded address nothing was written to would let a
  *    screen advertise a copy that does not exist.
  */

@@ -1,24 +1,24 @@
 // `nmts accept-terms` — a PERSON accepts the documents in force, from the terminal.
 //
-// ⛔ WHY IT EXISTS (2026-09-06). When a new version of the Terms takes effect the server
+// Why it exists (2026-09-06). When a new version of the Terms takes effect the server
 //    refuses this account's uploads and shares until the new version is accepted (Terms 15.5). An
 //    account driven from a terminal holds an API key and the NMTS key and never a session,
 //    and a key is not allowed to accept — a key accepting would be a program consenting on
 //    somebody's behalf. Until this command the only way out was a browser. Now the same record is
 //    written from here, proved the way a browser sign-in is proved: by the NMTS key.
 //
-// ⛔ IT IS A PERSON'S ACT, AND THREE THINGS KEEP IT ONE. It is refused in mode auto and under
+// It is a person's act, and three things keep it one. It is refused in mode auto and under
 //    --skip-permissions before the code is even opened. It needs a terminal to type into — there is
 //    no `--terms <v>` flag, because a flag is what an agent would pass. And the two versions are
 //    TYPED, not confirmed with a key press: typing the version string is what the browser's screen
 //    asks for too, and it is the smallest act that cannot be done without having looked.
 //
-// ⛔ TWO ANSWERS, NOT ONE, for the same reason the browser has two controls. Consent to the Terms is
+// Two answers, not one, for the same reason the browser has two controls. Consent to the Terms is
 //    a contract; the Privacy Policy is not consented to — its own §7.3 rests the processing on
 //    contract and legitimate interests — so the second line acknowledges READING it. The call to the
 //    server is the same pair the screen sends.
 //
-// ⛔ WHAT LEAVES THIS MACHINE is the account id, the sign-in proof (`account-proof.ts` says what
+// What leaves this machine is the account id, the sign-in proof (`account-proof.ts` says what
 //    that is and why it decrypts nothing) and the two typed versions. The NMTS key does not.
 import { accountProofFor } from "../account-proof.js";
 import { identityOf } from "../account.js";
@@ -75,7 +75,7 @@ export async function acceptTerms(options = {}) {
         return 1;
     }
     const identity = await identityOf(held.code);
-    // ⛔ THE PROOF IS BUILT FOR THIS ONE REQUEST AND NOTHING KEEPS IT. `accountProofFor` also asks
+    // The proof is built for this one request and nothing keeps it. `accountProofFor` also asks
     //    for the agreement that covers sending it when the code came from an environment variable.
     const authSecret = await accountProofFor({ code: held.code, source: held.source });
     await request(server, "/v1/account/accept-terms/by-code", {

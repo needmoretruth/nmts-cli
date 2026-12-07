@@ -1,6 +1,6 @@
 // `nmts create` with a one-time pass in `NMTS_AGENT_PASS` (D19g ⑥), against a real local server.
 //
-// ⛔ EACH TEST NAMES THE DEFECT IT CATCHES: a key sent to the server, a key not kept, a key kept
+// Each test names the defect it catches: a key sent to the server, a key not kept, a key kept
 //    where another account's already was, a refusal that leaves a file for an account that does
 //    not exist, a doubt that deletes the only copy, a secret on the screen.
 
@@ -14,8 +14,9 @@ import { create } from "../src/commands/create.ts";
 import { credentialsPath, testConfigDir, writeCredentials } from "../src/credentials.ts";
 import { NmtsError } from "../src/errors.ts";
 import { generateCode, grantConsents } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
-/** ⛔ Assembled rather than written out, so nothing here reads as a credential to a scanner. */
+/** Assembled rather than written out, so nothing here reads as a credential to a scanner. */
 const PASS = ["nmtsp", "P".repeat(43)].join("_");
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "y".repeat(43);
 
@@ -59,7 +60,7 @@ const server: Server = createServer((req, res) => {
     send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
   });
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 base = `http://127.0.0.1:${address.port}`;
@@ -100,7 +101,7 @@ function kept(): Record<string, unknown> {
   return parsed;
 }
 
-test("⛔ the pass makes the account the kept key derives, and an API key lands beside it", async () => {
+test("the pass makes the account the kept key derives, and an API key lands beside it", async () => {
   await withPass("pass-walk", async (lines) => {
     assert.equal(await create({ server: base, network: "testnet", write: (l) => lines.push(l) }), 0);
 
@@ -124,7 +125,7 @@ test("⛔ the pass makes the account the kept key derives, and an API key lands 
   });
 });
 
-test("⛔ a key this machine already keeps is never replaced, and the pass is not spent", async () => {
+test("a key this machine already keeps is never replaced, and the pass is not spent", async () => {
   await withPass("pass-taken", async () => {
     writeCredentials({ accountCode: await generateCode(), server: base, network: "testnet" });
     const before = readFileSync(credentialsPath(), "utf8");
@@ -137,7 +138,7 @@ test("⛔ a key this machine already keeps is never replaced, and the pass is no
   });
 });
 
-test("⛔ a pass the server refuses leaves nothing behind", async () => {
+test("a pass the server refuses leaves nothing behind", async () => {
   await withPass("pass-refused", async () => {
     refuseCreateWith = "AGENT_PASS_INVALID";
     await assert.rejects(
@@ -148,7 +149,7 @@ test("⛔ a pass the server refuses leaves nothing behind", async () => {
   });
 });
 
-test("⛔ an answer that never came keeps the key", async () => {
+test("an answer that never came keeps the key", async () => {
   await withPass("pass-dropped", async () => {
     dropOnCreate = true;
     await assert.rejects(create({ server: base, network: "testnet", write: () => {} }), NmtsError);
@@ -156,7 +157,7 @@ test("⛔ an answer that never came keeps the key", async () => {
   });
 });
 
-test("⛔ a passphrase in the environment seals the key instead", async () => {
+test("a passphrase in the environment seals the key instead", async () => {
   await withPass("pass-sealed", async () => {
     process.env["NMTS_PASSPHRASE"] = "correct horse battery staple";
     assert.equal(await create({ server: base, network: "testnet", write: () => {} }), 0);
@@ -166,7 +167,7 @@ test("⛔ a passphrase in the environment seals the key instead", async () => {
   });
 });
 
-test("⛔ --json carries no secret", async () => {
+test("--json carries no secret", async () => {
   await withPass("pass-json", async (lines) => {
     assert.equal(await create({ server: base, network: "testnet", json: true, write: (l) => lines.push(l) }), 0);
     const answer: unknown = JSON.parse(lines.join(""));
@@ -177,7 +178,7 @@ test("⛔ --json carries no secret", async () => {
   });
 });
 
-test("⛔ --out does not go with a pass, and nothing is created", async () => {
+test("--out does not go with a pass, and nothing is created", async () => {
   await withPass("pass-out", async () => {
     await assert.rejects(
       create({ server: base, network: "testnet", out: "./somewhere.txt", write: () => {} }),

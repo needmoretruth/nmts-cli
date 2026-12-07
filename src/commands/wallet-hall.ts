@@ -1,11 +1,11 @@
 // `nmts wallet hall` — who has sent the developer a gift, and the one way to be named in that list.
 //
-// ⛔ THE LIST IS READ OFF A PUBLIC CHAIN, NOT OUT OF AN ACCOUNT. Every gift is a transfer anybody
+// The list is read off a public chain, not out of an account. Every gift is a transfer anybody
 //    can see on an explorer; the server only groups them by the address that sent them. So reading
 //    the hall asks for no NMTS key and signs nothing, and there is no "hide me" — what can be
 //    taken off is the NAME, which puts the entry back to a shortened address.
 //
-// ⛔ A NAME IS PUBLISHED, AND THAT IS WHY IT IS SIGNED. The proof that an address is yours is a
+// A name is published, and that is why it is signed. The proof that an address is yours is a
 //    signature by that address, so `--name` signs a short message with the wallet this account
 //    pays from (`wallet-pay-index.ts`, `wallet-sign.ts`) and sends the signature. That is the
 //    wallet a gift left from, so it is the address the hall holds an entry for. Reading WHICH
@@ -13,7 +13,7 @@
 //    reading the hall needs none; what is SENT is unchanged — no session, no API key, no account
 //    id, just an address, a name and a signature.
 //
-// ⛔ THE MESSAGE IS BUILT IN ONE PLACE, `hallMessage` BELOW, because the server rebuilds the same
+// The message is built in one place, `hallMessage` below, because the server rebuilds the same
 //    bytes from the fields it was sent and compares. A space added on either side makes every
 //    signature invalid, and the failure would read as a rejected signature rather than as a typo.
 
@@ -40,7 +40,7 @@ export interface WalletHallOptions {
   remove?: boolean;
   /** `--wallet N`: which wallet signs the name, this run only. Absent = the account's own number. */
   wallet?: string | undefined;
-  /** ⚠ SEAMS, NOT OPTIONS — no flag reaches them. They exist so a test never signs for real. */
+  /** Seams, not options — no flag reaches them. They exist so a test never signs for real. */
   readActiveWallet?: () => Promise<number>;
   sign?: SignMessage;
 }
@@ -64,7 +64,7 @@ export interface Hall {
 /**
  * The bytes both sides sign and check, spelled once.
  *
- * ⛔ EXPORTED SO A TEST CAN HOLD IT. What makes this right is not that it looks right but that the
+ * Exported so a test can hold it. What makes this right is not that it looks right but that the
  *    server builds the same four lines; a test that rebuilt them from this function would only
  *    prove the function agrees with itself, so the test writes the four lines out by hand.
  */
@@ -109,7 +109,7 @@ export function asHall(value: unknown): Hall {
 /**
  * What the server refused, in one sentence a person or an agent can act on.
  *
- * ⛔ BY CODE, NEVER BY MESSAGE. The server's own words may be rewritten any day; the codes are the
+ * By code, never by message. The server's own words may be rewritten any day; the codes are the
  *    contract. A code this version does not know falls through to the server's own sentence rather
  *    than to a guess.
  */
@@ -182,7 +182,7 @@ async function show(server: string, say: (line: string) => void, options: Wallet
     return 0;
   }
   const shown = hall.entries.slice(0, SHOWN).map((row) => ({ ...row, walText: coinAmount(row.wal), suiText: coinAmount(row.sui) }));
-  // ⛔ THE AMOUNTS ARE RIGHT-ALIGNED AND NEVER SHORTENED. `coinAmount` prints the exact value, so
+  // The amounts are right-aligned and never shortened. `coinAmount` prints the exact value, so
   //    the columns are as wide as the widest row rather than rounded to fit.
   const label = Math.max(...shown.map((row) => row.label.length));
   const wal = Math.max(...shown.map((row) => row.walText.length));
@@ -200,7 +200,7 @@ async function show(server: string, say: (line: string) => void, options: Wallet
 /**
  * The read itself.
  *
- * ⛔ A 404 IS "NOTHING TO SHOW", NOT A BREAKAGE. The routes are mounted only where the server holds
+ * A 404 is "nothing to show", not a breakage. The routes are mounted only where the server holds
  *    a gift address, so a server that takes no gifts answers 404 — the same answer the browser
  *    page draws its empty state from. Every other failure is reported as itself.
  */
@@ -217,7 +217,7 @@ async function readHall(server: string): Promise<{ mounted: boolean; body: unkno
 /** `--name` and `--remove`: sign the message, send it, and say what the hall shows now. */
 async function setName(server: string, say: (line: string) => void, options: WalletHallOptions): Promise<number> {
   const resolved = await requireAccountCode();
-  // ⛔ WHICH WALLET, BEFORE THE ADDRESS — the entry belongs to the wallet the gift came from, which
+  // Which wallet, before the address — the entry belongs to the wallet the gift came from, which
   //    is the account's own number, and the address is then derived here rather than taken from a
   //    flag: a signature only proves ownership of the address it was made by, so the address, the
   //    message and the key that signs it have to be the same wallet.

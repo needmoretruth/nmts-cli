@@ -123,8 +123,8 @@ test("wipe clears without returning anything", () => {
   assert.equal(step.kind === "done" ? step.value : null, "");
 });
 
-test("⛔ what arrives after the newline is KEPT for the next question", () => {
-  // ⛔ A TERMINAL DELIVERS A PASTE AS ONE CHUNK, and `login` asks three questions in a row. A
+test("what arrives after the newline is KEPT for the next question", () => {
+  // A terminal delivers a paste as one chunk, and `login` asks three questions in a row. A
   //    reader that stopped at the first newline and dropped the rest lost the next two answers,
   //    and the run ended in "Cancelled" — which reads as something the person chose to do.
   const reader = new SecretReader();
@@ -135,7 +135,7 @@ test("⛔ what arrives after the newline is KEPT for the next question", () => {
   assert.equal(reader.takeLeftover().length, 0);
 });
 
-test("⛔ the kept bytes are a COPY of the stream's buffer, not a window onto it", () => {
+test("the kept bytes are a COPY of the stream's buffer, not a window onto it", () => {
   // The defect this catches was measured, not imagined: `Buffer.prototype.slice` returns a view,
   // Node reuses the read buffer, and the carried answer came back empty at the next prompt.
   const chunk = Buffer.from("first\nsecond\n", "utf8");

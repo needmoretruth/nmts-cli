@@ -6,18 +6,18 @@ import { NmtsError } from "../src/errors.ts";
 /**
  * Option names that LOOK like a credential and carry a PATH to one instead — each written down.
  *
- * ⛔ A LIST OF NAMES RATHER THAN A HOLE IN THE RULE. Letting every `…-file` through would let
+ * A list of names rather than a hole in the rule. Letting every `…-file` through would let
  *    `--api-key-file` past unremarked, and the next hand to type `--api-key` would find the guard
  *    already half open. A name here is a decision that shows up in a diff and has to be argued.
  *
- * ⚠ `--sui-key-file` (2026-09-20, wallet sign-in): it names the file holding a wallet's
+ * `--sui-key-file` (2026-09-20, wallet sign-in): it names the file holding a wallet's
  *   `suiprivkey1…` line. The VALUE is never an option — the file is read, used to sign one
  *   message, and never printed — which is the shape this tool already recommends for its own
  *   secrets through `NMTS_ACCOUNT_CODE_FILE` and `NMTS_API_KEY_FILE`.
  */
 const NAMES_A_FILE: readonly string[] = ["--sui-key-file"];
 
-test("⛔ no option is a place to put a secret", () => {
+test("no option is a place to put a secret", () => {
   // The rule this guards: a secret passed on the command line is readable by any process on the
   // machine and is recorded by the shell. If a future option name looks like a credential, this
   // fails and the reviewer has to justify it rather than notice it.
@@ -77,7 +77,7 @@ test("--attach-log takes a number when one follows, and stands alone when one do
   assert.equal(parseArgs(["support", "send", "--attach-log"]).attachLog, "");
   assert.equal(parseArgs(["support", "send", "--attach-log", "5"]).attachLog, "5");
   assert.equal(parseArgs(["support", "send", "--attach-log=5"]).attachLog, "5");
-  // ⛔ The word after it is not swallowed: only digits are read as its value.
+  // The word after it is not swallowed: only digits are read as its value.
   const parsed = parseArgs(["support", "--attach-log", "send"]);
   assert.equal(parsed.attachLog, "");
   assert.deepEqual(parsed.operands, ["send"]);

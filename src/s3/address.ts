@@ -1,12 +1,12 @@
 // Which bucket and which key a request names, and whether it names something this gateway does.
 //
-// ⛔ A SUB-RESOURCE IS NEVER AN OBJECT. `?acl`, `?tagging`, `?policy` and the rest ask about a
+// A sub-resource is never an object. `?acl`, `?tagging`, `?policy` and the rest ask about a
 //    bucket or a key rather than for its bytes. Falling through to the object branch answered
 //    `GET ?acl` with the file, stored the XML of `PUT ?tagging` as the file, and trashed the file
 //    on `DELETE ?tagging` — each a 200 for something that did not happen, or something that should
 //    not have. Every name below is classified first, and one this gateway does not do is 501.
 //
-// ⚠ THE PRESIGNED `X-Amz-*` PARAMETERS AND THE SDK'S `x-id` ARE NOT SUB-RESOURCES and are not
+// The presigned `X-Amz-*` Parameters and the SDK's `x-id` are not sub-resources and are not
 //   listed; the signature has already consumed them by the time anything here looks.
 
 import { S3Refusal } from "./answer.ts";
@@ -14,7 +14,7 @@ import { S3Refusal } from "./answer.ts";
 /**
  * Every query parameter S3 treats as naming a sub-resource.
  *
- * ⚠ `uploads`, `uploadId`, `delete`, `location` and `versioning` are answered; `versionId` is
+ * `uploads`, `uploadId`, `delete`, `location` and `versioning` are answered; `versionId` is
  *   listed so that a request for one version is refused rather than answered with the only one.
  */
 export const SUB_RESOURCES: readonly string[] = [

@@ -1,6 +1,6 @@
 // What a failure is called when an S3 client reads it — because the name decides what the client does.
 //
-// ⛔ 503 `SlowDown` IS "WAIT AND SEND IT AGAIN"; 403 IS "STOP"; 500 IS "SOMETHING BROKE". A sync tool
+// 503 `SlowDown` is "wait and send it again"; 403 is "stop"; 500 is "something broke". A sync tool
 //    told 500 for "no credits" retried an upload that could not succeed until somebody paid, and
 //    one told 500 for "the storage network did not answer" gave up on what a minute would have
 //    carried. Each code this gateway can meet is checked here, directly and over a socket.
@@ -47,7 +47,7 @@ test("NMTS or the storage network did not answer: 503 SlowDown", () => {
     Object.assign(new Error("wrapped"), { cause: Object.assign(new Error("reset"), { code: "ECONNRESET" }) }),
   ];
   for (const error of unreachable) assert.equal(answerFor(error).code, "SlowDown", error.message);
-  // ⛔ The word "network" alone is not a network failure — this one will never succeed on retry.
+  // The word "network" alone is not a network failure — this one will never succeed on retry.
   assert.equal(answerFor(new Error("That file is on a network this build cannot read.")).code, "InternalError");
 });
 
@@ -70,7 +70,7 @@ test("a refusal with its own S3 code keeps it; a taken key is 409; anything else
 /** `[status, code]` of what a thrown value is answered with. */
 const pair = (error: unknown): [number, string] => [answerFor(error).status, answerFor(error).code];
 
-test("⛔ a refused credential, lapsed terms or a banned account is 403 AccessDenied, which no client retries", () => {
+test("a refused credential, lapsed terms or a banned account is 403 AccessDenied, which no client retries", () => {
   for (const [code, status] of [
     ["API_KEY_REVOKED", 401],
     ["API_KEY_EXPIRED", 401],
@@ -86,7 +86,7 @@ test("⛔ a refused credential, lapsed terms or a banned account is 403 AccessDe
   assert.deepEqual(pair(coded("API_KEY_REVOKED")), [403, "AccessDenied"]);
 });
 
-test("⛔ the rest of NMTS's refusals land where a client acts on them sensibly, none of them a retried 500", () => {
+test("the rest of NMTS's refusals land where a client acts on them sensibly, none of them a retried 500", () => {
   assert.deepEqual(pair(coded("DEPOSIT_FEE_INSUFFICIENT", { status: 402 })), [403, "AccountProblem"]);
   assert.deepEqual(pair(coded("SPONSORED_IDEM_MISMATCH", { status: 409 })), [409, "OperationAborted"]);
   assert.deepEqual(pair(coded("SPONSORED_STATE", { status: 409 })), [409, "OperationAborted"]);
@@ -99,7 +99,7 @@ test("⛔ the rest of NMTS's refusals land where a client acts on them sensibly,
   assert.deepEqual(pair(coded("INTERNAL", { status: 500 })), [503, "SlowDown"]);
 });
 
-test("⛔ this package refusing its input is 400 InvalidRequest, and says nothing of where the file was", () => {
+test("this package refusing its input is 400 InvalidRequest, and says nothing of where the file was", () => {
   const empty = Object.assign(new Error("/tmp/nmts-s3-4242/0b6f/spool is empty."), { exitCode: 4 });
   const badName = Object.assign(new Error('"a/b" names the whole drive, not one thing in it.'), { exitCode: 2 });
   for (const error of [empty, badName]) {
@@ -111,7 +111,7 @@ test("⛔ this package refusing its input is 400 InvalidRequest, and says nothin
   assert.deepEqual(pair(Object.assign(new Error("x"), { exitCode: 1 })), [500, "InternalError"]);
 });
 
-test("⛔ bytes the storage network did not take are 503 SlowDown with Retry-After", () => {
+test("bytes the storage network did not take are 503 SlowDown with Retry-After", () => {
   const pushed = Object.assign(new Error("Uploading to the storage network failed: The upload relay refused the bytes: 502"), {
     phase: "uploading",
     paid: true,
@@ -125,7 +125,7 @@ test("⛔ bytes the storage network did not take are 503 SlowDown with Retry-Aft
   assert.deepEqual(pair(Object.assign(new Error("Could not prepare this file"), { phase: "encoding" })), [500, "InternalError"]);
 });
 
-test("⛔ a 500 says S3's own sentence, and the failure's words go to the log, not the client", () => {
+test("a 500 says S3's own sentence, and the failure's words go to the log, not the client", () => {
   const leak = new Error("ENOENT: no such file or directory, open '/tmp/nmts-s3-4242/9f1c-uuid/part-3'");
   const answer = answerFor(Object.assign(leak, { code: "ENOENT" }));
   assert.deepEqual([answer.status, answer.code], [500, "InternalError"]);
@@ -199,7 +199,7 @@ test("over a socket: anything else is 500 InternalError", async () => {
   assert.match(await res.text(), /<Code>InternalError<\/Code>/);
 });
 
-test("⛔ over a socket: the client gets a fixed sentence, the log gets why -- without the file's name", async () => {
+test("over a socket: the client gets a fixed sentence, the log gets why -- without the file's name", async () => {
   drive.failNextStore(new Error("could not seal reports/q3 plan.txt at /tmp/nmts-s3-4242/9f1c/spool"));
   const res = await send(HOST, "PUT", "/b/reports/q3%20plan.txt", { body: Buffer.from("x") });
   const text = await res.text();

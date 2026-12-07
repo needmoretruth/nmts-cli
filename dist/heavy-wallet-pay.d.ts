@@ -29,7 +29,7 @@ export interface HeavyWalletInput {
         walFrost: bigint;
         suiMist: bigint;
     }) => void) | undefined;
-    /** ⚠ Seams, not options: the chain's reads and the transfer's signature, for tests. */
+    /** Seams, not options: the chain's reads and the transfer's signature, for tests. */
     reads?: SendReads | undefined;
     sign?: ((shape: TransferShape) => Promise<string>) | undefined;
 }

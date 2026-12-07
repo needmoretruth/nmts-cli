@@ -1,6 +1,6 @@
 // Two writes to one key at once, and the conditions a write can put on its key.
 //
-// ⛔ WHY. Overlapping PUTs to one key decided from the same cached list: under `refuse` the loser
+// WHY. Overlapping PUTs to one key decided from the same cached list: under `refuse` the loser
 //    was stored as `name (2)` and told 200 with the winner's tag; a client's retry after a timeout
 //    stored the same file twice; and `If-None-Match: *` — the one thing a client sends to stop two
 //    writers overwriting each other — was ignored and answered 200.
@@ -34,7 +34,7 @@ after(() => gateway.close());
 const put = (target: string, text: string, headers: Record<string, string> = {}): Promise<Response> =>
   send(HOST, "PUT", target, { body: Buffer.from(text), headers });
 
-test("⛔ two different uploads to one free key: one is stored, the other is refused — never a `(2)`", async () => {
+test("two different uploads to one free key: one is stored, the other is refused — never a `(2)`", async () => {
   storeDelayMs = 100;
   try {
     const answers = await Promise.all([put("/b/race.txt", "first bytes"), put("/b/race.txt", "second bytes")]);
@@ -47,7 +47,7 @@ test("⛔ two different uploads to one free key: one is stored, the other is ref
   }
 });
 
-test("⛔ under replace, each of two overlapping uploads is answered the tag of its own file", async () => {
+test("under replace, each of two overlapping uploads is answered the tag of its own file", async () => {
   storeDelayMs = 100;
   try {
     const answers = await Promise.all([put("/r/both.txt", "one"), put("/r/both.txt", "two")]);
@@ -62,7 +62,7 @@ test("⛔ under replace, each of two overlapping uploads is answered the tag of 
   }
 });
 
-test("⛔ a retry of the same bytes while the first is still storing waits, and is answered unchanged", async () => {
+test("a retry of the same bytes while the first is still storing waits, and is answered unchanged", async () => {
   storeDelayMs = 150;
   try {
     const before = drive.stores.length;
@@ -76,7 +76,7 @@ test("⛔ a retry of the same bytes while the first is still storing waits, and 
   }
 });
 
-test("⛔ If-None-Match: * stores only onto a free key; of two at once, exactly one wins", async () => {
+test("If-None-Match: * stores only onto a free key; of two at once, exactly one wins", async () => {
   const taken = await put("/b/plans/one.txt", "anything", { "if-none-match": "*" });
   assert.equal(taken.status, 412);
   assert.match(await taken.text(), /<Code>PreconditionFailed<\/Code>/);
@@ -92,7 +92,7 @@ test("⛔ If-None-Match: * stores only onto a free key; of two at once, exactly 
   }
 });
 
-test("⛔ If-Match stores only over the tag it names: 412 for another, 404 for no file", async () => {
+test("If-Match stores only over the tag it names: 412 for another, 404 for no file", async () => {
   const tag = (await send(HOST, "HEAD", "/r/plans/one.txt")).headers.get("etag") ?? "";
   assert.equal((await put("/r/plans/one.txt", "second plan", { "if-match": '"0000"' })).status, 412);
   assert.equal((await put("/r/nothing-here.txt", "x", { "if-match": tag })).status, 404);
@@ -101,14 +101,14 @@ test("⛔ If-Match stores only over the tag it names: 412 for another, 404 for n
   assert.equal(drive.textAt("plans/one.txt"), "second plan");
 });
 
-test("⛔ a condition this gateway cannot honour is 501, never ignored", async () => {
+test("a condition this gateway cannot honour is 501, never ignored", async () => {
   assert.equal((await put("/b/x.txt", "x", { "if-none-match": '"abc"' })).status, 501);
   assert.equal((await put("/b/x.txt", "x", { "if-modified-since": new Date().toUTCString() })).status, 501);
   assert.equal((await send(HOST, "DELETE", "/b/source.txt", { headers: { "if-none-match": "*" } })).status, 501);
   assert.equal(drive.textAt("x.txt"), undefined);
 });
 
-test("⛔ a finish with If-None-Match: * onto a taken key is 412 before anything is stored", async () => {
+test("a finish with If-None-Match: * onto a taken key is 412 before anything is stored", async () => {
   const begun = await send(HOST, "POST", "/b/plans/one.txt?uploads=");
   const id = values(await begun.text(), "UploadId")[0] ?? "";
   const part = await put(`/b/plans/one.txt?partNumber=1&uploadId=${id}`, "pieces");
@@ -122,7 +122,7 @@ test("⛔ a finish with If-None-Match: * onto a taken key is 412 before anything
   assert.equal(drive.stores.length, before);
 });
 
-test("⛔ a copy's source conditions are honoured: a tag or a time that does not hold is 412", async () => {
+test("a copy's source conditions are honoured: a tag or a time that does not hold is 412", async () => {
   const head = await send(HOST, "HEAD", "/b/source.txt");
   const tag = head.headers.get("etag") ?? "";
   const changed = Date.parse(head.headers.get("last-modified") ?? "");
@@ -139,7 +139,7 @@ test("⛔ a copy's source conditions are honoured: a tag or a time that does not
   assert.equal(drive.textAt("copied.txt"), "copy me");
 });
 
-// ⛔ S3 TAKES A COPY ONTO ITSELF THAT CHANGES ONLY THE STORAGE CLASS. The refusal that answered it
+// S3 takes a copy onto itself that changes only the storage class. The refusal that answered it
 //    claimed the class had not changed, and a tool moving objects between classes stopped there.
 test("a copy onto itself that names a storage class is accepted, and nothing is stored", async () => {
   const before = drive.stores.length;

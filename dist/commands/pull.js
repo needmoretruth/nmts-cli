@@ -1,20 +1,20 @@
 // `nmts pull <folder>` — a whole folder, or a whole account, onto this machine.
 //
-// ⛔ ONE BAD FILE MUST NOT LOSE NINETEEN GOOD ONES. A single `get` refuses rather than writing a
+// One bad file must not lose nineteen good ones. A single `get` refuses rather than writing a
 //    half-right file, and that is right for one file. Applied to two hundred it would mean one
 //    unreadable file throws away every file downloaded before it. So each file is attempted on its
 //    own, what failed is named at the end, and the exit code says whether anything did.
 //
-// ⛔ AND A FILE THAT FAILED LEAVES NOTHING — not even the part of it that had already arrived. Each
+// And a file that failed leaves nothing — not even the part of it that had already arrived. Each
 //    file streams into a temporary name beside where it is going and is renamed into place only
 //    once its digest matches, so a pull that stops half way through a large file does not leave
 //    something that looks finished. A second run fetches what is missing (`download-sink.ts`).
 //
-// ⛔ AND NOTHING IS OVERWRITTEN BY DEFAULT. A pull into a directory that already holds files is
+// And nothing is overwritten by default. A pull into a directory that already holds files is
 //    ordinary — a second run, a resumed transfer — and silently replacing what is there is the one
 //    outcome nobody can undo. An existing file is SKIPPED and counted; `--force` replaces.
 //
-// ⛔ THE TREE IS THE ACCOUNT'S, AND IT IS BUILT UNDER THE DESTINATION AND NOWHERE ELSE. A name in
+// The tree is the account's, and it is built under the destination and nowhere else. A name in
 //    the sealed list is written by whoever holds the account, so it is not to be trusted with a
 //    path: a name containing a separator, or dots that climb, would otherwise write outside the
 //    directory that was asked for. Every segment is checked before anything is created.
@@ -39,7 +39,7 @@ export async function pull(target, options = {}) {
     }
     const entries = list.manifest.entries;
     const index = buildIndex(entries);
-    // ⚠ No target means the WHOLE account. It is the same walk from the root, said as its own case
+    // No target means the WHOLE account. It is the same walk from the root, said as its own case
     //   so that `nmts pull` cannot be read as "pull something and I will guess what".
     const root = target === undefined || target === "" || target === "/" ? null : entryAt(entries, normalisePath(target), { nothingHappened: "Nothing was written." });
     if (root !== null && root.kind !== KIND_FOLDER) {
@@ -72,7 +72,7 @@ export async function pull(target, options = {}) {
         try {
             if (entry.dekWrapped === undefined)
                 throw new NmtsError("the file list holds no key for it");
-            // ⛔ THE DIRECTORY IS MADE BEFORE THE DOWNLOAD, because the file is now written as it is
+            // The directory is made before the download, because the file is now written as it is
             //    decrypted: its temporary name lives beside the destination, so the destination's
             //    directory has to exist before the first byte arrives rather than after the last.
             mkdirSync(join(local, ".."), { recursive: true });
@@ -90,7 +90,7 @@ export async function pull(target, options = {}) {
             outcomes.push({ path: drivePath, bytes: fetched.byteCount, state: "written" });
         }
         catch (error) {
-            // ⛔ COUNTED AND CARRIED ON. See the module note: refusing the whole pull over one file is
+            // Counted and carried on. See the module note: refusing the whole pull over one file is
             //    what makes somebody run it twenty times and lose the same nineteen files each time.
             outcomes.push({
                 path: drivePath,
@@ -147,7 +147,7 @@ function filesUnder(index, entries, parentId) {
 /**
  * Join a drive path onto a local directory, refusing anything that would leave it.
  *
- * ⛔ THE NAMES COME FROM THE SEALED LIST, which is written by whoever holds the account — including
+ * The names come from the sealed list, which is written by whoever holds the account — including
  *    an account somebody else set up. A name with a separator in it, or one made of dots, would
  *    otherwise write outside the directory that was asked for, which is a file appearing somewhere
  *    nobody chose.
@@ -155,14 +155,14 @@ function filesUnder(index, entries, parentId) {
 /**
  * Where one drive path lands under `base`, or a refusal.
  *
- * ⚠ `platform` exists so the Windows branch can be exercised from any machine. Without it the
+ * `platform` exists so the Windows branch can be exercised from any machine. Without it the
  *   ordering below is only ever checked by the Windows runner, and it was wrong there for one
  *   release.
  */
 export function safeJoin(base, drivePath, platform = process.platform) {
     const segments = drivePath.split("/").filter((s) => s !== "");
     for (const segment of segments) {
-        // ⛔ THE ORDER OF THESE TWO IS LOAD-BEARING. A segment that climbs — `..` — also ends in a dot,
+        // The order of these two is load-bearing. A segment that climbs — `..` — also ends in a dot,
         //    which is one of the shapes Windows will not keep, so putting the platform check first made
         //    a path-traversal attempt report itself as a naming problem, and only on Windows. The
         //    reason a refusal gives has to be the same reason on every machine.

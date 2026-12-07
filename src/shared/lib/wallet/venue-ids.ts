@@ -1,7 +1,7 @@
-// The two exchange packages the wallet's activity list recognises, per network. ⚠ PUBLISHED —
+// The two exchange packages the wallet's activity list recognises, per network. PUBLISHED —
 // copied byte-for-byte into the `nmts` command-line package; keep comments self-contained English.
 //
-// ⛔ VALUES ONLY. Their provenance, what makes them stale and what notices it are written beside
+// Values only. Their provenance, what makes them stale and what notices it are written beside
 //    the browser's wallet configuration, which re-exports these and is the one place to read about
 //    them. This file exists so the command-line tool can name an exchange transaction with the SAME
 //    addresses the browser uses, without a second copy that drifts.
@@ -21,7 +21,7 @@ export const BLUEFIN_PACKAGE_IDS: Readonly<Record<"mainnet" | "testnet", string 
 // ── The rest of what a swap needs on chain, per network. Same rule: values only, provenance beside
 //    the browser's wallet configuration. Null = that network has no such thing, and nothing is guessed.
 
-/** DeepBook's WAL_SUI order book (base = WAL, quote = SUI). ⚠ The testnet book trades a different WAL. */
+/** DeepBook's WAL_SUI order book (base = WAL, quote = SUI). The testnet book trades a different WAL. */
 export const DEEPBOOK_WAL_SUI_POOLS: Readonly<Record<"mainnet" | "testnet", string>> = {
   testnet: "0x8c1c1b186c4fddab1ebd53e0895a36c1d1b3b9a77cd34e607bef49a38af0150a",
   mainnet: "0x81f5339934c83ea19dd6bcc75c52e83509629a5f71d3257428c2ce47cc94d08b",
@@ -55,7 +55,7 @@ export const BLUEFIN_WAL_SUI_POOLS: Readonly<Record<"mainnet" | "testnet", strin
 
 /**
  * Circle's native USDC on Sui, per network: 6 decimals, symbol USDC (read with
- * `suix_getCoinMetadata` on both chains). ⛔ A coin is USDC only when its WHOLE type equals this
+ * `suix_getCoinMetadata` on both chains). A coin is USDC only when its WHOLE type equals this
  * string. Anyone can publish a coin whose symbol is "USDC"; the package address is the proof.
  */
 export const USDC_COIN_TYPES: Readonly<Record<"mainnet" | "testnet", string>> = {

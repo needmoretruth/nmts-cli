@@ -1,11 +1,11 @@
 // Which tier each listed file is stored on — the `tier` column of `nmts ls --long`.
 //
-// ⛔ THE SEALED LIST DOES NOT KNOW IT. Names and sizes live in the account's sealed list; which
+// The sealed list does not know it. Names and sizes live in the account's sealed list; which
 //    storage network holds a file's parts is the server's row. So the long listing asks the server
 //    the one question it already answers for a download (`GET /v1/items/{id}/parts`), a few files at
 //    a time, and only when `--long` was asked for — a plain `ls` stays one request.
 //
-// ⛔ WHAT CANNOT BE READ IS `?`, NEVER A GUESS. A part on a network this build does not know, a file
+// What cannot be read is `?`, never a guess. A part on a network this build does not know, a file
 //    the server would not describe (a trashed one), or a request that failed — each is shown as `?`
 //    rather than called Standard, because calling it Standard would name the wrong network.
 

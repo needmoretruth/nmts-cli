@@ -17,7 +17,7 @@ export interface Summary {
          * The deposit's two numbers, as the SERVER states them: the most one file may set aside, and
          * what a file sets aside when nobody chose.
          *
-         * ⛔ READ FROM THE ACCOUNT VIEW, NOT FROM A CONSTANT HERE, for the same reason the two
+         * Read from the account view, not from a constant here, for the same reason the two
          *    ceilings above are: this build can be older than the server, and a number printed from a
          *    constant would be this tool's opinion rather than what the ledger will actually do.
          */
@@ -38,7 +38,7 @@ export interface Summary {
     /**
      * Whether this account was made UNDER another one — an AI account.
      *
-     * ⛔ IT RIDES HERE BECAUSE THIS IS THE ONLY ACCOUNT VIEW A KEY CAN REACH. `whoami` would be the
+     * It rides here because this is the only account view a key can reach. `whoami` would be the
      *    obvious home, and it cannot have it: that command answers with no server and no API key at
      *    all, so a fact only the server holds is one it can never print without becoming a different
      *    command. A server that predates the field says nothing, which reads as `false` — the state
@@ -48,10 +48,10 @@ export interface Summary {
     /**
      * Whether this account asks its uploads to carry the recovery list into the storage network.
      *
-     * ⛔ IT SAYS WHAT WAS ASKED FOR, NOT WHAT EXISTS. The switch is an intention; whether a copy is
+     * It says what was asked for, not what exists. The switch is an intention; whether a copy is
      *    out there is a different fact this read does not carry.
      *
-     * ⚠ A SERVER THAT PREDATES THE FIELD READS AS `false`, which is indistinguishable from a switch
+     * A server that predates the field reads as `false`, which is indistinguishable from a switch
      *   that is off. What reads it (`put --pay wallet`'s review) only ADDS a sentence when it is on,
      *   so the older server's answer costs a sentence and never states something untrue.
      */
@@ -67,7 +67,7 @@ interface DepositRow {
 /**
  * The narrow account read, typed — for the other commands that need one number out of it.
  *
- * ⛔ ONE READER OF THIS ROUTE. A second command that narrowed the answer itself would be a second
+ * One reader of this route. A second command that narrowed the answer itself would be a second
  *    opinion about which fields a server is allowed to be missing.
  */
 export declare function readAccountSummary(server: string, apiKey: string): Promise<Summary>;

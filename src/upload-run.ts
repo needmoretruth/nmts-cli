@@ -1,6 +1,6 @@
 // Which UPLOAD a record belongs to, and one upload of one file at a time.
 //
-// ⛔ WHY THIS EXISTS. The records of an unfinished upload are filed under a name that is a pure
+// Why this exists. The records of an unfinished upload are filed under a name that is a pure
 //    function of the account, the bytes, the name and the destination (`upload-store.ts`). Two
 //    things follow from that, and both were defects:
 //
@@ -15,7 +15,7 @@
 //      own, and a run that picked up a part the other wrote would commit a file whose parts open
 //      under two different keys: paid for, listed, and impossible to read.
 //
-// ⛔ TWO GUARDS AGAINST THE SECOND, BECAUSE THE RECORD STORE HAS NO LOCK. Inside one process a second
+// Two guards against the second, because the record store has no lock. Inside one process a second
 //    run WAITS for the first. Across processes there is nothing to wait on: the store (a directory
 //    on a machine, IndexedDB in a page) offers no exclusive create, and a lock made of a read and a
 //    write lets both sides believe they hold it. So a run that meets a record another sealing wrote
@@ -45,7 +45,7 @@ export function newRunId(): string {
 /**
  * The run this file's records belong to, or a new one when none of them names one.
  *
- * ⚠ A record an earlier version wrote names none. Its own key stays the one that version used
+ * A record an earlier version wrote names none. Its own key stays the one that version used
  *   (`runIdField`); the new id is only for the parts this run is the first to write down.
  */
 export async function runIdFor(fileKey: string, parts: number): Promise<string> {
@@ -59,7 +59,7 @@ export async function runIdFor(fileKey: string, parts: number): Promise<string> 
 /**
  * The run id a part's record is written with: the one it already has, or this upload's.
  *
- * ⛔ A RECORD KEEPS WHAT IT WAS WRITTEN WITH, including nothing. Its reservation is filed under the
+ * A record keeps what it was written with, including nothing. Its reservation is filed under the
  *    key it was made with; giving an earlier version's record a run id now would ask the server
  *    under a key it has never seen and buy the storage a second time.
  */
@@ -74,7 +74,7 @@ const queues = new Map<string, Promise<void>>();
 /**
  * Run `body` once every earlier run of the same file in this process has finished.
  *
- * ⚠ WAITING, NOT REFUSING. Inside one process the first run is known to be alive, so the honest
+ * Waiting, not refusing. Inside one process the first run is known to be alive, so the honest
  *   answer to a second one is "after it": it then finds a finished upload's records and answers
  *   the same file, or finds none and starts an upload of its own.
  */
@@ -111,7 +111,7 @@ function conflict(paid: boolean): UploadError {
 /**
  * Refuse a part record that another sealing of this file wrote.
  *
- * ⛔ THE WRAPPED FILE KEY SAYS WHICH SEALING A RECORD BELONGS TO. It is sealed afresh by every
+ * The wrapped file key says which sealing a record belongs to. It is sealed afresh by every
  *    upload that starts from nothing and carried unchanged by every resume, so a record whose key
  *    is not this run's was written by another run — and its bytes open under a key this file's
  *    list entry will not hold.
@@ -131,7 +131,7 @@ export function refuseOtherSealing(
 /**
  * The last look before the commit: every part is still written down as THIS run bought it.
  *
- * ⛔ THE READ AT THE START OF A PART IS NOT ENOUGH ACROSS PROCESSES. Another run can write its own
+ * The read at the start of a part is not enough across processes. Another run can write its own
  *    record over one of these between that read and this commit; the commit names what this run
  *    paid for, so a record that no longer agrees means two sealings are interleaved, and a file
  *    made of both would not open.
@@ -152,7 +152,7 @@ export async function confirmParts(
 /**
  * Forget a finished upload's records: the parts from the last to the first, then the file's own.
  *
- * ⛔ THE ORDER IS WHAT A RUN THAT STARTS IN THE MIDDLE OF IT CAN READ. A live upload's parts are
+ * The order is what a run that starts in the middle of it can read. A live upload's parts are
  *    always written down from the first, so what is left at any moment is a finished upload the
  *    next run recognises — a committed file with the first of its parts still named — or a file
  *    record alone, which names another run and is passed over. Forgetting the file's record first,
@@ -168,7 +168,7 @@ export async function forgetUpload(fileKey: string, parts: number): Promise<void
  * Forget records that cannot belong to a live upload: a part written down after one that is not,
  * or a file's record with none of its parts.
  *
- * ⛔ WHY THOSE SHAPES MEAN "LEFT OVER". A live upload writes its parts down from the first, one at a
+ * Why those shapes mean "left over". A live upload writes its parts down from the first, one at a
  *    time and each before its money moves; it writes the file's record only once every part is
  *    written down; and nothing removes any of them until the file is committed AND listed. So a gap
  *    in front of a part, or a file record alone, is a finished upload whose forgetting stopped half

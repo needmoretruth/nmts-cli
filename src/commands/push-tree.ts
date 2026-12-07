@@ -1,6 +1,6 @@
 // The directory side of `nmts push`: what is on this machine, and what the drive already holds.
 //
-// ⚠ MOVED OUT OF `push.ts` UNCHANGED (2026-09-24) so both tiers read one tree the same way — that
+// Moved out of `push.ts` unchanged (2026-09-24) so both tiers read one tree the same way — that
 //   file had reached the length gate the day NMTS Heavy needed the same walk and the same
 //   "already there" rule. The rules are the ones `push.ts` states in its header: dot-files stay
 //   unless asked for, symbolic links are not followed, and a name already in its folder is skipped.
@@ -75,7 +75,7 @@ function walk(dir: string, driveFolder: string, hidden: boolean): PlannedFile[] 
   for (const item of items) {
     if (!hidden && item.name.startsWith(".")) continue;
     const local = join(dir, item.name);
-    // ⛔ SYMBOLIC LINKS ARE NOT FOLLOWED. One pointing at a parent directory would walk forever,
+    // Symbolic links are not followed. One pointing at a parent directory would walk forever,
     //    and one pointing outside would upload a file nobody meant to send.
     if (item.isSymbolicLink()) continue;
     if (item.isDirectory()) {

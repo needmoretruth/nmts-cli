@@ -1,9 +1,9 @@
 // The EVM wallets an NMTS key derives, held to the frozen NCF-3 §1.9 vectors.
 //
-// ⛔ THE VECTORS WERE NOT WRITTEN BY THIS PACKAGE. `ncf3-evm.json` was produced by an independent
+// The vectors were not written by this package. `ncf3-evm.json` was produced by an independent
 //    generator and checked against viem; the Rust crate and the browser engine are held to the same
 //    file. So the engine's key and this package's address step both have to agree with it.
-// ⚠ The file lives in the NMTS repository (`crypto/tests/vectors/`); where that folder is absent the
+// The file lives in the NMTS repository (`crypto/tests/vectors/`); where that folder is absent the
 //   vector test skips, and the generator key below still holds the address step.
 
 import { strict as assert } from "node:assert";

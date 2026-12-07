@@ -1,19 +1,19 @@
 // `nmts extend` — the one command in this tool that signs, and the only one that spends from a
 // wallet instead of from credits.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. Everything this command can get wrong costs somebody money
+// What these are written to catch. Everything this command can get wrong costs somebody money
 //    they cannot get back: a price quoted from the wrong arithmetic, a `--dry-run` that touches a
 //    key, and a signature made before anybody agreed to signing. The refusals — a file that is not
 //    running out, a length the network will not sell, a term that is already over — are next door
 //    in `extend-refusals.test.ts`, split off because one file of both was over the length gate.
 //
-// ⛔ THE CHAIN AND THE SIGNATURE ARE BOTH SUPPLIED. The reads are a seam because a test that
+// The chain and the signature are both supplied. The reads are a seam because a test that
 //    talked to a live storage network could not run offline and could never be asked to be at its
 //    own ceiling; the signature is a SEPARATE seam because "did this run sign anything" is the
 //    single most important question here, and it deserves an answer that is not a guess about
 //    which method ran.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built, signed or executed anywhere below. The
+// What they do not prove. No transaction is built, signed or executed anywhere below. The
 //   arithmetic, the order of operations and the shape of both server calls are what is held here;
 //   whether the bytes the SDK signs are accepted by the chain is not, and cannot be without
 //   spending real WAL. `wallet-sign.test.ts` covers the one part of that path which can be checked
@@ -51,11 +51,11 @@ const opts = (
 
 // ── the price ─────────────────────────────────────────────────────────────────────────────────
 
-test("⛔ the price and the dates come from this tool's own epoch arithmetic, not the optimistic edge", async () => {
+test("the price and the dates come from this tool's own epoch arithmetic, not the optimistic edge", async () => {
   // The numbers are written out rather than recomputed here. The clock says epoch 1200, a
   // fortnight each, and does NOT say how far into 1200 we are — so a term ending at 1202 has
   // (2-1)×14 = 14 days left AT LEAST, and four more epochs put it at 1206, (6-1)×14 = 70 days.
-  // ⛔ Counting whole epochs instead — the edge `expiry.ts` refuses — would print 28 and 84 here,
+  // Counting whole epochs instead — the edge `expiry.ts` refuses — would print 28 and 84 here,
   //    which is the defect that once told a file it had 28 days when the chain said 23.
   await withWalletAgreed(drive, "extend-price", async (code) => {
     await servePhoto(drive, code);
@@ -70,7 +70,7 @@ test("⛔ the price and the dates come from this tool's own epoch arithmetic, no
   });
 });
 
-test("⛔ it says the money comes from a wallet, not from credits, before anything is agreed to", async () => {
+test("it says the money comes from a wallet, not from credits, before anything is agreed to", async () => {
   await withSandbox(drive, "extend-says-wallet", async (code) => {
     await servePhoto(drive, code);
     const out = collect();
@@ -84,12 +84,12 @@ test("⛔ it says the money comes from a wallet, not from credits, before anythi
 
 // ── what --dry-run may not do ─────────────────────────────────────────────────────────────────
 
-test("⛔ --dry-run prices it, signs nothing, records nothing, and needs no agreement", async () => {
+test("--dry-run prices it, signs nothing, records nothing, and needs no agreement", async () => {
   await withSandbox(drive, "extend-dry-run", async (code) => {
     await servePhoto(drive, code);
     const sign = refuseToSign("--dry-run reached the signer");
     const out = collect();
-    // ⛔ NO `wallet` GRANT IN THIS SANDBOX. A dry run that asked for one would teach somebody to
+    // No `wallet` grant in this sandbox. A dry run that asked for one would teach somebody to
     //    agree to signing in order to read a price, which is the exact shape of a consent ladder
     //    that stops meaning anything.
     assert.equal(await extend("photos/a.jpg", opts(out, { epochs: 2, dryRun: true, sign })), 0);
@@ -105,7 +105,7 @@ test("⛔ --dry-run prices it, signs nothing, records nothing, and needs no agre
 
 // ── the agreement ─────────────────────────────────────────────────────────────────────────────
 
-test("⛔ nothing is signed until this machine has agreed to signing", async () => {
+test("nothing is signed until this machine has agreed to signing", async () => {
   await withSandbox(drive, "extend-no-consent", async (code) => {
     await servePhoto(drive, code);
     const sign = refuseToSign("it signed with no agreement on this machine");
@@ -130,8 +130,8 @@ test("the price is read BEFORE the signature, and the signature before the serve
     const sign = recordingSigner();
     const out = collect();
     assert.equal(await extend("photos/a.jpg", opts(out, { epochs: 3, readChain: () => chain, sign })), 0);
-    // ⛔ A quote taken after a signature is a receipt, not a price.
-    // ⛔ And the wallet and the fee are read after the price they are held against, and before
+    // A quote taken after a signature is a receipt, not a price.
+    // And the wallet and the fee are read after the price they are held against, and before
     //    the signature: a shortfall found after signing is a receipt, not a refusal.
     assert.deepEqual(chain.calls, [
       "readWindow",
@@ -149,7 +149,7 @@ test("the price is read BEFORE the signature, and the signature before the serve
 
 // ── when the note of it does not land ─────────────────────────────────────────────────────────
 
-test("⛔ a failure to RECORD an extension is never reported as a failure to extend", async () => {
+test("a failure to RECORD an extension is never reported as a failure to extend", async () => {
   await withWalletAgreed(drive, "extend-record-fails", async (code) => {
     await servePhoto(drive, code);
     drive.extendRecordFails = true;
@@ -158,7 +158,7 @@ test("⛔ a failure to RECORD an extension is never reported as a failure to ext
     const text = out.lines.join("\n");
     assert.equal(code_, 1, "a run whose bookkeeping failed must not answer success");
     assert.match(text, /The storage IS extended and the payment has been made/);
-    // ⛔ THE SENTENCE THAT KEEPS SOMEBODY FROM PAYING TWICE.
+    // The sentence that keeps somebody from paying twice.
     assert.match(text, /Do not run this command again for this file/);
   });
 });
@@ -169,7 +169,7 @@ test("--json says what was signed, in units a program cannot round away", async 
   await withWalletAgreed(drive, "extend-json", async (code) => {
     await servePhoto(drive, code);
     const out = collect();
-    // ⛔ THE PRICE IS ONE PAST WHAT A JAVASCRIPT NUMBER HOLDS (2^53 + 1), which is the only kind of
+    // The price is one past what a JavaScript number holds (2^53 + 1), which is the only kind of
     //    input that can tell a string carrying exact base units from a string made out of a number
     //    that already lost a digit. A base unit is a billionth of a WAL, so this is not an absurd
     //    quantity — it is about 9 million WAL — and the rounding it catches is silent.
@@ -225,7 +225,7 @@ test("the standing share of what was just paid goes to the developer, after the 
       }),
     );
     assert.equal(answer, 0);
-    // ⛔ THE AMOUNT IS WRITTEN OUT, not recomputed here: (1,000,000 + 500,000) × 2 epochs is
+    // The amount is written out, not recomputed here: (1,000,000 + 500,000) × 2 epochs is
     //    3,000,000 base units paid, and 2.5 % of that is 75,000.
     assert.deepEqual(gifts, [75_000n]);
     const text = out.lines.join("\n");
@@ -234,7 +234,7 @@ test("the standing share of what was just paid goes to the developer, after the 
   });
 });
 
-test("⛔ an account that set no share has nothing sent for it", async () => {
+test("an account that set no share has nothing sent for it", async () => {
   await withWalletAgreed(drive, "extend-no-tip", async (code) => {
     await servePhoto(drive, code);
     const gift = refuseToSign("a gift went out for an account that never asked for one");
@@ -260,14 +260,14 @@ test("⛔ an account that set no share has nothing sent for it", async () => {
 
 // ── a claim that has stopped being true ───────────────────────────────────────────────────────
 
-test("⛔ nothing in this tool still tells a reader that no command here signs", async () => {
-  // ⛔ IT WAS PRINTED TO PEOPLE, NOT ONLY WRITTEN IN A COMMENT. `nmts wallet` and `nmts expiring`
+test("nothing in this tool still tells a reader that no command here signs", async () => {
+  // It was printed to people, not only written in a comment. `nmts wallet` and `nmts expiring`
   //    both ended with "No command in this tool signs anything", which was true the day it was
   //    written and became false the moment this command landed. A retired claim is worse than no
   //    claim: somebody reads it, believes the tool cannot spend from a wallet, and hands it to an
   //    agent on that basis.
   //
-  // ⛔ THE TWO DOCUMENTS ARE READ TOO, and the first time this ran they were where it hid. This
+  // The two documents are read too, and the first time this ran they were where it hid. This
   //    test was written to walk `src/` only, and said so — "README.md and AGENTS.md carry prose of
   //    their own that this does not judge". Both of them then turned out to be carrying the
   //    sentence: the README said "No command in this version signs anything with the wallet" and
@@ -275,7 +275,7 @@ test("⛔ nothing in this tool still tells a reader that no command here signs",
   //    actually read before deciding whether to hand this tool an account, so leaving them out put
   //    the exemption exactly where the claim did the most damage.
   //
-  // ⚠ WHAT IT STILL CANNOT DO. It matches one retired sentence, not truth. Whether some other
+  // What it still cannot do. It matches one retired sentence, not truth. Whether some other
   //   paragraph has quietly become false is a person's read.
   const { readdirSync, readFileSync, statSync } = await import("node:fs");
   const { join } = await import("node:path");
@@ -312,7 +312,7 @@ test("⛔ nothing in this tool still tells a reader that no command here signs",
         if (retired.test(line)) found.push(`${doc}:${i + 1} ${line.trim()}`);
       });
   }
-  // ⛔ "0 found" is the failure mode of every gate that scans. A walk that read nothing would pass
+  // "0 found" is the failure mode of every gate that scans. A walk that read nothing would pass
   //    every assertion above it and say nothing at all.
   assert.ok(judged > 40, `the walk read ${judged} files, so it is not reading the source it thinks it is`);
   assert.deepEqual(found, [], "this sentence stopped being true when `nmts extend` landed");

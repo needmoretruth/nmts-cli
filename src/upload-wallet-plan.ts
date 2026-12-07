@@ -1,15 +1,15 @@
 // What a WALLET-PAID upload would buy, worked out before anything is sealed or signed.
 //
-// ⛔ NO NETWORK, NO SDK, NO KEY. Everything here is arithmetic over numbers somebody else read, so
+// No network, no SDK, no key. Everything here is arithmetic over numbers somebody else read, so
 //    `node --test` drives every branch — the shortfalls, the resource that does not fit, the length
 //    the network will not sell. The reads live in `upload-wallet-chain.ts`, the signatures in
 //    `wallet-sign.ts`, and neither can be reached from here.
 //
-// ⛔ THE PRICE HAS THREE PARTS AND THE REVIEW SAYS ALL THREE. Storage and the write are WAL; the
+// The price has three parts and the review says all three. Storage and the write are WAL; the
 //    relay's tip and the chain fee are SUI. The browser's payment sheet itemises exactly these, and
 //    a person comparing the two programs should see the same numbers under the same names.
 //
-// ⛔ AN UNREAD BALANCE IS NOT A SHORTFALL — the rule `extend-budget.ts` states, kept here where it
+// An unread balance is not a shortfall — the rule `extend-budget.ts` states, kept here where it
 //    costs the most: a zero would refuse an upload the wallet can afford.
 
 import { NmtsError } from "./errors.ts";
@@ -52,12 +52,12 @@ export type StorageChoice =
 /** One part as the register transaction needs it. */
 export interface RegisterShape {
   epochs: number;
-  /** ⚠ No write cost here: the register transaction reads it at signing (`registerTransaction`). */
+  /** No write cost here: the register transaction reads it at signing (`registerTransaction`). */
   storage: { kind: "buy" } | { kind: "reuse"; objectId: string; cutToBytes: number | null };
   part: { sealedLen: number; blobId: string; rootHash: Uint8Array; nonce: Uint8Array; blobDigest: Uint8Array };
 }
 
-/** The chain, as a wallet-paid upload READS it. ⚠ A seam — no flag reaches it. */
+/** The chain, as a wallet-paid upload READS it. A seam — no flag reaches it. */
 export interface WalletUploadReads {
   readWindow(): Promise<ExtendWindow | null>;
   quoteParts(sealedLens: readonly number[], epochs: number): Promise<PartQuote[]>;
@@ -78,7 +78,7 @@ export interface WalletUploadReads {
 /**
  * How many epochs to buy: what was asked for, or the browser's default, held against the ceiling.
  *
- * ⛔ IT REFUSES RATHER THAN CLAMPS, for the reason `extend-plan.ts` gives: quietly buying fewer
+ * It refuses rather than clamps, for the reason `extend-plan.ts` gives: quietly buying fewer
  *    epochs spends money on something nobody asked for.
  */
 export function chooseUploadEpochs(asked: string | number | undefined, window: ExtendWindow): number {
@@ -121,7 +121,7 @@ export function parseStorageAsk(text: string | undefined): StorageAsk | null {
 /**
  * Which held resource supplies this part's storage, and how much of it.
  *
- * ⛔ THE LEFTOVER IS A NUMBER THE PERSON SEES — the owner's rule: registration binds the WHOLE resource,
+ * The leftover is a number the person sees — the owner's rule: registration binds the WHOLE resource,
  *    so `whole` says how many bytes go in with the file, and `fit` cuts first and says what stays
  *    free. `fit` and `whole` pick the smallest usable resource that fits; an object id names one.
  */
@@ -254,7 +254,7 @@ export function describeUploadReview(
     /**
      * Does this account ask its uploads to carry the recovery list's storage-network copy?
      *
-     * ⚠ `null` = it could not be read. The sentence below is said for `true` AND for `null`,
+     * `null` = it could not be read. The sentence below is said for `true` AND for `null`,
      *   because silence would let somebody assume a copy rode along; only a switch known to be
      *   off buys silence.
      */
@@ -302,7 +302,7 @@ export function describeUploadReview(
   say(`  This is paid in WAL and SUI from the wallet this NMTS key derives, not from credits, which`);
   say(`  is what \`${BINARY_NAME} put\` spends without --pay wallet. Nobody, NMTS included, can reverse it.`);
   say(`  The storage is the wallet's own: NMTS records the file and does not hold it.`);
-  // ⛔ SAID WHERE IT CHANGES WHAT SOMEBODY GETS, AND NOWHERE ELSE. An account that never asked for
+  // Said where it changes what somebody gets, and nowhere else. An account that never asked for
   //    the recovery list's copy has nothing to be told (`GET /v1/account/summary` `network_copy`).
   //    Since spec 2026-09-20 unit B a one-part upload onto new storage carries it, as the browser's
   //    small uploads do (`upload-recovery-patch.ts`); anything else still does not, and says so.

@@ -1,6 +1,6 @@
 // `nmts delete-account` — a PERSON erases this account's server record, from the terminal.
 //
-// ⛔ WHY IT EXISTS (2026-09-06 · CLI parity ③-3). Leaving is the one act the documents promise
+// Why it exists (2026-09-06 · CLI parity ③-3). Leaving is the one act the documents promise
 //    unconditionally, and an account driven only from a terminal had no door for it but a browser:
 //    the key door is shut to a bare key, and the sessionless erase door asks for a human check a
 //    program cannot pass. What opens the key door is the NMTS key's proof beside the key —
@@ -8,7 +8,7 @@
 //    the code on this machine, is refused in mode auto before the code is opened, and has the person
 //    type the same sentence the browser asks for.
 //
-// ⛔ IT SAYS WHAT GOES AND WHAT STAYS, WORD FOR WORD WITH THE SERVER. Erased: the account row, the
+// It says what goes and what stays, word for word with the server. Erased: the account row, the
 //    file list, every file's server record and share, the sessions and the keys. Not erased: the
 //    bytes on the storage network (paid through their term, and unreadable without the records),
 //    and the NMTS key — which stays on this machine until `nmts logout`, because a recovery
@@ -40,7 +40,7 @@ export interface DeleteAccountOptions {
 export async function deleteAccount(options: DeleteAccountOptions = {}): Promise<number> {
   const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
   // The tier gate has already refused the auto modes and, under skip-permissions, taken a
-  // --reason and the --yes. ⛔ THE SENTENCE IS STILL TYPED IN EVERY OTHER MODE: `--yes` alone does
+  // --reason and the --yes. The sentence is still typed in every other mode: `--yes` alone does
   //    not stand for it — only the mode that turned every question off does.
   const typedFor = options.yes === true && (await currentMode()) === "skip-permissions";
   const ask = options.readLine ?? promptLine;
@@ -66,7 +66,7 @@ export async function deleteAccount(options: DeleteAccountOptions = {}): Promise
     say(`Nothing was erased.`);
     return 1;
   }
-  // ⛔ THE PROOF IS BUILT FOR THIS ONE REQUEST AND NOTHING KEEPS IT.
+  // The proof is built for this one request and nothing keeps it.
   const accountProof = await accountProofFor({ code: held.code, source: held.source });
   await request(server, "/v1/account", { method: "DELETE", token: apiKey, accountProof });
   say(`Erased. The server holds nothing about this account now.`);

@@ -2,16 +2,16 @@
 // the Synapse SDK directly (how many copies, which storage companies, their own deposit) is done
 // here through it, and the result is filed in the account like any other file.
 //
-// ⛔ NO ORDER AND NO TREASURY. The wallet's own Filecoin Pay deposit pays the storage companies;
+// No order and no treasury. The wallet's own Filecoin Pay deposit pays the storage companies;
 //    the server only records where the copies are (`paid_by` = the 0x address, `owner_kind` 0) and
 //    checks nothing about the payment, as it does for a Walrus wallet upload.
 //
-// ⛔ REFUSED BEFORE ANYTHING IS SPENT ON A CHAIN WITH NO LISTED COMPANY. Today that is mainnet:
+// Refused before anything is spent on a chain with no listed company. Today that is mainnet:
 //    `shared/lib/filecoin/providers.ts` has no mainnet rows, so self-paid Heavy is Calibration only.
 //
-// ⛔ THE SDK IS LOADED ONLY WHEN THIS RUNS (it pulls in viem, seconds in Node), never at start-up.
+// The SDK is loaded only when this runs (it pulls in viem, seconds in Node), never at start-up.
 //
-// ⚠ ITS REQUESTS DO NOT GO THROUGH `reachFetch`. The Synapse SDK makes its own RPC and storage
+// Its requests do not go through `reachFetch`. The Synapse SDK makes its own RPC and storage
 //   company calls; a proxy set on this package is not applied to them.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
@@ -82,7 +82,7 @@ const EPOCHS_PER_MONTH = 86400n;
  * BEYOND the lockup — and then the 30-day lockup the storage companies are owed. Counting only the
  * runway wrote a 28-day payment as ending in the epoch it was committed (mainnet, 2026-09-28).
  *
- * ⚠ A RATE OF ZERO HAS NO END (the SDK answers the largest uint256). That only happens when no
+ * A rate of zero has no end (the SDK answers the largest uint256). That only happens when no
  *   piece is being paid for; the lockup alone is written then.
  */
 export function expiryFrom(runway) {
@@ -132,7 +132,7 @@ export async function heavySelfPut(ctx, files) {
             }
             partsPerFile.push(parts);
         }
-        // ⛔ READ AFTER EVERY PART IS IN: the new pieces raise the rate, and the rate sets the end.
+        // Read after every part is in: the new pieces raise the rate, and the rate sets the end.
         const expiryEpoch = expiryFrom(await synapse.runway());
         const commit = ctx.commit ?? commitHeavyItem;
         const committed = [];

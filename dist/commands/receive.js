@@ -1,13 +1,13 @@
 // `nmts receive <id>` — download a file somebody shared with this account.
 //
-// ⛔ THE LENGTH COMES FROM THE SENDER, NOT FROM THE SERVER. The number the server holds is
+// The length comes from the sender, not from the server. The number the server holds is
 //    bytes-on-the-network: larger than the file by a fixed amount per stored piece, and larger
 //    again when the sender rounded the stored size up to hide the true one. Only the sender knows
 //    the real length, and they sealed it beside the name. Taking the server's number instead
 //    produces a file with padding written into the end of it, and the hash check then refuses a
 //    download that was otherwise perfect.
 //
-// ⛔ AND THE HASH IS THE SENDER'S TOO, sealed under the file's own key. The recipient holds that
+// And the hash is the sender's too, sealed under the file's own key. The recipient holds that
 //    key and nothing else of the sender's, which is exactly why the check works at all: a storage
 //    network that returned different bytes cannot produce a matching hash without the key.
 import { resolve } from "node:path";
@@ -31,7 +31,7 @@ export async function receive(id, options = {}) {
     }
     const session = await openSession({ server: options.server, network: options.network });
     const account = shareAccountOf(session, resolveNetwork(session.server, session.network));
-    // ⛔ THE ROW IS FOUND IN THE LISTING, not asked for by id, and the length written is the one the
+    // The row is found in the listing, not asked for by id, and the length written is the one the
     //    sender sealed — both inside `receiveShare`, for the reasons at the top of this file.
     let destination = null;
     const got = await receiveShare(account, id, ({ name }) => {
@@ -39,10 +39,10 @@ export async function receive(id, options = {}) {
             ? null
             : options.out !== undefined
                 ? resolve(options.out)
-                : // ⛔ The name is the SENDER'S choice, so it lands in a directory by its last segment only:
+                : // The name is the SENDER'S choice, so it lands in a directory by its last segment only:
                     //    `../x` or an absolute path must not put a file outside where this tool was run.
                     destinationFor(options.intoDir ?? ".", name);
-        // ⛔ `--force` has nothing to overwrite on the stdout branch and is ignored there on purpose.
+        // `--force` has nothing to overwrite on the stdout branch and is ignored there on purpose.
         //    On the disk branch the file streams into a temporary name beside the destination and is
         //    renamed into place only once the sender's digest matches, so a share that turns out to be
         //    wrong — or a transfer that stops half way — leaves nothing under the name it was given.

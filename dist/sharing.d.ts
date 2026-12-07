@@ -11,7 +11,7 @@ export interface ShareAccount {
     readonly accountId: string;
     /** The chain the stored parts are on, as `resolveNetwork` answers it. */
     readonly network: string;
-    /** ⛔ base64url of the code's proof, for the sending and code doors only. Absent: not sent. */
+    /** base64url of the code's proof, for the sending and code doors only. Absent: not sent. */
     readonly accountProof?: string | undefined;
 }
 /** One file of the account's list that a share can carry, and its full path. */
@@ -35,7 +35,7 @@ export declare function shareableFileAt(account: ShareAccount, target: string): 
 /**
  * Seal one file for one public code and send it.
  *
- * ⛔ THE CALLER HAS ALREADY DECIDED. The command asks its person between `shareableFileAt` and this
+ * The caller has already decided. The command asks its person between `shareableFileAt` and this
  *    call; a program decides by calling. Nothing here asks anybody anything.
  */
 export declare function sendShare(account: ShareAccount, file: ShareableFile, recipientAddress: Uint8Array, options?: {

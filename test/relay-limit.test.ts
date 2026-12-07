@@ -1,6 +1,6 @@
 // The command's part sizes against the storage network's upload relay.
 //
-// ⛔ THE RELAY REFUSES A BODY OVER 1 GiB AFTER THE REGISTER IS PAID (measured 413 on the testnet relay,
+// The relay refuses a body over 1 GiB AFTER THE REGISTER IS PAID (measured 413 on the testnet relay,
 //    2026-11-11). The shared module derives the largest part from the relay limit and the NCF-3
 //    envelope; this file holds the command's own sealing constants to that module, and proves the
 //    default and the refusals use it. The SDK quotes through `planAndPrice`, so it is covered here too.

@@ -71,7 +71,7 @@ export interface HeavyOrderRequestBody {
  *
  * Exposed so a screen can open the order early — a wallet order's answer carries the price to show
  * — and then run the upload under the SAME idempotency key, which reaches the same order again.
- * ⚠ A different body under the same key is refused (`idempotency_conflict`): if the person changes
+ * A different body under the same key is refused (`idempotency_conflict`): if the person changes
  * the term, make a new key.
  */
 export declare function heavyOrderRequest(files: readonly HeavyRunFile[], payment: HeavyPayment, idempotencyKey: string): HeavyOrderRequestBody;

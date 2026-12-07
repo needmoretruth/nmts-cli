@@ -1,10 +1,10 @@
 // `nmts get --out -` — the file handed to whatever is reading, with nothing left on the disk.
 //
-// ⛔ THE POINT OF THE OPTION IS THE ABSENCE OF A FILE, so every test here asserts that absence as
+// The point of the Option is the absence of a file, so every test here asserts that absence as
 //    well as the bytes. A version that wrote the file AND printed it would pass an assertion about
 //    the bytes alone, and would leave behind exactly the plaintext copy this exists to avoid.
 //
-// ⛔ TWO OF THESE RUN THE REAL PROGRAM. Which stream a line went to cannot be seen from inside the
+// Two of these run the real program. Which stream a line went to cannot be seen from inside the
 //    process — a collector passed into `get()` proves only that the code called it — and putting
 //    the summary on stdout would corrupt the file for the reader without failing anything else.
 
@@ -25,6 +25,7 @@ import { type ByteDestination, STDOUT_TARGET } from "../src/stdout.ts";
 import { AGGREGATOR_ENV_VAR } from "../src/walrus.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { generateCode, grantConsents, sealFile, sealFileList, type SealedFile } from "./helpers.ts";
+import { listenLocal } from "./local-server.ts";
 
 const ITEM_ID = "77777777-6666-5555-4444-333333333333";
 const KEY = ["nmts", "ak1", "Abcdefghijkl"].join("_") + "_" + "x".repeat(43);
@@ -33,7 +34,7 @@ const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 /**
  * A file that is not text: a NUL, bytes that are not well-formed UTF-8, and an escape sequence.
  *
- * ⛔ Deliberately the hardest payload for this path. It must survive a pipe byte for byte, and it
+ * Deliberately the hardest payload for this path. It must survive a pipe byte for byte, and it
  *    is the one a terminal must be refused.
  */
 const NOT_TEXT = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0x1b, 0x5b, 0x32, 0x4a, 0xff, 0xfe, 0x80]);
@@ -59,7 +60,7 @@ const server: Server = createServer((req, res) => {
   }
   send(404, { error: { code: "NOT_FOUND", message: "no such route" } });
 });
-await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+await listenLocal(server);
 const address = server.address();
 if (address === null || typeof address !== "object") throw new Error("test server did not bind a port");
 const BASE = `http://127.0.0.1:${address.port}`;
@@ -146,13 +147,13 @@ async function serve(code: string, name: string, sealed: SealedFile, size: numbe
 /**
  * Nothing was created for a destination spelled `-`.
  *
- * ⚠ It looks in the WORKING DIRECTORY because that is where the defect lands: `--out -` used to
+ * It looks in the WORKING DIRECTORY because that is where the defect lands: `--out -` used to
  *   reach `resolve("-")`, which is a file called `-` beside whoever ran the command.
  */
 /**
  * No file under `dir` holds these bytes.
  *
- * ⚠ Not "the directory is unchanged": the tool keeps state of its own there — the highest file
+ * Not "the directory is unchanged": the tool keeps state of its own there — the highest file
  *   list version it has seen — and that is not a copy of anybody's file. What must not be there is
  *   the PLAINTEXT.
  */
@@ -209,7 +210,7 @@ test("`--out -` hands the whole file over and writes no file anywhere", async ()
       stdout: to,
     });
     assert.equal(exit, 0);
-    // ⛔ Byte for byte, including the bytes that are not UTF-8. Comparing text would pass on a
+    // Byte for byte, including the bytes that are not UTF-8. Comparing text would pass on a
     //    version that decoded and re-encoded the file.
     assert.equal(taken.length, 1, "the file was handed over in pieces or not at all");
     assert.deepEqual(taken[0], NOT_TEXT);
@@ -218,7 +219,7 @@ test("`--out -` hands the whole file over and writes no file anywhere", async ()
   });
 });
 
-test("⛔ a file that fails its own hash is refused, and nothing at all reaches the reader", async () => {
+test("a file that fails its own hash is refused, and nothing at all reaches the reader", async () => {
   await withSandbox("get-stdout-hash", async (_dir, code) => {
     const sealed = await sealFile(code, [NOT_TEXT]);
     // A different file's hash beside the same bytes: everything decrypts, the file is wrong.
@@ -235,13 +236,13 @@ test("⛔ a file that fails its own hash is refused, and nothing at all reaches 
     }).then(() => null, (e: unknown) => e);
     assert.ok(failure instanceof NmtsError, "a file that failed its own hash was handed over");
     assert.match(failure.message, /does not match the hash/);
-    // ⛔ The whole reason the bytes are buffered before any of them move. A version that streamed
+    // The whole reason the bytes are buffered before any of them move. A version that streamed
     //    would have handed over most of this file before the hash was known.
     assert.equal(taken.length, 0, "part of a wrong file reached the reader");
   });
 });
 
-test("⛔ a terminal is not sent bytes it would act on", async () => {
+test("a terminal is not sent bytes it would act on", async () => {
   await withSandbox("get-stdout-tty", async (_dir, code) => {
     await serve(code, "photo.png", await sealFile(code, [NOT_TEXT]), NOT_TEXT.length);
     const { taken, to } = opening(true);
@@ -283,13 +284,13 @@ test("a reader that stops early ends the run quietly, and nothing is said after 
       await get("photo.png", { server: BASE, network: "testnet", out: STDOUT_TARGET, write: said.write, stdout: closed }),
       0,
     );
-    // ⛔ Discriminating: a version that carried on would print its summary into a pipe whose
+    // Discriminating: a version that carried on would print its summary into a pipe whose
     //    reader has gone, and on a real stdout that is a second EPIPE.
     assert.deepEqual(said.lines, [], "it kept talking to a reader that had gone");
   });
 });
 
-test("⛔ the real program puts the file on stdout and everything a person reads on stderr", async () => {
+test("the real program puts the file on stdout and everything a person reads on stderr", async () => {
   await withSandbox("get-stdout-real", async (dir, code) => {
     await serve(code, "photo.png", await sealFile(code, [NOT_TEXT]), NOT_TEXT.length);
     const env = {
@@ -300,7 +301,7 @@ test("⛔ the real program puts the file on stdout and everything a person reads
     };
     const ran = await nmts(["get", "photo.png", "--out", STDOUT_TARGET, "--server", BASE, "--network", "testnet"], env);
     assert.equal(ran.code, 0, `the run failed — ${ran.stderr}`);
-    // ⛔ EXACTLY the file. Not "starts with", not "contains": one extra byte on this stream is one
+    // EXACTLY the file. Not "starts with", not "contains": one extra byte on this stream is one
     //    extra byte in whatever the reader saves.
     assert.equal(Buffer.compare(ran.stdout, Buffer.from(NOT_TEXT)), 0, "stdout was not the file itself");
     assert.match(ran.stderr, /stdout {2}12 bytes/, `the summary did not go to stderr — ${ran.stderr}`);
@@ -308,7 +309,7 @@ test("⛔ the real program puts the file on stdout and everything a person reads
   });
 });
 
-test("⛔ --json goes to stderr too, and says `-` rather than a path nobody wrote", async () => {
+test("--json goes to stderr too, and says `-` rather than a path nobody wrote", async () => {
   await withSandbox("get-stdout-json", async (dir, code) => {
     await serve(code, "photo.png", await sealFile(code, [NOT_TEXT]), NOT_TEXT.length);
     const env = {
@@ -324,7 +325,7 @@ test("⛔ --json goes to stderr too, and says `-` rather than a path nobody wrot
     assert.equal(ran.code, 0, `the run failed — ${ran.stderr}`);
     assert.equal(Buffer.compare(ran.stdout, Buffer.from(NOT_TEXT)), 0, "the JSON line was written into the file");
     const view = JSON.parse(ran.stderr) as Record<string, unknown>;
-    // ⛔ Not a path. A caller that read this as a file name would create the very copy the option
+    // Not a path. A caller that read this as a file name would create the very copy the option
     //    exists to avoid.
     assert.equal(view["writtenTo"], STDOUT_TARGET);
     assert.equal(view["bytes"], NOT_TEXT.length);
@@ -332,7 +333,7 @@ test("⛔ --json goes to stderr too, and says `-` rather than a path nobody wrot
   });
 });
 
-test("⛔ the MCP server cannot be talked into streaming — a file named `-` is still a file", async () => {
+test("the MCP server cannot be talked into streaming — a file named `-` is still a file", async () => {
   await withSandbox("get-stdout-mcp", async (dir, code) => {
     const outDir = join(dir, "out");
     mkdirSync(outDir, { recursive: true });
@@ -356,7 +357,7 @@ test("⛔ the MCP server cannot be talked into streaming — a file named `-` is
     assert.equal(wire.length, 1);
     const answered = JSON.parse(wire[0] ?? "{}") as { result?: { content?: { text?: string }[] } };
     const reply = JSON.parse(answered.result?.content?.[0]?.text ?? "{}") as { writtenTo?: string };
-    // ⛔ An absolute path inside the chosen directory — never the bare `-`, which on this server
+    // An absolute path inside the chosen directory — never the bare `-`, which on this server
     //    would mean the client's own protocol connection.
     assert.equal(reply.writtenTo, join(outDir, STDOUT_TARGET));
     assert.deepEqual(new Uint8Array(readFileSync(join(outDir, STDOUT_TARGET))), NOT_TEXT);

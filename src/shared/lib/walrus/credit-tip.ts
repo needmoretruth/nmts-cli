@@ -5,7 +5,7 @@
 //   that answers on every road, so that a second closure still leaves a road, and Studio
 //   Mirai's relay now carries credit uploads too, after Mysten and before the storage nodes.
 //
-// ⛔ BUT ANOTHER COMPANY NAMES THE PRICE THE TREASURY PAYS. So a relay is a credit road only while its
+// But another company names the price the treasury pays. So a relay is a credit road only while its
 //   tip for THIS upload is at most `CREDIT_TIP_RATIO` times what Mysten's formula would charge for it;
 //   above that the upload goes on to the next road (the storage nodes, no tip). Mysten's formula is
 //   pinned, not read live: the relay is needed exactly when Mysten does not answer, and a reference
@@ -17,17 +17,17 @@
 //   Every blob carries 66,034,000 encoded bytes even when empty (1,000 shards), so Mirai's tip is
 //   2.7 times Mysten's for an empty blob and falls toward 1.5 times as the blob grows: it fits.
 //
-// ⚠ The chain service holds the same rule (`chain/src/limits.ts::referenceTipCeilingMist`) and refuses a
+// The chain service holds the same rule (`chain/src/limits.ts::referenceTipCeilingMist`) and refuses a
 //   tip above it with 403, so a relay the browser picks and the chain refuses is a repricing between
 //   the two reads, not a disagreement between two programs.
 
 import { encodedBlobLength } from "../upload/wallet-storage-estimate.ts";
 import type { RelayTip } from "./tip-config.ts";
 
-/** Mysten Labs' relay tip per KiB of encoded size, MIST (base 0). ⚠ MUST match `chain/src/limits.ts::REFERENCE_TIP_PER_KIB_MIST`. */
+/** Mysten Labs' relay tip per KiB of encoded size, MIST (base 0). MUST match `chain/src/limits.ts::REFERENCE_TIP_PER_KIB_MIST`. */
 export const REFERENCE_TIP_PER_KIB_MIST = 40;
 
-/** How many times Mysten's formula a credit upload may tip. ⚠ MUST match `chain/src/limits.ts::CREDIT_TIP_RATIO`. */
+/** How many times Mysten's formula a credit upload may tip. MUST match `chain/src/limits.ts::CREDIT_TIP_RATIO`. */
 export const CREDIT_TIP_RATIO = 3;
 
 /** The largest blob the credit rail registers: 2,048 credits of 1 MiB (`chain/src/limits.ts` says why). */

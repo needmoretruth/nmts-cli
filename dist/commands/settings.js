@@ -1,12 +1,12 @@
 // The three commands that only read or write a setting on this machine.
 //
-// ⛔ THEY ARE TOGETHER BECAUSE THEY ARE THE SAME KIND OF THING, not to save lines in `main.ts`.
+// They are together because they are the same kind of thing, not to save lines in `main.ts`.
 //    None of them touch the network, an account, or a file in the drive: each one prints what this
 //    machine is set to, or records a new answer. Keeping the dispatch for them in one place means
 //    the next setting has an obvious home, rather than another case in the middle of the commands
 //    that move money.
 //
-// ⚠ What each setting MEANS is not here — it is beside the setting itself (`consent.ts` · `unlock.ts`,
+// What each setting MEANS is not here — it is beside the setting itself (`consent.ts` · `unlock.ts`,
 //   `autonomy.ts`, `collision.ts`), so a caller that needs the rule does not have to load a
 //   command to get it.
 /** Is this one of the settings commands? */

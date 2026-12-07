@@ -10,24 +10,24 @@ import { filesUnder, hasNamedAncestor, uniqueById, withPreviews } from "./tree.j
 /**
  * Move things to the trash, or bring them back.
  *
- * ⛔ NEITHER HALF DESTROYS ANYTHING. `rm` moves everything it is given to the trash, where it stays
+ * Neither half destroys anything. `rm` moves everything it is given to the trash, where it stays
  *    restorable for thirty days; the endpoint that erases a stored row for good is closed to an API
  *    key and stays closed, so nothing here can reach it.
  *
- * ⛔ THE SERVER ROW GOES FIRST, AND "ALREADY DONE" COUNTS AS DONE. A trashed item's bytes cannot be
+ * The server row goes first, and "already done" counts as done. A trashed item's bytes cannot be
  *    fetched, so the state to avoid above all others is a list that shows a file as live when the
  *    server has already trashed it: the person sees it, asks for it, and is told it does not exist.
  *    Writing the list only after the server agreed means a failed server call leaves the drive
  *    exactly as it was — the state a caller can act on.
  *
- * ⛔ AND ONE PATH THAT WILL NOT RESOLVE REFUSES THE WHOLE RUN, before a single server row is
+ * And one path that will not resolve refuses the whole run, before a single server row is
  *    touched. Trashing four of the five things somebody named and answering success is worse than
  *    trashing none: the run reads as done, and finding the odd one out means diffing the drive.
  */
 export async function trashPaths(input, verb, paths, options = {}) {
     const list = await readFileList(input.server, input.apiKey, input.code, input.accountId);
     const entries = list.manifest?.entries ?? [];
-    // ⛔ `rm` REFUSES what is already in the trash rather than quietly doing nothing, so the caller
+    // `rm` REFUSES what is already in the trash rather than quietly doing nothing, so the caller
     //    learns nothing was needed; `restore` has to be able to SEE the trash to act on it. That is
     //    why the two lookups differ.
     const index = buildIndex(entries);
@@ -61,7 +61,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
         }
         acting.push({ entry, path: at });
     }
-    // ⛔ NAMING A FOLDER AND SOMETHING INSIDE IT IS NAMING ONE TRASHING TWICE, and only for `rm` is
+    // Naming a folder and something inside it is naming one trashing twice, and only for `rm` is
     //    that a problem worth solving here: stamping the child as well would give it a thirty-day
     //    clock of its own, and then restoring the folder would leave it behind — the person would
     //    have to remember they had also named it to ever find it again. Its bytes are covered either
@@ -80,7 +80,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
     // Every FILE at or under the targets — a folder holds no bytes and has no server row, so the
     // rows to move are its file descendants.
     //
-    // ⛔ THE ROWS TO MOVE ARE THE ONES THE EDIT WILL MAKE REACHABLE, so the set is read off a PREVIEW
+    // The rows to move are the ones the edit will make reachable, so the set is read off a PREVIEW
     //    of the list rather than guessed (2026-08-23). `rm` is easy — everything under the target
     //    loses its bytes. `restore` is not: a file the person deleted separately last week keeps its
     //    own `deletedAt`, stays in the trash after the folder comes back, and its row must stay
@@ -93,7 +93,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
     const chosen = targets.map((t) => t.entry.id);
     const ids = [...chosen, ...under.filter((f) => f.thumbOf !== undefined && !chosen.includes(f.id)).map((f) => f.id)];
     const preview = buildIndex(applyIntent(entries, intentFor(verb, ids, at)));
-    // ⚠ Judged on the PREVIEW's own row, not on the one in hand: `applyIntent` returns new objects,
+    // Judged on the PREVIEW's own row, not on the one in hand: `applyIntent` returns new objects,
     //   so asking the preview about the old object reads the old `deletedAt` and answers "still
     //   trashed" for the very thing being restored.
     const files = verb === "rm"
@@ -110,7 +110,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
         }
     }
     catch (error) {
-        // ⛔ A HALF-FINISHED RUN MUST NAME ITSELF. Without this an agent sees six words of stderr and
+        // A half-finished run must name itself. Without this an agent sees six words of stderr and
         //    the tool's own guidance ("a refusal is not a transient error, do not retry in a loop")
         //    steers it away from the one thing that fixes this — running the same command again.
         const because = error instanceof Error ? error.message : "the server refused";
@@ -120,7 +120,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
                 `not written. Running \`nmts ${verb}\` on the same paths again finishes the job. Nothing is lost.`,
         });
     }
-    // ⛔ THE IDS ARE DECIDED AGAIN ON EVERY ATTEMPT, and this is not ceremony. Between the read above
+    // The IDS are decided again on every attempt, and this is not ceremony. Between the read above
     //    and the write below another device can put one of these targets in the trash — by trashing
     //    it, or by moving it under a folder that already is. Re-applying the intent we built earlier
     //    would then stamp `deletedAt` on something that is ALREADY in the trash by inheritance,
@@ -141,7 +141,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
             refuseTakenNames(now, nowIndex.byId, still);
         return still.length === 0 ? [] : [intentFor(verb, still, at)];
     });
-    // ⛔ A STRICT RESTORE REFUSED HERE HAS ALREADY MOVED ITS ROWS. The name was free when the trash
+    // A strict restore refused here has already moved its rows. The name was free when the trash
     //    was read and taken by the time the list was written, so the rows above are live while the
     //    list still says trashed — the state the note on `files` calls no way out. Put the rows back
     //    before the refusal leaves. If putting them back fails too, the refusal still leaves as it
@@ -167,7 +167,7 @@ export async function trashPaths(input, verb, paths, options = {}) {
 /**
  * Refuse a restore that would land beside a live thing of the same name.
  *
- * ⛔ DECIDED INSIDE THE ATTEMPT like every other guard here: the name that was free when the trash
+ * Decided inside the attempt like every other guard here: the name that was free when the trash
  *    was read can be taken by the time the list is written, and two entries at one path is a state
  *    no lookup can get out of.
  */

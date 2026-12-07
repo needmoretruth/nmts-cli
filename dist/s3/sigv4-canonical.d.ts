@@ -21,7 +21,7 @@ export declare function headerValue(headers: IncomingRequest["headers"], name: s
  * Whether `x-amz-content-sha256` holds something S3 accepts: a lowercase hex SHA-256, or one of
  * the four literals.
  *
- * ⛔ ANYTHING ELSE IS REFUSED BEFORE THE BODY IS TOUCHED. The value decides how the body is read --
+ * Anything else is refused before the body is touched. The value decides how the body is read --
  *    as it is, or with `aws-chunked` framing to take off -- and a value this gateway does not know
  *    would leave that to a guess.
  */
@@ -49,10 +49,10 @@ export declare function parseCredentialScope(credential: string): ScopeParts | n
 /**
  * What is wrong with a credential scope's date, region and service, or null when nothing is.
  *
- * ⛔ THE SCOPE IS WHAT THE SIGNING KEY IS DERIVED FROM, SO A LOOSE ONE IS A KEY NOBODY MEANT. An
+ * The scope is what the signing key is derived from, so a loose one is a key nobody meant. An
  *    empty date, or one that is not the request's own day, signs a request under a key that is not
  *    that day's; a service other than `s3` signs it under a key meant for another API. S3 refuses
- *    both, and so does this. ⚠ The region is not checked against anything: this gateway has none
+ *    both, and so does this. The region is not checked against anything: this gateway has none
  *    of its own and answers whichever one a client was configured with, as long as it names one.
  *    Whether the date is the request's day is checked where the timestamp is known, in `sigv4.ts`.
  */
@@ -61,7 +61,7 @@ export declare function scopeProblem(scope: ScopeParts): string | null;
  * The headers S3 requires a signature to cover that this one leaves out: `host`, and every
  * `x-amz-*` header the request carries. Sorted, lowercase; empty when there are none.
  *
- * ⛔ A HEADER THE SIGNATURE DOES NOT COVER IS ONE ANYBODY ON THE WAY CAN ADD. The operations act on
+ * A header the signature does not cover is one anybody on the way can add. The operations act on
  *    headers -- `x-amz-copy-source` turns an upload into a copy of another file, and a presigned
  *    URL for "upload here" signs only its host. Without this rule whoever held that URL could add
  *    the header and read a file the signer never named, in a bucket the signer's pair may touch:
@@ -69,7 +69,7 @@ export declare function scopeProblem(scope: ScopeParts): string | null;
  *    `host` is required for the same reason in the other direction: a signature that does not name
  *    the host it was made for is one that can be replayed against any other.
  *
- * ⚠ TWO ARE EXEMPT BECAUSE THE SIGNATURE COVERS THEIR VALUE ANOTHER WAY, which is also why S3's
+ * Two are exempt because the signature covers their value another way, which is also why S3's
  *   own clients leave them out of a presigned URL. `x-amz-content-sha256` is the last line of the
  *   canonical request in both forms; `x-amz-date` is the timestamp in the string to sign -- in the
  *   header form only, since a presigned URL carries its date in the query and reads no header.

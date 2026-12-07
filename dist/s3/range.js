@@ -1,12 +1,12 @@
 // The two questions a GET may ask before it wants bytes: which bytes, and only if what?
 //
-// ⛔ A RANGE IS ANSWERED OR IGNORED, NEVER GUESSED AT. One range in a form S3 knows is answered
+// A range is answered or ignored, never guessed at. One range in a form S3 knows is answered
 //    206 with exactly those bytes; one that starts past the end is 416 with the size, so the client
 //    can ask again; anything else — several ranges, a unit that is not bytes, a range written
 //    backwards — is ignored and the whole object is answered 200, which is what HTTP says to do
 //    and what S3 does. Every client already handles a 200 to a ranged request.
 //
-// ⚠ THE CONDITIONS ARE THE HTTP ONES, IN HTTP'S ORDER. `If-Match`, else `If-Unmodified-Since`;
+// The conditions are the HTTP ones, in HTTP's order. `If-Match`, else `If-Unmodified-Since`;
 //   then `If-None-Match`, else `If-Modified-Since`. Times compare at whole seconds, because that is
 //   all an HTTP date carries.
 import { headerOf } from "./call.js";

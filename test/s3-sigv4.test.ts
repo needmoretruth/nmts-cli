@@ -1,13 +1,13 @@
 // Signature checking for the local S3 gateway, measured against a request a real client signed.
 //
-// ⛔ WHY THE FIXTURE IS A CAPTURE AND NOT A HAND-WRITTEN VECTOR. A verifier tested only against
+// Why the fixture is a capture and not a hand-written vector. A verifier tested only against
 //    strings this repository also produced proves that two of our own functions agree. The request
 //    below came off the wire from rclone v1.74.4 with the secret named here, recorded by a server
 //    that did nothing but write it down. If the canonicalisation is wrong in any of the ways it is
 //    easy to get wrong -- the query re-encoded, the path normalised, header values not collapsed --
 //    this request stops verifying, and that is the whole point of keeping it.
 //
-// ⚠ The clock is passed in, so these run the same in a year as they do today.
+// The clock is passed in, so these run the same in a year as they do today.
 
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
@@ -70,7 +70,7 @@ test("a request a real client signed verifies", () => {
   assert.equal(verdict.ok === true ? verdict.payloadHash : "", EMPTY_SHA256);
 });
 
-test("⛔ every part the signature covers is actually covered", () => {
+test("every part the signature covers is actually covered", () => {
   const tampered: ReadonlyArray<readonly [string, IncomingRequest]> = [
     ["the path", altered({ url: "/other?delimiter=%2F&max-keys=1000&prefix=" })],
     ["the query", altered({ url: "/drive?delimiter=%2F&max-keys=1001&prefix=" })],
@@ -85,7 +85,7 @@ test("⛔ every part the signature covers is actually covered", () => {
   }
 });
 
-test("⛔ a different secret does not open it", () => {
+test("a different secret does not open it", () => {
   const verdict = verifySignature(
     CAPTURED,
     { ...CREDENTIAL, secretAccessKey: "wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY02" },
@@ -95,14 +95,14 @@ test("⛔ a different secret does not open it", () => {
   assert.equal(verdict.ok === false ? verdict.code : "", "SignatureDoesNotMatch");
 });
 
-test("⛔ another access key is refused before any hashing happens", () => {
+test("another access key is refused before any hashing happens", () => {
   const verdict = verifySignature(CAPTURED, { ...CREDENTIAL, accessKeyId: "SOMEONEELSE000000001" }, SIGNED_AT);
   assert.equal(verdict.ok === false ? verdict.code : "", "InvalidAccessKeyId");
 });
 
-// ⛔ THE ONE THAT MAKES A CAPTURE SAFE TO KEEP. Without a skew rule this file would be a working
+// The one that makes a capture safe to keep. Without a skew rule this file would be a working
 //    request anybody could replay for as long as the gateway runs.
-test("⛔ a captured request does not work later", () => {
+test("a captured request does not work later", () => {
   const later = verifySignature(CAPTURED, CREDENTIAL, SIGNED_AT + 16 * 60 * 1000);
   assert.equal(later.ok === false ? later.code : "", "RequestTimeTooSkewed");
   const earlier = verifySignature(CAPTURED, CREDENTIAL, SIGNED_AT - 16 * 60 * 1000);
@@ -111,7 +111,7 @@ test("⛔ a captured request does not work later", () => {
   assert.equal(verifySignature(CAPTURED, CREDENTIAL, SIGNED_AT + 14 * 60 * 1000).ok, true);
 });
 
-test("⛔ no authorization header at all is a refusal, not a pass", () => {
+test("no authorization header at all is a refusal, not a pass", () => {
   const headers = { ...CAPTURED.headers };
   delete headers["authorization"];
   const verdict = verifySignature({ ...CAPTURED, headers }, CREDENTIAL, SIGNED_AT);
@@ -123,12 +123,12 @@ test("the query string is canonicalised the way AWS orders it", () => {
   assert.equal(canonicalQuery("prefix=&delimiter=%2F"), "delimiter=%2F&prefix=");
   assert.equal(canonicalQuery("a=2&a=1"), "a=1&a=2");
   assert.equal(canonicalQuery("list-type=2"), "list-type=2");
-  // ⚠ The four JavaScript leaves alone and AWS does not.
+  // The four JavaScript leaves alone and AWS does not.
   assert.equal(canonicalQuery("prefix=a(b)"), "prefix=a%28b%29");
   assert.equal(canonicalQuery(""), "");
 });
 
-// ⛔ THE DOCUMENTED SEED. AWS's own example of a chunk-signed upload, with the signature AWS
+// The documented seed. Aws's own example of a chunk-signed upload, with the signature AWS
 //    published for it: every chunk signature in `s3-body.test.ts` chains from this value, so the
 //    header half of that example is checked here, by the path a real request takes.
 test("the AWS documentation's chunk-signed request verifies to its documented seed signature", () => {
@@ -164,7 +164,7 @@ test("the AWS documentation's chunk-signed request verifies to its documented se
   assert.ok(verdict.signing.key.equals(signingKeyFor(secret, "20130524")));
 });
 
-test("⛔ a payload hash S3 does not allow is refused even when it is signed", () => {
+test("a payload hash S3 does not allow is refused even when it is signed", () => {
   const when = new Date("2026-09-24T02:00:00Z");
   const now = when.getTime() + 1_000;
   const body = Buffer.from("x");
@@ -188,7 +188,7 @@ test("⛔ a payload hash S3 does not allow is refused even when it is signed", (
   }
 });
 
-test("⛔ a query with a broken percent escape is refused, not thrown", () => {
+test("a query with a broken percent escape is refused, not thrown", () => {
   const verdict = verifySignature(altered({ url: "/drive?prefix=%E0%A4%A" }), CREDENTIAL, SIGNED_AT + 1_000);
   assert.equal(verdict.ok ? "ok" : verdict.code, "InvalidURI");
 });

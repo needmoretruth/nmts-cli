@@ -2,7 +2,7 @@
 // are held to: the same items in give the same document out, and every Filecoin part a reader would
 // refuse is refused here instead of written.
 //
-// ⚠ THE SAMPLE LIVES IN THE NMTS REPOSITORY (`crypto/tests/vectors/`), not in this package, so this
+// The sample lives in the NMTS repository (`crypto/tests/vectors/`), not in this package, so this
 //   file skips where that folder is absent — a copy of this package on its own has no sample to hold.
 
 import { strict as assert } from "node:assert";

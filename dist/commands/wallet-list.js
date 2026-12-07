@@ -1,16 +1,16 @@
 // `nmts wallet list` — every wallet this NMTS key has, what is in it, and which one pays.
 //
-// ⛔ IT READS. Nothing here signs, and nothing here writes the account's choice: `wallet use N`
+// It reads. Nothing here signs, and nothing here writes the account's choice: `wallet use N`
 //    does that. Running this repeatedly costs nothing but questions to a public node.
 //
-// ⛔ WHICH WALLETS EXIST IS NOT A LIST ANYBODY KEEPS. One key derives a wallet at every index
+// Which wallets exist is not a list anybody keeps. One key derives a wallet at every index
 //    (NCF-3 §1.3), so "how many do I have" is answered by WALKING — ask about a number, then the
 //    next, and stop after twenty unused ones in a row. That rule is the browser's own, copied
 //    byte-for-byte (`shared/lib/wallet/discover.ts`), so the same key shows the same wallets in
-//    both programs. ⚠ A wallet funded further out than the gap is not found by the walk; it is not
+//    both programs. A wallet funded further out than the gap is not found by the walk; it is not
 //    lost — `--wallet N` and `wallet use N` reach any number directly.
 //
-// ⛔ A BALANCE THAT COULD NOT BE READ IS PRINTED AS THAT, NEVER AS ZERO, and the run exits
+// A balance that could not be read is printed as that, never as zero, and the run exits
 //    non-zero — the same rule as `nmts wallet`, for the same reason: an empty wallet and an
 //    unanswered question look identical on a screen, and one of them is a reason to stop.
 import { requireAccountCode } from "../code-access.js";
@@ -71,7 +71,7 @@ export async function walletList(options = {}) {
         }));
         return unread ? 1 : 0;
     }
-    // ⚠ The columns are laid out with the same widths the rows use, from the same constants — a
+    // The columns are laid out with the same widths the rows use, from the same constants — a
     //   header written out by hand drifts one space at a time until nothing lines up.
     say(`${"Wallet".padEnd(NUMBER_W)}${"Address".padEnd(ADDRESS_W)}${"SUI".padEnd(AMOUNT_W)}WAL`);
     for (const row of rows) {

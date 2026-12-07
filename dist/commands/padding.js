@@ -1,6 +1,6 @@
 // `nmts padding` — how coarsely a file's stored size is rounded up before it is uploaded.
 //
-// ⛔ IT IS NOT A SETTING ABOUT ENCRYPTION. The bytes are sealed either way; what this decides is
+// It is not a setting about encryption. The bytes are sealed either way; what this decides is
 //    how much blank space goes inside the seal, and therefore what SIZE the storage network can be
 //    seen holding. A size is the one property of a stored piece that is public no matter what, so
 //    the choice is between two rules for hiding it — or `off`, which hides nothing and stores the
@@ -8,12 +8,12 @@
 //    tool has to be able to as well (2026-09-06); the sentence it prints is what makes it a
 //    choice rather than a trap, and no agent gets there without asking (the act is still tiered).
 //
-// ⛔ IT LIVES IN THE SEALED FILE LIST, NOT ON THIS MACHINE. The server must not learn it — a
+// It lives in the sealed file list, not on this machine. The server must not learn it — a
 //    per-account padding rule is a fingerprint a server could keep — and it follows the ACCOUNT,
 //    so a phone and a laptop pad the same way. That is why reading it costs a list read and
 //    setting it costs a list write, where `nmts on-collision` costs neither.
 //
-// ⚠ AND IT APPLIES TO WHAT IS UPLOADED NEXT. Bytes already on the storage network cannot be
+// And it applies to what is uploaded next. Bytes already on the storage network cannot be
 //   re-padded: they were sealed at the size they were sealed at, and nothing re-uploads them. Every
 //   sentence this command prints about a change says so.
 import { NmtsError } from "../errors.js";
@@ -24,7 +24,7 @@ import { openSession } from "../session.js";
 /**
  * What a person types, and what the sealed list spells it as.
  *
- * ⚠ THE TWO VOCABULARIES ARE NOT THE SAME AND THAT IS DELIBERATE. The list's default rule is
+ * The two vocabularies are not the same and that is deliberate. The list's default rule is
  *   called Padmé inside the format (`"padme"`), which is the name of an algorithm and not
  *   something to put in front of somebody choosing a setting. On the command line the default is
  *   `standard`, and the format's own spelling never reaches the screen.
@@ -47,7 +47,7 @@ function isWord(value) {
 }
 export async function padding(wanted, options = {}) {
     const say = options.write ?? ((line) => process.stdout.write(`${line}\n`));
-    // ⛔ BEFORE THE NETWORK. A misspelled rule is a command line to fix, not a question to ask the
+    // Before the network. A misspelled rule is a command line to fix, not a question to ask the
     //    server, and rounding `pow-2` down to the default would look like it worked.
     if (wanted !== undefined && wanted !== "" && !isWord(wanted)) {
         throw new NmtsError(`\`${BINARY_NAME} padding\` takes standard, pow2 or off, not "${wanted}".`, {
@@ -58,7 +58,7 @@ export async function padding(wanted, options = {}) {
     const session = await openSession({ server: options.server, network: options.network });
     if (wanted === undefined || wanted === "") {
         const list = await readFileList(session.server, session.apiKey, session.code, session.accountId);
-        // ⛔ ANYTHING THIS BUILD DOES NOT KNOW IS THE DEFAULT, which is the same rule the uploader and
+        // Anything this build does not know is the default, which is the same rule the uploader and
         //    the browser read it by. A rule this build does not know is not guessed at: padding by one
         //    nothing here can undo would give a file a size no reader can account for.
         const stored = list.manifest?.settings?.paddingMode;
@@ -80,11 +80,11 @@ export async function padding(wanted, options = {}) {
             `one of a set of fixed values instead of the exact number.`);
         return 0;
     }
-    // ⛔ THE WRITE DECIDES WHETHER ANYTHING CHANGED, rather than a read before it. Two reads with a
+    // The write decides whether anything changed, rather than a read before it. Two reads with a
     //    write between them is a race with every other device on the account; the one write already
     //    knows whether the setting it landed on was the one that was there.
     const mode = SPELT[wanted];
-    // ⛔ NO LIST, NO SETTING. The mode lives inside the sealed list, and an account that has never
+    // No list, no setting. The mode lives inside the sealed list, and an account that has never
     //    uploaded has no list. Writing an empty one just to hold a setting would make a first `ls`
     //    say "a list exists" about an account nothing was ever put in — refuse instead, and say why.
     const before = await readFileList(session.server, session.apiKey, session.code, session.accountId);
@@ -100,7 +100,7 @@ export async function padding(wanted, options = {}) {
         say(`Already ${CALLED[wanted]}. Nothing changed.`);
         return 0;
     }
-    // ⛔ TURNING IT OFF SAYS WHAT IT COSTS, not that it was set. Nothing else here gives anything
+    // Turning it off says what it costs, not that it was set. Nothing else here gives anything
     //    away, and a person who chose this has to be told in the same breath what is now legible —
     //    that sentence is the confirmation, which is why there is no second question (owner: safety must not shackle the person).
     if (wanted === "off") {

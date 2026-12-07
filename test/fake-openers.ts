@@ -1,13 +1,13 @@
 // The four opener doors, answered for a test.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-drive.ts`.
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-drive.ts`.
 //
-// ⛔ IT REFUSES A CREDENTIAL THAT ARRIVES WITHOUT THE ACCOUNT CODE'S PROOF, exactly as the server
+// It refuses a credential that arrives without the account code's proof, exactly as the server
 //    does on all three account doors — so a client that forgot to send it cannot pass here. And the
 //    fourth door takes nothing at all and answers RAW BYTES, which is what the real one answers: a
 //    fake that sent JSON there would hide a reader that decoded the slot as text.
 //
-// ⛔ THE CAP IS REAL. Storing one opener too many answers the server's own refusal, so the advice
+// The cap is real. Storing one opener too many answers the server's own refusal, so the advice
 //    for it is reachable from a test rather than only from a live account with eight wallets.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -34,11 +34,11 @@ export function resetOpeners(): void {
 /**
  * A wallet a test can drive: a real keypair, asked for real signatures over what it is handed.
  *
- * ⛔ HERE RATHER THAN IN EACH TEST that needs one, because the SDK's tests cannot import the chain
+ * Here rather than in each test that needs one, because the SDK's tests cannot import the chain
  *    library at all — it is this package's dependency, not theirs — and a fake signer would prove
  *    that our code agrees with itself rather than that a wallet's own bytes open a slot.
  *
- * ⚠ A SEED FIXES THE LOCATOR. Ed25519 signs the same bytes the same way every time, so the same
+ * A seed fixes the locator. Ed25519 signs the same bytes the same way every time, so the same
  *   seed always reaches the same name — which the tests that TYPE a locator on a command line need:
  *   about one locator in 64 begins with `-`, and that one is an option name to any shell and to
  *   this tool's parser until `--` ends the options. Without a seed the keypair is random, which is
@@ -76,7 +76,7 @@ export function serveOpeners(method: string, url: string, req: IncomingMessage, 
     json(403, { error: { code: "ACCOUNT_PROOF_REQUIRED", message: "the NMTS key's proof is needed" } });
   const notFound = (): void => json(404, { error: { code: "NOT_FOUND", message: "no such opener" } });
 
-  // ⛔ FIRST, because the singular path is a prefix of nothing but itself and the plural one is
+  // FIRST, because the singular path is a prefix of nothing but itself and the plural one is
   //    matched below. This is the only door here that takes no credential.
   const fetching = /^\/v1\/opener\/([^/?]+)$/.exec(url);
   if (method === "GET" && fetching !== null) {

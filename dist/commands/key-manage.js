@@ -1,14 +1,14 @@
 // `nmts key list` and `nmts key revoke <id|all>` — the account's keys, seen and cut from a
 // terminal that holds the NMTS key.
 //
-// ⛔ THE CODE, NEVER THE KEY. Both doors here are sessionless and take the NMTS key's derived
+// The code, never the key. Both doors here are sessionless and take the NMTS key's derived
 //    proof, exactly as `key new` does (`key.ts`). A key is refused by the server on purpose: a key
 //    that could list keys hands whoever stole it the owner's whole automation inventory, and a
 //    key that could revoke keys could switch every other program off while staying alive. So the
 //    credential this command presents is the one thing a key cannot forge, and the server judges
 //    it the way it judges a sign-in — same lockout, same cost to guess.
 //
-// ⛔ REVOKING IS A MEDIUM ACT (`risk.ts` "key.revoke"): the tier gate asks a person once in mode
+// Revoking is a medium act (`risk.ts` "key.revoke"): the tier gate asks a person once in mode
 //    default and lets an auto mode through with --yes, because whatever used that key stops the
 //    moment it is cut and there is no way to bring it back — only to make another.
 import { identityOf } from "../account.js";

@@ -1,11 +1,11 @@
 // Turning a local file into the three things an upload needs: sealed bytes, a wrapped key, and a
 // hash the account can check the bytes against later.
 //
-// ⛔ NOTHING HERE TOUCHES THE NETWORK OR THE CLOCK. It is a pure function of (plaintext, data key)
+// Nothing here touches the network or the clock. It is a pure function of (plaintext, data key)
 //    plus the one random file key the engine makes, which is what lets the tests drive it with
 //    fixed inputs and compare against what `get` recovers.
 //
-// ⛔ THE PLAINTEXT NEVER LEAVES THIS PROCESS. What goes out is the NCF-3 stream; what the server
+// The plaintext never leaves this process. What goes out is the NCF-3 stream; what the server
 //    is told is its LENGTH. The name, the folder and the real size are written into the account's
 //    sealed file list, which the server cannot open.
 
@@ -23,12 +23,12 @@ import {
 /**
  * How much of a file goes into ONE part, unless the caller says otherwise.
  *
- * ⛔ IT IS A MEMORY BOUND, NOT A PRODUCT LIMIT. Sealing holds a part's ciphertext, and the storage
+ * It is a memory bound, not a product limit. Sealing holds a part's ciphertext, and the storage
  *    network's erasure coding then expands it about fivefold while it computes the blob id — so a
  *    part costs several times its own size in memory before a single byte is sent. The file itself
  *    is never held: it is read a slice at a time.
  *
- * ⚠ THIS NUMBER USED TO BE THE WHOLE FILE'S CEILING, and keeping it as the part size is deliberate.
+ * This number used to be the whole file's ceiling, and keeping it as the part size is deliberate.
  *   It means growing past one part cannot make an upload that worked yesterday run out of memory
  *   today — the most memory this tool asks for is the same as it always was.
  *
@@ -41,7 +41,7 @@ export const DEFAULT_PART_BYTES = 64 * 2 ** 20;
 /**
  * What NCF-3 adds to a part's plaintext: a fixed header, and one tag per chunk.
  *
- * ⛔ NOT MEASURED, BECAUSE THE ONE CALLER NEEDS IT BEFORE SEALING: the price is quoted, and
+ * Not measured, because the one caller needs it before sealing: the price is quoted, and
  *    `--dry-run` answers, without a very large file ever being read. A test seals real plaintexts
  *    with the real engine and compares, so this is held against the format rather than against a
  *    copy of these numbers.
@@ -63,19 +63,19 @@ export function sealedLenFor(plaintextLen: number): number {
 /**
  * The plaintext length a sealed part of this size was sealed FROM.
  *
- * ⛔ WHY THE INVERSE EXISTS. The server is told what a part OCCUPIES and nothing about the file
+ * Why the inverse exists. The server is told what a part OCCUPIES and nothing about the file
  *    behind it, and it is the only number it can serve back. A recovery list records the length
  *    the stored stream DECLARES, because that is what a reader checks the fetched header against —
  *    so somewhere the one number has to become the other, and this is that place. It sits beside
  *    the forward arithmetic rather than in a module of its own so that the two can never be
  *    changed apart.
  *
- * ⛔ IT REFUSES RATHER THAN ROUNDS. Every reachable sealed length has exactly one plaintext length
+ * It refuses rather than rounds. Every reachable sealed length has exactly one plaintext length
  *    behind it, and the lengths between them are not reachable at all — a stream of n chunks ends
  *    where the next one's first tag would begin. The one caller that matters is the recovery
  *    list's own integrity check, where a lenient answer would be the failure it exists to catch.
  *
- * ⚠ RESTATED FROM `web/src/lib/crypto/sealed-size.ts::plaintextLenFromSealed`, which this package
+ * Restated from `web/src/lib/crypto/sealed-size.ts::plaintextLenFromSealed`, which this package
  *   cannot import (zero imports across the two trees). Only the SEARCH is restated: each candidate
  *   is confirmed with `chunkCount` from the shared byte-for-byte copy, so the formula itself still
  *   lives in one file.
@@ -118,7 +118,7 @@ export interface FileSecrets {
   /**
    * The file's own key, raw.
    *
-   * ⛔ THE CALLER WIPES IT. Every part of a file is sealed under this one key, so it has to outlive
+   * The caller wipes it. Every part of a file is sealed under this one key, so it has to outlive
    *    the first part — which means nothing here can wipe it, and the loop that uses it must.
    */
   dek: Uint8Array;
@@ -131,7 +131,7 @@ export interface FileSecrets {
 /**
  * Make a file's key and seal the hash of its contents.
  *
- * ⛔ THE HASH IS OF THE PLAINTEXT, AND IT IS SEALED RATHER THAN STORED BARE. A bare content hash
+ * The hash is of the plaintext, and it is sealed rather than stored bare. A bare content hash
  *    identifies the file itself: it is the same number for everyone who holds that file, and it is
  *    matchable against published hash sets. Sealed, it is checkable only by the account that wrote
  *    it — which is the only party that needs to check it.
@@ -160,13 +160,13 @@ export function fileSecrets(
 /**
  * Seal ONE part of a file, reading its plaintext as it goes.
  *
- * ⛔ A FRESH SESSION, AND THEREFORE A FRESH NONCE, EVERY TIME. The format requires each part to be
+ * A fresh session, and therefore a fresh nonce, every time. The format requires each part to be
  *    its own stream under its own nonce prefix; the engine allocates one inside the session and
  *    there is no way from here to reuse one. That is the property that makes a re-sealed part a
  *    DIFFERENT blob — which is exactly why a resumed upload pushes the bytes it wrote down rather
  *    than sealing again.
  *
- * ⛔ THE DECLARED LENGTH IS CHECKED AGAINST WHAT ARRIVES. The engine refuses to finish a stream
+ * The declared length is checked against what arrives. The engine refuses to finish a stream
  *    that was fed too little; too much is caught here. A part whose header declares a length its
  *    bytes do not match is a file that reassembles wrong, and the reader would not find out until
  *    the download.
@@ -206,7 +206,7 @@ export async function sealPart(
     out.push(sealer.finish());
     return concat(out);
   } finally {
-    // ⛔ THE ENGINE HOLDS THE KEY UNTIL THIS RUNS, including on the way out of a failed read.
+    // The engine holds the key until this runs, including on the way out of a failed read.
     sealer.free();
   }
 }
@@ -226,7 +226,7 @@ function concat(pieces: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
 /**
  * Seal a whole file held in memory, as one part.
  *
- * ⛔ THE DATA KEY IS BORROWED, NOT KEPT. The caller derived it and the caller wipes it; this
+ * The data key is borrowed, not kept. The caller derived it and the caller wipes it; this
  *    function does not hold a reference past its own return. The file key it makes IS wiped here,
  *    because nothing outside needs it — the wrapped copy is what travels.
  */

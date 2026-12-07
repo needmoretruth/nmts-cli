@@ -1,11 +1,11 @@
 // `nmts unlock` — what this machine's owner has opened, and the one way to open more.
 //
-// ⛔ IT IS A COMMAND AND NOT A PROMPT. A yes/no question in the middle of another command cannot be
+// It is a command and not a prompt. A yes/no question in the middle of another command cannot be
 //    answered by anything that is not a terminal, which is most of the places this tool runs: a
 //    container, a build step, an agent's subprocess. Making the unlock its own command means the
 //    same answer works everywhere, is recorded with a date, and can be looked at afterwards.
 //
-// ⛔ A PERSON UNLOCKS, AT A TERMINAL. Opening a lock refuses when stdin is not a terminal — the way
+// A person unlocks, at a terminal. Opening a lock refuses when stdin is not a terminal — the way
 //    an agent's subprocess usually arrives — and prints what the lock guards before it asks. The one
 //    mode that may unlock without a terminal is skip-permissions: the person who turned it on said
 //    nothing is to ask them. Locking again is one line from anywhere: the safe direction is never
@@ -99,7 +99,7 @@ export async function unlock(
       });
     }
     const c = CONSENTS[key];
-    // ⚠ A wrong command line is refused BEFORE the question, so nobody answers y to nothing.
+    // A wrong command line is refused BEFORE the question, so nobody answers y to nothing.
     const wallet = key === "wallet" ? parseWalletGrant(options, now(), VERSION) : null;
     say(c.what);
     say(`  ${c.risk}`);
@@ -113,7 +113,7 @@ export async function unlock(
       }
     }
     if (wallet !== null) {
-      // ⛔ Not a bare date: scope, expiry and ceilings.
+      // Not a bare date: scope, expiry and ceilings.
       writeWalletGrant(wallet);
       say(`unlocked: wallet, scope ${wallet.scope}, until ${wallet.expiresAt}`);
       say(`  ${ceilingWords(wallet.capWalFrost, wallet.capSuiMist)}`);

@@ -1,6 +1,6 @@
 // A file on THIS MACHINE, read a chunk at a time, as a plaintext source.
 //
-// ⛔ THE SEAM IS `upload-file.ts`'S AND THIS IS THE ONE IMPLEMENTATION THAT NEEDS A DISK. A caller
+// The seam is `upload-file.ts`'s and this is the one implementation that needs a disk. A caller
 //    in a browser hands in a `Blob` instead (the SDK's `blobSource`), and everything downstream —
 //    the part plan, the sealing, the reservation records — is the same code for both.
 
@@ -22,7 +22,7 @@ export function fileSource(path: string, size: number): PlaintextSource {
           const want = Math.min(buffer.length, length - at);
           const { bytesRead } = await handle.read(buffer, 0, want, offset + at);
           if (bytesRead === 0) {
-            // ⛔ SHORT IS NOT DONE. The plan was made from the size this file had when it was
+            // Short is not done. The plan was made from the size this file had when it was
             //    measured; a read that ends early means it shrank underneath us, and sealing what
             //    arrived would declare a length the bytes do not match.
             throw new NmtsError(`${path} ended after ${at} of ${length} bytes.`, {

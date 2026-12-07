@@ -1,12 +1,12 @@
 // One stored piece of a file in the recovery list — the wire shape of a part, and the rules its
 // Filecoin form (NRM-5, NMTS Heavy) must meet to be written.
 //
-// ⚠ RESTATED FROM THE BROWSER'S WRITER (`web/src/lib/recovery/manifest-part.ts`), which this package
+// Restated from the browser's writer (`web/src/lib/recovery/manifest-part.ts`), which this package
 //   cannot import, and held to the same shared sample the Rust reader and the browser are held to
 //   (`crypto/tests/vectors/nrm5-sample.json`). It moved out of `recovery-map.ts` because NRM-5 gave a
 //   part two more fields and that file was near its length ceiling; `recovery-map.ts` re-exports it.
 //
-// ⛔ THE READER REFUSES THE WHOLE DOCUMENT over one Filecoin part that breaks these rules, so a list
+// The reader refuses the whole document over one Filecoin part that breaks these rules, so a list
 //    a writer let one through would open nothing — on the day it is somebody's only copy. So the
 //    writer applies every rule the reader applies, in the reader's order, and refuses instead.
 
@@ -60,7 +60,7 @@ export interface ManifestPart {
    * What the stored stream's header DECLARES, when the part was padded and that is larger.
    * Absent means it was not padded. New in NRM-4.
    *
-   * ⛔ THE TWO NUMBERS STAY APART so that "the parts sum to exactly `size`" keeps its exact
+   * The two numbers stay apart so that "the parts sum to exactly `size`" keeps its exact
    *    strength. Folded into one, the check softens to "at least", which accepts any size below
    *    the real one: the file comes back short and nothing says so.
    */

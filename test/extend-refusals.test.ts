@@ -1,7 +1,7 @@
 // `nmts extend` — everything it refuses to do, and why each refusal is a refusal rather than a
 // quiet adjustment.
 //
-// ⛔ EVERY ONE OF THESE COSTS MONEY IF IT GOES THE OTHER WAY. Clamping a length somebody asked for
+// Every one of these costs money if it goes the other way. Clamping a length somebody asked for
 //    spends a different amount than they asked to spend; extending a file that is nowhere near its
 //    deadline spends now for time it does not need; buying more epochs than the NMTS server will
 //    record leaves storage really extended and a drive showing the old date. So each of these
@@ -38,7 +38,7 @@ const opts = (
 
 // ── a file that is not running out ────────────────────────────────────────────────────────────
 
-test("⛔ a file that is nowhere near its deadline is not extended by accident", async () => {
+test("a file that is nowhere near its deadline is not extended by accident", async () => {
   await withWalletAgreed(drive, "extend-not-expiring", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "far.bin", size: 10 })]);
     // Ends at 1240, forty epochs past the current one and far outside the three-epoch warning
@@ -56,7 +56,7 @@ test("⛔ a file that is nowhere near its deadline is not extended by accident",
     assert.equal(failure.exitCode, 4);
     assert.match(String(failure.nextStep), /--yes/);
 
-    // ⭐ AND `--yes` STILL BUYS IT. Extending early loses nothing — the epochs are added to what is
+    // And `--yes` still buys it. Extending early loses nothing — the epochs are added to what is
     //    left — so this is a refusal to spend by accident, not a refusal on principle.
     const willing = recordingSigner();
     const out = collect();
@@ -70,7 +70,7 @@ test("⛔ a file that is nowhere near its deadline is not extended by accident",
 
 // ── the ceilings ──────────────────────────────────────────────────────────────────────────────
 
-test("⛔ it refuses a length the network will not sell, rather than clamping it", async () => {
+test("it refuses a length the network will not sell, rather than clamping it", async () => {
   await withWalletAgreed(drive, "extend-headroom", async (code) => {
     await servePhoto(drive, code);
     const sign = refuseToSign("it signed for a length the network refuses");
@@ -86,13 +86,13 @@ test("⛔ it refuses a length the network will not sell, rather than clamping it
   });
 });
 
-test("⛔ an extension longer than the server will record is refused before it is paid for", async () => {
+test("an extension longer than the server will record is refused before it is paid for", async () => {
   await withWalletAgreed(drive, "extend-recordable", async (code) => {
     await servePhoto(drive, code);
     const sign = refuseToSign("it bought storage the drive could never be told about");
     // The network would sell it — headroom here is 1,000 epochs — and the NMTS server refuses to
     // record more than 104, which would leave storage really extended and a drive showing the old
-    // date. ⛔ Discovering that from a 400 AFTER the signature is the failure this prevents.
+    // date. Discovering that from a 400 AFTER the signature is the failure this prevents.
     const chain = (): FakeChain => fakeChain({ maxAhead: 1_000 });
     const failure = await refusal(
       extend("photos/a.jpg", opts(collect(), { epochs: 105, readChain: chain, sign })),
@@ -104,7 +104,7 @@ test("⛔ an extension longer than the server will record is refused before it i
 
 // ── nothing to extend ─────────────────────────────────────────────────────────────────────────
 
-test("⛔ a file whose storage this account did not buy is refused, with which of the two it is", async () => {
+test("a file whose storage this account did not buy is refused, with which of the two it is", async () => {
   await withWalletAgreed(drive, "extend-treasury", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "old.bin", size: 10 })]);
     drive.extendPreview = { item_id: "a", targets: [], treasury_parts: 2, untracked_parts: 1 };
@@ -116,7 +116,7 @@ test("⛔ a file whose storage this account did not buy is refused, with which o
   });
 });
 
-test("⛔ a storage term that has already ended is not sold more time", async () => {
+test("a storage term that has already ended is not sold more time", async () => {
   await withWalletAgreed(drive, "extend-lapsed", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "gone.bin", size: 10 })]);
     const done: BlobLease[] = [{ objectId: "0xblob-gone", size: 1_000, endEpoch: 1199 }];
@@ -132,7 +132,7 @@ test("⛔ a storage term that has already ended is not sold more time", async ()
 
 // ── storage another wallet holds ──────────────────────────────────────────────────────────────
 
-test("⛔ a blob another wallet holds is named and refused before anything is signed", async () => {
+test("a blob another wallet holds is named and refused before anything is signed", async () => {
   await withWalletAgreed(drive, "extend-not-held", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "theirs.bin", size: 10 })]);
     // One blob held by somebody else, one shared. The chain would refuse `extend_blob` on the first

@@ -1,20 +1,20 @@
 // The chain behind `nmts wallet storage split|merge|transfer`: one builder per shape, the dry run
 // that prices it and says whether the contract would take it, and the package to call.
 //
-// ⛔ ONE BUILDER FOR THE FEE AND THE SIGNATURE — the rule `wallet-send-chain.ts` keeps. What the
+// One builder for the fee and the signature — the rule `wallet-send-chain.ts` keeps. What the
 //    review priced is what `wallet-sign.ts` signs.
 //
-// ⛔ THE CALLS ARE WRITTEN BY HAND, as `shared/lib/storage-control/reuse.ts` writes `split_by_size`:
+// The calls are written by hand, as `shared/lib/storage-control/reuse.ts` writes `split_by_size`:
 //    the SDK exports the `Storage` struct and no function wrappers, and its generated bindings are
 //    not on an exported path. The signatures are the contract's (`storage_resource.move`):
 //      · `split_by_size(&mut Storage, u64)  → Storage`  self keeps `split_size`; the rest is returned
 //      · `split_by_epoch(&mut Storage, u32) → Storage`  self keeps [start, split); [split, end) is returned
 //      · `fuse_amount(&mut Storage, Storage)`            same period; the second's size joins the first
 //      · `fuse_periods(&mut Storage, Storage)`           same size, adjacent periods; the second is consumed
-//    ⛔ A returned resource must be transferred or the transaction is refused at assembly for an
+//    A returned resource must be transferred or the transaction is refused at assembly for an
 //       unused value; a consumed one needs nothing. The dry run is the final judge of every rule.
 //
-// ⛔ BUYING IS THE FIFTH SHAPE (2026-11-10 · Deponejo gap B2): `system::reserve_space(&mut System,
+// Buying is the fifth shape (2026-11-10 · Deponejo gap B2): `system::reserve_space(&mut System,
 //    u64 storage_amount, u32 epochs_ahead, &mut Coin<WAL>) → Storage`, paid from a WAL coin of
 //    exactly the price the review read, the zero coin destroyed and the resource sent to the sender.
 //    The amount is the RESOURCE's size, the encoded size a listing shows, not a file's size. The
@@ -85,7 +85,7 @@ export function storageOpsReads(network) {
                 return { feeMist: netGasFee(gasUsed), refusal: null };
             }
             catch (error) {
-                // ⚠ A refusal at ASSEMBLY (a wrong argument, an object that is not this wallet's) is an
+                // A refusal at ASSEMBLY (a wrong argument, an object that is not this wallet's) is an
                 //   answer the person needs; a node that did not answer is not, and is said as unmeasured.
                 const message = error instanceof Error ? error.message : String(error);
                 return /abort|MoveAbort|InsufficientGas|ObjectNotFound|IncorrectUserSignature|not owned/i.test(message)

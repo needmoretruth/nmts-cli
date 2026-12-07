@@ -1,6 +1,6 @@
 // How large one part may be, from the one thing that carries it: the storage network's upload relay.
 //
-// ⛔ THE RELAY REFUSES A BODY OVER 1 GiB, AND IT DOES SO AFTER THE MONEY HAS MOVED. Every Walrus
+// The relay refuses a body over 1 GiB, AND IT DOES SO AFTER THE MONEY HAS MOVED. Every Walrus
 //    upload on every rail goes through a relay as one PUT whose body is the sealed part. The relay
 //    hardcodes `DefaultBodyLimit::max(1024 * 1024 * 1024)` (walrus-upload-relay, `controller.rs`,
 //    read 2026-11-11; not a config value), and the PUT comes after the register transaction that
@@ -9,7 +9,7 @@
 //    exceeded" with the register already paid (docs/research/2026-11-11-part-size-measured.md).
 //    For two months the browser's default part was exactly that 1 GiB.
 //
-// ⛔ SO THE LIMIT IS CHECKED ON THE SEALED PART, PADDING INCLUDED, BEFORE ANYTHING IS SIGNED. Sealing
+// So the limit is checked on the sealed part, padding included, before anything is signed. Sealing
 //    adds a header and a tag per 4 MiB chunk, and the final part is rounded up by the padding rule
 //    the account chose — `pow2` takes a 600 MiB final part to 1 GiB. A part size is allowed only if
 //    the largest part it can produce, under every rule, still fits.

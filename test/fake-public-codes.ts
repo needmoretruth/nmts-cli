@@ -1,13 +1,13 @@
 // The public-code doors, answered for a test.
 //
-// ⛔ ITS OWN FILE FOR THE REASON `fake-erase.ts` HAS ONE: `check:size` measures `fake-drive.ts`,
+// Its own file for the reason `fake-erase.ts` has one: `check:size` measures `fake-drive.ts`,
 //    and the command tests that need nothing else start it on a server of their own.
 //
-// ⛔ IT KEEPS THE RULES A CLIENT CAN BREAK: the next number is the highest ever plus one, a revoked
+// It keeps the rules a client can break: the next number is the highest ever plus one, a revoked
 //    address is refused for ever, the live ceiling, the day ceiling, and the last live code. A fake
 //    that accepted any number could not fail for a client that sent the wrong one.
 //
-// ⚠ WHAT IT IS NOT. It does not verify the identity bundle against the address — the server does,
+// What it is not. It does not verify the identity bundle against the address — the server does,
 //   and is tested where it is. What it stores is what the client sent, so a test can compare that
 //   with what the key derives.
 
@@ -39,7 +39,7 @@ export interface PublicCodesState {
   /** What `GET /v1/shares/sent?from_index=N` answers: rows carrying `from_index`, filtered by it. */
   sentFrom: Record<string, unknown>[];
   /** What `GET /v1/shares/received` answers. */
-  received: unknown[];
+  received: Record<string, unknown>[];
   /** `GET /v1/share-recipients/{address}`: the identity published at an address, or "revoked". */
   recipients: Map<string, string>;
   /** Every `POST /v1/shares` body, as sent. */
@@ -86,16 +86,30 @@ export function resetPublicCodes(): void {
 
 const REVOKE = /^\/v1\/account\/public-codes\/([0-9]+)\/revoke$/;
 
+/**
+ * `GET /v1/shares/received` as the server answers it, from rows a test wrote with the sender's
+ * identity on each: every distinct identity once in `senders`, and each row its place there.
+ */
+export function receivedAnswer(rows: readonly Record<string, unknown>[]): Record<string, unknown> {
+  const senders: string[] = [];
+  const shares = rows.map(({ sender_public_key: identity, ...row }) => {
+    if (typeof identity !== "string") return row;
+    if (!senders.includes(identity)) senders.push(identity);
+    return { ...row, sender: senders.indexOf(identity) };
+  });
+  return { shares, senders, total: rows.length };
+}
+
 /** Answer the request if it is one of the public-code doors; say whether it was. */
 export function servePublicCodes(method: string, url: string, req: IncomingMessage, res: ServerResponse): boolean {
   const [path = "", query = ""] = url.split("?");
-  // ⚠ Only the by-code form of the sent listing; `?item_id=` stays `fake-drive.ts`'s.
+  // Only the by-code form of the sent listing; `?item_id=` stays `fake-drive.ts`'s.
   if (method === "GET" && path === "/v1/shares/sent" && query.startsWith("from_index=")) {
     const from = Number(query.slice("from_index=".length));
     return send(res, { shares: publicCodesState.sentFrom.filter((r) => r["from_index"] === from) });
   }
   if (method === "GET" && path === "/v1/shares/received") {
-    return send(res, { shares: publicCodesState.received, total: publicCodesState.received.length });
+    return send(res, receivedAnswer(publicCodesState.received));
   }
   // The two doors a share goes through: the recipient's published identity, and the share itself.
   if (method === "GET" && path.startsWith("/v1/share-recipients/")) {

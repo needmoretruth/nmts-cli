@@ -3,14 +3,14 @@ export interface Reach {
     /**
      * The storage network's upload relay to write through, instead of the network's own.
      *
-     * ⚠ ONE host, not a list: the relay is named inside the transaction that pays its tip, so a
+     * ONE host, not a list: the relay is named inside the transaction that pays its tip, so a
      *   write picks its host before the storage is bought and never moves.
      */
     relay?: string | undefined;
     /**
      * The Sui nodes to ask (over gRPC-web), in order, instead of the network's own.
      *
-     * ⛔ IT REPLACES THE LIST rather than adding to it — somebody who names a node is saying *those*,
+     * It replaces the list rather than adding to it — somebody who names a node is saying *those*,
      *    and quietly reaching a public mirror as well would send their traffic somewhere they did
      *    not choose.
      */
