@@ -1,7 +1,7 @@
-// `nmts key list` and `nmts key revoke <id|all>` — the account's keys, seen and cut from a
+// `nmts key list`, `nmts key show <id>` and `nmts key revoke <id|all>` — the account's keys, seen and cut from a
 // terminal that holds the NMTS key.
 //
-// The code, never the key. Both doors here are sessionless and take the NMTS key's derived
+// The code, never the key. The doors here are sessionless and take the NMTS key's derived
 //    proof, exactly as `key new` does (`key.ts`). A key is refused by the server on purpose: a key
 //    that could list keys hands whoever stole it the owner's whole automation inventory, and a
 //    key that could revoke keys could switch every other program off while staying alive. So the
@@ -14,6 +14,7 @@
 
 import { identityOf } from "../account.ts";
 import { accountProofFor } from "../account-proof.ts";
+import { openApiKeyCopy } from "../api-key-copy.ts";
 import { request, ServerError } from "../api.ts";
 import type { ParsedArgs } from "../args.ts";
 import { requireAccountCode } from "../code-access.ts";
@@ -42,6 +43,8 @@ interface ListedKey {
   last_used_at: string | null;
   revoked_at: string | null;
   uses: number;
+  /** A sealed copy is kept, so `key show` can print it. */
+  has_copy: boolean;
 }
 
 function asKeys(value: unknown): ListedKey[] {
@@ -66,6 +69,7 @@ function asKeys(value: unknown): ListedKey[] {
       last_used_at: typeof row["last_used_at"] === "string" ? row["last_used_at"] : null,
       revoked_at: typeof row["revoked_at"] === "string" ? row["revoked_at"] : null,
       uses: typeof row["uses"] === "number" ? row["uses"] : 0,
+      has_copy: row["has_copy"] === true,
     });
   }
   return out;
@@ -73,7 +77,10 @@ function asKeys(value: unknown): ListedKey[] {
 
 /** The account named and proven, the way `key new` names and proves it. */
 async function provenAccount(): Promise<{ account_id: string; auth_secret: string }> {
-  const held = await requireAccountCode();
+  return await proofOf(await requireAccountCode());
+}
+
+async function proofOf(held: Awaited<ReturnType<typeof requireAccountCode>>): Promise<{ account_id: string; auth_secret: string }> {
   const identity = await identityOf(held.code);
   const authSecret = await accountProofFor({ code: held.code, source: held.source });
   return { account_id: identity.accountId, auth_secret: authSecret };
@@ -106,6 +113,7 @@ export async function keyList(options: KeyManageOptions = {}): Promise<number> {
           last_used_at: k.last_used_at,
           revoked_at: k.revoked_at,
           uses: k.uses,
+          can_show: k.revoked_at === null && k.has_copy,
           this_machine: mine.includes(k.key_id),
         })),
       }),
@@ -131,8 +139,63 @@ export async function keyList(options: KeyManageOptions = {}): Promise<number> {
     say(`  last used   ${k.last_used_at ?? "never"}  (${k.uses} ${k.uses === 1 ? "use" : "uses"})`);
   }
   say(``);
-  say(`  ${live.length} live of ${keys.length}. The key strings are not here: NMTS keeps no copy of them.`);
+  say(`  ${live.length} live of ${keys.length}.`);
+  if (live.some((k) => k.has_copy)) say(`  \`${BINARY_NAME} key show <id>\` prints a key again.`);
+  const lost = live.filter((k) => !k.has_copy);
+  if (lost.length > 0) {
+    say(`  Made without a sealed copy, so nothing can print ${lost.length === 1 ? "it" : "them"} again: ${lost.map((k) => k.key_id).join(", ")}`);
+  }
   say(`  \`${BINARY_NAME} key revoke <id>\` (or \`all\`) cuts one. Whatever uses it stops at once.`);
+  return 0;
+}
+
+/**
+ * `nmts key show <id>`: the key string again, from the copy the server keeps sealed.
+ *
+ * The NMTS key proves the account and opens the copy, both here. Alone on its own line, as
+ *    `key new --print` puts it, so it can be selected or piped without a label.
+ */
+export async function keyShow(target: string | undefined, args: ParsedArgs, options: KeyManageOptions = {}): Promise<number> {
+  const say = options.write ?? ((line: string) => process.stdout.write(`${line}\n`));
+  const wanted = (target ?? "").trim();
+  if (wanted === "") {
+    throw new NmtsError(`\`${BINARY_NAME} key show\` needs a key id.`, {
+      exitCode: 2,
+      nextStep: `\`${BINARY_NAME} key list\` shows the ids.`,
+    });
+  }
+  await gate("key.show", args, { write: say, readLine: options.readLine });
+
+  const stored = readCredentialsFile();
+  const server = resolveServer(options.server ?? stored?.server);
+  const held = await requireAccountCode();
+  let answered: unknown;
+  try {
+    answered = await request(server, "/v1/account/api-keys/copy-by-code", {
+      method: "POST",
+      body: { ...(await proofOf(held)), key_id: wanted },
+      retryBudgetMs: 0,
+    });
+  } catch (error) {
+    if (error instanceof ServerError && error.status === 404) {
+      throw new NmtsError(`There is no copy of key ${wanted} to print.`, {
+        exitCode: 1,
+        nextStep:
+          `Either it is not a live key of this account, or it was made before keys kept a sealed copy ` +
+          `(or in a tool that sends none). \`${BINARY_NAME} key list\` says which. If nobody saved it, ` +
+          `revoke it and make another.`,
+      });
+    }
+    throw error;
+  }
+  const sealed = isRecord(answered) ? answered["sealed"] : null;
+  if (typeof sealed !== "string") {
+    throw new NmtsError("The server answered in a shape this version cannot read.", {
+      nextStep: `Update this tool: \`npm install -g ${BINARY_NAME}\`.`,
+    });
+  }
+  const key = await openApiKeyCopy(held.code, wanted, sealed);
+  say(options.json === true ? JSON.stringify({ key_id: wanted, key }) : key);
   return 0;
 }
 

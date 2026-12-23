@@ -28,12 +28,13 @@ export function helpText(version) {
         `  login                 Keep an NMTS key on this machine, sealed, and take an API key`,
         `  logout                Remove the stored NMTS key`,
         `  whoami                Show which account the stored NMTS key belongs to (offline)`,
-        `  create                Make a NEW account. Prints its NMTS key once. Nothing can print it again.`,
+        `  create                Make a NEW account and print its NMTS key. NMTS never has that key: write it down`,
         `                        With no verified API key, it prints an address for a PERSON to open`,
         `  key new               Make an API key for this machine out of the NMTS key it already`,
-        `                        holds, and store it. \`--print\` shows it once as well`,
+        `                        holds, and store it. \`--print\` puts it on the screen as well`,
         `  key list              Every API key of this account: what it may do, when it stops, when it`,
         `                        was last used. Needs the NMTS key. An API key cannot list keys`,
+        `  key show <id>         Print one of them again. Needs the NMTS key, which opens the sealed copy`,
         `  key revoke <id|all>   Cut one key, or all of them. Whatever uses it stops at once`,
         // Copy facts — these three lines. Facts: the list says which wallets open this account and when
         // each was added; adding one lets whoever holds that wallet open every file in the account

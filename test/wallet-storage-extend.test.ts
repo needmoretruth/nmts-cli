@@ -59,7 +59,7 @@ async function withBusiness(name: string, scope: ScopeName[], body: (tokenFile: 
 function serveUser(operator: string): ReturnType<typeof fakeChain> {
   const preview = (objectId: string): unknown => ({
     item_id: "x",
-    targets: [{ sui_object_id: objectId, storage_kind: 0, expiry_epoch: 1202, shared_items: 1 }],
+    targets: [{ sui_object_id: objectId, storage_kind: 0, expiry_epoch: 1201, shared_items: 1 }],
     treasury_parts: 0,
     untracked_parts: 0,
   });
@@ -68,8 +68,8 @@ function serveUser(operator: string): ReturnType<typeof fakeChain> {
   drive.extendPreviews.set("theirs", preview("0xtheirs"));
   return fakeChain({
     leases: [
-      { objectId: "0xours", size: 1_000_000, endEpoch: 1202, holder: { kind: "address", address: operator } },
-      { objectId: "0xtheirs", size: 1_000_000, endEpoch: 1202, holder: { kind: "address", address: ELSEWHERE } },
+      { objectId: "0xours", size: 1_000_000, endEpoch: 1201, holder: { kind: "address", address: operator } },
+      { objectId: "0xtheirs", size: 1_000_000, endEpoch: 1201, holder: { kind: "address", address: ELSEWHERE } },
     ],
   });
 }
@@ -96,7 +96,7 @@ test("the review names every file; nothing is signed without --yes and the unloc
     assert.equal(stopped.exitCode, 4);
     const text = said.out.join("\n");
     assert.match(text, /Would extend 1 of 2 files from 0x[0-9a-f]{64} \(wallet 0\)/);
-    assert.match(text, /ours {2}epoch 1202 to 1204/);
+    assert.match(text, /ours {2}epoch 1201 to 1203/);
     assert.match(text, new RegExp(`theirs {2}left as it is: EXTEND_NOT_OWNED: .*${ELSEWHERE}`));
     assert.equal(no.calls, 0);
 

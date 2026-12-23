@@ -2,7 +2,7 @@
 //
 // Nothing is re-implemented here. The bytes that derive an account's keys are the same
 //    WebAssembly the browser runs, built from the same Rust crate. Two harnesses in this repo
-//    already load it exactly this way and a gate refuses green if their assertion count drops, so
+//    already load it exactly this way and a gate refuses to pass if their assertion count drops, so
 //    this path is held by a machine and not by memory. A TypeScript re-derivation of NCF-3 would
 //    be a second implementation that can drift from the first, silently and in the direction that
 //    loses files.
@@ -111,4 +111,16 @@ export const DERIVED = {
  */
 export async function loadCrypto(): Promise<CryptoGlue> {
   return host().engine.load();
+}
+
+/** Run `use` with this account's dataKey, and wipe it however `use` ends. */
+export async function withDataKey<T>(crypt: CryptoGlue, code: string, use: (dataKey: Uint8Array) => Promise<T>): Promise<T> {
+  const derived = crypt.kdf_derive(crypt.account_code_parse(code));
+  const dataKey = derived.slice(DERIVED.dataKey[0], DERIVED.dataKey[1]);
+  derived.fill(0);
+  try {
+    return await use(dataKey);
+  } finally {
+    dataKey.fill(0);
+  }
 }

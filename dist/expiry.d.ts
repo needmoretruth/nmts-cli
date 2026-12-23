@@ -1,5 +1,5 @@
-import { NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS, type DaysLeft } from "./shared/lib/extend/epochs.ts";
-export { NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS };
+import { NOTICE_DAYS, URGENT_DAYS, type DaysLeft } from "./shared/lib/extend/epochs.ts";
+export { NOTICE_DAYS, URGENT_DAYS };
 export type { DaysLeft };
 /** Where the storage network's clock stands. Built by `epochClock`, never assembled by hand. */
 export interface EpochClock {
@@ -18,14 +18,6 @@ export interface EpochClock {
  *    as a number of days, and there would be no single place to have caught it.
  */
 export declare function epochClock(current: number, durationMs: number, startedMs: number | null): EpochClock | null;
-/**
- * How far ahead a warning stage reaches, in epochs: a floor in days and a floor in epochs, wider
- * one wins.
- *
- * The day count rounds UP, because arriving a tick late is the quiet failure the whole surface
- * exists to prevent.
- */
-export declare function warningEpochs(clock: EpochClock, days: number, floorEpochs: number): number;
 /**
  * Whole days from `nowMs` until `epoch` is reached, by the network's own clock.
  *

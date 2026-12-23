@@ -36,7 +36,7 @@ import { compareVersions, installCommand, installCommandLine, isNewer, releasePa
  *    either: a path that came through a file URL arrives as `D:/a/…` while `import.meta.filename`
  *    gives `D:\a\…`. Splitting on the platform's own separator found nothing in the first shape,
  *    so an installed copy on Windows was told it was not installed and `update` refused to run —
- *    green on Linux and macOS, red only on the platform this repository tests last.
+ *    passing on Linux and macOS, failing only on the platform this repository tests last.
  */
 export function installedAsPackage(moduleFile) {
     const parts = moduleFile.split(/[\\/]/);

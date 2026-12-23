@@ -255,6 +255,10 @@ export declare const ACTS: {
         readonly tier: "medium";
         readonly what: "Make a new API key for this machine.";
     };
+    readonly "key.show": {
+        readonly tier: "medium";
+        readonly what: "Print one of this account's API keys on this screen.";
+    };
     readonly "key.revoke": {
         readonly tier: "medium";
         readonly what: "Revoke an API key. Whatever used it stops working.";

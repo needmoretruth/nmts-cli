@@ -9,7 +9,7 @@
 //    integration run on Windows said so.
 //
 //    And say what that costs: this file CANNOT reproduce the Windows failure. Substituting
-//    `path.relative` back in turns one test here red — the one about a path that is not under the
+//    `path.relative` back in turns one test here failing — the one about a path that is not under the
 //    prefix, because that answer differs on every platform — and leaves the separator assertion
 //    green, because on this machine the two characters are the same. Measured, not assumed. So the
 //    last test asks `node:path` for the WINDOWS answer explicitly and puts it on the record beside

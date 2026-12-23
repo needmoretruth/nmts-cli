@@ -71,21 +71,18 @@ function cutoffAsked(): number {
 
 // ── the cutoff ────────────────────────────────────────────────────────────────────────────────
 
-test("the warning window is measured in days AND epochs, so neither network loses it", async () => {
-  // On a fourteen-day epoch, fourteen days is ONE epoch: counted in days alone the whole warning
-  // is one epoch wide and somebody who runs this monthly never sees it. On a one-day epoch, three
-  // epochs is three days: counted in epochs alone the warning shrinks from a fortnight to three
-  // days. Taking whichever is wider never narrows either network's warning.
+test("the list asked for reaches every file that can end within 14 days, on either network", async () => {
+  // The server only knows epochs, so the cutoff takes in the epoch that is partly over.
   await withSandbox(drive, "expiring-cutoff-mainnet", async (code) => {
     await drive.serve(code, []);
     assert.equal(await expiring(opts(collect(), MAINNET)), 0);
-    assert.equal(cutoffAsked(), 1203, "a fourteen-day epoch should reach three epochs ahead");
+    assert.equal(cutoffAsked(), 1202, "a fourteen-day epoch should reach two epochs ahead");
   });
 
   await withSandbox(drive, "expiring-cutoff-testnet", async (code) => {
     await drive.serve(code, []);
     assert.equal(await expiring(opts(collect(), clockOf(50, 1, null))), 0);
-    assert.equal(cutoffAsked(), 64, "a one-day epoch should reach fourteen epochs ahead");
+    assert.equal(cutoffAsked(), 65, "a one-day epoch should reach past fourteen epochs ahead");
   });
 });
 
@@ -100,7 +97,7 @@ test("ids become paths from the sealed list, and a row with no entry is printed 
     drive.expiring = [
       { item_id: "a", expiry_epoch: 1201 },
       // Committed and paid for, and the list write never landed. The server knows it; the list does not.
-      { item_id: "orphan-row", expiry_epoch: 1202 },
+      { item_id: "orphan-row", expiry_epoch: 1201 },
     ];
 
     const out = collect();
@@ -169,40 +166,42 @@ test("a period nobody recorded is not the most urgent thing in the account", asy
 test("without an anchor the day count is a FLOOR, and says so", async () => {
   // The network usually will not say how far into the current epoch it is. Counting (end - current)
   // whole epochs assumes it has not started, which on a fourteen-day epoch overstates the runway by
-  // up to a fortnight — a file with 14 days left told it has 28. Warning early is allowed; warning
-  // late is the failure this whole surface exists to prevent.
+  // up to a fortnight — a file that could end today told it has 14 days. Warning early is allowed;
+  // warning late is the failure this whole surface exists to prevent. 1201 is the one end epoch the
+  // server returns under mainnet's two-epoch warning (it lists ends before 1202).
   await withSandbox(drive, "expiring-floor", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
-    drive.expiring = [{ item_id: "a", expiry_epoch: 1202 }];
+    drive.expiring = [{ item_id: "a", expiry_epoch: 1201 }];
 
     const out = collect();
     assert.equal(await expiring({ ...opts(out, MAINNET), json: true }), 0);
     const only = filesIn(out.lines)[0];
-    assert.equal(field(only, "daysLeft"), 14, "it counted the epoch we are already somewhere inside");
+    assert.equal(field(only, "daysLeft"), 0, "it counted the epoch we are already somewhere inside");
     assert.equal(field(only, "daysLeftExact"), false);
 
     const prose = collect();
     await expiring(opts(prose, MAINNET));
-    assert.match(prose.lines.join("\n"), /14 days or more left/, "a floor was printed as a measurement");
+    assert.match(prose.lines.join("\n"), /could end today/, "a floor was printed as a measurement");
+    assert.doesNotMatch(prose.lines.join("\n"), /14 days (or more )?left/, "it counted the epoch we are already somewhere inside");
   });
 });
 
 test("with an anchor the same file gets a measurement, not a floor", async () => {
   await withSandbox(drive, "expiring-exact", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
-    drive.expiring = [{ item_id: "a", expiry_epoch: 1202 }];
-    // The network said epoch 1200 began four days ago, so 1202 is 24 days out — neither 14 nor 28.
+    drive.expiring = [{ item_id: "a", expiry_epoch: 1201 }];
+    // The network said epoch 1200 began four days ago, so 1201 is 10 days out — neither 0 nor 14.
     const anchored = clockOf(1200, 14, NOW - 4 * DAY);
 
     const out = collect();
     assert.equal(await expiring({ ...opts(out, anchored), json: true }), 0);
     const only = filesIn(out.lines)[0];
-    assert.equal(field(only, "daysLeft"), 24);
+    assert.equal(field(only, "daysLeft"), 10);
     assert.equal(field(only, "daysLeftExact"), true);
 
     const prose = collect();
     await expiring(opts(prose, anchored));
-    assert.match(prose.lines.join("\n"), /24 days left/);
+    assert.match(prose.lines.join("\n"), /10 days left/);
     assert.doesNotMatch(prose.lines.join("\n"), /or more/, "a measurement was hedged as if it were a floor");
   });
 });
@@ -212,6 +211,8 @@ test("with an anchor the same file gets a measurement, not a floor", async () =>
 test("a term that has already ended is not called a warning", async () => {
   // The EPOCH comparison decides this, never the day count: a lease ending AT the current epoch has
   // no epoch left to be read in, while an unanchored clock still puts days beside it.
+  // 53 is the last epoch of the urgent stage (3 days) and 63 is inside the notice (14).
+  const daily = clockOf(50, 1, null);
   await withSandbox(drive, "expiring-lapsed", async (code) => {
     await drive.serve(code, [
       entry({ id: "gone", name: "gone.jpg" }),
@@ -219,13 +220,13 @@ test("a term that has already ended is not called a warning", async () => {
       entry({ id: "later", name: "later.jpg" }),
     ]);
     drive.expiring = [
-      { item_id: "gone", expiry_epoch: 1200 },
-      { item_id: "urgent", expiry_epoch: 1201 },
-      { item_id: "later", expiry_epoch: 1202 },
+      { item_id: "gone", expiry_epoch: 50 },
+      { item_id: "urgent", expiry_epoch: 53 },
+      { item_id: "later", expiry_epoch: 63 },
     ];
 
     const out = collect();
-    assert.equal(await expiring({ ...opts(out, MAINNET), json: true }), 0);
+    assert.equal(await expiring({ ...opts(out, daily), json: true }), 0);
     assert.deepEqual(
       filesIn(out.lines).map((f) => field(f, "stage")),
       ["lapsed", "urgent", "soon"],
@@ -233,11 +234,25 @@ test("a term that has already ended is not called a warning", async () => {
     );
 
     const prose = collect();
-    await expiring(opts(prose, MAINNET));
+    await expiring(opts(prose, daily));
     const text = prose.lines.join("\n");
     assert.match(text, /gone\.jpg.*TERM ENDED/, "a file whose term ran out was drawn as merely soon");
     assert.match(text, /urgent\.jpg.*EXTEND NOW/);
   });
+});
+
+test("on mainnet a file with ten days left is a notice, and one with two is urgent", async () => {
+  // Both end at the next epoch. Compared as epochs, the two were the same stage (2026-12-24).
+  for (const [daysLeft, stage] of [[10, "soon"], [2, "urgent"]] as const) {
+    const clock = clockOf(50, 14, NOW - (14 - daysLeft) * DAY);
+    await withSandbox(drive, `expiring-mainnet-${daysLeft}`, async (code) => {
+      await drive.serve(code, [entry({ id: "a", name: "a.jpg" })]);
+      drive.expiring = [{ item_id: "a", expiry_epoch: 51 }];
+      const out = collect();
+      assert.equal(await expiring({ ...opts(out, clock), json: true }), 0);
+      assert.deepEqual(filesIn(out.lines).map((f) => field(f, "stage")), [stage]);
+    });
+  }
 });
 
 test("the server saying it stopped early is passed on, not swallowed", async () => {

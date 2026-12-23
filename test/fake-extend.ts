@@ -39,7 +39,7 @@ export const MAINNET = clockOf(1200, 14, null);
 
 /** Two blobs, so a price is a sum and not a copy of one number. */
 export const LEASES: BlobLease[] = [
-  { objectId: "0xblob-a", size: 1_000_000, endEpoch: 1202 },
+  { objectId: "0xblob-a", size: 1_000_000, endEpoch: 1201 },
   { objectId: "0xblob-b", size: 500_000, endEpoch: 1204 },
 ];
 

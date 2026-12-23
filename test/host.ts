@@ -10,6 +10,21 @@
 // It is the real node host, not a fake. What the tests keep is a real config directory under
 //   `NMTS_CONFIG_DIR`, exactly as before the host existed, so nothing about what they prove moved.
 
-import { registerNodeHost } from "../src/host-node.ts";
+// The engine it loads remembers each key's derivation for the rest of the process (./engine.ts).
 
-registerNodeHost();
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { registerHost } from "../src/host.ts";
+import { nodeHost } from "../src/host-node.ts";
+import { rememberDerivations } from "./engine.ts";
+
+// One temporary folder for the run and one in it for each file, gone when the process ends: the tests
+//   make theirs with `tmpdir()`, and one that failed or was stopped left them (12-23: 3,000 folders).
+const tmp = mkdtempSync(join(tmpdir(), "nmts-cli-"));
+process.env.TMPDIR = tmp;
+process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
+
+const node = nodeHost();
+registerHost({ ...node, engine: { load: async () => rememberDerivations(await node.engine.load()) } });

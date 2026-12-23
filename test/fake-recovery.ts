@@ -18,13 +18,10 @@
 //   real API registers; a fake that answered anything would only prove the tool agrees with itself.
 
 import { createServer, type Server } from "node:http";
-import { readFile } from "node:fs/promises";
 import { rmSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { API_KEY_ENV_VAR, CODE_ENV_VAR, testConfigDir } from "../src/credentials.ts";
-import { engineDir } from "../src/engine-node.ts";
+import { loadTestEngine } from "./engine.ts";
 import { encodeManifest, type ManifestEntry } from "../src/shared/lib/drive/manifest-codec.ts";
 import { sealedLenFor } from "../src/seal.ts";
 import { generateCode, grantConsents, sealFileList } from "./helpers.ts";
@@ -34,19 +31,7 @@ import { listenLocal } from "./local-server.ts";
 /** The header the proof travels in. Spelled as the server spells it. */
 export const PROOF_HEADER = "x-nmts-account-proof";
 
-let engine: Record<string, unknown> | null = null;
-
-async function loadEngine(): Promise<Record<string, unknown>> {
-  if (engine !== null) return engine;
-  const dir = engineDir();
-  const glue: unknown = await import(pathToFileURL(join(dir, "nmts_crypto_wasm.js")).href);
-  if (typeof glue !== "object" || glue === null) throw new Error("engine did not load");
-  const init: unknown = Reflect.get(glue, "default");
-  if (typeof init !== "function") throw new Error("engine has no initialiser");
-  await init({ module_or_path: await readFile(join(dir, "nmts_crypto_wasm_bg.wasm")) });
-  engine = glue as Record<string, unknown>;
-  return engine;
-}
+const loadEngine = loadTestEngine;
 
 function fn(host: Record<string, unknown>, name: string): (...args: never[]) => unknown {
   const member = host[name];

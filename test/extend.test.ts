@@ -53,17 +53,18 @@ const opts = (
 
 test("the price and the dates come from this tool's own epoch arithmetic, not the optimistic edge", async () => {
   // The numbers are written out rather than recomputed here. The clock says epoch 1200, a
-  // fortnight each, and does NOT say how far into 1200 we are — so a term ending at 1202 has
-  // (2-1)×14 = 14 days left AT LEAST, and four more epochs put it at 1206, (6-1)×14 = 70 days.
-  // Counting whole epochs instead — the edge `expiry.ts` refuses — would print 28 and 84 here,
+  // fortnight each, and does NOT say how far into 1200 we are — so a term ending at 1201 (the one
+  // epoch left that puts it inside the two-epoch warning) has (1-1)×14 = 0 days left AT LEAST, and
+  // four more epochs put it at 1205, (5-1)×14 = 56 days.
+  // Counting whole epochs instead — the edge `expiry.ts` refuses — would print 14 and 70 here,
   //    which is the defect that once told a file it had 28 days when the chain said 23.
   await withWalletAgreed(drive, "extend-price", async (code) => {
     await servePhoto(drive, code);
     const out = collect();
     assert.equal(await extend("photos/a.jpg", opts(out, { epochs: 4, dryRun: true })), 0);
     const text = out.lines.join("\n");
-    assert.match(text, /Storage ends at epoch 1202, 14 days or more left\./);
-    assert.match(text, /moves that to epoch 1206, 70 days or more left\./);
+    assert.match(text, /Storage ends at epoch 1201, could end today\./);
+    assert.match(text, /moves that to epoch 1205, 56 days or more left\./);
     // 1,000,000 + 500,000 base units, four epochs each = 6,000,000 FROST = 0.006 WAL, printed
     // exactly rather than rounded: money that reads as zero when it is not is unforgivable.
     assert.match(text, /Price 0\.006 WAL for 2 stored blobs/);
@@ -188,8 +189,8 @@ test("--json says what was signed, in units a program cannot round away", async 
     assert.equal(at("priceFrost"), "9007199254740993", "base units must survive exactly — a JSON number rounds");
     assert.equal(at("priceWal"), "9007199.254740993");
     assert.equal(at("paidFrom"), "wallet");
-    assert.equal(at("endEpoch"), 1202);
-    assert.equal(at("newEndEpoch"), 1206);
+    assert.equal(at("endEpoch"), 1201);
+    assert.equal(at("newEndEpoch"), 1205);
     assert.equal(at("signed"), true);
     assert.equal(at("recorded"), true);
   });
@@ -229,7 +230,7 @@ test("the standing share of what was just paid goes to the developer, after the 
     //    3,000,000 base units paid, and 2.5 % of that is 75,000.
     assert.deepEqual(gifts, [75_000n]);
     const text = out.lines.join("\n");
-    assert.match(text, /Extended\. The storage now ends at epoch 1204/);
+    assert.match(text, /Extended\. The storage now ends at epoch 1203/);
     assert.match(text, /standing 2\.5 % gift \(0\.000075 WAL\) went to the developer/);
   });
 });

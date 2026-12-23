@@ -25,7 +25,7 @@
 - **저장은 영원히가 아니라 기간을 사는 것입니다.** 파일에는 기한이 있습니다. 연장할 수 있고 끝나기
   전에 NMTS가 알려 줍니다.
 - **비밀번호 재설정이 없습니다.** NMTS 키가 곧 계정입니다. 되찾을 수 없고 파일을 그대로 둔 채
-  바꿀 수도 없습니다. NMTS를 포함해 누구도 그 파일을 열 키를 갖고 있지 않기 때문입니다.
+  바꿀 수도 없습니다. NMTS를 포함해 누구에게도 그 파일을 열 키가 없기 때문입니다.
 - **NMTS는 요금을 받지 않습니다.** 저장은 본인 지갑에서 Walrus 네트워크에 기간제로 사는 것이고 NMTS에
   내는 돈은 없습니다. 여기서 하는 업로드는 **크레딧**을 쓰는데 크레딧은 후원 풀이 네트워크에 미리 내 둔
   저장(주마다 여는 무료 체험)이지 파는 것이 아닙니다. 명령 하나, `nmts extend`만 내 Sui 지갑에서 직접
@@ -50,7 +50,7 @@ nmts --help
 
 ```sh
 npm install -g github:needmoretruth/nmts-cli            # 기본 브랜치
-npm install -g github:needmoretruth/nmts-cli#v0.63.0    # 버전을 고정할 때
+npm install -g github:needmoretruth/nmts-cli#v0.64.0    # 버전을 고정할 때
 npm install -g https://github.com/needmoretruth/nmts-cli/releases/latest/download/nmts.tgz
 ```
 
@@ -180,7 +180,7 @@ NMTS 키는 한 번에 전부입니다. 그것을 가진 프로그램은 모든 
 | `nmts wallet donate <SUI\|WAL> <amount>` | 개발자에게 보내는 자발적 후원, 두 코인 중 어느 쪽이든 됩니다. **서명하고 씁니다**. `nmts unlock donate`로 열기 전에는 잠겨 있고 매번 `--yes` |
 | `nmts wallet hall [--name <이름>\|--remove]` | 후원 명예의 전당. `--name`은 고른 이름으로 올립니다. 지갑이 서명합니다 |
 | `nmts trial` | 이번 주 무료 크레딧이 얼마나 남았는지. `trial apply`가 신청합니다 |
-| `nmts create` | 새 계정을 만들고 NMTS 키를 한 번 찍습니다. 다시 찍을 수 있는 것은 없습니다. 이 기기에 확인된 API 키가 없으면 NMTS 키를 여기서 만들고 주소 하나를 찍은 뒤, 사람이 그 주소를 열어 그 NMTS 키를 입력하고 사람 확인을 통과할 때까지 기다리고 그 순간 계정이 생깁니다. `--no-wait`는 주소만 찍고 멈춥니다 |
+| `nmts create` | 새 계정을 만들고 NMTS 키를 찍습니다. 키는 이 기기에서 만들어지고 NMTS는 가진 적이 없어 나중에 보내 드릴 수 없으니 적어 두십시오. 이 기기에 확인된 API 키가 없으면 NMTS 키를 여기서 만들고 주소 하나를 찍은 뒤, 사람이 그 주소를 열어 그 NMTS 키를 입력하고 사람 확인을 통과할 때까지 기다리고 그 순간 계정이 생깁니다. `--no-wait`는 주소만 찍고 멈춥니다 |
 | `nmts verify` | 이 계정의 한도를 여는 사람 확인을 부탁합니다. 계정 주인만 할 수 있습니다. 그 브라우저에서 이 계정에 로그인돼 있거나, 거기서 NMTS 키를 입력합니다 |
 | `nmts public-code` | 다른 계정이 파일을 보내는 코드. `--publish`가 받을 수 있게 합니다. `--save [파일]`은 공개 코드 파일을 씁니다 |
 | `nmts share <path> <address>` | 파일 하나를 다른 계정에 줍니다. **거둬도 이미 받아 간 사본은 못 되돌립니다**. `nmts unlock share`로 열기 전에는 잠겨 있고 공유마다 멈춰서 `--yes`가 이 파일 하나에 답합니다 |
@@ -204,8 +204,9 @@ NMTS 키는 한 번에 전부입니다. 그것을 가진 프로그램은 모든 
 | `nmts terms` | 지금 시행 중인 이용약관. `--lang ko`는 한국어, `--board`는 게시판 약관, `--save`는 사본 보관 |
 | `nmts privacy` | 지금 시행 중인 개인정보 처리방침. `--lang ko`, `--save` |
 | `nmts delete-account` | **사람이** 이 계정의 서버 기록을 지웁니다. 되돌릴 수 없습니다. 이 기계에 NMTS 키가 있어야 하고 문장을 입력해 확인합니다. auto 모드 둘에서는 거절되고 skip-permissions에서만 `--reason`과 함께 됩니다. Walrus의 바이트와 이 기계의 NMTS 키는 건드리지 않습니다 |
-| `nmts accept-terms` | 새 판의 약관을 읽은 뒤 동의합니다: 사람이 판 이름을 직접 입력하거나, 에이전트가 사람에게 물은 뒤 `--accept-terms <판> --accept-privacy <판> --yes`로 답을 옮깁니다 |
-| `nmts key new` | NMTS 키만으로 이 계정의 API 키를 브라우저 없이 만듭니다. `--scopes read,write,spend`, `--days <n>`. 새 API 키는 이 기기의 자격으로 저장되고 `--print`를 주면 한 번 찍어 줍니다 |
+| `nmts accept-terms` | 새 버전의 약관을 읽은 뒤 동의합니다: 사람이 버전 이름을 직접 입력하거나, 에이전트가 사람에게 물은 뒤 `--accept-terms <버전> --accept-privacy <버전> --yes`로 답을 옮깁니다 |
+| `nmts key new` | NMTS 키만으로 이 계정의 API 키를 브라우저 없이 만듭니다. `--scopes read,write,spend`, `--days <n>`. 새 API 키는 이 기기의 자격으로 저장되고 `--print`를 주면 화면에도 찍어 줍니다 |
+| `nmts key show <id>` | 만들어 둔 API 키를 다시 찍습니다. 키를 만든 기기가 NMTS 키로 암호화한 사본을 서버에 함께 맡기고, 서버는 그 사본을 열지 못합니다. 사본 없이 만든 키는 다시 찍을 수 없습니다 |
 | `nmts devices` | 이 계정에 로그인된 기기 목록. `--sign-out <id>`, `--sign-out all`로 하나 또는 전부를 로그아웃합니다. 이 기계에 NMTS 키가 있어야 하고 `nmts unlock sign-out`으로 열기 전에는 잠겨 있으며 실행마다 묻습니다 |
 | `nmts mcp` | 위의 일부를 MCP 도구로 내줍니다 |
 | `nmts s3` | 이 기계에서만 닿는 S3 서버로 드라이브를 내줍니다 |
@@ -305,7 +306,7 @@ nmts restore photos/2026
 ### 돈과 시간
 
 `balance`는 「무엇을 더 살 수 있는가」에 답합니다: 남은 크레딧, 그것을 바이트로 바꾼 값, 지출
-상한. `usage`는 「무엇을 갖고 있는가」에 답합니다. `expiring`은 저장된 파일이 언제 끝나는지 말합니다.
+상한. `usage`는 「무엇이 저장돼 있는가」에 답합니다. `expiring`은 저장된 파일이 언제 끝나는지 말합니다.
 
 `extend`는 저장된 파일의 기간을 **NMTS 키가 만드는 지갑에서** 공개 체인 위에서 더 삽니다.
 `wallet` 잠금을 열 때 범위(`storage`, 또는 교환, 보내기까지 `all`)와 기한(최대 30일), 원하면 이 도구가 서명해
@@ -357,7 +358,7 @@ nmts restore photos/2026
 
 `recovery-list`는 저장 네트워크에서 내 바이트가 어디 있는지 찾아내는 암호화된 파일을 씁니다.
 NMTS 키는 들어 있지 않습니다. `kit`은 그 목록과 NMTS 키를 한 파일에 쓰므로 키트를 가진
-사람이 계정을 가집니다. `recovery`는 이 기계에 맞는 독립 복구 프로그램을 다운로드해 릴리스의
+사람이 계정의 주인입니다. `recovery`는 이 기계에 맞는 독립 복구 프로그램을 다운로드해 릴리스의
 체크섬 파일과 대조한 뒤에야 실행 가능하게 만들고 PATH에는 아무것도 넣지 않습니다. `rebuild`는
 목록을 잃은 계정의 파일 목록을 서버의 줄로 다시 짓습니다. 키, 해시, 날짜, 크기는 돌아오고 이름과
 폴더는 돌아오지 않습니다.

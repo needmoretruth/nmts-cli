@@ -6,11 +6,9 @@
 
 import { strict as assert } from "node:assert";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { modesAreEnforced } from "../src/credentials.ts";
-import { engineDir } from "../src/engine-node.ts";
+import { loadTestEngine } from "./engine.ts";
 import { registerNodeZstd } from "../src/zstd-node.ts";
 import {
   AAD_FILE_LIST_CHUNK,
@@ -58,13 +56,7 @@ export function grantConsents(dir: string, ...keys: readonly string[]): void {
 /** A throwaway NMTS key from the engine. Not an account: nothing was ever created for it. */
 export async function generateCode(): Promise<string> {
   if (generate === null) {
-    const dir = engineDir();
-    const glue: unknown = await import(pathToFileURL(join(dir, "nmts_crypto_wasm.js")).href);
-    if (typeof glue !== "object" || glue === null) throw new Error("engine did not load");
-    const init: unknown = Reflect.get(glue, "default");
-    if (typeof init !== "function") throw new Error("engine has no initialiser");
-    await init({ module_or_path: await readFile(join(dir, "nmts_crypto_wasm_bg.wasm")) });
-    const fn: unknown = Reflect.get(glue, "account_code_generate");
+    const fn: unknown = Reflect.get(await loadTestEngine(), "account_code_generate");
     if (typeof fn !== "function") throw new Error("engine cannot generate a code");
     generate = fn;
   }
@@ -74,19 +66,7 @@ export async function generateCode(): Promise<string> {
 }
 
 /** The engine, loaded once. Tests that seal need functions the tool itself never calls. */
-let engine: Record<string, unknown> | null = null;
-
-async function loadEngine(): Promise<Record<string, unknown>> {
-  if (engine !== null) return engine;
-  const dir = engineDir();
-  const glue: unknown = await import(pathToFileURL(join(dir, "nmts_crypto_wasm.js")).href);
-  if (typeof glue !== "object" || glue === null) throw new Error("engine did not load");
-  const init: unknown = Reflect.get(glue, "default");
-  if (typeof init !== "function") throw new Error("engine has no initialiser");
-  await init({ module_or_path: await readFile(join(dir, "nmts_crypto_wasm_bg.wasm")) });
-  engine = glue as Record<string, unknown>;
-  return engine;
-}
+const loadEngine = loadTestEngine;
 
 function fn(host: Record<string, unknown>, name: string): (...args: never[]) => unknown {
   const member = host[name];

@@ -58,7 +58,7 @@ function enforcedKeys(): Set<string> {
   for (const file of sources(SRC)) {
     // Comment lines are dropped first, and that is not tidiness. Every module that asks for a
     //    key explains itself in a header, and those headers quote the call — so with the whole
-    //    file scanned, DELETING the only real call left this gate green because the paragraph
+    //    file scanned, DELETING the only real call left this gate passing because the paragraph
     //    describing it still matched. Measured while the first signing command landed: the call
     //    was removed from `commands/extend.ts` and every test here went on passing.
     //
@@ -118,7 +118,7 @@ test("nothing asks for a consent key that does not exist", () => {
 test("the gate can see call sites at all", () => {
   // A scan that matches nothing passes every assertion above. If the call spelling changes —
   //    a wrapper, a different quote style, a computed key — this test fails and the three
-  //    above stay silently green. "0 found" is the failure mode of every gate that counts.
+  //    above stay silently passing. "0 found" is the failure mode of every gate that counts.
   const enforced = enforcedKeys();
   assert.ok(
     enforced.size >= 2,

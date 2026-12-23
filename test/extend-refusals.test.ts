@@ -41,7 +41,7 @@ const opts = (
 test("a file that is nowhere near its deadline is not extended by accident", async () => {
   await withWalletAgreed(drive, "extend-not-expiring", async (code) => {
     await drive.serve(code, [entry({ id: "a", name: "far.bin", size: 10 })]);
-    // Ends at 1240, forty epochs past the current one and far outside the three-epoch warning
+    // Ends at 1240, forty epochs past the current one and far outside the two-epoch warning
     // window — but still inside what the network will sell (the ceiling here is 1200 + 53), so
     // the only thing standing between this file and a payment is the check under test.
     const far: BlobLease[] = [{ objectId: "0xblob-far", size: 1_000_000, endEpoch: 1240 }];
@@ -139,8 +139,8 @@ test("a blob another wallet holds is named and refused before anything is signed
     // only after the signature; the shared one is anybody's to extend and must not trip it.
     const elsewhere = `0x${"ab".repeat(32)}`;
     const leases: BlobLease[] = [
-      { objectId: "0xblob-theirs", size: 1_000, endEpoch: 1202, holder: { kind: "address", address: elsewhere } },
-      { objectId: "0xblob-shared", size: 1_000, endEpoch: 1202, holder: { kind: "shared" } },
+      { objectId: "0xblob-theirs", size: 1_000, endEpoch: 1201, holder: { kind: "address", address: elsewhere } },
+      { objectId: "0xblob-shared", size: 1_000, endEpoch: 1201, holder: { kind: "shared" } },
     ];
     drive.extendPreview = preview(leases);
     const sign = refuseToSign("it asked to sign for a blob its wallet does not hold");

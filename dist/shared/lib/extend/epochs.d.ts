@@ -56,26 +56,31 @@ export declare function epochDateBounds(clock: LeaseClock, epoch: number, nowMs:
  * A `.tsx` cannot hold them either: `node --test` reads plain `.ts` and not `.tsx`, so a constant
  * parked in a component is a constant no pure test can check.
  *
- * Both stages are a floor in DAYS and a floor in EPOCHS, and the wider one wins (see
- * `warningEpochs`). The epoch figures are what mainnet is really sized by: 3 epochs is six weeks of
- * runway there, and 1 epoch — the urgent stage — is the last two weeks in which extending is still
- * possible at all.
+ * Both stages are DAYS, held against the earliest moment the term can end (`endsWithin`). They were
+ * turned into epochs and compared as epochs until 2026-12-24, and on mainnet, where one epoch is
+ * fourteen days, that lost both: every warning was already the urgent one (red, and past any
+ * snooze) from the first day it showed, and a person who asked to be told 7 days ahead was told
+ * nothing at all until the file was gone.
+ *
+ * The notice is NOT wider than what a default upload (`DEFAULT_UPLOAD_EPOCHS`, 2 epochs, the
+ * owner's 28-day default) is born with on mainnet: a warning that is always on says nothing
+ * (2026-12-12). `test/fresh-upload-warning.test.ts` holds the two together.
  */
 export declare const NOTICE_DAYS = 14;
-export declare const NOTICE_EPOCHS = 3;
 export declare const URGENT_DAYS = 3;
-export declare const URGENT_EPOCHS = 1;
 /**
- * How far ahead the expiry warning starts, in epochs: a floor in DAYS and a floor in EPOCHS, wider
- * one wins.
+ * Whether a term can end within `days` days of `nowMs`.
  *
- * Counted in days alone, mainnet's 14-day epoch made the whole warning exactly ONE epoch wide, so
- * someone who opens the app monthly missed it entirely. Counted in epochs alone, testnet's 1-day
- * epoch would have shrunk the window from 14 days to 3. Taking whichever is longer never narrows
- * either network's warning — and the day-count rounds UP, because arriving a tick late is the
- * quiet failure this whole surface exists to prevent.
+ * Without an anchor the earliest moment is the start of the term's last epoch, so the answer turns
+ * true early and never late: on mainnet, up to one epoch before the day the person asked for.
  */
-export declare function warningEpochs(days: number, floorEpochs: number, durationMs: number): number;
+export declare function endsWithin(epoch: number, clock: LeaseClock, nowMs: number, days: number): boolean;
+/**
+ * How many epochs past the current one a list must reach (exclusive) to hold every term that
+ * `endsWithin` can say yes to, whatever part of the current epoch has passed. The server only
+ * knows epochs; the days are decided here, on what it answers.
+ */
+export declare function epochsToAsk(days: number, durationMs: number): number;
 /** The part of the epoch clock that turns an end epoch into a number of days. */
 export interface LeaseClock {
     /** The epoch the network is in. */

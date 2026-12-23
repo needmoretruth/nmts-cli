@@ -6,14 +6,15 @@
 //    and the one promise this product is built on would be gone.
 
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { after, test } from "node:test";
 
 import { identityOf } from "../src/account.ts";
 import { accountProof } from "../src/account-proof.ts";
 import { parseArgs } from "../src/args.ts";
-import { credentialsPath, writeCredentials } from "../src/credentials.ts";
+import { readCredentialsFile, writeCredentials } from "../src/credentials.ts";
 import { key, keyNew, scopeMask } from "../src/commands/key.ts";
+import { keyShow } from "../src/commands/key-manage.ts";
 import { NmtsError } from "../src/errors.ts";
 import { ServerError } from "../src/api.ts";
 import { collect, startFakeDrive, withSandbox } from "./fake-drive.ts";
@@ -21,6 +22,19 @@ import { accountState } from "./fake-account.ts";
 
 const drive = await startFakeDrive();
 after(() => drive.close());
+
+/** The key this machine made, checked against the digest it sent: a real server judges the key by it. */
+function keyMade(found: string | undefined, at = 0): string {
+  const made = (accountState.issueRequests[at] as { made: { key_id: string; secret_hash: string } }).made;
+  assert.ok(found !== undefined, "no key was found");
+  assert.match(found, /^nmts_ak1_[A-Za-z0-9_-]{12}_[A-Za-z0-9_-]{43}$/u);
+  assert.equal(found.slice(9, 21), made.key_id);
+  assert.equal(createHash("sha256").update(found.slice(22)).digest("base64url"), made.secret_hash);
+  assert.ok(!JSON.stringify(accountState.issueRequests[at]).includes(found.slice(22)), "the key was sent to the server");
+  return found;
+}
+const KEY_LINE = /^nmts_ak1_/u;
+const stored = (): string | undefined => readCredentialsFile()?.apiKey;
 
 /** Put a credentials file in the sandbox, so there is somewhere for a key to be stored. */
 function storedHere(code: string): void {
@@ -82,14 +96,12 @@ test("the key is stored on this machine and NOT printed", async () => {
     const out = collect();
     assert.equal(await keyNew({ server: drive.base, write: out.write }), 0);
 
-    const written: unknown = JSON.parse(readFileSync(credentialsPath(), "utf8"));
-    assert.ok(written !== null && typeof written === "object");
-    assert.equal((written as Record<string, unknown>)["apiKey"], accountState.issue.key);
+    const key = keyMade(stored());
     // The secret half is nowhere on the screen. It was stored; showing it as well would put a
     //    credential in this terminal's scrollback for no reason anybody asked for.
     const screen = out.lines.join("\n");
-    assert.ok(!screen.includes(accountState.issue.key), "the key was printed without --print");
-    assert.match(screen, /Key KKKKKKKKKKKK made for/);
+    assert.ok(!screen.includes(key), "the key was printed without --print");
+    assert.ok(screen.includes(`Key ${key.slice(9, 21)} made for`));
     assert.match(screen, /may {7}read/);
   });
 });
@@ -99,9 +111,10 @@ test("--print puts the key on the screen once, alone on its own line", async () 
     storedHere(code);
     const out = collect();
     assert.equal(await keyNew({ server: drive.base, print: true, write: out.write }), 0);
-    const alone = out.lines.filter((line) => line === accountState.issue.key);
+    const alone = out.lines.filter((line) => KEY_LINE.test(line));
     assert.equal(alone.length, 1, "the key is not on exactly one line of its own");
-    assert.match(out.lines.join("\n"), /NMTS keeps no copy/);
+    assert.equal(keyMade(alone[0]), stored());
+    assert.match(out.lines.join("\n"), /nmts key show .{12}` prints it again/);
   });
 });
 
@@ -111,9 +124,8 @@ test("with no credentials file it stores nothing, says so, and prints the key an
     assert.equal(await keyNew({ server: drive.base, write: out.write }), 0);
     const screen = out.lines.join("\n");
     assert.match(screen, /NOTHING WAS STORED/);
-    // It is printed even without --print, because this is the only moment it exists outside the
-    //    server's memory and there is nowhere on this machine to put it.
-    assert.ok(out.lines.includes(accountState.issue.key), "the key was lost rather than shown");
+    // It is printed even without --print: there is nowhere on this machine to put it.
+    keyMade(out.lines.find((line) => KEY_LINE.test(line)));
   });
 });
 
@@ -125,7 +137,7 @@ test("--json carries the key only when --print was given as well", async () => {
     const first: unknown = JSON.parse(quiet.lines.join(""));
     assert.ok(first !== null && typeof first === "object");
     const quietRow = first as Record<string, unknown>;
-    assert.equal(quietRow["key_id"], accountState.issue.key_id);
+    assert.equal(quietRow["key_id"], keyMade(stored()).slice(9, 21));
     assert.deepEqual(quietRow["scopes"], ["read"]);
     assert.equal(quietRow["stored"], true);
     assert.ok(!("key" in quietRow), "the key string went into a machine-readable answer");
@@ -133,7 +145,7 @@ test("--json carries the key only when --print was given as well", async () => {
     const loud = collect();
     await keyNew({ server: drive.base, json: true, print: true, write: loud.write });
     const second = JSON.parse(loud.lines.join("")) as Record<string, unknown>;
-    assert.equal(second["key"], accountState.issue.key);
+    assert.equal(second["key"], keyMade(stored(), 1));
   });
 });
 
@@ -158,7 +170,7 @@ test("the server's two refusals arrive with advice a caller can act on", async (
   });
 });
 
-test("`key` with no verb, or a verb it does not have, names the three that exist", async () => {
+test("`key` with no verb, or a verb it does not have, names the ones that exist", async () => {
   // Driven through the real parser rather than a hand-built options object: the dispatcher's
   //   whole job is reading the operand `main.ts` hands it, and a fabricated shape would not test
   //   that the operand is where this thinks it is.
@@ -171,6 +183,7 @@ test("`key` with no verb, or a verb it does not have, names the three that exist
         assert.equal(error.exitCode, 2);
         assert.match(error.nextStep ?? "", /nmts key new/);
         assert.match(error.nextStep ?? "", /nmts key list/);
+        assert.match(error.nextStep ?? "", /nmts key show/);
         assert.match(error.nextStep ?? "", /nmts key revoke/);
         return true;
       },
@@ -183,4 +196,47 @@ test("the three permission names map to the bits the server defines", () => {
   assert.equal(scopeMask("write"), 2);
   assert.equal(scopeMask("spend"), 4);
   assert.equal(scopeMask(" READ , Spend "), 5, "the names are not read case- and space-insensitively");
+});
+
+test("`key show` prints the same key again, from the sealed copy", async () => {
+  await withSandbox(drive, "key-show", async (code) => {
+    storedHere(code);
+    await keyNew({ server: drive.base, write: collect().write });
+    const made = keyMade(stored());
+    const out = collect();
+    const args = parseArgs(["key", "show", made.slice(9, 21), "--yes"]);
+    assert.equal(await keyShow(args.operands[1], args, { server: drive.base, write: out.write }), 0);
+    assert.deepEqual(out.lines, [made], "the key alone, on one line");
+    const asked = accountState.copyRequests[0] as Record<string, unknown>;
+    assert.equal(asked["auth_secret"], await accountProof(code), "the copy was asked for without the proof");
+  });
+});
+
+test("a copy that is not the key asked for is refused, and a key without one says why", async () => {
+  await withSandbox(drive, "key-show-swapped", async (code) => {
+    storedHere(code);
+    await keyNew({ server: drive.base, write: collect().write });
+    await keyNew({ server: drive.base, write: collect().write });
+    // A server that answers one key's id with another key's copy: both open under the same data key.
+    const [first, second] = accountState.issueRequests as { made: { key_id: string; sealed: string } }[];
+    assert.ok(first !== undefined && second !== undefined);
+    first.made.sealed = second.made.sealed;
+    const args = parseArgs(["key", "show", first.made.key_id, "--yes"]);
+    await assert.rejects(() => keyShow(first.made.key_id, args, { server: drive.base }), /is not that key/);
+    await assert.rejects(
+      () => keyShow("KKKKKKKKKKKK", args, { server: drive.base }),
+      (error: unknown) => error instanceof NmtsError && /made before keys kept a sealed copy/.test(error.nextStep ?? ""),
+    );
+  });
+});
+
+test("a server from before sealed copies still gives a working key, and says there is no copy", async () => {
+  await withSandbox(drive, "key-new-old-server", async (code) => {
+    storedHere(code);
+    accountState.oldServer = true;
+    const out = collect();
+    assert.equal(await keyNew({ server: drive.base, print: true, write: out.write }), 0);
+    assert.equal(stored(), accountState.issue.key, "the key the server made was not kept");
+    assert.match(out.lines.join("\n"), /This server keeps no copy/);
+  });
 });

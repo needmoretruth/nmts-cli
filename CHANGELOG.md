@@ -3,6 +3,12 @@
 Each version's entry is what changed for the person or the program using `nmts`. The product's own
 update history, which covers the site and the server too, is at https://nmts.me/updates.
 
+## 0.64.0 (2026-12-23)
+
+- `nmts key show <id>` shows an agent key again. The device that makes a key now seals a copy that only
+  your NMTS key opens, and the server keeps the sealed copy. Keys made before this version have no copy:
+  if you need one again, revoke it and make a new one.
+
 ## 0.63.0 (2026-12-05)
 
 - Sharing uses NMTS's new format, NCF-4. Your public code is signed with two post-quantum signatures and

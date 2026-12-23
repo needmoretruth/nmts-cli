@@ -26,6 +26,7 @@
 //   passphrase and a key that is not kept is an account that is lost. Where this filesystem cannot
 //   keep the mode, the `unsafe-code-storage` agreement is asked, exactly as `login --plain` asks it.
 import { rmSync } from "node:fs";
+import { issuedKey, makeApiKey } from "../api-key-copy.js";
 import { request, ServerError } from "../api.js";
 import { lockCode } from "../code-vault.js";
 import { requireConsent } from "../consent.js";
@@ -89,6 +90,7 @@ export async function createWithPass(options) {
     let issued = null;
     let keyError = null;
     try {
+        const mine = await makeApiKey(code);
         const reply = await request(server, "/v1/account/api-keys/by-code", {
             method: "POST",
             body: {
@@ -96,11 +98,12 @@ export async function createWithPass(options) {
                 auth_secret: proof.authSecret,
                 scopes: KEY_SCOPES,
                 lifetime_days: KEY_DAYS,
+                made: mine.made,
             },
             // Not repeated on a timeout — `key.ts` says why: a retry can spend the second live key.
             retryBudgetMs: 0,
         });
-        const key = field(reply, "key");
+        const key = issuedKey(reply, mine)?.key ?? null;
         const keyId = field(reply, "key_id");
         const expiresAt = field(reply, "expires_at");
         if (key !== null && keyId !== null && expiresAt !== null)

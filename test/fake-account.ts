@@ -49,6 +49,10 @@ export interface AccountState {
   /** Every body the tool posted to the list door and to the revoke door, in order. */
   listRequests: unknown[];
   revokeRequests: unknown[];
+  /** Answer mints as a server from before sealed copies: it ignores `made` and sends a key of its own. */
+  oldServer: boolean;
+  /** Every body the tool posted to the copy door, in order. */
+  copyRequests: unknown[];
   /** What the next mint hands back. */
   issue: FakeIssue;
   /** Refuse the next mint with this code instead of answering. */
@@ -114,6 +118,8 @@ export const accountState: AccountState = {
   keys: [],
   listRequests: [],
   revokeRequests: [],
+  oldServer: false,
+  copyRequests: [],
   issue: { ...DEFAULT_ISSUE },
   refuseIssueWith: null,
   issueRequests: [],
@@ -130,6 +136,8 @@ export function resetAccount(): void {
   accountState.issue = { ...DEFAULT_ISSUE };
   accountState.refuseIssueWith = null;
   accountState.issueRequests = [];
+  accountState.oldServer = false;
+  accountState.copyRequests = [];
   accountState.keys = [];
   accountState.listRequests = [];
   accountState.revokeRequests = [];
@@ -265,16 +273,32 @@ export function serveAccount(
     });
     return true;
   }
+  if (method === "POST" && url === "/v1/account/api-keys/copy-by-code") {
+    let raw = "";
+    req.on("data", (c: Buffer) => (raw += c.toString("utf8")));
+    req.on("end", () => {
+      const body: { key_id?: string } = JSON.parse(raw);
+      accountState.copyRequests.push(body);
+      const minted = accountState.issueRequests as ({ made?: { key_id: string; sealed: string } } | null)[];
+      const made = minted.find((r) => r?.made?.key_id === body.key_id)?.made;
+      if (made === undefined) return json(404, { error: { code: "NOT_FOUND", message: "no such key" } });
+      json(200, { sealed: made.sealed });
+    });
+    return true;
+  }
   if (method === "POST" && url === "/v1/account/api-keys/by-code") {
     accountState.bearers.push(typeof bearer === "string" ? bearer : null);
     let raw = "";
     req.on("data", (c: Buffer) => (raw += c.toString("utf8")));
     req.on("end", () => {
-      accountState.issueRequests.push(raw === "" ? null : JSON.parse(raw));
+      const asked: { made?: { key_id: string; sealed: string } } = raw === "" ? {} : JSON.parse(raw);
+      accountState.issueRequests.push(raw === "" ? null : asked);
       const refusal = accountState.refuseIssueWith;
       // Both refusals this door has are 409 on the real server.
       if (refusal !== null) return json(409, { error: { code: refusal, message: "not right now" } });
-      json(201, accountState.issue);
+      if (asked.made === undefined || accountState.oldServer) return json(201, accountState.issue);
+      const { key: _theirs, ...rest } = accountState.issue;
+      json(201, { ...rest, key_id: asked.made.key_id });
     });
     return true;
   }

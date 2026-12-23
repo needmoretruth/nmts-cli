@@ -14,24 +14,12 @@
 //    against the digest the owner sealed before anything is delivered.
 import { request, ServerError } from "./api.js";
 import { fromBase64Url, fromUtf8, toBase64Url, utf8 } from "./bytes.js";
-import { AAD, DERIVED, loadCrypto } from "./crypto.js";
+import { AAD, loadCrypto, withDataKey } from "./crypto.js";
 import { fetchKnownParts } from "./download.js";
 import { asParts } from "./download-part.js";
 import { NmtsError } from "./errors.js";
 import { isRecord } from "./guards.js";
 import { buildPublicLink, decodeLinkDocument, encodeLinkDocument, linkExpiresAt, parsePublicLink, } from "./shared/lib/share/public-link.js";
-/** Run `use` with this account's dataKey, and wipe it however `use` ends. */
-async function withDataKey(crypt, code, use) {
-    const derived = crypt.kdf_derive(crypt.account_code_parse(code));
-    const dataKey = derived.slice(DERIVED.dataKey[0], DERIVED.dataKey[1]);
-    derived.fill(0);
-    try {
-        return await use(dataKey);
-    }
-    finally {
-        dataKey.fill(0);
-    }
-}
 const text = (value) => (typeof value === "string" ? value : null);
 /** Make a link to one file of the account's list. */
 export async function makeLink(account, entry, options) {

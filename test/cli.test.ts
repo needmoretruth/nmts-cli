@@ -236,7 +236,7 @@ test("the command still runs when it is reached through a symlink, which is how 
   // The failure it catches is silence, not a crash. With that guard, an installed `nmts
   //    --version` printed nothing and exited 0 — and so did every other command. Exit 0 with no
   //    output is the one failure an agent cannot act on: it reads success. Measured against a real
-  //    global install before this test existed, and proved red by comparing the two paths again.
+  //    global install before this test existed, and proved failing by comparing the two paths again.
   //
   // It links the source, not the built file. `dist/` is not there until somebody builds, and a
   //   test that quietly passes when the thing it links is missing would be worse than no test.

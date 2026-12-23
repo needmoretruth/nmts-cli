@@ -15,7 +15,7 @@
 
 import { request, ServerError } from "./api.ts";
 import { fromBase64Url, fromUtf8, toBase64Url, utf8 } from "./bytes.ts";
-import { AAD, DERIVED, loadCrypto, type CryptoGlue } from "./crypto.ts";
+import { AAD, loadCrypto, withDataKey } from "./crypto.ts";
 import { fetchKnownParts } from "./download.ts";
 import { asParts } from "./download-part.ts";
 import type { PlaintextSink } from "./download-sink.ts";
@@ -66,18 +66,6 @@ export interface ListedLink {
   cutAt: string | null;
   cutBy: string | null;
   downloads: number;
-}
-
-/** Run `use` with this account's dataKey, and wipe it however `use` ends. */
-async function withDataKey<T>(crypt: CryptoGlue, code: string, use: (dataKey: Uint8Array) => Promise<T>): Promise<T> {
-  const derived = crypt.kdf_derive(crypt.account_code_parse(code));
-  const dataKey = derived.slice(DERIVED.dataKey[0], DERIVED.dataKey[1]);
-  derived.fill(0);
-  try {
-    return await use(dataKey);
-  } finally {
-    dataKey.fill(0);
-  }
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);

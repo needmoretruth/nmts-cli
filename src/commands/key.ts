@@ -19,13 +19,14 @@
 //    be the one a person holds. A tool here would hand that back through the side of the surface
 //    the server closed. Making a key is a person's act, at a command line.
 //
-// The key string is printed in exactly one place. By default it is written into this machine's
-//   credentials file and never shown; `--print` puts it on the screen once, for somebody who has
-//   to paste it into another machine. Nothing else here — no confirmation, no error, no --json
-//   without --print — carries it.
+// The key string is printed in exactly two places: here with `--print` (or when there is nowhere to
+//   keep it), and by `nmts key show <id>`. The key is made on this machine and the server keeps a copy
+//   sealed with the NMTS key (`api-key-copy.ts`), so it can be shown again. Nothing else here — no
+//   confirmation, no error, no --json without --print — carries it.
 
 import { identityOf } from "../account.ts";
 import { accountProofFor } from "../account-proof.ts";
+import { issuedKey, makeApiKey, type MadeApiKey } from "../api-key-copy.ts";
 import { request } from "../api.ts";
 import type { ParsedArgs } from "../args.ts";
 import { requireAccountCode } from "../code-access.ts";
@@ -94,13 +95,15 @@ interface Issued {
   keyId: string;
   scopes: number;
   expiresAt: string;
+  /** The server keeps a sealed copy, so `key show` can print it again. */
+  keptCopy: boolean;
 }
 
 /**
  * `nmts key <verb>`.
  *
- * A verb and not a bare command. Three verbs: `new` mints, `list` shows, `revoke` cuts
- *    (`key-manage.ts` for the last two). All three present the NMTS key's proof and none is
+ * A verb and not a bare command. Four verbs: `new` mints, `list` shows what exists, `show` prints
+ *    one again, `revoke` cuts (`key-manage.ts` for the last three). All of them present the NMTS key's proof and none is
  *    reachable with a key — a key cannot cut another key off, and that is what makes revoking
  *    mean something. `key` with no verb says which ones exist rather than doing one of them, so
  *    `nmts key` never turns out to have made something.
@@ -109,6 +112,10 @@ export async function key(verb: string | undefined, args: ParsedArgs): Promise<n
   if (verb === "list") {
     const { keyList } = await import("./key-manage.ts");
     return await keyList({ server: args.server, json: args.json });
+  }
+  if (verb === "show") {
+    const { keyShow } = await import("./key-manage.ts");
+    return await keyShow(args.operands[1], args, { server: args.server, json: args.json });
   }
   if (verb === "revoke") {
     const { keyRevoke } = await import("./key-manage.ts");
@@ -121,7 +128,8 @@ export async function key(verb: string | undefined, args: ParsedArgs): Promise<n
         exitCode: 2,
         nextStep:
           `The verbs are \`${BINARY_NAME} key new\` (make an API key for this machine from the ` +
-          `NMTS key it already holds), \`${BINARY_NAME} key list\` and ` +
+          `NMTS key it already holds), \`${BINARY_NAME} key list\`, ` +
+          `\`${BINARY_NAME} key show <id>\` and ` +
           `\`${BINARY_NAME} key revoke <id|all>\`. Each needs the NMTS key on this machine; ` +
           `a key alone cannot list or cut keys.`,
       },
@@ -185,14 +193,14 @@ function wholeDays(given: string | undefined): number {
   return days;
 }
 
-function asIssued(value: unknown): Issued {
+function asIssued(value: unknown, mine: MadeApiKey): Issued {
   if (!isRecord(value)) throw new NmtsError("The server's answer was not an object.");
-  const key = value["key"];
+  const issued = issuedKey(value, mine);
   const keyId = value["key_id"];
   const scopes = value["scopes"];
   const expiresAt = value["expires_at"];
   if (
-    typeof key !== "string" ||
+    issued === null ||
     typeof keyId !== "string" ||
     typeof scopes !== "number" ||
     typeof expiresAt !== "string"
@@ -205,7 +213,7 @@ function asIssued(value: unknown): Issued {
         `tool: \`npm install -g ${BINARY_NAME}\`.`,
     });
   }
-  return { key, keyId, scopes, expiresAt };
+  return { ...issued, keyId, scopes, expiresAt };
 }
 
 export async function keyNew(options: KeyOptions = {}): Promise<number> {
@@ -226,6 +234,7 @@ export async function keyNew(options: KeyOptions = {}): Promise<number> {
   //    for the agreement that covers sending it when the code came from an environment variable.
   const authSecret = await accountProofFor({ code: held.code, source: held.source });
 
+  const mine = await makeApiKey(held.code);
   const issued = asIssued(
     await request(server, "/v1/account/api-keys/by-code", {
       method: "POST",
@@ -234,12 +243,14 @@ export async function keyNew(options: KeyOptions = {}): Promise<number> {
         auth_secret: authSecret,
         scopes: mask,
         lifetime_days: days,
+        made: mine.made,
       },
       // Not repeated on a timeout. A request that reached the server and died on the way back
       //    has already spent one of the two live keys this account may hold, and a retry would
       //    spend the other — leaving somebody at the cap with two keys they never received.
       retryBudgetMs: 0,
     }),
+    mine,
   );
 
   // The store is the one this tool already has, written the one way it is written. Whatever
@@ -278,8 +289,7 @@ export async function keyNew(options: KeyOptions = {}): Promise<number> {
     say(`  running somewhere else.`);
   } else {
     say(`  ⛔ NOTHING WAS STORED. This machine keeps no NMTS key file (it came from`);
-    say(`     the environment), so there is nowhere to put the key. It is printed below because`);
-    say(`     this is the only time it exists outside the server's memory.`);
+    say(`     the environment), so there is nowhere to put the key. It is printed below.`);
   }
   if (options.print === true || !canStore) {
     say(``);
@@ -292,8 +302,12 @@ export async function keyNew(options: KeyOptions = {}): Promise<number> {
     say(issued.key);
     say(``);
     say(`  Put it in ${API_KEY_ENV_VAR}, or in a file named by ${API_KEY_ENV_VAR}_FILE. The`);
-    say(`  shape a container cannot leak. NMTS keeps no copy: lose it and the way back is to`);
-    say(`  revoke it and make another.`);
+    say(`  shape a container cannot leak.`);
+    if (issued.keptCopy) {
+      say(`  \`${BINARY_NAME} key show ${issued.keyId}\` prints it again while it lives.`);
+    } else {
+      say(`  This server keeps no copy: lose it and the way back is to revoke it and make another.`);
+    }
   }
   return 0;
 }

@@ -29,10 +29,10 @@
 //
 // PURE: no network, no SDK, no clock of its own — `nowMs` is always passed in. That is what lets
 // `node --test` drive the branches a real network only reaches during an epoch change.
-import { daysLeftUntilEpoch as sharedDaysLeftUntilEpoch, NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS, warningEpochs as sharedWarningEpochs, } from "./shared/lib/extend/epochs.js";
+import { daysLeftUntilEpoch as sharedDaysLeftUntilEpoch, endsWithin, epochsToAsk, NOTICE_DAYS, URGENT_DAYS, } from "./shared/lib/extend/epochs.js";
 // Re-exported under the same names: a caller has no reason to know which of the two files a
 //    threshold came from, and making it know would be a second thing to keep in step.
-export { NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS };
+export { NOTICE_DAYS, URGENT_DAYS };
 /**
  * A clock, or null when what the network answered cannot be counted with.
  *
@@ -48,16 +48,6 @@ export function epochClock(current, durationMs, startedMs) {
     if (startedMs !== null && !Number.isFinite(startedMs))
         return null;
     return { current, durationMs, startedMs };
-}
-/**
- * How far ahead a warning stage reaches, in epochs: a floor in days and a floor in epochs, wider
- * one wins.
- *
- * The day count rounds UP, because arriving a tick late is the quiet failure the whole surface
- * exists to prevent.
- */
-export function warningEpochs(clock, days, floorEpochs) {
-    return sharedWarningEpochs(days, floorEpochs, clock.durationMs);
 }
 /**
  * Whole days from `nowMs` until `epoch` is reached, by the network's own clock.
@@ -84,9 +74,9 @@ export function stageOf(clock, expiryEpoch, nowMs) {
         return "unrecorded";
     if (expiryEpoch <= clock.current)
         return "lapsed";
-    if (expiryEpoch <= clock.current + warningEpochs(clock, URGENT_DAYS, URGENT_EPOCHS))
+    if (endsWithin(expiryEpoch, clock, nowMs, URGENT_DAYS))
         return "urgent";
-    if (expiryEpoch < clock.current + warningEpochs(clock, NOTICE_DAYS, NOTICE_EPOCHS))
+    if (endsWithin(expiryEpoch, clock, nowMs, NOTICE_DAYS))
         return "soon";
     return "later";
 }
@@ -97,7 +87,7 @@ export function stageOf(clock, expiryEpoch, nowMs) {
  * chain and cannot work it out — `GET /v1/items/expiring` takes the answer, not the question.
  */
 export function warningCutoffEpoch(clock) {
-    return clock.current + warningEpochs(clock, NOTICE_DAYS, NOTICE_EPOCHS);
+    return clock.current + epochsToAsk(NOTICE_DAYS, clock.durationMs);
 }
 /**
  * How long is left, said the way a person reads it.

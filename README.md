@@ -51,7 +51,7 @@ default branch, from a pinned version, or from the tarball attached to the
 
 ```sh
 npm install -g github:needmoretruth/nmts-cli            # the default branch
-npm install -g github:needmoretruth/nmts-cli#v0.63.0    # a pinned version
+npm install -g github:needmoretruth/nmts-cli#v0.64.0    # a pinned version
 npm install -g https://github.com/needmoretruth/nmts-cli/releases/latest/download/nmts.tgz
 ```
 
@@ -184,7 +184,7 @@ your main one.
 | `nmts wallet donate <SUI\|WAL> <amount>` | A voluntary gift to the developer, in either coin. **Signs and spends**. Locked until `nmts unlock donate`, and `--yes` every run |
 | `nmts wallet hall [--name <name>\|--remove]` | The gift hall of fame. `--name` lists you by a name you choose, signed by your wallet |
 | `nmts trial` | What is left of this week's free credits. `trial apply` asks for some |
-| `nmts create` | Make a NEW account and print its NMTS key once. Nothing can print it again. With no verified API key on this machine it makes the NMTS key here, prints an address, and waits while a person opens it, types that NMTS key and passes the human check. The account exists the moment they finish. `--no-wait` prints the address and stops |
+| `nmts create` | Make a NEW account and print its NMTS key. The key is made on this machine and NMTS never has it, so nobody can send it to you later: write it down. With no verified API key on this machine it makes the NMTS key here, prints an address, and waits while a person opens it, types that NMTS key and passes the human check. The account exists the moment they finish. `--no-wait` prints the address and stops |
 | `nmts verify` | Ask a person to pass the check that opens this account's limits. Only the account holder can: signed in to this account in that browser, or typing its NMTS key there |
 | `nmts public-code` | The code other accounts send files to. `--publish` makes it reachable. `--save [file]` writes your public code file |
 | `nmts public-code list · new · revoke <n>` | Every code your NMTS key has published. Publish the next one (`--replace <n>` revokes one in the same step). Revoke one: nobody can send to it again. Revoking asks every time |
@@ -214,7 +214,8 @@ your main one.
 | `nmts privacy` | The Privacy Policy in force. `--lang ko`, `--save` to keep a copy |
 | `nmts delete-account` | A **person** erases this account's server record. Irreversible. Needs your NMTS key and a typed sentence. Refused in the auto modes, and under skip-permissions only with `--reason` |
 | `nmts accept-terms` | Accept a new version of the Terms after reading it: a person types the versions, or an agent relays them with `--accept-terms <v> --accept-privacy <v> --yes` after asking |
-| `nmts key new` | Make an API key for this account with your NMTS key alone, no browser. `--scopes read,write,spend`, `--days <n>`. The new API key is stored as this machine's credential. `--print` also prints it once |
+| `nmts key new` | Make an API key for this account with your NMTS key alone, no browser. `--scopes read,write,spend`, `--days <n>`. The new API key is stored as this machine's credential. `--print` also prints it |
+| `nmts key show <id>` | Print one of this account's API keys again. The machine that makes a key also seals a copy with your NMTS key, and the server keeps that copy without being able to open it. A key made without one (by version 0.63 or earlier, or in a tool that sends none) cannot be printed again |
 | `nmts devices` | The devices signed in to this account. `--sign-out <id>` or `--sign-out all` ends one or all of them. Needs your NMTS key, locked until `nmts unlock sign-out`, asked every run |
 | `nmts mcp` | Serve a subset of the above as tools over the Model Context Protocol |
 | `nmts s3` | Serve the drive to any S3 program, on this machine only |

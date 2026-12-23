@@ -110,6 +110,7 @@ export const ACTS = {
     sweep: { tier: "medium", what: "Drop trash entries whose 30 days have run out.", asksItself: true },
     "key.list": { tier: "none" },
     "key.new": { tier: "medium", what: "Make a new API key for this machine." },
+    "key.show": { tier: "medium", what: "Print one of this account's API keys on this screen." },
     "key.revoke": { tier: "medium", what: "Revoke an API key. Whatever used it stops working." },
     // Medium, beside `key.new`, and not `high`. It writes a long-lived secret to this disk, which
     //    is more than a read; but the pair opens nothing until a person registers the public half in
@@ -254,7 +255,7 @@ export function actOf(args) {
         case "heavy":
             return sub === "fund" ? "heavy.fund" : "heavy";
         case "key":
-            return sub === "new" ? "key.new" : sub === "revoke" ? "key.revoke" : "key";
+            return sub === "new" ? "key.new" : sub === "show" ? "key.show" : sub === "revoke" ? "key.revoke" : "key";
         case "ai-account":
             return sub === "create" ? "ai-account.create" : sub === "delete" ? "ai-account.delete" : "ai-account";
         case "openers":

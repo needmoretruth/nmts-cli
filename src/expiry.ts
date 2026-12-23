@@ -32,17 +32,16 @@
 
 import {
   daysLeftUntilEpoch as sharedDaysLeftUntilEpoch,
+  endsWithin,
+  epochsToAsk,
   NOTICE_DAYS,
-  NOTICE_EPOCHS,
   URGENT_DAYS,
-  URGENT_EPOCHS,
-  warningEpochs as sharedWarningEpochs,
   type DaysLeft,
 } from "./shared/lib/extend/epochs.ts";
 
 // Re-exported under the same names: a caller has no reason to know which of the two files a
 //    threshold came from, and making it know would be a second thing to keep in step.
-export { NOTICE_DAYS, NOTICE_EPOCHS, URGENT_DAYS, URGENT_EPOCHS };
+export { NOTICE_DAYS, URGENT_DAYS };
 export type { DaysLeft };
 
 /** Where the storage network's clock stands. Built by `epochClock`, never assembled by hand. */
@@ -71,17 +70,6 @@ export function epochClock(
   if (!Number.isFinite(durationMs) || durationMs <= 0) return null;
   if (startedMs !== null && !Number.isFinite(startedMs)) return null;
   return { current, durationMs, startedMs };
-}
-
-/**
- * How far ahead a warning stage reaches, in epochs: a floor in days and a floor in epochs, wider
- * one wins.
- *
- * The day count rounds UP, because arriving a tick late is the quiet failure the whole surface
- * exists to prevent.
- */
-export function warningEpochs(clock: EpochClock, days: number, floorEpochs: number): number {
-  return sharedWarningEpochs(days, floorEpochs, clock.durationMs);
 }
 
 /**
@@ -117,8 +105,8 @@ export function stageOf(clock: EpochClock, expiryEpoch: number, nowMs: number): 
   // network produced, and guessing at what it meant would be the same mistake in a smaller print.
   if (!Number.isFinite(expiryEpoch) || expiryEpoch <= 0) return "unrecorded";
   if (expiryEpoch <= clock.current) return "lapsed";
-  if (expiryEpoch <= clock.current + warningEpochs(clock, URGENT_DAYS, URGENT_EPOCHS)) return "urgent";
-  if (expiryEpoch < clock.current + warningEpochs(clock, NOTICE_DAYS, NOTICE_EPOCHS)) return "soon";
+  if (endsWithin(expiryEpoch, clock, nowMs, URGENT_DAYS)) return "urgent";
+  if (endsWithin(expiryEpoch, clock, nowMs, NOTICE_DAYS)) return "soon";
   return "later";
 }
 
@@ -129,7 +117,7 @@ export function stageOf(clock: EpochClock, expiryEpoch: number, nowMs: number): 
  * chain and cannot work it out — `GET /v1/items/expiring` takes the answer, not the question.
  */
 export function warningCutoffEpoch(clock: EpochClock): number {
-  return clock.current + warningEpochs(clock, NOTICE_DAYS, NOTICE_EPOCHS);
+  return clock.current + epochsToAsk(NOTICE_DAYS, clock.durationMs);
 }
 
 /**

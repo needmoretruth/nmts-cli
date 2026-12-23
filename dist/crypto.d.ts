@@ -83,3 +83,5 @@ export declare const DERIVED: {
  * function instead of a missing entry point.
  */
 export declare function loadCrypto(): Promise<CryptoGlue>;
+/** Run `use` with this account's dataKey, and wipe it however `use` ends. */
+export declare function withDataKey<T>(crypt: CryptoGlue, code: string, use: (dataKey: Uint8Array) => Promise<T>): Promise<T>;
