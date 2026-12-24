@@ -84,6 +84,7 @@
   {"method":"POST","path":"/v1/board-token","reach":"never","bit":0},
   {"method":"GET","path":"/v1/board-token/keys","reach":"never","bit":0},
   {"method":"POST","path":"/v1/auth/clearance","reach":"never","bit":0},
+  {"method":"GET","path":"/v1/who","reach":"never","bit":0},
   {"method":"POST","path":"/v1/credits/transfer","reach":"never","bit":0},
   {"method":"POST","path":"/v1/admin/credits","reach":"never","bit":0},
   {"method":"GET","path":"/v1/admin/credits","reach":"never","bit":0},
