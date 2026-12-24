@@ -68,11 +68,11 @@ export function refuseDepositWithWallet(asked) {
  */
 export function depositLines(credits, files) {
     if (credits === 0) {
-        return [`  no deposit: a release costs twice the fee from your balance`];
+        return [`  no deposit: a release costs twice the fee from your balance, or nothing where the free trial paid`];
     }
     const each = `${credits} credit${credits === 1 ? "" : "s"}`;
     const set = files === undefined || files === 1
         ? `  ${each} set aside as a deposit`
         : `  ${each} set aside as a deposit on each of them (${credits * files} in all)`;
-    return [`${set}, back when the storage period ends`];
+    return [`${set}, back when the storage period ends. The free trial sets nothing aside`];
 }

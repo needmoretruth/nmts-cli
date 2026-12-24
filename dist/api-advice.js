@@ -127,6 +127,12 @@ export function adviseFor(code) {
         case "CREDIT_DAILY_CAP":
             return ("The account has spent its allowance for today. The refusal carries the cap and what is " +
                 "spent. Waiting for the day to turn is the only remedy. Buying credits does not lift it.");
+        case "TRIAL_SPACE_FULL":
+            return ("Files stored with free-trial credits share one space, and this one does not fit. The refusal " +
+                "carries the size of the space and what is used. Erasing files makes room. More trial credits do not.");
+        case "TRIAL_WEEK_SPENT":
+            return ("The storage given out free this week is used up. It starts again on Monday (UTC). Nothing was " +
+                "charged. Paying with a wallet works now.");
         // Four codes, four remedies, and that is why the server did not send one. They are cleared
         //    by four different acts — name an account of your own · name a different one · send less ·
         //    send some — and a retry loop that could not tell them apart would do the wrong one.

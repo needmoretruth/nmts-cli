@@ -88,7 +88,7 @@ const KINDS = {
 const TABLE = [
     {
         kind: "account",
-        codes: ["CREDITS_SHORT", "CREDIT_FILE_CAP", "CREDIT_DAILY_CAP", "WALLET_SHORT", "DEPOSIT_FEE_INSUFFICIENT"],
+        codes: ["CREDITS_SHORT", "CREDIT_FILE_CAP", "CREDIT_DAILY_CAP", "TRIAL_SPACE_FULL", "TRIAL_WEEK_SPENT", "WALLET_SHORT", "DEPOSIT_FEE_INSUFFICIENT"],
         status: (s) => s === 402,
     },
     {

@@ -148,6 +148,7 @@
   {"method":"GET","path":"/v1/shares/sent","reach":"needs","bit":1},
   {"method":"DELETE","path":"/v1/shares/{id}","reach":"needs","bit":2},
   {"method":"GET","path":"/v1/shares/{id}/parts","reach":"needs","bit":1},
+  {"method":"POST","path":"/v1/sponsored/keep","reach":"never","bit":0},
   {"method":"POST","path":"/v1/sponsored/reserve","reach":"needs","bit":4},
   {"method":"GET","path":"/v1/sponsored/{ledger_id}","reach":"needs","bit":4},
   {"method":"POST","path":"/v1/sponsored/{ledger_id}/uploaded","reach":"needs","bit":4},
