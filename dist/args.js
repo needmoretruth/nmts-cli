@@ -168,6 +168,14 @@ const FLAG_DEFAULTS = {
     save: false, acceptExtremes: false, remove: false, noWait: false, trustServerTipAddress: false, long: false,
     hideName: false,
 };
+/**
+ * An agent key's id is 12 characters of base64url, so one in 64 starts with a dash. `nmts key show -3wMMpnI66mZ`, copied
+ * from `nmts key list`, was refused as an unknown option (2026-12-24).
+ */
+function isKeyId(parsed, token) {
+    return parsed.command === "key" && parsed.operands.length === 1
+        && (parsed.operands[0] === "show" || parsed.operands[0] === "revoke") && /^[A-Za-z0-9_-]{12}$/.test(token);
+}
 export function parseArgs(argv) {
     const parsed = { command: null, operands: [], ...FLAG_DEFAULTS };
     let index = 0;
@@ -243,7 +251,7 @@ export function parseArgs(argv) {
                 continue;
             }
         }
-        if (token.startsWith("-") && token !== "-") {
+        if (token.startsWith("-") && token !== "-" && !isKeyId(parsed, token)) {
             throw new NmtsError(`Unknown option: ${token}`, {
                 exitCode: 2,
                 nextStep: `Run with --help to see the options this version accepts.`,

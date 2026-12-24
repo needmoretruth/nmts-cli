@@ -750,6 +750,63 @@ export function link_wrap_dek(link_secret, dek) {
 }
 
 /**
+ * The 16-byte LOCATOR an NMT Account's 32-byte key for NMTS yields (NCF-3 §1.7). Throws for any other length.
+ * @param {Uint8Array} secret
+ * @returns {Uint8Array}
+ */
+export function nmt_account_locator(secret) {
+    const ptr0 = passArray8ToWasm0(secret, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.nmt_account_locator(ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v2;
+}
+
+/**
+ * The 20 NMTS-key bytes inside an NMT Account's slot. One refusal for another account's key or altered bytes.
+ * @param {Uint8Array} secret
+ * @param {Uint8Array} slot
+ * @returns {Uint8Array}
+ */
+export function nmt_account_open(secret, slot) {
+    const ptr0 = passArray8ToWasm0(secret, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArray8ToWasm0(slot, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.nmt_account_open(ptr0, len0, ptr1, len1);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v3;
+}
+
+/**
+ * The 62-byte SLOT holding `nmts_key` under an NMT Account's key: kind `0x03`, a fresh nonce from WebCrypto.
+ * @param {Uint8Array} secret
+ * @param {Uint8Array} nmts_key
+ * @returns {Uint8Array}
+ */
+export function nmt_account_seal(secret, nmts_key) {
+    const ptr0 = passArray8ToWasm0(secret, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArray8ToWasm0(nmts_key, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.nmt_account_seal(ptr0, len0, ptr1, len1);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v3;
+}
+
+/**
  * The 16-byte LOCATOR a wallet signature yields — the name the server files this opener's slot
  * under, and the name a sign-in asks for it back by (NCF-3 §1.7).
  *

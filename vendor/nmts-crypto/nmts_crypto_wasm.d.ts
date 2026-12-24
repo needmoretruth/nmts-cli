@@ -301,6 +301,21 @@ export function link_unwrap_dek(link_secret: Uint8Array, wrapped: Uint8Array): U
 export function link_wrap_dek(link_secret: Uint8Array, dek: Uint8Array): Uint8Array;
 
 /**
+ * The 16-byte LOCATOR an NMT Account's 32-byte key for NMTS yields (NCF-3 §1.7). Throws for any other length.
+ */
+export function nmt_account_locator(secret: Uint8Array): Uint8Array;
+
+/**
+ * The 20 NMTS-key bytes inside an NMT Account's slot. One refusal for another account's key or altered bytes.
+ */
+export function nmt_account_open(secret: Uint8Array, slot: Uint8Array): Uint8Array;
+
+/**
+ * The 62-byte SLOT holding `nmts_key` under an NMT Account's key: kind `0x03`, a fresh nonce from WebCrypto.
+ */
+export function nmt_account_seal(secret: Uint8Array, nmts_key: Uint8Array): Uint8Array;
+
+/**
  * The 16-byte LOCATOR a wallet signature yields — the name the server files this opener's slot
  * under, and the name a sign-in asks for it back by (NCF-3 §1.7).
  *
@@ -544,13 +559,6 @@ export interface InitOutput {
     readonly streamencryptor_push: (a: number, b: number, c: number) => [number, number, number, number];
     readonly streamencryptor_resumeFromHeader: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly verify_part_set: (a: number, b: number) => [number, number];
-    readonly share_address_at: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly share_address_of: (a: number, b: number) => [number, number, number, number];
-    readonly share_claimed_sender: (a: number, b: number) => [number, number, number, number];
-    readonly share_id_seeds: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly share_public_key_at: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly share_unwrap_dek_as: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number, number];
-    readonly share_wrap_dek_as: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number) => [number, number, number, number];
     readonly account_code_display: (a: number, b: number) => [number, number, number, number];
     readonly account_code_generate: () => [number, number];
     readonly account_code_parse: (a: number, b: number) => [number, number, number, number];
@@ -560,6 +568,19 @@ export interface InitOutput {
     readonly link_seal_secret: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly link_unwrap_dek: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly link_wrap_dek: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly share_address_at: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly share_address_of: (a: number, b: number) => [number, number, number, number];
+    readonly share_claimed_sender: (a: number, b: number) => [number, number, number, number];
+    readonly share_id_seeds: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly share_public_key_at: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly share_unwrap_dek_as: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number, number];
+    readonly share_wrap_dek_as: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number) => [number, number, number, number];
+    readonly voucher_hash_from_input: (a: number, b: number) => [number, number];
+    readonly evm_key_for: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly wallet_seed_for: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly nmt_account_locator: (a: number, b: number) => [number, number, number, number];
+    readonly nmt_account_open: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly nmt_account_seal: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly opener_locator: (a: number, b: number) => [number, number, number, number];
     readonly opener_message: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly opener_open: (a: number, b: number, c: number, d: number) => [number, number, number, number];
@@ -568,9 +589,6 @@ export interface InitOutput {
     readonly passkey_open: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly passkey_prf_salt: () => [number, number];
     readonly passkey_seal: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly voucher_hash_from_input: (a: number, b: number) => [number, number];
-    readonly evm_key_for: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly wallet_seed_for: (a: number, b: number, c: number) => [number, number, number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

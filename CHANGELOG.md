@@ -3,6 +3,11 @@
 Each version's entry is what changed for the person or the program using `nmts`. The product's own
 update history, which covers the site and the server too, is at https://nmts.me/updates.
 
+## 0.64.1 (2026-12-24)
+
+- `nmts key show` and `nmts key revoke` take a key id that starts with a dash. About one id in 64 does, and it was
+  refused as an unknown option.
+
 ## 0.64.0 (2026-12-23)
 
 - `nmts key show <id>` shows an agent key again. The device that makes a key now seals a copy that only

@@ -84,3 +84,13 @@ test("--attach-log takes a number when one follows, and stands alone when one do
   // Absent is different from given-with-no-number, and the command reads that difference.
   assert.equal(parseArgs(["support", "send"]).attachLog, undefined);
 });
+
+test("an agent key's id that starts with a dash is an id, where an id is asked for", () => {
+  for (const id of ["-3wMMpnI66mZ", "--wMMpnI66mZ"]) {
+    assert.deepEqual(parseArgs(["key", "show", id, "--yes"]).operands, ["show", id]);
+    assert.deepEqual(parseArgs(["key", "revoke", id]).operands, ["revoke", id]);
+  }
+  assert.throws(() => parseArgs(["key", "show", "--reveall"]), /Unknown option/);
+  assert.throws(() => parseArgs(["key", "-3wMMpnI66mZ"]), /Unknown option/);
+  assert.throws(() => parseArgs(["ls", "-3wMMpnI66mZ"]), /Unknown option/);
+});
